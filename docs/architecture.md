@@ -174,6 +174,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `theme.english`, `theme.region`, `theme.local`, `theme.trial`, `theme.update` | Theme store |
 | `filepicker`, `browser`, `market` | Default apps |
 | `earbuds` | Bluetooth device pictures and icons |
+| `gpu.reset` | A soft reboot resets the minimum GPU clock (`reboot.sh`) |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
 | `searchbox` | The hook part of the Korean text fixes |

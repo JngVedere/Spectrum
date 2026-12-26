@@ -30,6 +30,8 @@ grep -qs zygisk_vector/bin/ /proc/1/mountinfo "/proc/$$/mountinfo" && for bin in
     done
 done
 [ "$1" = unmount ] && exit 0
+# A soft reboot keeps the kernel and with it Spectrum's GPU clock. -1 is the driver's own choice, as after a full reboot.
+[ "$(getprop persist.spectrum.gpu.reset)" != 1 ] || echo -1 > /sys/class/kgsl/kgsl-3d0/gmu/dcvs_tunables/min_freq_mhz
 # ColorOS counts every restart as a system_server crash: it drops the Play Store update, then forces a full reboot.
 rm -f /metadata/boot_monitor/clear_next_boot /metadata/boot_monitor/repair_exhausted
 setprop persist.sys.boot_monitor.mode normal
