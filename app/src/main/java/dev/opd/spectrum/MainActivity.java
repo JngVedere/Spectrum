@@ -19,6 +19,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -47,8 +50,12 @@ public final class MainActivity extends Activity {
         screen = findViewById(R.id.screen);
         WallpaperBackdrop.attach(this, screen);
         View loadingView = findViewById(R.id.loading);
+        TextView loadingText = findViewById(R.id.loadingText);
         loading = new LoadingState(R.id.homeTab, R.id.appsTab,
-                show -> loadingView.setVisibility(show ? View.VISIBLE : View.GONE));
+                show -> {
+                    loadingView.setVisibility(show ? View.VISIBLE : View.GONE);
+                    if (!show) loadingText.setText(R.string.loading);
+                });
         setupNavigation(screen);
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -137,6 +144,22 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy() {
         tools.close();
         super.onDestroy();
+    }
+
+    /** Shows which of the {@code total} settings is being changed in the loading mark. */
+    SettingsBackup.Root counting(RootControl root, int total) {
+        Set<String> started = new HashSet<>(); // Some take more than one action.
+        return new SettingsBackup.Root() {
+            @Override public String tool(String action) throws IOException, InterruptedException {
+                return root.setting(action);
+            }
+
+            @Override public void changing(List<String> keys) {
+                started.addAll(keys);
+                String text = getString(R.string.loading_count, Math.min(started.size(), total), total);
+                runOnUiThread(() -> ((TextView) findViewById(R.id.loadingText)).setText(text));
+            }
+        };
     }
 
     void askSoftReboot(String reason) {

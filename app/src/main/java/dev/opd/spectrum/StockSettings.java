@@ -156,12 +156,18 @@ final class StockSettings {
     }
 
     /** One after another; returns what failed and why. */
-    List<String> apply(Map<String, String> now, Map<String, String> target) throws IOException, InterruptedException {
-        List<String> failed = new ArrayList<>(SettingsBackup.apply(now, target, Set.of(), name, root::setting).failed());
+    int count(Map<String, String> now, Map<String, String> target) {
+        return SettingsBackup.changes(now, target).size()
+                + (int) extras.keySet().stream().filter(key -> !Objects.equals(now.get(key), target.get(key))).count();
+    }
+
+    List<String> apply(Map<String, String> now, Map<String, String> target, SettingsBackup.Root device) throws IOException, InterruptedException {
+        List<String> failed = new ArrayList<>(SettingsBackup.apply(now, target, Set.of(), name, device).failed());
         for (Map.Entry<String, Extra> entry : extras.entrySet()) {
             String value = target.get(entry.getKey());
             Extra extra = entry.getValue();
             if (Objects.equals(now.get(entry.getKey()), value)) continue;
+            device.changing(List.of(entry.getKey()));
             try {
                 extra.write.set(value);
                 if (!value.equals(extra.read.get())) throw new IOException("바꾼 값이 유지되지 않았습니다.");

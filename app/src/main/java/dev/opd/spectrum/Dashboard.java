@@ -287,7 +287,7 @@ final class Dashboard {
     private void changeAll(Map<String, String> now, Map<String, String> target, Step first, String done) {
         all(() -> {
             first.run();
-            List<String> failed = stock.apply(now, target);
+            List<String> failed = stock.apply(now, target, ((MainActivity) activity).counting(root, stock.count(now, target)));
             if (stock.paused()) {
                 Map<String, String> after = stock.read().values();
                 stock.remember(stock.back(after), after); // Only what is still off and was on before.

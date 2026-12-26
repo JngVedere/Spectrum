@@ -22,6 +22,8 @@ final class SettingsBackup {
     /** Runs one root action; "gset key value" is a Google setting. */
     interface Root {
         String tool(String action) throws IOException, InterruptedException;
+        /** The settings the next action is for. */
+        default void changing(List<String> keys) {}
     }
 
     /** {@code skipped} are apps that aren't installed; {@code failed} is a label and the reason. */
@@ -332,6 +334,7 @@ final class SettingsBackup {
     }
 
     private static void attempt(Root root, String action, List<String> keys, Map<String, String> errors) throws InterruptedException {
+        root.changing(keys);
         try {
             root.tool(action);
         } catch (IOException e) {
