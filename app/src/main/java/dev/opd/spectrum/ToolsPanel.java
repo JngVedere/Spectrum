@@ -50,6 +50,7 @@ final class ToolsPanel {
     private final Executor worker;
     private final RootControl root;
     private final Map<Integer, LinearLayout> cards = new HashMap<>();
+    final AppCheck versions;
     private final Map<String, Switch> codecs = new LinkedHashMap<>();
     private final Map<String, Button> slots = new LinkedHashMap<>();
     private String codecReport = "";
@@ -99,6 +100,7 @@ final class ToolsPanel {
         this.onBackground = onBackground;
         this.onLoading = onLoading;
         audioStore = new AudioStore(activity, root);
+        versions = new AppCheck(activity);
         boolean lab = BuildConfig.BUILD_TYPE.equals("codecLab");
         // 2. 글로벌화 & 3. Google
         if (lab) {
@@ -279,13 +281,25 @@ final class ToolsPanel {
         setReady(false);
     }
 
+    /** The cards with an option that has a row in HookTargets. Vector itself runs on Zygisk Next, so they need both. */
+    private static final Set<Integer> HOOKED = Set.of(R.string.korean_title, R.string.cts_title, R.string.assist_title, R.string.integrations,
+            R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
+            R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.netflix_title, R.string.theme_title, R.string.codecs,
+            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.pen_title, R.string.background_title,
+            R.string.hide_root_title, R.string.entry_title, R.string.wifi_unlock_title);
+
     private LinearLayout card(int pageId, int label, int help) {
         LinearLayout page = activity.findViewById(pageId);
         LinearLayout card = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.tool_row, page, false);
         card.setTag(label);
         TextView title = card.findViewById(R.id.toolTitle);
         title.setText(label);
-        Controls.info(title, details(label));
+        LinearLayout row = Controls.info(title, details(label));
+        if (HOOKED.contains(label)) {
+            row = Controls.beside(row);
+            Controls.modules(row, "Zygisk Next", "Vector");
+            versions.add(row, activity.getString(label));
+        }
         TextView line = card.findViewById(R.id.toolHelp);
         if (help == 0) line.setVisibility(TextView.GONE);
         else line.setText(Controls.warn(activity, activity.getString(help), caution(label)));
@@ -369,6 +383,7 @@ final class ToolsPanel {
 
     void open(int tab) {
         selectedTab = tab;
+        versions.update();
         if (!ready || reading > 0) {
             syncLoading();
             return;
@@ -1375,11 +1390,11 @@ final class ToolsPanel {
         run(() -> FontPreview.read(activity.getContentResolver(), uri), preview -> {
             TextView sample = new TextView(activity);
             sample.setTypeface(preview.typeface());
-            sample.setTextSize(24);
+            Controls.textSize(sample, R.dimen.text_headline);
             sample.setTextColor(activity.getColor(R.color.primary_text));
             sample.setGravity(Gravity.CENTER);
             sample.setBackgroundResource(R.drawable.popup_field);
-            int gap = Math.round(20 * activity.getResources().getDisplayMetrics().density);
+            int gap = Controls.size(sample, R.dimen.space_l);
             sample.setPadding(gap, gap, gap, gap);
             sample.setText("Spectrum 0123456789\n가나다 한글 테스트");
             String coverage = preview.korean() ? "한글 샘플 포함" : "한글은 기존 대체 글꼴 사용";
@@ -1387,7 +1402,7 @@ final class ToolsPanel {
             box.setOrientation(LinearLayout.VERTICAL);
             box.addView(sample, -1, -2);
             TextView notice = new TextView(activity, null, 0, R.style.Copy);
-            notice.setPadding(0, gap * 3 / 4, 0, 0);
+            notice.setPadding(0, gap, 0, 0);
             box.addView(notice, -1, -2);
             notice.setText(coverage + "\n\n신뢰하는 파일만 적용하세요. Roboto 기본 글꼴만 일시적으로 교체합니다. 캐시된 UI에는 반영되지 않을 수 있습니다. 글자가 깨지면 완전 재부팅으로 복원됩니다.");
             new Popup(activity, R.drawable.nav_display, R.color.display_folder, "시스템 글꼴 미리보기").note(preview.name())

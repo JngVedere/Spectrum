@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.provider.Settings;
@@ -38,6 +37,8 @@ final class Dashboard {
     private final RadioGroup tabs;
     private final int columns;
     private LinearLayout row;
+    /** The cards in {@link #row}; the rest of it is empty. */
+    private int filled;
     private final Consumer<RootControl.State> changed;
     private final Consumer<Boolean> onLoading;
     private volatile int generation;
@@ -101,11 +102,7 @@ final class Dashboard {
         bulk = activity.findViewById(R.id.bulk);
         sections = activity.findViewById(R.id.sections);
         tabs = activity.findViewById(R.id.tabs);
-        int width = activity.getResources().getConfiguration().screenWidthDp;
-        LinearLayout.LayoutParams rail = (LinearLayout.LayoutParams) activity.findViewById(R.id.navigation).getLayoutParams();
-        int usable = width - (rail.width > 0 ? Math.round((rail.width + rail.leftMargin + rail.rightMargin)
-                / activity.getResources().getDisplayMetrics().density) : 0);
-        columns = usable >= 1000 ? 3 : usable >= 560 ? 2 : 1;
+        columns = activity.getResources().getInteger(R.integer.card_columns);
     }
 
     void onReturn() {
@@ -615,22 +612,22 @@ final class Dashboard {
 
     private String help(int text) { return activity.getString(text); }
 
-    private int dp(int n) { return Math.round(n * activity.getResources().getDisplayMetrics().density); }
+    private int size(int dimen) { return activity.getResources().getDimensionPixelSize(dimen); }
 
     private void stat(String badge, String label, String note, int color) {
         int number = with(badge).size();
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setBackgroundResource(R.drawable.card);
-        box.setPadding(dp(16), dp(12), dp(12), dp(12));
+        box.setPadding(size(R.dimen.space_l), size(R.dimen.space_m), size(R.dimen.space_l), size(R.dimen.space_m));
         TextView value = new TextView(activity);
         value.setText(String.valueOf(number));
         value.setTextColor(color);
-        value.setTextSize(26);
+        Controls.textSize(value, R.dimen.text_headline);
         box.addView(value);
         TextView caption = new TextView(activity);
         caption.setText(label + note);
-        caption.setTextSize(13);
+        Controls.textSize(caption, R.dimen.text_body);
         caption.setTextColor(activity.getColor(R.color.secondary_text));
         box.addView(caption);
         if (number > 0) {
@@ -640,7 +637,7 @@ final class Dashboard {
             box.setOnClickListener(v -> list(badge, label));
         }
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
-        if (summary.getChildCount() > 0) p.setMarginStart(dp(12));
+        if (summary.getChildCount() > 0) p.setMarginStart(size(R.dimen.space_s));
         summary.addView(box, p);
     }
 
@@ -648,21 +645,22 @@ final class Dashboard {
         row = null;
         LinearLayout header = new LinearLayout(activity);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(4), dp(16), 0, 0);
+        header.setPadding(0, size(R.dimen.space_xl), 0, 0);
         ImageView image = new ImageView(activity);
         image.setBackgroundResource(R.drawable.drawer_icon);
         image.setBackgroundTintList(activity.getColorStateList(color));
         image.setForeground(activity.getDrawable(R.drawable.drawer_highlight));
         image.setImageResource(icon);
-        image.setPadding(dp(7), dp(7), dp(7), dp(7));
+        int inset = size(R.dimen.space_s);
+        image.setPadding(inset, inset, inset, inset);
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        header.addView(image, dp(36), dp(36));
+        header.addView(image, size(R.dimen.size_icon_box), size(R.dimen.size_icon_box));
         TextView label = new TextView(activity);
         label.setText(title);
-        label.setTextSize(20);
+        Controls.textSize(label, R.dimen.text_title);
         label.setTextColor(activity.getColor(R.color.primary_text));
         label.setAccessibilityHeading(true);
-        label.setPaddingRelative(dp(10), 0, 0, 0);
+        label.setPaddingRelative(size(R.dimen.space_m), 0, 0, 0);
         header.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
         Button open = new Button(activity, null, android.R.attr.borderlessButtonStyle);
         open.setText(R.string.open_page);
@@ -677,18 +675,19 @@ final class Dashboard {
         boolean on = badge.equals("켜짐"), disabled = badge.equals("꺼짐"), reversed = tool == R.string.ifpc_on;
         // The assistant is a default app the user picks, no feature of Spectrum.
         if (tool != R.string.google_assist_title) option(name, badge, tab, tool, reversed);
-        if (row == null || row.getChildCount() == columns) {
+        if (row == null || filled == columns) {
             row = new LinearLayout(activity);
-            row.setWeightSum(columns);
+            filled = 0;
             row.setBaselineAligned(false);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-            p.setMargins(-dp(6), dp(8), -dp(6), dp(4));
+            int half = size(R.dimen.space_xs); // Each card brings half the gap.
+            p.setMargins(-half, size(R.dimen.space_s), -half, 0);
             sections.addView(row, p);
+            for (int i = 0; i < columns; i++) row.addView(new View(activity), cell()); // A last row that isn't full keeps its card width.
         }
         View card = activity.getLayoutInflater().inflate(R.layout.dashboard_card, row, false);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
-        p.setMargins(dp(6), 0, dp(6), 0);
-        row.addView(card, p);
+        row.removeViewAt(filled);
+        row.addView(card, filled++, cell());
         TextView title = card.findViewById(R.id.cardTitle);
         title.setText(name);
         Controls.info(title, ToolsPanel.details(tool));
@@ -696,11 +695,7 @@ final class Dashboard {
         TextView pill = card.findViewById(R.id.cardBadge);
         pill.setText(badge);
         boolean active = reversed ? disabled : on, inactive = !reversed && disabled;
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(16));
-        bg.setColor(active ? 0x99003f36 : inactive ? 0x99492534 : 0x55122335);
-        pill.setBackground(bg);
-        pill.setTextColor(activity.getColor(active ? R.color.active : inactive ? R.color.inactive : R.color.primary_text));
+        Controls.pill(pill, activity.getColor(active ? R.color.active : inactive ? R.color.inactive : R.color.primary_text));
         if (reversed) ((TextView) card.findViewById(R.id.cardDefault)).setText(R.string.default_on);
         Button open = card.findViewById(R.id.cardOpen);
         if (tab == R.id.appsTab) open.setText(R.string.audio_apps);
@@ -720,6 +715,12 @@ final class Dashboard {
                 toggle.accept(control, !on);
             });
         }
+    }
+
+    private LinearLayout.LayoutParams cell() {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
+        p.setMargins(size(R.dimen.space_xs), 0, size(R.dimen.space_xs), 0);
+        return p;
     }
 
     private void open(int tab, int tool) {

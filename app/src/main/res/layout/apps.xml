@@ -1,25 +1,25 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/appsPage"
-    style="@style/Page" android:orientation="vertical" android:layout_height="match_parent" android:padding="@dimen/app_page_padding" android:visibility="gone">
+    style="@style/Page" android:orientation="vertical" android:layout_height="match_parent" android:paddingHorizontal="@dimen/app_page_padding" android:paddingVertical="@dimen/space_s" android:visibility="gone">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
         <TextView android:id="@+id/appsTitle" style="@style/Copy.Title.Page" android:layout_width="0dp" android:layout_weight="1" android:text="@string/apps_title" />
         <Button android:id="@+id/reloadApps" style="@style/Refresh" android:text="@string/apps_refresh" />
     </LinearLayout>
     <LinearLayout style="@style/Page" android:orientation="horizontal" android:background="@drawable/card"
-        android:gravity="center_vertical" android:layout_marginTop="10dp">
-        <EditText android:id="@+id/searchApps" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp" android:background="@null" android:textColorHint="@color/secondary_text" android:paddingHorizontal="16dp" android:hint="@string/apps_search" android:inputType="textFilter" android:importantForAutofill="no" android:imeOptions="actionSearch" android:singleLine="true" android:textSize="15sp" />
-        <Switch android:id="@+id/customApps" android:paddingStart="0dp" android:paddingEnd="16dp" android:switchPadding="8dp" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginStart="8dp" android:text="@string/apps_filter" />
+        android:gravity="center_vertical" android:layout_marginTop="@dimen/space_s">
+        <EditText android:id="@+id/searchApps" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="@dimen/size_touch" android:background="@null" android:textColorHint="@color/secondary_text" android:paddingHorizontal="@dimen/space_l" android:hint="@string/apps_search" android:inputType="textFilter" android:importantForAutofill="no" android:imeOptions="actionSearch" android:singleLine="true" android:textSize="@dimen/text_body" />
+        <Switch android:id="@+id/customApps" android:paddingStart="0dp" android:paddingEnd="@dimen/space_l" android:switchPadding="@dimen/space_s" android:textSize="@dimen/text_body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/size_touch" android:layout_marginStart="@dimen/space_s" android:text="@string/apps_filter" />
     </LinearLayout>
-    <LinearLayout style="@style/Page" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="10dp"
+    <LinearLayout style="@style/Page" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="@dimen/space_s"
         android:background="@drawable/card" android:clipToOutline="true">
-        <TextView android:id="@+id/appStatus" style="@style/Copy" android:textSize="13sp" android:paddingHorizontal="16dp" android:paddingVertical="6dp" android:accessibilityLiveRegion="polite" />
-        <LinearLayout style="@style/Page" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="@dimen/app_row_padding" android:paddingBottom="8dp">
-            <TextView android:id="@+id/appCount" style="@style/Copy" android:layout_width="0dp" android:layout_weight="1" android:paddingStart="8dp" android:paddingEnd="0dp" android:textSize="@dimen/app_header_text" />
-            <TextView style="@style/Copy" android:layout_width="@dimen/app_rate_width" android:gravity="center" android:text="@string/apps_rate" android:textSize="@dimen/app_header_text" />
-            <TextView style="@style/Copy" android:layout_width="@dimen/app_toggle_width" android:gravity="center" android:lineBreakWordStyle="phrase" android:text="@string/apps_audio" android:textSize="@dimen/app_header_text" />
-            <TextView android:id="@+id/keepHeader" style="@style/Copy" android:layout_width="@dimen/app_toggle_width" android:gravity="center" android:lineBreakWordStyle="phrase" android:text="@string/apps_keep" android:textSize="@dimen/app_header_text" />
-            <TextView android:id="@+id/hideHeader" style="@style/Copy" android:layout_width="@dimen/app_toggle_width" android:gravity="center" android:lineBreakWordStyle="phrase" android:text="@string/apps_hide" android:textSize="@dimen/app_header_text" android:visibility="gone" />
+        <TextView android:id="@+id/appStatus" style="@style/Copy" android:textSize="@dimen/text_label" android:paddingHorizontal="@dimen/space_l" android:paddingVertical="@dimen/space_xs" android:accessibilityLiveRegion="polite" />
+        <LinearLayout style="@style/Page" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="@dimen/app_row_padding" android:paddingBottom="@dimen/space_s">
+            <TextView android:id="@+id/appCount" style="@style/Copy" android:layout_width="0dp" android:layout_weight="1" android:paddingStart="@dimen/space_s" android:paddingEnd="0dp" android:textSize="@dimen/text_label" />
+            <TextView style="@style/Copy" android:layout_width="@dimen/app_rate_width" android:gravity="center" android:text="@string/apps_rate" android:textSize="@dimen/text_label" />
+            <TextView style="@style/Copy" android:layout_width="@dimen/app_toggle_width" android:gravity="center" android:text="@string/apps_audio" android:textSize="@dimen/text_label" />
+            <TextView android:id="@+id/keepHeader" style="@style/Copy" android:layout_width="@dimen/app_toggle_width" android:gravity="center" android:text="@string/apps_keep" android:textSize="@dimen/text_label" />
+            <TextView android:id="@+id/hideHeader" style="@style/Copy" android:paddingHorizontal="@dimen/space_xxs" android:layout_width="@dimen/app_toggle_width" android:gravity="center" android:text="@string/apps_hide" android:textSize="@dimen/text_label" android:visibility="gone" />
         </LinearLayout>
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider" />
-        <ListView android:id="@+id/appList" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@color/divider" android:dividerHeight="1dp" />
+        <View android:layout_width="match_parent" android:layout_height="@dimen/stroke" android:background="@color/divider" />
+        <ListView android:id="@+id/appList" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@color/divider" android:dividerHeight="@dimen/stroke" />
     </LinearLayout>
 </LinearLayout>

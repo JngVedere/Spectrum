@@ -473,7 +473,7 @@ final class AppsPanel extends BaseAdapter {
         Controls.button(pages, "앱 정보", () -> openSettings(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", app.pkg, null))));
         Controls.button(pages, "방해 금지", () -> openSettings(new Intent("android.settings.ZEN_MODE_SETTINGS")));
-        for (int i = 0; i < pages.getChildCount(); i++) Controls.fill((Button) pages.getChildAt(i), R.color.popup_fill);
+        for (int i = 0; i < pages.getChildCount(); i++) Controls.fill((Button) pages.getChildAt(i), R.color.raised);
         new Popup(activity, R.drawable.nav_apps, R.color.system_folder, app.label).view(box).button("닫기", () -> {}).show();
     }
 

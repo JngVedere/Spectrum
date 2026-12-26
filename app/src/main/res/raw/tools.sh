@@ -217,7 +217,16 @@ case "$1" in
                 pm grant com.android.contacts android.permission.BLUETOOTH_CONNECT >/dev/null 2>&1 || :
                 ;;
         esac
+        old=$(getprop persist.spectrum.bt.phone)
         setprop persist.spectrum.bt.phone "$new" && [ "$(getprop persist.spectrum.bt.phone)" = "$new" ] || exit 70
+        # These get or lose their hooks when they start. The call screen is only ended while nothing uses it.
+        case "$old:$new" in
+            :|?*:?*) ;;
+            *)
+                am force-stop com.android.mms
+                am force-stop com.android.contacts
+                am kill com.android.incallui ;;
+        esac
         ;;
     btrestart)
         # The codecs register when the Bluetooth process starts, so it has to be a new one.
@@ -423,7 +432,8 @@ case "$1" in
         if [ "$2" = 1 ] && [ -z "$failed" ]; then new=1; fi
         setprop persist.spectrum.searchbox "$new" || failed=1
         # These keep running with the old text.
-        for app in com.android.settings com.android.launcher "$panel" "$finder" "$aisearch" "$manual" com.oppo.quicksearchbox; do am force-stop "$app"; done
+        am kill com.android.settings # Not while it is on screen: its own Spectrum page reopens what is open.
+        for app in com.android.launcher "$panel" "$finder" "$aisearch" "$manual" com.oppo.quicksearchbox; do am force-stop "$app"; done
         [ -z "$failed" ] || exit 58
         ;;
     ota)
@@ -435,7 +445,7 @@ case "$1" in
         case "$2" in 0) pm default-state --user 0 "$updater" ;; 1) pm disable-user --user 0 "$updater" ;; *) exit 59 ;; esac >/dev/null 2>&1 || exit 59
         now=0; pm list packages -d | grep -qx "package:$updater" && now=1
         [ "$now" = "$2" ] || exit 59
-        am force-stop com.android.settings # It lists the update entry when it starts.
+        am kill com.android.settings # Lists the update entry when it starts; on screen, its Spectrum page reopens what is open.
         ;;
     entry)
         if [ "$(getprop persist.spectrum.entry)" = 1 ] && vector_target com.android.settings; then echo on; else echo off; fi
@@ -597,7 +607,7 @@ case "$1" in
         esac
         setprop "persist.spectrum.google.$2" "$3" || exit 37
         [ "$(getprop persist.spectrum.google.$2)" = "$3" ] || exit 37
-        case "$2" in powerkey) wakeup "$3" ;; cts) opaque "$3" ;; esac
+        case "$2" in powerkey) wakeup "$3" ;; cts) opaque "$3" ;; homepage) am kill com.android.settings ;; esac
         ;;
     guardretry)
         [ "$(guards)" = paused=systemui ] || exit 0

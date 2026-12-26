@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -26,7 +27,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 final class RootControl {
-    record State(String modules, Gpu gpu, String note, int original, boolean supported) {}
+    /** {@code missing} are the modules the hooks need that are off or not installed, with which of the two. */
+    record State(String modules, Map<String, String> missing, Gpu gpu, String note, int original, boolean supported) {}
 
     private final Context app;
     private final SharedPreferences backup;
@@ -70,6 +72,8 @@ final class RootControl {
         if (fields.length < 4 || !fields[0].equals("ROOT")) throw new IOException("루트 응답을 확인할 수 없습니다.");
         String modules = "KernelSU 계열  ·  " + (fields[1].equals("found") ? "감지됨" : "미확인")
                 + "\nZygisk Next  ·  " + module(fields[2]) + "\nVector  ·  " + module(fields[3]);
+        Map<String, String> missing = new TreeMap<>(Map.of("Zygisk Next", module(fields[2]), "Vector", module(fields[3])));
+        missing.values().removeIf(module("installed")::equals);
         String note = "GPU 주파수 정보를 확인하지 못해 변경을 잠갔습니다.";
         if (fields.length == 5) {
             if (fields[4].equals("unsupported")) note = "Android 17에서만 쓸 수 있습니다.";
@@ -80,13 +84,13 @@ final class RootControl {
                     if (original != Gpu.AUTO && !gpu.rates().contains(original)) {
                         throw new IOException("저장된 복원 값이 현재 GPU와 맞지 않습니다.");
                     }
-                    return new State(modules, gpu, "", original, true);
+                    return new State(modules, missing, gpu, "", original, true);
                 } catch (IllegalArgumentException invalidTable) {
                     note = "지원 주파수와 현재 값이 맞지 않아 변경을 잠갔습니다.";
                 }
             }
         }
-        return new State(modules, null, note, 0, fields.length == 5 && !fields[4].equals("unsupported"));
+        return new State(modules, missing, null, note, 0, fields.length == 5 && !fields[4].equals("unsupported"));
     }
 
     void change(State state, int target) throws IOException, InterruptedException {

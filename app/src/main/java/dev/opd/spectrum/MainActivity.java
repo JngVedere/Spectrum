@@ -31,6 +31,8 @@ public final class MainActivity extends Activity {
     // Serialize checks and confirmed writes even across activity recreation.
     static final ExecutorService WORK = Executors.newSingleThreadExecutor();
     private RootControl root;
+    /** The notice about missing modules shows once each time the app starts. */
+    private static boolean warned;
     private TextView status, details, gpu;
     private Button check, pageCheck, restore, ifpc;
     private LinearLayout choose;
@@ -66,7 +68,7 @@ public final class MainActivity extends Activity {
         device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE));
         ((TextView) findViewById(R.id.firmware)).setText(Build.DISPLAY);
         root = new RootControl(this);
-        new SupportCard(this);
+        new SupportCard(this, () -> tools.versions.update());
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
         gpu = findViewById(R.id.gpu);
@@ -202,15 +204,14 @@ public final class MainActivity extends Activity {
         RadioGroup tabs = findViewById(R.id.tabs);
         if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab})
             tabs.removeView(findViewById(empty));
-        if (getResources().getConfiguration().screenWidthDp >= 600) {
-            float density = getResources().getDisplayMetrics().density;
+        if (getResources().getBoolean(R.bool.wide)) {
             screen.setOrientation(LinearLayout.HORIZONTAL);
             screen.bringChildToFront(content);
             content.setLayoutParams(new LinearLayout.LayoutParams(0, -1, 1));
             NavigationRail rail = findViewById(R.id.rail);
             rail.setupVertical(findViewById(R.id.navigation), tabs, findViewById(R.id.softReboot), findViewById(R.id.settingsTab));
             content.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
-                int inset = Math.max(0, (r - l - Math.round(880 * density)) / 2);
+                int inset = Math.max(0, (r - l - getResources().getDimensionPixelSize(R.dimen.content_max_width)) / 2);
                 v.setPadding(inset, 0, inset, 0);
             });
         } else {
@@ -221,9 +222,15 @@ public final class MainActivity extends Activity {
             strip.setFillViewport(true);
             navigation.addView(strip);
             strip.addView(tabs, -2, -2);
-            int width = Math.round(84 * getResources().getDisplayMetrics().density);
+            int width = getResources().getDimensionPixelSize(R.dimen.nav_item_width);
             for (int i = 0; i < tabs.getChildCount(); i++) {
                 tabs.getChildAt(i).setLayoutParams(new RadioGroup.LayoutParams(width, -2));
+            }
+            for (int id : new int[]{R.id.softReboot, R.id.settingsTab}) { // Leaves the tabs most of the bar.
+                TextView fixed = findViewById(id);
+                fixed.setContentDescription(fixed.getText());
+                NavigationRail.iconOnly(fixed);
+                fixed.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
             }
         }
         int[][] pages = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
@@ -321,6 +328,7 @@ public final class MainActivity extends Activity {
                     if (isDestroyed()) return;
                     gpuWorking(false);
                     lockChanges(); // Don't reuse the old GPU state.
+                    tools.versions.modules(null);
                     loading.refreshing(false);
                     status.setText(previous == null ? "루트 확인 실패" : "변경 결과 확인 필요");
                     details.setText(e.getMessage());
@@ -359,6 +367,12 @@ public final class MainActivity extends Activity {
         status.setText("루트 권한 승인됨");
         details.setText(state.supported() ? state.modules().replace("\n", "   /   ") : state.note());
         dashboard.update(state);
+        tools.versions.modules(state.missing());
+        if (!state.missing().isEmpty() && !warned && BuildConfig.BUILD_TYPE.equals("codecLab")) {
+            warned = true;
+            new Popup(this, R.drawable.nav_home, R.color.system_folder, getString(R.string.modules_title))
+                    .note(state.modules()).message(getString(R.string.modules_missing)).primary("확인", () -> {}).show();
+        }
         check.setText(R.string.again);
         check.setEnabled(true);
         supported = state.supported();

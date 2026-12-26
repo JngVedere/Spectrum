@@ -90,6 +90,7 @@ public final class SettingsProvider extends ContentProvider {
             error = failed.getMessage();
         }
         Bundle result = read(root, page);
+        result.putBoolean("reopen", error == null && row.reopen);
         if (missing != null) {
             result.putString("consent", missing.question(context));
             result.putStringArray("targets", missing.targets.toArray(String[]::new));

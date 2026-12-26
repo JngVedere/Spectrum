@@ -34,8 +34,9 @@ import java.util.function.IntConsumer;
 /** The app's one popup, in the look of its cards: icon and title, then text, a list or a view, then the buttons. */
 final class Popup {
     /** {@code symbol} is one of the app's icons and {@code app} a package whose icon is shown; 0 and null show none. */
-    /** A row that is {@code off} shows but can't be picked. */
-    record Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off) {
+    /** A row that is {@code off} shows but can't be picked. {@code state} is a capsule at its end, or null. */
+    record Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off, String state, int tint) {
+        Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off) { this(symbol, app, title, detail, off, null, 0); }
         Row(int symbol, String app, CharSequence title, CharSequence detail) { this(symbol, app, title, detail, false); }
         Row(CharSequence title, CharSequence detail) { this(0, null, title, detail); }
 
@@ -46,7 +47,7 @@ final class Popup {
 
     final Dialog dialog;
     private final Activity activity;
-    private final View content;
+    final View content;
     private final FrameLayout body;
     private final LinearLayout buttons;
 
@@ -129,6 +130,12 @@ final class Popup {
         return this;
     }
 
+    /** Rows that only inform. */
+    Popup show(List<Row> rows) {
+        list(rows, ListView.CHOICE_MODE_NONE);
+        return this;
+    }
+
     /** Several rows can be on; {@code on} follows the taps. */
     Popup choose(List<Row> rows, boolean[] on) {
         return choose(rows, on, 0);
@@ -148,7 +155,7 @@ final class Popup {
             });
             Controls.fill(expand, android.R.color.transparent);
             expand.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.expand, 0);
-            expand.setCompoundDrawablePadding(dp(6));
+            expand.setCompoundDrawablePadding(size(R.dimen.space_xs));
             ((LinearLayout.LayoutParams) expand.getLayoutParams()).width = LinearLayout.LayoutParams.WRAP_CONTENT;
             ((LinearLayout.LayoutParams) expand.getLayoutParams()).weight = 0;
             footer.setGravity(Gravity.CENTER);
@@ -162,7 +169,7 @@ final class Popup {
     private ListView list(List<Row> rows, int mode) {
         ListView list = new ListView(activity);
         list.setDivider(new ColorDrawable(0));
-        list.setDividerHeight(dp(8));
+        list.setDividerHeight(size(R.dimen.space_s));
         list.setSelector(new ColorDrawable(0));
         list.setVerticalFadingEdgeEnabled(true);
         Map<String, Drawable> icons = new HashMap<>();
@@ -180,9 +187,9 @@ final class Popup {
                 if (getItem(index).heading()) {
                     TextView heading = old != null ? (TextView) old : new TextView(activity);
                     heading.setText(getItem(index).title);
-                    heading.setTextSize(14);
+                    Controls.textSize(heading, R.dimen.text_body);
                     heading.setTextColor(activity.getColor(R.color.secondary_text));
-                    heading.setPaddingRelative(dp(4), index == 0 ? 0 : dp(12), 0, 0);
+                    heading.setPaddingRelative(size(R.dimen.space_xs), index == 0 ? 0 : size(R.dimen.space_m), 0, 0);
                     heading.setAccessibilityHeading(true);
                     return heading;
                 }
@@ -192,7 +199,7 @@ final class Popup {
                 view.many = mode == ListView.CHOICE_MODE_MULTIPLE;
                 ImageView icon = view.findViewById(R.id.rowIcon), mark = view.findViewById(R.id.rowMark);
                 icon.setVisibility(row.symbol == 0 && row.app == null ? View.GONE : View.VISIBLE);
-                int inset = row.app == null ? dp(6) : 0; // An app's icon has its own margin.
+                int inset = row.app == null ? size(R.dimen.space_xs) : 0; // An app's icon has its own margin.
                 icon.setPadding(inset, inset, inset, inset);
                 if (row.app != null) icon.setImageDrawable(icons.computeIfAbsent(row.app, this::icon));
                 else if (row.symbol != 0) icon.setImageResource(row.symbol);
@@ -200,6 +207,10 @@ final class Popup {
                 TextView detail = view.findViewById(R.id.rowDetail);
                 detail.setText(row.detail);
                 detail.setVisibility(row.detail == null ? View.GONE : View.VISIBLE);
+                TextView state = view.findViewById(R.id.rowState);
+                state.setText(row.state);
+                state.setVisibility(row.state == null ? View.GONE : View.VISIBLE);
+                if (row.state != null) Controls.pill(state, activity.getColor(row.tint));
                 mark.setVisibility(view.choice ? View.VISIBLE : View.GONE);
                 mark.setImageResource(view.many ? R.drawable.popup_check : R.drawable.popup_radio);
                 view.setEnabled(!row.off);
@@ -241,8 +252,7 @@ final class Popup {
 
     private Popup button(CharSequence label, boolean primary, BooleanSupplier done) {
         Button button = Controls.button(buttons, label.toString(), () -> { if (done.getAsBoolean()) dialog.dismiss(); });
-        ((LinearLayout.LayoutParams) button.getLayoutParams()).setMargins(buttons.getChildCount() > 1 ? dp(8) : 0, 0, 0, 0);
-        Controls.fill(button, primary ? R.color.action_blue : R.color.popup_fill);
+                Controls.fill(button, primary ? R.color.action_blue : R.color.raised);
         return this;
     }
 
@@ -262,7 +272,7 @@ final class Popup {
 
     private void fit() {
         Rect screen = activity.getWindowManager().getCurrentWindowMetrics().getBounds();
-        int width = Math.min(dp(480), screen.width() - dp(32)), tallest = screen.height() * 4 / 5;
+        int width = Math.min(size(R.dimen.popup_max_width), screen.width() - size(R.dimen.space_xxl)), tallest = screen.height() * 4 / 5;
         content.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(tallest, View.MeasureSpec.AT_MOST));
         // A long list scrolls inside instead of filling the screen.
@@ -278,7 +288,7 @@ final class Popup {
         screen.setRenderEffect(open > 0 ? RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP) : null);
     }
 
-    private int dp(int n) {
-        return Math.round(n * activity.getResources().getDisplayMetrics().density);
+    private int size(int dimen) {
+        return activity.getResources().getDimensionPixelSize(dimen);
     }
 }

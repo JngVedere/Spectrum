@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.widget.TextView;
@@ -19,14 +18,16 @@ final class SupportCard {
     private Support.Device device = new Support.Device(Support.Level.UNTESTED, "", 0);
     private Map<String, List<Support.AppVersion>> apps = Map.of();
 
-    SupportCard(MainActivity activity) {
+    SupportCard(MainActivity activity, Runnable onNewList) {
         this.activity = activity;
         activity.findViewById(R.id.support).setOnClickListener(v -> explain());
         show();
         new Thread(() -> {
             try {
                 if (Support.refresh(activity.getApplicationContext())) activity.runOnUiThread(() -> {
-                    if (!activity.isDestroyed()) show();
+                    if (activity.isDestroyed()) return;
+                    show();
+                    onNewList.run();
                 });
             } catch (IOException | RuntimeException offline) {
                 // The copy that is there stays; the next start tries again.
@@ -43,16 +44,11 @@ final class SupportCard {
         }
         TextView badge = activity.findViewById(R.id.supportBadge);
         badge.setText(device.level().label);
-        int color = activity.getColor(switch (device.level()) {
+        Controls.pill(badge, activity.getColor(switch (device.level()) {
             case VERIFIED -> R.color.active;
             case TESTED -> R.color.accent;
             case UNTESTED -> R.color.warning;
-        });
-        badge.setTextColor(color);
-        GradientDrawable pill = new GradientDrawable();
-        pill.setCornerRadius(16 * activity.getResources().getDisplayMetrics().density);
-        pill.setColor(color & 0xFFFFFF | 0x2E000000);
-        badge.setBackground(pill);
+        }));
     }
 
     private void explain() {

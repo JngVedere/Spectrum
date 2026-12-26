@@ -5,13 +5,12 @@ import android.accounts.Account;
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.content.ContentProviderClient;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
-import android.database.Cursor;
 import android.media.AudioManager;
-import android.net.Uri;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
@@ -25,7 +24,6 @@ import android.telephony.SubscriptionManager;
 import dev.opd.spectrum.PhoneLinkPolicy;
 import dev.opd.spectrum.google.GoogleSettings;
 import io.github.libxposed.api.XposedInterface;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -94,13 +92,9 @@ final class PhoneLinkHooks {
     Class<?> bmessageClass = cl.loadClass("com.android.bluetooth.mapclient.Bmessage");
     Method storeMessage = mapContent.getDeclaredMethod("storeMessage", bmessageClass, String.class, Long.class, boolean.class);
     Method bmsgFolder = bmessageClass.getMethod("getFolder");
-    Method bmsgBody = bmessageClass.getMethod("getBodyContent");
-    Field contentSubId = field(mapContent, "mSubscriptionId");
     Field contentResolver = field(mapContent, "mResolver");
     Field handleToUri = field(mapContent, "mHandleToUriMap");
-    Field uriToHandle = field(mapContent, "mUriToHandleMap");
-    Constructor<?> messageStatusCtor = cl.loadClass("com.android.bluetooth.mapclient.MapClientContent$MessageStatus")
-        .getConstructor(String.class, int.class);
+    Field parsedLength = HookEnv.field(bmessageClass, "mBbodyLength");
 
     Class<?> adapterClass = cl.loadClass("com.android.bluetooth.btservice.AdapterService");
     Method getPolicy = adapterClass.getMethod("getProfileConnectionPolicy", BluetoothDevice.class, int.class);
@@ -156,8 +150,9 @@ final class PhoneLinkHooks {
         if (ctx != null && subId > 0) {
           ContentResolver cr = ctx.getContentResolver();
           String[] arg = {Integer.toString(subId)};
-          cr.delete(Telephony.Sms.CONTENT_URI, "sub_id = ?", arg);
-          cr.delete(Telephony.Mms.CONTENT_URI, "sub_id = ?", arg);
+          // Not a text that failed to send: the phone never had it, so it would not come back.
+          cr.delete(Telephony.Sms.CONTENT_URI, "sub_id = ? AND type <> " + Telephony.Sms.MESSAGE_TYPE_FAILED, arg);
+          cr.delete(Telephony.Mms.CONTENT_URI, "sub_id = ? AND msg_box <> " + Telephony.Mms.MESSAGE_BOX_OUTBOX, arg);
         }
       } catch (Throwable t) {
         HookEnv.error("MAP clearMessages", t);
@@ -165,31 +160,22 @@ final class PhoneLinkHooks {
       return null;
     });
 
-    // When Messages sends an SMS via MAP Client, Mms inserts a local sent row AND MceStateMachine saves outbound
-    // messages too (often as Bmessage.Type.MMS with folder=null). Link the MAP handle to the recent local row instead
-    // of inserting a duplicate SMS/MMS entry.
+    // A fresh SMS can be invisible to Bluetooth during OTP classification. Never query its text to match a push.
     HookEnv.hook(storeMessage, chain -> {
       Object bmessage = chain.getArg(0);
       String handle = (String) chain.getArg(1);
       if (bmessage == null || handle == null) return chain.proceed();
       String folder = (String) bmsgFolder.invoke(bmessage);
-      if ("telecom/msg/inbox".equalsIgnoreCase(folder)) return chain.proceed();
       Object self = chain.getThisObject();
-      int subId = contentSubId.getInt(self);
-      String body = (String) bmsgBody.invoke(bmessage);
-      ContentResolver cr = (ContentResolver) contentResolver.get(self);
-      @SuppressWarnings("unchecked")
-      Map<String, Uri> h2u = (Map<String, Uri>) handleToUri.get(self);
-      @SuppressWarnings("unchecked")
-      Map<Uri, Object> u2h = (Map<Uri, Object>) uriToHandle.get(self);
-      if (h2u != null && h2u.containsKey(handle)) return null;
-      if (subId > 0 && cr != null && h2u != null && u2h != null) {
-        Uri existing = findUnlinkedOutboundSms(cr, subId, body, folder == null, u2h);
-        if (existing != null) {
-          h2u.put(handle, existing);
-          u2h.put(existing, messageStatusCtor.newInstance(handle, 1));
-          return null;
-        }
+      if ("telecom/msg/inbox".equalsIgnoreCase(folder)) {
+        Object out = chain.proceed();
+        if (!(boolean) chain.getArg(3)) wakeMessages((ContentResolver) contentResolver.get(self)); // Just arrived.
+        return out;
+      }
+      if (handleToUri.get(self) instanceof Map<?, ?> known && known.containsKey(handle)) return null;
+      if (parsedLength != null && PhoneLinkPolicy.isLocalMapPush(folder, parsedLength.getInt(bmessage), (boolean) chain.getArg(3))) {
+        HookEnv.info("Phone link kept Messages' outgoing SMS");
+        return null; // The caller still records the handle and delivers any result callback.
       }
       return chain.proceed();
     });
@@ -297,13 +283,6 @@ final class PhoneLinkHooks {
    * the home screen then crashes SystemUI. Always on: without a linked phone there is no such SIM.
    */
   static void installSystemUi(ClassLoader cl) throws Exception {
-    // The readers may hold a copy of the short list methods.
-    for (String[] reader : new String[][] {
-        {"com.android.systemui.statusbar.connectivity.NetworkControllerImpl", "doUpdateMobileControllers"},
-        {"com.android.keyguard.KeyguardUpdateMonitor", "getSubscriptionInfo"},
-        {"com.android.systemui.statusbar.pipeline.mobile.data.repository.prod.MobileConnectionsRepositoryImpl"
-            + "$fetchSubscriptionsList$2", "invokeSuspend"}})
-      for (Method m : HookEnv.methods(cl.loadClass(reader[0]), reader[1])) HookEnv.deoptimize(m);
     for (String name : new String[] {"getActiveSubscriptionInfoList", "getCompleteActiveSubscriptionInfoList"})
       for (Method m : HookEnv.methods(SubscriptionManager.class, name))
         HookEnv.hook(m, chain -> {
@@ -313,6 +292,15 @@ final class PhoneLinkHooks {
               == SubscriptionManager.SUBSCRIPTION_TYPE_REMOTE_SIM);
           return own;
         });
+    // The readers may hold a copy of the short list methods. One that another firmware renamed must not cost the filter.
+    for (String[] reader : new String[][] {
+        {"com.android.systemui.statusbar.connectivity.NetworkControllerImpl", "doUpdateMobileControllers"},
+        {"com.android.keyguard.KeyguardUpdateMonitor", "getSubscriptionInfo"},
+        {"com.android.systemui.statusbar.pipeline.mobile.data.repository.prod.MobileConnectionsRepositoryImpl"
+            + "$fetchSubscriptionsList$2", "invokeSuspend"}}) {
+      Class<?> owner = HookEnv.optionalClass(cl, reader[0]);
+      if (owner != null) for (Method m : HookEnv.methods(owner, reader[1])) HookEnv.deoptimize(m);
+    }
     HookEnv.info("Phone link SIM hidden from SystemUI");
   }
 
@@ -384,7 +372,8 @@ final class PhoneLinkHooks {
     Method toastCaller = cl.loadClass("com.android.server.telecom.oplus.j1")
         .getDeclaredMethod("b", Intent.class, String.class, boolean.class, boolean.class, boolean.class);
 
-    HookEnv.hook(history, chain -> false);
+    HookEnv.hook(history, chain ->
+        !PhoneLinkPolicy.parseTokens(HookEnv.property(PhoneLinkPolicy.KEY)).isEmpty() ? false : chain.proceed());
     for (Method m : dialCallers) HookEnv.deoptimize(m);
     HookEnv.hook(noNetToast, chain -> hasAllowedHfpAccount((Context) chain.getArg(0)) ? null : chain.proceed());
     HookEnv.deoptimize(toastCaller);
@@ -614,37 +603,16 @@ final class PhoneLinkHooks {
     }
   }
 
-  private static Uri findUnlinkedOutboundSms(
-      ContentResolver cr, int subId, String body, boolean localPush, Map<Uri, ?> linked) {
-    long now = System.currentTimeMillis();
-    long cutoff = now - 120_000L;
-    String[] cols = {"_id", "body", "date"};
-    String[] args = {Integer.toString(subId), Long.toString(cutoff)};
-    Uri fallback = null;
-    try (Cursor c = cr.query(
-        Telephony.Sms.CONTENT_URI,
-        cols,
-        "sub_id = ? AND type IN (2, 4, 6) AND date >= ?",
-        args,
-        "_id DESC")) {
-      if (c == null) return null;
-      while (c.moveToNext()) {
-        Uri candidate = Uri.withAppendedPath(Telephony.Sms.CONTENT_URI, c.getString(0));
-        if (linked.containsKey(candidate)) continue;
-        String rowBody = c.getString(1);
-        if (body != null && body.equals(rowBody)) return candidate;
-        if (localPush && fallback == null) {
-          long date = c.getLong(2);
-          if ((body != null && rowBody != null && !rowBody.isEmpty() && body.contains(rowBody))
-              || Math.abs(now - date) <= 15_000L) {
-            fallback = candidate;
-          }
-        }
+  /** Messages reads new texts when it starts or while it runs; nothing starts it for a text stored by Bluetooth. */
+  private static void wakeMessages(ContentResolver cr) {
+    new Thread(() -> {
+      try (ContentProviderClient held = cr.acquireUnstableContentProviderClient("rcs-message-external")) {
+        if (held == null) HookEnv.info("Phone link could not wake Messages");
+        else Thread.sleep(5000); // Keeps it from being frozen again before it has read the text.
+      } catch (Throwable t) {
+        HookEnv.error("wake Messages", t);
       }
-    } catch (Throwable t) {
-      HookEnv.error("MAP outbound dedup", t);
-    }
-    return fallback;
+    }, "spectrum-wake-messages").start();
   }
 
   private static boolean allowed(BluetoothDevice device) {

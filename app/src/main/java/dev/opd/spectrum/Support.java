@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +22,7 @@ import org.json.JSONObject;
  * They are only shown. What Spectrum may do is decided in {@link Firmware}, never by a downloaded file.
  */
 final class Support {
-    static final String DEVICES = "devices.json", APPS = "apps.json";
+    static final String DEVICES = "devices.json", APPS = "apps.json", FEATURES = "features.json";
     private static final String SOURCE = "https://raw.githubusercontent.com/" + Updates.REPO + "/main/app/src/main/assets/";
     private static final long DAY = 24 * 60 * 60 * 1000L;
 
@@ -76,6 +77,24 @@ final class Support {
             return apps;
         } catch (JSONException broken) {
             throw new IOException("앱 버전 목록을 읽지 못했습니다.", broken);
+        }
+    }
+
+    /** The hooked apps of each option, by the title of its card. Comes with the hooks, so it is never downloaded. */
+    static Map<String, List<String>> features(String json) throws IOException {
+        try {
+            Map<String, List<String>> features = new LinkedHashMap<>();
+            JSONObject list = new JSONObject(json).getJSONObject("features");
+            for (Iterator<String> names = list.keys(); names.hasNext(); ) {
+                String feature = names.next();
+                JSONArray apps = list.getJSONArray(feature);
+                List<String> packages = new ArrayList<>();
+                for (int i = 0; i < apps.length(); i++) packages.add(apps.getString(i));
+                features.put(feature, packages);
+            }
+            return features;
+        } catch (JSONException broken) {
+            throw new IOException("기능별 앱 목록을 읽지 못했습니다.", broken);
         }
     }
 

@@ -1,9 +1,11 @@
 <dev.opd.spectrum.PopupRow xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:minHeight="60dp" android:gravity="center_vertical" android:paddingHorizontal="14dp" android:paddingVertical="10dp" android:background="@drawable/popup_row">
-    <ImageView android:id="@+id/rowIcon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginEnd="14dp" android:importantForAccessibility="no" />
+    android:minHeight="@dimen/size_row" android:gravity="center_vertical" android:paddingHorizontal="@dimen/space_m" android:paddingVertical="@dimen/space_s" android:background="@drawable/popup_row">
+    <ImageView android:id="@+id/rowIcon" android:layout_width="@dimen/size_icon_box" android:layout_height="@dimen/size_icon_box" android:layout_marginEnd="@dimen/space_m" android:importantForAccessibility="no" />
     <LinearLayout style="@style/Page" android:layout_width="0dp" android:layout_weight="1">
-        <TextView android:id="@+id/rowTitle" style="@style/Copy" android:layout_marginTop="0dp" android:textColor="@color/primary_text" android:textSize="16sp" android:lineBreakWordStyle="phrase" />
-        <TextView android:id="@+id/rowDetail" style="@style/Copy" android:layout_marginTop="1dp" android:textSize="13sp" android:lineBreakWordStyle="phrase" />
+        <TextView android:id="@+id/rowTitle" style="@style/Copy" android:layout_marginTop="0dp" android:textColor="@color/primary_text" android:textSize="@dimen/text_item" />
+        <TextView android:id="@+id/rowDetail" style="@style/Copy" android:layout_marginTop="@dimen/space_xxs"  />
     </LinearLayout>
-    <ImageView android:id="@+id/rowMark" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginStart="12dp" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/rowState" style="@style/Copy.Tag" android:layout_width="wrap_content" android:layout_marginTop="0dp" android:layout_marginStart="@dimen/space_m"
+        android:paddingHorizontal="@dimen/space_s" android:paddingVertical="@dimen/space_xs" android:singleLine="true" android:visibility="gone" />
+    <ImageView android:id="@+id/rowMark" android:layout_width="@dimen/size_icon" android:layout_height="@dimen/size_icon" android:layout_marginStart="@dimen/space_m" android:importantForAccessibility="no" />
 </dev.opd.spectrum.PopupRow>
