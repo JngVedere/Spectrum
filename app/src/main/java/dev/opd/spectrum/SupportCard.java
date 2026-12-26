@@ -78,11 +78,11 @@ final class SupportCard {
                 continue;
             }
             Support.AppVersion known = app.getValue().get(0);
-            other.append("\n• ").append(info.applicationInfo.loadLabel(pm)).append(' ').append(info.versionName)
+            other.append("\n- ").append(info.applicationInfo.loadLabel(pm)).append(' ').append(info.versionName)
                     .append(tr(" (확인된 버전 %s)", known.name())).append(known.pinned() ? tr(" · 기능이 멈추기 쉬움") : "");
         }
-        text.append(tr("\n\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.", installed, checked)).append(other);
-        text.append("\n\n").append(activity.getString(R.string.support_report));
+        text.append(tr("\n# 앱 버전\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.", installed, checked)).append(other);
+        text.append("\n# ").append(tr("제보하기")).append('\n').append(activity.getString(R.string.support_report));
         new Popup(activity, R.drawable.nav_home, R.color.system_folder, device.level().label)
                 .note(Build.MODEL + "  ·  " + Build.DISPLAY).message(text)
                 .button(tr("제보하기"), () -> report(versions.toString())).primary(tr("닫기"), () -> {}).show();

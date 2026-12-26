@@ -94,7 +94,7 @@ public final class SettingsProvider extends ContentProvider {
         Bundle result = read(root, page);
         result.putBoolean("reopen", error == null && row.reopen);
         if (missing != null) {
-            result.putString("consent", missing.question(context));
+            result.putString("consent", Paragraphs.plain(missing.question(context)));
             result.putStringArray("targets", missing.targets.toArray(String[]::new));
         }
         boolean reboot = accept != null && new MissingTargets("", List.of(accept)).reboot();
@@ -132,7 +132,7 @@ public final class SettingsProvider extends ContentProvider {
             item.putString("title", row.title);
             item.putString("summary", row.summary);
             item.putString("warn", row.warn);
-            item.putString("info", row.info);
+            item.putString("info", Paragraphs.plain(row.info));
             item.putBoolean("enabled", row.enabled);
             item.putBoolean("on", row.on);
             item.putString("value", row.value);
@@ -140,7 +140,7 @@ public final class SettingsProvider extends ContentProvider {
             item.putStringArray("labels", row.labels.toArray(String[]::new));
             item.putString("page", row.page);
             item.putString("tab", row.tab);
-            item.putString("confirm", row.confirm);
+            item.putString("confirm", Paragraphs.plain(row.confirm));
             rows.add(item);
         }
         Bundle result = new Bundle();

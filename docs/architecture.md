@@ -43,6 +43,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 - Text in `strings.xml` is English in `res/values` and Korean in `res/values-ko`. Everything but Korean falls back to English.
 - Text written in the code is Korean inside `tr("…")`. Its English is a line in `app/src/main/resources/spectrum/en.tsv`: the Korean text, a tab, the English one. `%s` takes a value, and both sides need the same number of them. Tables such as `HookTargets` keep plain Korean, and the code that shows them calls `tr`.
 - `tr` follows the locale of the process. In the app that is the language chosen for Spectrum, in a hook the one of the app it runs in.
+- Long texts in popups are written in lines: `# ` starts a heading and `- ` a bullet. `Paragraphs` lays them out, and turns them into plain text for the page inside the Settings app.
 - What the Korean text fixes put into OPPO apps is Korean only.
 - `features.json` names the cards by their Korean title.
 

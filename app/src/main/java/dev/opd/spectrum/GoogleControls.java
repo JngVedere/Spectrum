@@ -114,7 +114,7 @@ final class GoogleControls {
         notice.setText(tr("끄면 바로, 켜면 소프트 재부팅한 뒤 적용됩니다."));
         toggles.forEach((key, control) -> {
             String working = GoogleSettings.state(key, report);
-            control.setText(titles.get(key) + (working == null ? "" : "\n" + working));
+            Controls.label(control, titles.get(key) + (working == null ? "" : "\n" + working));
             control.setChecked(values.get(key) == 1);
         });
         sliders.forEach((key, show) -> show.accept(values.get(key)));
