@@ -35,7 +35,7 @@ final class SettingsPanel {
         status = update.findViewById(R.id.toolStatus);
         check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), tr("업데이트 확인"), this::check);
         LinearLayout list = card(R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
-        row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", null, "licenses/GPL-3.0.txt"));
+        row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", "https://github.com/" + Updates.REPO, "licenses/GPL-3.0.txt"));
         heading(list, R.string.open_source_used);
         for (OpenSource project : OpenSource.USED) if (text(project.file()) != null) row(list, project);
         heading(list, R.string.open_source_read);
