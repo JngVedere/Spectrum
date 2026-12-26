@@ -35,16 +35,9 @@ A root app that makes the Chinese OPPO Pad Mini feel like the global model, or b
 - A Chinese OPPO Pad Mini (OPD2515), preferably on the build above
 - Root access you already have. Spectrum does not root the device.
 - KernelSU with soft reboot support
-- Vector (LSPosed) and Zygisk Next, which the hooks in the `codecLab` build need
+- Vector (LSPosed) and Zygisk Next, for the features marked with their names in the app
 
-### Why there are two builds
-
-| | Standard (`debug`) | `codecLab` |
-|---|---|---|
-| Needs | Root | Root and Vector |
-| Includes | Refresh rate, font, low-latency audio, volume keys, LHDC list, codec check, Google shortcuts, Wi-Fi, GPU, rumble test | Everything |
-
-Both use the package ID `dev.opd.spectrum`, so they cannot be installed side by side. The guides describe `codecLab`.
+Without Vector and Zygisk Next, these still work: system font, low-latency audio, media volume keys, LHDC v3 allowlist, GPU settings, low-latency Wi-Fi, blocking system updates, settings backup, the rumble test and the Google shortcuts. Refresh rates per app work until the next reboot.
 
 ## Getting started
 
@@ -62,8 +55,7 @@ Both use the package ID `dev.opd.spectrum`, so they cannot be installed side by 
 ## Building
 
 ```sh
-./gradlew :app:assembleDebug      # standard
-./gradlew :app:assembleCodecLab   # with the Vector module
+./gradlew :app:assembleCodecLab
 ```
 
 [Building](docs/building.md) lists the tools and checks.

@@ -103,7 +103,7 @@ The log still has lines from earlier processes, so check the time.
 
 These help to find the cause:
 
-- ColorOS build, Spectrum version and build type
+- ColorOS build and Spectrum version
 - KernelSU, Zygisk Next and Vector versions
 - Version of the app with the problem
 - Steps to reproduce it, and the log above

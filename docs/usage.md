@@ -4,13 +4,12 @@
 
 - Pick a tab in the menu on the left. Long-press an icon to see its name.
 - Tap the **i** beside a title for details. Yellow text is something to watch out for.
-- On the tabs, features marked **Zygisk Next** and **Vector** beside their title need both modules turned on`*`. If one is missing or off, Spectrum tells you once when you open the app.
+- On the tabs, features marked **Zygisk Next** and **Vector** beside their title need both modules turned on. If one is missing or off, Spectrum tells you once when you open the app.
+- Features that hook into apps also show **OK (정상)** or **Needs checking (검사 필요)**. Tap it to see the apps and their versions. [Compatibility](compatibility.md#app-compatibility-of-each-feature) explains the marks.
 - Most switches are saved as soon as you tap them. Features that need a restart are listed in [Setup](setup.md#when-do-i-have-to-restart).
-- If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add`*`. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, app widgets in the widget page and device pictures take their app out of the scope when turned off, so they ask again next time.
+- If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, app widgets in the widget page and device pictures take their app out of the scope when turned off, so they ask again next time.
 - **Soft reboot (소프트 재부팅)** is always at the bottom of the menu.
-- Most switches can also be changed under **Spectrum** at the top of ColorOS **Settings → System & updates (시스템 및 업데이트)**`*`, if [Spectrum in Settings](#spectrum-in-settings-설정-앱에-spectrum-표시) is on. Features that need their own screen, such as app lists, open the Spectrum app.
-
-Features marked `*` are only in the `codecLab` build.
+- Most switches can also be changed under **Spectrum** at the top of ColorOS **Settings → System & updates (시스템 및 업데이트)**, if [Spectrum in Settings](#spectrum-in-settings-설정-앱에-spectrum-표시) is on. Features that need their own screen, such as app lists, open the Spectrum app.
 
 [Overview](#overview-개요) · [Globalization](#globalization-글로벌화) · [Google](#google) · [Per-app settings](#per-app-settings-앱별-설정) · [Default apps](#default-apps-기본-앱) · [Home screen](#home-screen-홈-화면) · [Display and themes](#display-and-themes-화면-및-테마) · [Audio](#audio-오디오) · [Buttons and input](#buttons-and-input-버튼-및-입력) · [Performance](#performance-성능) · [System](#system-시스템) · [Settings](#settings-설정)
 
@@ -34,8 +33,6 @@ Both buttons undo everything Spectrum changed, including what the overview does 
 The Widevine level is what the device reports. It does not guarantee the playback quality in streaming apps.
 
 ## Globalization (글로벌화)
-
-Everything on this tab is `codecLab` only.
 
 ### Korean text fixes (한국어 보완)
 
@@ -61,6 +58,7 @@ Good to know:
 - According to its own notice, AI search sends some app data and text found in photos to OPPO's cloud. If you agreed to the terms before and never turned AI search off, it may come on right away. Turn it off in the search settings if you do not want it.
 - Feedback sent from the help app goes to OPPO's global servers.
 - While this is on, the OPPO search and AI search apps are not updated.
+- Turning it on or off restarts the home screen.
 
 > [!WARNING]
 > This turns off by itself when a system update has been installed. If you update from a computer or recovery, turn it off first. See [Updating and uninstalling](upgrading.md).
@@ -87,7 +85,7 @@ The share sheet of a memory shows **Send to Gemini (Gemini로 보내기)**. It f
 
 ## Google
 
-### Circle to Search`*`
+### Circle to Search
 
 Long-press the gesture bar to search the screen. Three sliders adjust it, and changes apply at once.
 
@@ -95,7 +93,7 @@ Long-press the gesture bar to search the screen. Three sliders adjust it, and ch
 - **Delay before searching (검색 실행 지연)**: 0–500 ms
 - **Larger touch area (터치 영역 넓히기)**: 0–16 dp above the bar and five times that to its sides. A large area may overlap buttons at the bottom of apps or the keyboard.
 
-### Opening the assistant (어시스턴트 호출)`*`
+### Opening the assistant (어시스턴트 호출)
 
 - **Swipe from a bottom corner (하단 모서리 스와이프)**: swipe inwards from a bottom corner of the screen.
 - **"Hey Google" by voice ("Hey Google" 음성)**: keeps the permissions the Google app needs. This is for when the screen is on, and Voice Match has to be set up in the Google app first.
@@ -119,10 +117,10 @@ Four settings for each app. The **root hiding (루팅 숨기기)** column only s
 |---|---|
 | Refresh rate (주사율) | Asks for Auto, 60, 90, 120 or 144 Hz, as far as the device supports it |
 | Low latency (저지연) | Lets the app request the low-latency AAudio and ULL paths |
-| Background (백그라운드)`*` | Stops ColorOS from freezing or closing the app by itself |
-| Root hiding (루팅 숨기기)`*` | Hides or shows root tools and USB debugging for this app, against the default rule |
+| Background (백그라운드) | Stops ColorOS from freezing or closing the app by itself |
+| Root hiding (루팅 숨기기) | Hides or shows root tools and USB debugging for this app, against the default rule |
 
-- **Refresh rate**: keeping it after a reboot needs the `codecLab` Vector module. The requested rate and a game's real frame rate can differ.
+- **Refresh rate**: keeping it after a reboot needs Vector. The requested rate and a game's real frame rate can differ.
 - **Low latency**: sound cuts out briefly on every change. Some paths (MMAP) only follow after a reboot. Apps with a policy of their own from the manufacturer cannot be changed.
 - **Background**: swiping the card away in recent apps still closes the app. The kernel may still close it when memory runs out.
 - **Root hiding**: starts with the default rule. You get a warning before hiding root from the home screen, system apps, OPPO apps, root tools or Shizuku apps. System UIDs (`uid < 10000`) and apps that share a UID show **Not possible (불가)**.
@@ -132,7 +130,7 @@ Four settings for each app. The **root hiding (루팅 숨기기)** column only s
 
 ## Default apps (기본 앱)
 
-Everything on this tab is `codecLab` only and off by default.
+Everything on this tab is off by default.
 
 | Feature | What it does | What stays the same |
 |---|---|---|
@@ -141,8 +139,6 @@ Everything on this tab is `codecLab` only and off by default.
 | Open app links in Google Play (앱 링크를 Google Play로 열기) | Links to app pages and searches open in Google Play | Links meant for one specific app, the APK installer |
 
 ## Home screen (홈 화면)
-
-Everything on this tab is `codecLab` only.
 
 ### Left page of the home screen (홈 화면 왼쪽 페이지)
 
@@ -193,7 +189,7 @@ Temporarily replaces the default font (Roboto) with a file you choose. You see a
 - Turning it on or off shows after a soft reboot. The chosen file is kept when you turn it off.
 - A full reboot turns it off. Turn it on again with the switch.
 
-### Netflix HDR`*`
+### Netflix HDR
 
 Changes the device name to one with HDR support, inside Netflix only. Widevine and other apps are not changed.
 
@@ -203,7 +199,7 @@ Changes the device name to one with HDR support, inside Netflix only. Widevine a
 
 Netflix's servers decide whether you get HDR. Clearing the data also deletes downloads, and changing the device name may be against the terms of use.
 
-### Theme store (테마 스토어)`*`
+### Theme store (테마 스토어)
 
 | Switch | What it does |
 |---|---|
@@ -229,14 +225,14 @@ Splits the volume range into 20, 50, 100 or 160 steps while music plays, or bloc
 
 Turns on codecs the system does not have and decides which place they take in the Bluetooth codec list.
 
-| Codec`*` | For | Supports |
+| Codec | For | Supports |
 |---|---|---|
 | SSC | Galaxy Buds | 48 kHz, UHQ 96 kHz |
 | L2HC | Huawei earphones | 48 kHz |
 
 Both switches only work while Bluetooth is in Vector's scope. On a new install they are off, and Spectrum asks whether to add it when you first turn one on. After a change, tap **Restart Bluetooth (Bluetooth 다시 켜기)**. Earphones, keyboard and pen disconnect briefly.
 
-**SSC place (SSC 위치)** and **L2HC place (L2HC 위치)**`*` show the stock codec in each place from 0 to 19, whether it is offloaded, and the defaults (15 for SSC, 14 for L2HC). Only the empty places 8–15 can be chosen. The system decides about offloading by the place number, so a codec put in the place of an offloaded one makes no sound. Choosing a place the other codec uses swaps the two.
+**SSC place (SSC 위치)** and **L2HC place (L2HC 위치)** show the stock codec in each place from 0 to 19, whether it is offloaded, and the defaults (15 for SSC, 14 for L2HC). Only the empty places 8–15 can be chosen. The system decides about offloading by the place number, so a codec put in the place of an offloaded one makes no sound. Choosing a place the other codec uses swaps the two.
 
 > [!NOTE]
 > If you set L2HC to 96 kHz in the developer options, there is no sound. Set it back to 48 kHz.
@@ -245,7 +241,7 @@ Both switches only work while Bluetooth is in Vector's scope. On a new install t
 
 Adds earphones that should connect with LHDC v3, from the paired devices or by address. The list of paired devices shows only earphones and headphones at first; tap **Show other devices (다른 기기 보기)** below it for the rest. Devices are told apart by the first three bytes of the address, so an entry applies to every device that starts with the same bytes. Turn Bluetooth off and on after a change. The list is kept when you turn the switch off. A full reboot turns it off, so turn it on again with the switch.
 
-### Calls and texts from your phone (전화 문자 연동)`*`
+### Calls and texts from your phone (전화 문자 연동)
 
 Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported.
 
@@ -255,7 +251,7 @@ Connects calls, call history and texts of an Android phone you choose to the sto
 
 To stop, turn off the switch and restart Bluetooth. The chosen devices are kept.
 
-### Bluetooth device pictures and icons (블루투스 기기 이미지 및 아이콘)`*`
+### Bluetooth device pictures and icons (블루투스 기기 이미지 및 아이콘)
 
 OPPO shows earphones of other brands as headphones. With this on, you can choose for each device.
 
@@ -264,7 +260,7 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 
 ## Buttons and input (버튼 및 입력)
 
-### Power button (전원 버튼)`*`
+### Power button (전원 버튼)
 
 - **Press twice to open an app (두 번 눌러 앱 열기)**: opens the app you chose. While it is on, a single press turns the screen off 0.2 seconds later.
 - **Soft reboot in the power menu (전원 메뉴에서 소프트 재부팅)**: the screen you get by holding the power button opens with **Soft reboot (소프트 재부팅)** selected, so you can slide right away. Off by default; the first time you turn it on, it needs a soft reboot.
@@ -272,7 +268,7 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
   - If the soft reboot fails, the menu closes and tells you. It never falls back to a full restart, so that temporary root is not lost.
   - Soft reboot does not work until you have unlocked the device once after booting.
 
-### Pen latency (펜 저지연)`*`
+### Pen latency (펜 저지연)
 
 Gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Apps with an automatic refresh rate are set to 120 Hz and restored when you take them off the list. The stroke prediction of OPPO Notes cannot be carried over.
 
@@ -292,7 +288,7 @@ Briefly runs the rumble motors of a gamepad connected over USB as a test. The Ki
 
 This can increase heat and battery use. A full reboot undoes all of it, and it is not applied again.
 
-### Memory and background (메모리 및 백그라운드)`*`
+### Memory and background (메모리 및 백그라운드)
 
 Three switches for the whole device, off by default. To decide app by app, use **Background** under [Per-app settings](#per-app-settings-앱별-설정).
 
@@ -305,8 +301,6 @@ Three switches for the whole device, off by default. To decide app by app, use *
 **Use low-latency mode (저지연 모드 사용)** requests the mode for the whole device. It may use more battery. When off, the system decides. It comes back on after a soft reboot from Spectrum, and is lost after any other kind of restart. The driver, country code and temperature limits are not changed.
 
 ## System (시스템)
-
-Everything on this tab is `codecLab` only.
 
 ### Root hiding (루팅 숨기기)
 

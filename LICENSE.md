@@ -1,6 +1,6 @@
 # Spectrum license
 
-Both the standard and the `codecLab` build of Spectrum are licensed under the **GNU General Public License, version 3 only** (`SPDX-License-Identifier: GPL-3.0-only`). You may use, modify and redistribute Spectrum under the terms of the full text below. It comes without any warranty, to the extent permitted by applicable law.
+Spectrum is licensed under the **GNU General Public License, version 3 only** (`SPDX-License-Identifier: GPL-3.0-only`). You may use, modify and redistribute Spectrum under the terms of the full text below. It comes without any warranty, to the extent permitted by applicable law.
 
 If you distribute an APK, section 6 of the GPL requires you to provide the complete corresponding source of that build. For example, you can offer the source of that version and the scripts needed to build it for download next to the APK on the release page, at no extra charge.
 
@@ -11,7 +11,7 @@ The original copyright and separate license notices of each component remain in 
 - [Ember](https://github.com/wolfdate25/ember/tree/bb983e28f2f50dedee64d178bd042d1f09b97725) (`GPL-3.0-only`): parts of the code, such as soft reboot, Google integration, refresh rates and the theme store, were modified for Spectrum.
 - [Coogle](https://github.com/zopulus/coogle) (GPLv3) and [ColorCTS](https://github.com/yunyanyou/ColorCTS) ([MIT notice](app/src/codecLab/assets/THIRD_PARTY_LICENSE_COLORCTS.txt)): used in the code for Google search and the assistant gestures.
 - [Rumblebridge](https://github.com/Mokomis/rumblebridge) ([MIT notice](app/src/main/assets/NOTICE-Rumblebridge.txt)): reference for the rumble frame format of the Kishi V3 Pro.
-- [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) in `codecLab` is under Apache-2.0. The origin and changes of the Bluetooth codec components are in the [build script](app/src/codecLab/cpp/CMakeLists.txt), and their licenses and notices are in `assets/licenses/` inside the APK.
+- [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) is under Apache-2.0. The origin and changes of the Bluetooth codec components are in the [build script](app/src/codecLab/cpp/CMakeLists.txt), and their licenses and notices are in `assets/licenses/` inside the APK.
 - The `panel_*` pictures in `app/src/codecLab/res/` are ColorOS widget previews with Korean text drawn over them. OPPO holds the rights to the originals, and the GPL does not apply to them.
 - The full list, including projects that only served as a reference, is in the app under **Settings (설정) → Open source licenses (오픈소스 라이선스)** and in [OpenSource.java](app/src/main/java/dev/opd/spectrum/OpenSource.java).
 
