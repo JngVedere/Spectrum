@@ -45,9 +45,9 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 ## 요구 사항
 
 - OPPO Pad Mini 중국판(OPD2515), 위에 적은 빌드를 권장
-- 이미 확보한 루트 권한. Spectrum은 루트를 만들지 않습니다.
-- 소프트 재부팅 기능이 있는 KernelSU
-- Vector(LSPosed)와 Zygisk Next. 앱에서 이 이름이 붙은 기능에 필요합니다.
+- [Shark-en](https://github.com/kpgc10kai/Shark-en) 같은 루팅 앱으로 얻은 루트 권한. 임시 루트라 완전히 재부팅하면 풀립니다. Spectrum은 루트를 만들지 않습니다.
+- 소프트 재부팅 기능이 있는 [KernelSU](https://github.com/tiann/KernelSU)
+- [Vector](https://github.com/JingMatrix/Vector)(LSPosed)와 [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext). 앱에서 이 이름이 붙은 기능에 필요합니다.
 
 Vector와 Zygisk Next가 없어도 시스템 글꼴, 저지연 오디오, 미디어 볼륨 키, LHDC v3 허용 목록, GPU 설정, Wi-Fi 저지연, 시스템 업데이트 막기, 설정 백업, 진동 시험, Google 바로가기는 쓸 수 있습니다. 앱별 주사율은 다음 재부팅까지만 유지됩니다.
 
