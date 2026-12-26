@@ -76,6 +76,7 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게 쓰기
 | [검증된 환경](docs/hardware.md) | 확인한 앱 버전, 아직 확인하지 않은 것 |
 | [구조](docs/architecture.md) | 프로세스, 스크립트, 후킹 목록, 저장 위치 |
 | [빌드](docs/building.md) | 도구, 명령, 릴리스 |
+| [기여하기](CONTRIBUTING.md) | PR 규칙 |
 
 ## 라이선스
 
