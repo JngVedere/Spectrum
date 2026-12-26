@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
@@ -303,6 +304,33 @@ final class Dashboard {
                             stock.remember(pause ? stock.back(values) : values, pause ? target : values); // On top of an earlier pause.
                         }, pause ? tr("일시 정지했습니다.") : tr("모두 껐습니다."));
                     }).show();
+        });
+    }
+
+    /** Everything back to stock, then Spectrum itself goes. It stays if something could not be turned off. */
+    void uninstall() {
+        if (busy()) return;
+        all(stock::read, now -> {
+            Map<String, String> values = now.values(), target = stock.off(values, key -> true);
+            int count = stock.count(values, target);
+            popup(tr("Spectrum을 삭제할까요?"))
+                    .message((count == 0 ? tr("바꾼 설정이 없어 바로 삭제합니다.") : tr("바꾼 설정 %s개를 순정 상태로 되돌린 뒤 삭제합니다.", count))
+                            + tr("\n- Spectrum에 저장한 설정도 지워집니다.")
+                            + (Objects.equals(values.get("grid"), target.get("grid")) ? "" : tr("\n- 홈 화면이 6x4로 돌아가고, 아이콘 위치는 돌아오지 않습니다."))
+                            + tr("\n- 삭제한 뒤 소프트 재부팅해야 실행 중인 앱에서도 빠집니다.")
+                            + (now.unread().isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", now.unread())))
+                    .cancel().primary(tr("모두 끄고 삭제"), () -> all(() -> {
+                        stock.remember(stock.back(values), target); // In case it stays.
+                        List<String> failed = stock.apply(values, target, ((MainActivity) activity).counting(root, count));
+                        stock.settle();
+                        if (failed.isEmpty()) root.tool("uninstall");
+                        return failed;
+                    }, failed -> {
+                        if (failed.isEmpty()) Toast.makeText(activity, tr("Spectrum을 삭제합니다."), Toast.LENGTH_LONG).show();
+                        else popup(tr("삭제하지 않았습니다")).message(tr("끄지 못한 항목이 있습니다. 지금 삭제하면 그대로 남습니다.\n- ") + String.join("\n- ", failed))
+                                .button(tr("그래도 삭제"), () -> all(() -> root.tool("uninstall"), done -> {}))
+                                .primary(tr("닫기"), this::onReturn).show();
+                    })).show();
         });
     }
 

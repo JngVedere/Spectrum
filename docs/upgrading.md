@@ -6,7 +6,7 @@
 
 Tap **Check for updates (업데이트 확인)** on the **Settings (설정)** tab, or install a new APK with the same signature over the old one. Your settings are kept. Versions with changed hooks apply after a soft reboot.
 
-An APK with a different signature cannot be installed over the old one. If you have to uninstall and install again, follow [Before you uninstall](#before-you-uninstall) first.
+An APK with a different signature cannot be installed over the old one. If you have to uninstall and install again, see [Uninstalling](#uninstalling) first.
 
 ## Before a system update
 
@@ -22,18 +22,26 @@ To do it by hand, tap **Pause all (모두 일시 정지)** on the overview or fo
 1. On the **Audio (오디오)** tab, turn off **Low-latency audio per app (앱별 저지연 오디오)**. The only backup of the original policy is inside Spectrum.
 2. On the **Globalization (글로벌화)** tab, turn off **Korean text fixes (한국어 보완)**.
 3. On the **Home screen (홈 화면)** tab, turn off **Lift layout limits (레이아웃 제한 풀기)**. The home screen goes back to 6x4.
-4. On the **Input (버튼 및 입력)** tab, remove all pen latency apps.
+4. On the **Input (버튼 및 입력)** tab, turn off **Reduce writing delay in the chosen apps (선택한 앱에서 필기 중 지연 감소)**.
 5. Turn off the system font and the LHDC v3 allowlist.
 6. On the **System (시스템)** tab, turn off **Turn system updates off (시스템 업데이트 끄기)**. The update entry comes back in Settings.
 
-## Before you uninstall
+## Uninstalling
 
-Do steps 1–6 above, then also:
+Tap **Turn off and uninstall (모두 끄고 삭제)** on the **Settings (설정)** tab. Spectrum returns everything it changed to stock and then uninstalls itself. If something cannot be turned off, it stays installed and tells you what is left. Soft reboot afterwards to remove it from running apps too.
 
-1. Turn off every feature that is on. Set the left page to the **Widget page (위젯 모아서 보기)** and refresh rates to **Auto (자동)**.
-2. Use **Restore the original value (원래 값으로 복원)** for the GPU.
-3. Turn off Spectrum's volume key service in the accessibility settings.
-4. Turn off the module in Vector, uninstall Spectrum and soft reboot.
+**From the home screen or Settings:** the uninstall waits while Spectrum turns everything off, for up to 1 minute, and then goes on either way. A notification tells you if something is left. Installing a new version over the old one does not turn anything off.
+
+This does not work if root or Vector is off, or if you have not soft rebooted since you installed the version that added it. The button does not need Vector. Zygisk Next and Vector themselves are left alone.
+
+To do it by hand:
+
+1. Do steps 1–6 under [Before a system update](#before-a-system-update).
+2. Turn off every other feature that is on. Set the left page to the **Widget page (위젯 모아서 보기)** and refresh rates to **Auto (자동)**.
+3. Use **Restore the original value (원래 값으로 복원)** for the GPU.
+4. Uninstall Spectrum and soft reboot.
+
+A font file you chose and the LHDC v3 list stay unused in `/data/adb/spectrum-overlays`. You can delete that folder after a full reboot.
 
 The preparation script for soft reboots, `/data/adb/emulated-soft-reboot.d/spectrum.sh`, stays. It also helps when other tools soft reboot, but you can delete it if you do not need it.
 

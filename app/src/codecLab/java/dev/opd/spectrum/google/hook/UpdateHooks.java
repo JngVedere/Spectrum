@@ -27,7 +27,7 @@ final class UpdateHooks {
   private static final String UPDATER = "com.oplus.ota";
   private static final int EVERY_S = 30, LIMIT_S = 120, TRIES = 10;
 
-  private static final ScheduledExecutorService WORKER = Executors.newSingleThreadScheduledExecutor();
+  static final ScheduledExecutorService WORKER = Executors.newSingleThreadScheduledExecutor();
   // WORKER only.
   private static int left = TRIES; // Stops when it is done, or when something can't be switched off.
   private static int changed;
@@ -66,8 +66,12 @@ final class UpdateHooks {
     else if (left == 0 && !done) toast(tr("시스템 업데이트 전에 끄지 못한 기능이 있습니다. 재시작하기 전에 Spectrum에서 확인하세요."));
   }
 
-  /** Whether everything is off. Must not throw: that would end the watch. */
   private static boolean pause(String update) {
+    return failure(update) == null;
+  }
+
+  /** Null once everything is off. On WORKER only. Must not throw: that would end the watch. */
+  static String failure(String update) {
     PowerManager.WakeLock awake = null;
     try {
       Context context = HookEnv.systemContext();
@@ -79,15 +83,15 @@ final class UpdateHooks {
         if (result != null) changed += result.getInt("count");
         String error = result == null ? "no answer" : result.getString("error");
         if (error != null) {
-          HookEnv.info("update pause failed: " + error);
-          return false;
+          HookEnv.info("pause failed: " + error);
+          return error;
         }
-        HookEnv.info("paused for a system update: " + result.getInt("count"));
-        return true;
+        HookEnv.info("paused everything: " + result.getInt("count"));
+        return null;
       }
     } catch (Throwable t) {
-      HookEnv.error("update pause failed", t);
-      return false;
+      HookEnv.error("pause failed", t);
+      return t.toString();
     } finally {
       if (awake != null && awake.isHeld()) awake.release();
     }
@@ -103,7 +107,7 @@ final class UpdateHooks {
     }
   }
 
-  private static void toast(String text) {
+  static void toast(String text) {
     new Handler(Looper.getMainLooper()).post(() -> {
       try {
         Toast.makeText(HookEnv.systemContext(), text, Toast.LENGTH_LONG).show();

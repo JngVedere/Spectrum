@@ -26,7 +26,7 @@ final class SettingsPanel {
     private final TextView title, status;
     private final Button check;
 
-    SettingsPanel(MainActivity activity, Executor worker) {
+    SettingsPanel(MainActivity activity, Executor worker, Runnable uninstall) {
         this.activity = activity;
         this.worker = worker;
         language();
@@ -34,8 +34,10 @@ final class SettingsPanel {
         title = update.findViewById(R.id.toolTitle);
         status = update.findViewById(R.id.toolStatus);
         check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), tr("업데이트 확인"), this::check);
+        View remove = card(R.string.uninstall_title, activity.getString(R.string.uninstall_help));
+        Controls.button(Controls.row(remove.findViewById(R.id.toolControls)), tr("모두 끄고 삭제"), uninstall);
         LinearLayout list = card(R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
-        row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", null, "licenses/GPL-3.0.txt"));
+        row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", "https://github.com/" + Updates.REPO, "licenses/GPL-3.0.txt"));
         heading(list, R.string.open_source_used);
         for (OpenSource project : OpenSource.USED) if (text(project.file()) != null) row(list, project);
         heading(list, R.string.open_source_read);
@@ -89,16 +91,16 @@ final class SettingsPanel {
 
     private void open(OpenSource project) {
         if (project.file() == null) {
-            browse(project.url());
+            browse(activity, project.url());
             return;
         }
         Popup popup = new Popup(activity, R.drawable.nav_settings, R.color.system_folder, project.name())
                 .note(tr(project.license())).text(OpenSource.reflow(text(project.file())));
-        if (project.url() != null) popup.button(tr("프로젝트 열기"), () -> browse(project.url()));
+        if (project.url() != null) popup.button(tr("프로젝트 열기"), () -> browse(activity, project.url()));
         popup.primary(tr("닫기"), () -> {}).show();
     }
 
-    private void browse(String url) {
+    static void browse(android.app.Activity activity, String url) {
         try {
             activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (ActivityNotFoundException none) {

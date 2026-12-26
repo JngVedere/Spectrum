@@ -120,7 +120,7 @@ final class AppsPanel extends BaseAdapter {
     /** The next time the tab opens, or now if it is open. */
     void reload() {
         loaded = false;
-        if (activity.findViewById(R.id.appsPage).isShown()) open();
+        if (activity.findViewById(R.id.appsPage).getVisibility() == View.VISIBLE) open();
     }
 
     void open() {

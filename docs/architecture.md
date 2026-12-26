@@ -80,12 +80,13 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | `BackgroundHooks` | Keeps chosen apps from being frozen or closed, including by Athena, which runs in the same process |
 | `AssistantHooks` | "Hey Google" permissions, holding and double-pressing the power button. If Google has just heard the phrase, drops an OPPO wake word request that arrives within 2 seconds so that two windows do not open (`installOneAnswer`) |
 | `ContextualSearchHooks` | Starts the Circle to Search service and allows calls to it |
-| `PenHooks` | VSync offset for chosen apps, performance while writing |
+| `PenHooks` | VSync offset for chosen apps, UAH boost during pen input |
 | `BrowserHooks` | Changes the target of web and store links. User 0 only |
 | `FilePickerHooks` | Stops file requests from being forced into OPPO's My Files |
 | `WifiUnlockHooks` | Skips the lock screen while on a trusted Wi-Fi network. Also runs in SystemUI. `WifiUnlockPolicy` makes the decision |
 | `GlobalHooks` | Hides the `cn.google.services` feature. OPPO apps still get the real answer. Turns off ColorOS's shared feature list (`OplusFeaturesCache`) so that apps ask the system |
 | `UpdateHooks` | When a system update has been installed (`ota.other.vbmeta_digest` is filled in), pauses everything through `pause` in `SettingsProvider`. Remembers the value of an update it has finished with and does not pause for it again. Holds a restart requested by `com.oplus.ota` for up to 2 minutes until it is done. The kernel's timer runs once shutdown has started, so this happens earlier, in `PowerManagerService.reboot` |
+| `RemovalHooks` | Holds the last step of uninstalling Spectrum (`DeletePackageHelper`) for up to 1 minute while `pause` in `SettingsProvider` returns everything to stock |
 | `AppGuardHooks` | Stops the HeyTap store from disabling Google apps |
 | `RootHideHooks` | The global root hiding switch (`persist.spectrum.hideroot`) and exceptions per app (`persist.spectrum.hide.<package>`: `1` hidden, `0` visible, empty for the default rule in `RootTraces.shouldHideFrom`). By default, root tool packages (`AppsFilterBase`) and the USB debugging settings (`SettingsProvider`) are hidden from every app except system apps and system UIDs, root tools (`RootTraces.tool`), OPPO apps (by package prefix) and apps that request the Shizuku permission. An app can always see itself, and callers through `SharedUserApi` with one or several members are judged by all their members |
 | `ThemeStoreHooks.installGuard` | Refuses updates of the theme store, OPPO search and AI search. Installs through root and adb are allowed |
@@ -161,7 +162,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `rr.<package>` | Refresh rate per app (1–4) |
 | `keep.<package>`, `bg.push`, `bg.relax`, `bg.services` | Background |
 | `hideroot`, `hide.<package>` | Root hiding. `hide.*` is saved only for apps that differ from the default rule (`1` hidden, `0` visible) |
-| `pen.<package>`, `penboost` | Pen. `2` means Spectrum also changed the refresh rate |
+| `pen.<package>`, `penboost` | Pen. `2` means Spectrum also changed the refresh rate, `0` that the app stays chosen while the switch is off |
 | `google.cts`, `google.hold`, `google.delay`, `google.area` | Circle to Search |
 | `google.cornerassist`, `google.hotword`, `google.powerkey` | Opening the assistant |
 | `google.guard`, `google.global`, `google.homepage` | Lifting China limits |
@@ -174,6 +175,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `theme.english`, `theme.region`, `theme.local`, `theme.trial`, `theme.update` | Theme store |
 | `filepicker`, `browser`, `market` | Default apps |
 | `earbuds` | Bluetooth device pictures and icons |
+| `gpu.reset` | A soft reboot resets the minimum GPU clock (`reboot.sh`) |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
 | `searchbox` | The hook part of the Korean text fixes |

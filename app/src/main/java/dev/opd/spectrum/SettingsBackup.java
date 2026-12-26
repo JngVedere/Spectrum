@@ -77,7 +77,8 @@ final class SettingsBackup {
         ITEMS.put("power.app", new Item("doubleset", "전원 버튼 두 번 누르기 · 앱", APP, null));
         item("power.double", "doubleset", "전원 버튼 두 번 누르기"); // After the app: picking one switches it on.
         item("power.menu", "powermenuset", "전원 메뉴에서 소프트 재부팅");
-        item("penboost", "penboost", "필기 중 성능 높이기");
+        item("gpu.reset", "gpureset", "GPU 최소 클럭 · 소프트 재부팅 시 복구");
+        item("penboost", "penboost", "펜 입력 중 CPU/GPU 부스트 (UAH)");
         item("bg.push", "keepset push", "백그라운드 · 푸시");
         item("bg.relax", "keepset relax", "백그라운드 · 메모리 정리 완화");
         item("bg.services", "keepset services", "백그라운드 · 서비스 유지");
@@ -109,7 +110,7 @@ final class SettingsBackup {
     }
 
     /** The choices of a switch, which do nothing while it is off. */
-    private static final Set<String> CHOICES = Set.of("google.hold", "google.delay", "google.area", "bt.slots", "power.app");
+    private static final Set<String> CHOICES = Set.of("google.hold", "google.delay", "google.area", "bt.slots", "power.app", "gpu.reset");
 
     /** Every switch, and each kind of app setting as one. A choice, or an app left out of root hiding, is no feature of its own. */
     static Set<String> features() {

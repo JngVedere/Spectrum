@@ -24,30 +24,30 @@ Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For Col
 > Only checked on **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`**. It also runs on [other firmware](docs/compatibility.md), but some features may not work there and the system may become unstable.
 
 > [!NOTE]
-> The app is in Korean and English. These guides use the English labels and give the Korean ones in parentheses.
+> The app is in Korean and English. The linked guides use the English labels and give the Korean ones in parentheses.
 
 ## Features
 
 | Tab | What it does |
 |---|---|
-| [Globalization (글로벌화)](docs/usage.md#globalization-글로벌화) | Korean text fixes, telling apps this is a global device, protecting Google apps |
+| [Globalization](docs/usage.md#globalization-글로벌화) | Korean text fixes, telling apps this is a global device, protecting Google apps |
 | [Google](docs/usage.md#google) | Circle to Search, assistant shortcuts, Google and Gemini shortcuts |
-| [Apps (앱별 설정)](docs/usage.md#apps-앱별-설정) | Refresh rate, low-latency audio, background and root hiding for each app |
-| [Default apps (기본 앱)](docs/usage.md#default-apps-기본-앱) | Android's file picker, your default browser, opening links in Google Play |
-| [Home screen (홈 화면)](docs/usage.md#home-screen-홈-화면) | Choice of left page, ordinary app widgets, layouts up to 10x6, app search icon |
-| [Display (화면 및 테마)](docs/usage.md#display-화면-및-테마) | System font, Netflix HDR, theme store |
-| [Audio (오디오)](docs/usage.md#audio-오디오) | Volume keys, SSC and L2HC codecs, LHDC v3 allowlist, calls and texts from your phone, device pictures and icons |
-| [Input (버튼 및 입력)](docs/usage.md#input-버튼-및-입력) | Power button, pen latency, controller rumble test |
-| [Performance (성능)](docs/usage.md#performance-성능) | Minimum GPU clock, keeping apps in the background, low-latency Wi-Fi |
-| [System (시스템)](docs/usage.md#system-시스템) | Root hiding, blocking system updates, Spectrum in Settings, trusted Wi-Fi unlock, settings backup |
-| [Settings (설정)](docs/usage.md#settings-설정) | Language, app updates, open source licenses |
+| [Apps](docs/usage.md#apps-앱별-설정) | Refresh rate, low-latency audio, background and root hiding for each app |
+| [Default apps](docs/usage.md#default-apps-기본-앱) | Android's file picker, your default browser, opening links in Google Play |
+| [Home screen](docs/usage.md#home-screen-홈-화면) | Choice of left page, ordinary app widgets, layouts up to 10x6, app search icon |
+| [Display](docs/usage.md#display-화면-및-테마) | System font, Netflix HDR, theme store |
+| [Audio](docs/usage.md#audio-오디오) | Volume keys, SSC and L2HC codecs, LHDC v3 allowlist, calls and texts from your phone, device pictures and icons |
+| [Input](docs/usage.md#input-버튼-및-입력) | Power button, pen latency, controller rumble test |
+| [Performance](docs/usage.md#performance-성능) | Minimum GPU clock, keeping apps in the background, low-latency Wi-Fi |
+| [System](docs/usage.md#system-시스템) | Root hiding, blocking system updates, Spectrum in Settings, trusted Wi-Fi unlock, settings backup |
+| [Settings](docs/usage.md#settings-설정) | Language, app updates, open source licenses |
 
 ## Requirements
 
 - A Chinese OPPO Pad Mini (OPD2515), preferably on the build above
-- Root access you already have. Spectrum does not root the device.
-- KernelSU with soft reboot support
-- Vector (LSPosed) and Zygisk Next, for the features marked with their names in the app
+- Root access from a root app such as [Shark-en](https://github.com/kpgc10kai/Shark-en). Its root is temporary and is lost on a full reboot. Spectrum does not root the device.
+- [KernelSU](https://github.com/tiann/KernelSU) with soft reboot support
+- [Vector](https://github.com/JingMatrix/Vector) (LSPosed) and [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext), for the features marked with their names in the app
 
 Without Vector and Zygisk Next, these still work: system font, low-latency audio, media volume keys, LHDC v3 allowlist, GPU settings, low-latency Wi-Fi, blocking system updates, settings backup, the rumble test and the Google shortcuts. Refresh rates per app work until the next reboot.
 
@@ -56,13 +56,13 @@ Without Vector and Zygisk Next, these still work: system font, low-latency audio
 1. Install the APK from [Releases](https://github.com/JngVedere/Spectrum/releases/latest) and open Spectrum.
 2. Allow the root request.
 3. Turn on the Spectrum module in the Vector manager.
-4. Turn on the features you want. If an app has to be added to Vector's scope, Spectrum asks first and adds it when you **Accept (수락)**.
-5. Tap **Soft reboot (소프트 재부팅)**.
+4. Turn on the features you want. If an app has to be added to Vector's scope, Spectrum asks first and adds it when you **Accept**.
+5. Tap **Soft reboot**.
 
 [Setup](docs/setup.md) has the detailed steps.
 
 > [!WARNING]
-> Spectrum pauses its features by itself when a system update has been installed, but this does not work in every case. Before you uninstall Spectrum, some features have to be turned off by hand. See [Updating and uninstalling](docs/upgrading.md).
+> Spectrum pauses its features by itself when a system update has been installed, but this does not work in every case. To uninstall Spectrum, use **Turn off and uninstall** on its Settings tab. See [Updating and uninstalling](docs/upgrading.md).
 
 ## Building
 

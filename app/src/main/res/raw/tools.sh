@@ -35,8 +35,8 @@ logged() {
     pid=$(pidof "$1") || return 0
     cat /data/adb/lspd/log/modules_*.log 2>/dev/null | sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: //p"
 }
-# Pen apps, as saved: 1, or 2 when Spectrum also chose 120 Hz for the app.
-pens() { getprop | sed -n 's/^\[persist\.spectrum\.pen\.\([A-Za-z0-9_.]*\)\]: \[[12]\]$/\1/p'; }
+# Pen apps, as saved: 1, or 2 when Spectrum also chose 120 Hz for the app. 0 keeps the choice while the switch is off.
+pens() { getprop | sed -n 's/^\[persist\.spectrum\.pen\.\([A-Za-z0-9_.]*\)\]: \[['"${1:-12}"']\]$/\1/p'; }
 scene=/data/oplus/os/effecttouch/sys_touch_scene_config.xml
 themes=com.heytap.themestore
 finder=com.heytap.quicksearchbox
@@ -228,6 +228,18 @@ case "$1" in
                 am kill com.android.incallui ;;
         esac
         ;;
+    btoptions)
+        # The Bluetooth page inside the developer options, which only root may open. While they are off, their own page.
+        [ "$(settings get global development_settings_enabled)" = 1 ] &&
+            am start -n com.android.settings/.SubSettings --es :settings:show_fragment \
+                com.oplus.settings.feature.othersettings.development.OplusBluetoothDevelopmentSettingsFragment >/dev/null 2>&1 ||
+            am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS >/dev/null
+        ;;
+    gpureset)
+        # reboot.sh reads it in every soft reboot.
+        case "$2" in 0) new= ;; 1) new=1 ;; *) exit 81 ;; esac
+        setprop persist.spectrum.gpu.reset "$new" && [ "$(getprop persist.spectrum.gpu.reset)" = "$new" ] || exit 81
+        ;;
     btrestart)
         # The codecs register when the Bluetooth process starts, so it has to be a new one.
         [ "$(settings get global bluetooth_on)" = 1 ] || exit 41
@@ -250,6 +262,7 @@ case "$1" in
         ;;
     pen)
         pens | sed 's/^/pen /'
+        pens 0 | sed 's/^/off /'
         [ "$(getprop persist.spectrum.penboost)" != 1 ] || echo boost
         logged system_server | grep -xm1 'Pen ready'
         # ColorOS may replace the touch file when it updates its settings.
@@ -259,7 +272,13 @@ case "$1" in
         case "$2" in 0) new= ;; 1) new=1 ;; *) exit 51 ;; esac
         setprop persist.spectrum.penboost "$new" && [ "$(getprop persist.spectrum.penboost)" = "$new" ] || exit 51
         ;;
-    penset)
+    penset|penswitch)
+        left=
+        case "$*" in
+            'penswitch 0') left=0; set -- penset ;;
+            'penswitch 1') set -- penset $(pens 012); [ $# -gt 1 ] || exit 80 ;;
+            penswitch*) exit 51 ;;
+        esac
         # The whole list of chosen apps. They get a block of their own in ColorOS's touch file, with the
         # values it has for its Notes app, so taking the block out gives back the original file.
         shift
@@ -281,13 +300,13 @@ case "$1" in
             [ "$(grep -c '</filter-conf>' "$scene.spectrum")" = 1 ] &&
             chcon "$(stat -c %C "$scene")" "$scene.spectrum" && mv "$scene.spectrum" "$scene" ||
             { rm -f "$scene.spectrum"; exit 51; }
-        for app in $(pens); do
+        for app in $(pens 012); do
             case " $* " in *" $app "*) continue ;; esac
             if [ "$(getprop "persist.spectrum.pen.$app")" = 2 ] && [ "$(rule "$app")" = 3 ]; then set_rate "$app" 0; fi
-            setprop "persist.spectrum.pen.$app" ''
+            setprop "persist.spectrum.pen.$app" "$left"
         done
         for app; do
-            [ -z "$(getprop "persist.spectrum.pen.$app")" ] || continue
+            case "$(getprop "persist.spectrum.pen.$app")" in [12]) continue ;; esac
             # The pen follows the screen's rate. A rate the user chose stays.
             value=1; if [ "$(rule "$app")" = 0 ] && set_rate "$app" 3; then value=2; fi
             setprop "persist.spectrum.pen.$app" $value
@@ -614,6 +633,10 @@ case "$1" in
         # Written in place, so SystemUI still owns it.
         [ ! -L "$guard" ] && echo "retry $(date +%s)000" > "$guard" && grep -q '^retry ' "$guard" || exit 69
         ;;
+    uninstall)
+        # Later and on its own, because Android waits for the app's own thread (RemovalHooks.java) and ends the app.
+        (sleep 1; pm uninstall dev.opd.spectrum) >/dev/null 2>&1 &
+        ;;
     netflix)
         # On only when Vector also loads Spectrum into Netflix.
         val=$(getprop persist.spectrum.netflix) || exit 46
@@ -639,6 +662,7 @@ case "$1" in
         [ -n "$new" ] || vector scope rm dev.opd.spectrum "$netflix/0" >/dev/null
         am force-stop "$netflix" # The identity is set when Netflix starts.
         ;;
+    nfclear) [ "$(pm clear --user 0 "$netflix" 2>/dev/null)" = Success ] || exit 75 ;;
     panel)
         val=$(getprop persist.spectrum.widgets) || exit 49
         if [ "$val" = 1 ] && vector_target "$panel"; then echo on; else echo off; fi

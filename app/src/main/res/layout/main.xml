@@ -34,8 +34,13 @@
                         <TextView android:id="@+id/drm" style="@style/Copy.Title.Item" android:layout_marginStart="@dimen/space_s" />
                     </LinearLayout>
                 </LinearLayout>
-                <TextView android:id="@+id/status" style="@style/Copy.Title.Item" android:text="@string/initial" android:layout_marginTop="@dimen/space_l" android:accessibilityLiveRegion="polite" />
-                <TextView android:id="@+id/details" style="@style/Copy" android:text="@string/explain" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_l" android:gravity="center_vertical">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/status" style="@style/Copy.Title.Item" android:text="@string/initial" android:accessibilityLiveRegion="polite" />
+                        <TextView android:id="@+id/details" style="@style/Copy" android:text="@string/explain" />
+                    </LinearLayout>
+                    <Button android:id="@+id/kernelsu" style="@style/Refresh" android:layout_marginStart="@dimen/space_s" android:visibility="gone" />
+                </LinearLayout>
                 <LinearLayout android:id="@+id/summary" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_m" android:baselineAligned="false" />
                 <LinearLayout android:id="@+id/bulk" style="@style/Page" android:orientation="vertical" android:layout_marginTop="@dimen/space_s" />
                 <LinearLayout android:id="@+id/sections" style="@style/Page" android:orientation="vertical" />
@@ -73,6 +78,7 @@
                         <TextView android:id="@+id/gpuNotice" style="@style/Copy" />
                         <TextView style="@style/Copy" android:text="@string/choose" />
                         <LinearLayout android:id="@+id/choose" style="@style/Page" android:orientation="vertical" android:layout_marginTop="@dimen/space_s" />
+                        <LinearLayout android:id="@+id/gpuReset" style="@style/Page" />
                         <Button android:id="@+id/restore" style="?android:attr/borderlessButtonStyle"
                             android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:minHeight="@dimen/size_touch" android:text="@string/restore" />

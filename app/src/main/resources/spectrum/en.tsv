@@ -236,6 +236,8 @@ HeyTap 스토어에서 Google 앱 보호	Protect Google apps from the HeyTap sto
 GPU 설정 변경 중…	Changing the GPU setting…
 권한 요청이 뜨면 루트 관리자에서 승인 여부를 선택하세요.	If you are asked for permission, answer in the root manager.
 루트 확인 실패	Root check failed
+KernelSU 열기	Open KernelSU
+KernelSU 받기	Get KernelSU
 변경 결과 확인 필요	Check the result
 루트와 기기 상태를 다시 확인하세요.	Check root and the state of the device again.
 루트 권한 승인됨	Root access granted
@@ -409,7 +411,8 @@ SSC·L2HC 위치	SSC and L2HC places
 블루투스 기기 이미지 및 아이콘	Bluetooth device pictures and icons
 전원 버튼 두 번 누르기 · 앱	Double press the power button · app
 전원 메뉴에서 소프트 재부팅	Soft reboot in the power menu
-필기 중 성능 높이기	More performance while writing
+펜 입력 중 CPU/GPU 부스트 (UAH)	CPU/GPU boost during pen input (UAH)
+펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다.	While the pen touches the screen, asks ColorOS for the same boost as its own notes app. Uses a little more battery.
 백그라운드 · 푸시	Background · push
 백그라운드 · 메모리 정리 완화	Background · relax memory clean-up
 백그라운드 · 서비스 유지	Background · keep services
@@ -479,7 +482,7 @@ Netflix에 표시할 기기	Device shown to Netflix
 기기를 고르면 Netflix HDR도 켜집니다.	Choosing a device also turns Netflix HDR on.
 이 기기로 켰습니다.	Turned on with this device.
 Netflix 데이터 지우기	Clear Netflix's data
-Spectrum에서 Netflix 앱 정보를 엽니다.	Opens Netflix's app info from Spectrum.
+Spectrum의 화면 및 테마 탭에서 지웁니다.	Clear it on Spectrum's Display tab.
 해외 스토어로 바꾸기	Use the overseas store
 메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.	Opens the global store with menus and content in English.
 중국 지역 제한 풀기	Lift the China region limit
@@ -502,7 +505,6 @@ Bluetooth 다시 켜기 · 코덱 확인	Restart Bluetooth · check the codec
 켰습니다. 내 기기에서 기기를 길게 눌러 이미지를 고르세요.	Turned on. Hold a device in My Devices to choose a picture.
 두 번 눌러 열 앱	App to open
 열 앱을 먼저 선택하세요.	Choose an app first.
-배터리를 조금 더 씁니다.	Uses a little more battery.
 펜 저지연을 적용할 앱	Apps for low pen latency
 ColorOS가 터치 설정을 새로 받았습니다. 앱을 다시 저장하세요.	ColorOS received new touch settings. Save the apps again.
 GPU 최소 클럭 · 프레임 간 절전	GPU minimum clock · inter-frame power saving
@@ -550,7 +552,9 @@ Google Play 우선 연결	Prefer Google Play
 고른 글꼴 사용	Use the chosen font
 글꼴 파일 선택	Choose a font file
 기기 선택	Choose device
-Netflix 앱 정보 · 데이터 지우기	Netflix app info · clear data
+- Netflix에서 로그아웃됩니다.\n- 저장한 영상이 모두 지워집니다.	- You are signed out of Netflix.\n- All downloads are deleted.
+Netflix 데이터를 지웠습니다. Netflix를 열어 다시 로그인하세요.	Cleared Netflix's data. Open Netflix and sign in again.
+Netflix 데이터를 지우지 못했습니다. Netflix가 설치돼 있는지 확인하세요.	Could not clear Netflix's data. Check that Netflix is installed.
 해외 스토어로 바꾸기\n메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.	Use the overseas store\nOpens the global store with menus and content in English.
 중국 지역 제한 풀기\n중국 외 계정으로도 목록을 봅니다.	Lift the China region limit\nShows the lists with an account from outside China too.
 서명 없는 테마 적용 허용\n직접 만든 .theme 파일도 적용합니다.	Allow unsigned themes\nAlso applies .theme files you made yourself.
@@ -559,6 +563,9 @@ Netflix 앱 정보 · 데이터 지우기	Netflix app info · clear data
 고른 앱에 저지연 오디오 허용	Allow low-latency audio for the chosen apps
 Bluetooth 다시 켜기	Restart Bluetooth
 개발자 옵션	Developer options
+소프트 재부팅 시 복구\n시스템 자동으로 돌아갑니다. 끄면 완전히 재부팅할 때까지 그대로입니다.	Reset at a soft reboot\nGoes back to “Set by the system”. When off, it stays until a full reboot.
+GPU 최소 클럭 · 소프트 재부팅 시 복구	Minimum GPU clock · Reset at a soft reboot
+GPU 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the GPU setting. Try again.
 허용 목록 사용	Use the allowlist
 먼저 이어폰을 추가하세요.	Add earbuds first.
 페어링 목록에서 추가	Add from paired devices
@@ -569,8 +576,9 @@ Bluetooth 다시 켜기	Restart Bluetooth
 기기 이미지 및 아이콘 변경	Change device pictures and icons
 두 번 눌러 앱 열기	Press twice to open an app
 앱 선택	App selection
+먼저 앱을 선택하세요.	Choose the apps first.
 선택한 앱 %s개	Selected: %s
-필기 중 성능 높이기\n배터리를 조금 더 씁니다.	More performance while writing\nUses a little more battery.
+펜 입력 중 CPU/GPU 부스트 (UAH)\n펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다.	CPU/GPU boost during pen input (UAH)\nWhile the pen touches the screen, asks ColorOS for the same boost as its own notes app. Uses a little more battery.
 진동 테스트	Test vibration
 저지연 모드 사용	Use low-latency mode
 새로고침	Refresh
@@ -615,10 +623,10 @@ Google Discover 연결 대기 중입니다.	Waiting for Google Discover to conne
 다시 업데이트할 수 있습니다. 업데이트가 설치되면 Spectrum 기능은 자동으로 일시 정지됩니다.	Updates are possible again. Spectrum's features pause by themselves when one is installed.
 켰습니다. 설정 앱의 ‘시스템 및 업데이트’ 맨 위에서 확인하세요.	Turned on. Find it at the top of “System & updates” in the Settings app.
 껐습니다. 설정 앱에서 항목이 사라집니다.	Turned off. The entry leaves the Settings app.
-적용한 앱 없음	No apps chosen
-적용한 앱  ·  	Apps  ·  
+선택한 앱 없음	No apps chosen
+선택한 앱  ·  	Apps  ·  
 \nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요.	\nColorOS received new touch settings. Save again under “App selection”.
-\n화면 타이밍과 성능 높이기는 소프트 재부팅하면 동작합니다.	\nScreen timing and extra performance work after a soft reboot.
+\n화면 타이밍과 부스트는 소프트 재부팅하면 동작합니다.	\nScreen timing and the boost work after a soft reboot.
 설치된 테마 스토어 버전에서 일부 기능을 찾지 못했습니다.	Some features were not found in the installed theme store version.
 표시합니다.	Shown.
 숨겼습니다.	Hidden.
@@ -818,3 +826,19 @@ Zygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.\n	Could 
 - 연결된 이어폰, 키보드, 펜이 잠시 끊깁니다.\n- 소리가 태블릿 스피커로 나올 수 있습니다.	- Connected earbuds, keyboards and pens drop out for a moment.\n- Sound may come out of the tablet's speakers.
 - 새로 등록하면 기존 목소리가 바뀝니다.\n- 도중에 멈추면 기존 목소리도 지워질 수 있습니다.	- A new setup replaces the saved voice.\n- Stopping halfway may delete the saved voice too.
 \n체크를 푼 항목은 그대로 둡니다.	\nAnything you untick stays as it is.
+시간 안에 모두 끄지 못했습니다.	Not everything could be turned off in time.
+Spectrum이 바꾼 설정을 모두 되돌린 뒤 삭제합니다. 1분까지 걸릴 수 있습니다.	Spectrum is returning everything it changed to stock and is then uninstalled. This can take up to a minute.
+Spectrum을 삭제했습니다	Spectrum is uninstalled
+바꾼 설정을 모두 되돌렸습니다. 소프트 재부팅하면 실행 중인 앱에서도 빠집니다.	Everything it changed is back to stock. Soft reboot to remove it from running apps too.
+되돌리지 못한 항목이 있습니다. 소프트 재부팅한 뒤 확인하세요.\n%s	Some things could not be returned to stock. Soft reboot, then check them.\n%s
+모두 끄고 삭제	Turn off and uninstall
+Spectrum을 삭제할까요?	Uninstall Spectrum?
+바꾼 설정이 없어 바로 삭제합니다.	Nothing is changed, so it is uninstalled right away.
+바꾼 설정 %s개를 순정 상태로 되돌린 뒤 삭제합니다.	Returns %s changed settings to stock, then uninstalls Spectrum.
+\n- Spectrum에 저장한 설정도 지워집니다.	\n- Settings saved in Spectrum are deleted too.
+\n- 홈 화면이 6x4로 돌아가고, 아이콘 위치는 돌아오지 않습니다.	\n- The home screen goes back to 6x4 and your icon positions are not restored.
+\n- 삭제한 뒤 소프트 재부팅해야 실행 중인 앱에서도 빠집니다.	\n- Soft reboot afterwards to remove it from running apps too.
+Spectrum을 삭제합니다.	Uninstalling Spectrum.
+삭제하지 않았습니다	Not uninstalled
+끄지 못한 항목이 있습니다. 지금 삭제하면 그대로 남습니다.\n- 	Some things could not be turned off. They stay if you uninstall now.\n- 
+그래도 삭제	Uninstall anyway

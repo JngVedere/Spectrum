@@ -6,6 +6,7 @@
 - Tap the **i** beside a title for details. Yellow text is something to watch out for.
 - On the tabs, features marked **Zygisk Next** and **Vector** beside their title need both modules turned on. If one is missing or off, Spectrum tells you once when you open the app.
 - Features that hook into apps also show **OK (정상)** or **Needs checking (검사 필요)**. Tap it to see the apps and their versions. [Compatibility](compatibility.md#app-compatibility-of-each-feature) explains the marks.
+- When you come back to Spectrum from another app, it reads the open tab again.
 - Most switches are saved as soon as you tap them. Features that need a restart are listed in [Setup](setup.md#when-do-i-have-to-restart).
 - If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, app widgets in the widget page and device pictures take their app out of the scope when turned off, so they ask again next time.
 - **Soft reboot (소프트 재부팅)** is always at the bottom of the menu.
@@ -15,7 +16,7 @@
 
 ## Overview (개요)
 
-Shows the device, build, root and module state together with the switches you use most. If you denied root access, ask for it again here.
+Shows the device, build, root and module state together with the switches you use most. If you denied root access, the button beside the root state opens KernelSU, or its GitHub page if it is not installed.
 
 - **Verified · Tested · Not tested**: whether this device and firmware were ever checked. Tap it to see apps with a different version and to send a report. [Compatibility](compatibility.md) explains the marks.
 - **Active (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, and tap a feature to go to its setting.
@@ -166,7 +167,7 @@ Widgets that need a setup screen when added are not listed. Newly installed apps
 
 ### Tablet home screen layout (태블릿 홈 화면 레이아웃)
 
-Turn it on, long-press the home screen and choose a size under **Layout (레이아웃)**: `6x4`, `6x5`, `7x5`, `8x4`, `8x5`, `8x6` or `10x6`.
+Turn it on, long-press the home screen and choose a size under **Layout (레이아웃)**: `6x4`, `6x5`, `7x5`, `8x4`, `8x5`, `8x6` or `10x6`. `8x6` and `10x6` use smaller icons so that names still fit.
 
 > [!WARNING]
 > Changing the size moves your icons, and going back to 6x4 does not restore the old arrangement. If you turn this off while using another size, the home screen returns to 6x4 by itself.
@@ -195,7 +196,7 @@ Changes the device name to one with HDR support, inside Netflix only. Widevine a
 
 1. Choose a device under **Choose device (기기 선택)**. On this pad, HDR was confirmed with OnePlus 12.
 2. Turn on the switch.
-3. Tap **Netflix app info · clear data (Netflix 앱 정보 · 데이터 지우기)**, clear the data and sign in again.
+3. Tap **Clear Netflix's data (Netflix 데이터 지우기)**, confirm with **Clear (지우기)**, then open Netflix and sign in again.
 
 Netflix's servers decide whether you get HDR. Clearing the data also deletes downloads, and changing the device name may be against the terms of use.
 
@@ -230,7 +231,7 @@ Turns on codecs the system does not have and decides which place they take in th
 | SSC | Galaxy Buds | 48 kHz, UHQ 96 kHz |
 | L2HC | Huawei earphones | 48 kHz |
 
-Both switches only work while Bluetooth is in Vector's scope. On a new install they are off, and Spectrum asks whether to add it when you first turn one on. After a change, tap **Restart Bluetooth (Bluetooth 다시 켜기)**. Earphones, keyboard and pen disconnect briefly.
+Both switches only work while Bluetooth is in Vector's scope. On a new install they are off, and Spectrum asks whether to add it when you first turn one on. After a change, tap **Restart Bluetooth (Bluetooth 다시 켜기)**. Earphones, keyboard and pen disconnect briefly. **Developer options (개발자 옵션)** opens their Bluetooth page.
 
 **SSC place (SSC 위치)** and **L2HC place (L2HC 위치)** show the stock codec in each place from 0 to 19, whether it is offloaded, and the defaults (15 for SSC, 14 for L2HC). Only the empty places 8–15 can be chosen. The system decides about offloading by the place number, so a codec put in the place of an offloaded one makes no sound. Choosing a place the other codec uses swaps the two.
 
@@ -270,9 +271,9 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 
 ### Pen latency (펜 저지연)
 
-Gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Apps with an automatic refresh rate are set to 120 Hz and restored when you take them off the list. The stroke prediction of OPPO Notes cannot be carried over.
+**Reduce writing delay in the chosen apps (선택한 앱에서 필기 중 지연 감소)** gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Choosing apps turns it on, and your choice stays while it is off. Apps with an automatic refresh rate are set to 120 Hz and restored when you turn it off or take them off the list. The stroke prediction of OPPO Notes cannot be carried over.
 
-**More performance while writing (필기 중 성능 높이기)** raises CPU and GPU performance while the pen touches the screen. It uses a little more battery.
+**CPU/GPU boost during pen input (UAH) (펜 입력 중 CPU/GPU 부스트 (UAH))** asks ColorOS's own boost service, UAH, for the same CPU and GPU boost that its notes app gets, while the pen touches the screen in an app you chose. It ends when you lift the pen and uses a little more battery.
 
 ### Controller rumble (컨트롤러 진동)
 
@@ -285,6 +286,7 @@ Briefly runs the rumble motors of a gamepad connected over USB as a test. The Ki
 - **Minimum clock (최소 클럭)**: automatic, 1025, 1150 or 1225 MHz, as far as the driver supports it.
 - **Power saving between frames, IFPC (프레임 간 절전)**: when off, the GPU does not rest between frames. The OS default is on, so the overview counts it as active when you turn it off.
 - **Restore the original value (원래 값으로 복원)**: goes back to the clock from before the first change since this boot.
+- **Reset at a soft reboot (소프트 재부팅 시 복구)**: a soft reboot takes the minimum clock back to automatic. Off by default, as a soft reboot otherwise keeps both settings. It works for soft reboots from Spectrum and KernelSU.
 
 This can increase heat and battery use. A full reboot undoes all of it, and it is not applied again.
 
@@ -341,4 +343,5 @@ Below the soft reboot button.
 
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
 - **App update (앱 업데이트)**: checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
 - **Open source licenses (오픈소스 라이선스)**: lists the projects whose code is used or that served as a reference, with their licenses.

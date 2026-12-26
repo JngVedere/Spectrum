@@ -51,6 +51,9 @@ final class LauncherHooks {
     {6, 4}, {6, 5}, {7, 5}, {8, 4}, {8, 5}, {8, 6}, {10, 6},
   };
 
+  /** Smallest, usual and largest icon in dp. The stock 48, 60 and 66 do not fit six rows with the largest names. */
+  private static final int[] SIX_ROW_ICONS = {46, 48, 50};
+
   private static volatile boolean starting;
   private static final ThreadLocal<Boolean> BYPASS_MINI_GRID = new ThreadLocal<>();
 
@@ -142,7 +145,8 @@ final class LauncherHooks {
   /**
    * The stock launcher makes square cells, so the rows' total height changes with the size: 8x4 in portrait runs off
    * the screen and 6x5 leaves a gap. Every size shares the height of the stock 6x4 instead, which keeps the first row's
-   * top and the search button where 6x4 has them, in each orientation. Icons keep their size; only the space changes.
+   * top and the search button where 6x4 has them, in each orientation. Icons keep their size, except that six rows leave
+   * no room for the larger ones.
    */
   private static void installGridHeight(ClassLoader cl) throws Exception {
     Class<?> cells = cl.loadClass("p02"), config = cl.loadClass("kc2"), icon = cl.loadClass("ip4");
@@ -154,10 +158,50 @@ final class LauncherHooks {
     // "g" is a height limit for phones. Tablets never read it, so it marks the profiles done here.
     Field height = HookEnv.field(cells, "f"), mark = HookEnv.field(cells, "g"), labelRoom = HookEnv.field(cells, "m");
     int done = Integer.MAX_VALUE - 1;
+    Method labelHeight = method(icon, "f", int.class), labelSize = method(icon, "h", int.class);
+    Field iconSize = HookEnv.field(icon, "d"), nextGap = HookEnv.field(icon, "l");
+    Map<Object, Integer> cellOf = Collections.synchronizedMap(new WeakHashMap<>()); // By icon settings, one per profile.
     Field multiWindow = HookEnv.field(config, "a"), twoPanels = HookEnv.field(config, "r");
     Field screenWidth = HookEnv.field(config, "s"), screenHeight = HookEnv.field(config, "t");
     Field columnsOf = HookEnv.field(config, "w"), rowsOf = HookEnv.field(config, "x");
     Field iconGap = HookEnv.field(icon, "k"), previewGap = HookEnv.field(icon, "n");
+    // The launcher counts a label without the font's padding, which cuts the tails off large letters.
+    LabelRoom label = (icons, columns) -> {
+      if ((int) labelHeight.invoke(icons, columns) == 0) return 0; // Names are hidden.
+      Paint paint = new Paint();
+      paint.setTextSize((int) labelSize.invoke(icons, columns));
+      Paint.FontMetricsInt line = paint.getFontMetricsInt();
+      return line.bottom - line.top;
+    };
+    GapFitter fit = (icons, gaps) -> {
+      Integer cell = cellOf.get(icons);
+      if (cell == null) return;
+      // Half above the name and half below, so that it stays nearer to its own icon.
+      int room = (cell - iconSize.getInt(icons) - label.of(icons, columnsOf.getInt(configOf.get(icons)))) / 2;
+      for (Field gap : gaps) gap.setInt(icons, Math.max(0, Math.min(gap.getInt(icons), room)));
+    };
+    HookEnv.hook(
+        method(cl.loadClass("bp5"), "g", int.class, int.class),
+        chain -> {
+          Object sizes = chain.proceed();
+          int columns = (int) chain.getArg(0), rows = (int) chain.getArg(1);
+          return Math.min(columns, rows) == 6 && Math.max(columns, rows) > 6 ? SIX_ROW_ICONS.clone() : sizes;
+        });
+    // The launcher works the gaps out again when an icon or text size changes, without a new profile.
+    HookEnv.hook(
+        method(icon, "o"),
+        chain -> {
+          Object result = chain.proceed();
+          fit.fit(chain.getThisObject(), nextGap);
+          return result;
+        });
+    HookEnv.hook(
+        method(icon, "m"),
+        chain -> {
+          Object result = chain.proceed();
+          fit.fit(chain.getThisObject(), iconGap, previewGap);
+          return result;
+        });
     HookEnv.hook(
         cellHeight,
         chain -> {
@@ -167,8 +211,10 @@ final class LauncherHooks {
           if (isSixByFour(columns, rows) || multiWindow.getBoolean(configOf.get(self))) return chain.proceed();
           int stockRows = wide ? 4 : 6;
           int total = stockRows * (int) cellHeight.invoke(self, 10 - stockRows, stockRows, wide, chain.getArg(3));
-          // The largest icons may need more, even with the label right below them.
-          int least = (int) contentHeight.invoke(self, columns, rows) - iconGap.getInt(iconOf.get(self));
+          // Another display size may need more, even with the label right below the icon.
+          Object icons = iconOf.get(self);
+          int least = (int) contentHeight.invoke(self, columns, rows) - iconGap.getInt(icons)
+              - (int) labelHeight.invoke(icons, columns) + label.of(icons, columns);
           return Math.max(total / rows, least);
         });
     HookEnv.hook(
@@ -189,15 +235,17 @@ final class LauncherHooks {
           labelRoom.setInt(self, Math.round((1 - (float) iconFactor.invoke(null, c, stockColumns)) * stockRoom));
           int cell = (int) cellHeight.invoke(self, columns, rows, wide, panels);
           height.setInt(self, cell);
-          int over = (int) contentHeight.invoke(self, columns, rows) - cell;
           Object icons = iconOf.get(self);
-          if (over > 0)
-            for (Field gap : new Field[] {iconGap, previewGap})
-              gap.setInt(icons, Math.max(0, gap.getInt(icons) - over));
+          cellOf.put(icons, cell);
+          fit.fit(icons, iconGap, previewGap);
           return result;
         });
     HookEnv.info("Tablet grid height ready");
   }
+
+  private interface LabelRoom { int of(Object icons, int columns) throws Exception; }
+
+  private interface GapFitter { void fit(Object icons, Field... gaps) throws Exception; }
 
   /** Rows and columns swap in portrait. */
   private static boolean isSixByFour(int columns, int rows) {
