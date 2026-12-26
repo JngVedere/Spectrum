@@ -76,13 +76,13 @@ final class ToolsPanel {
     private final Deque<Runnable> next = new ArrayDeque<>();
     private boolean ready;
     private GoogleControls integrations;
-    private Switch netflix, panel, grid, korean, ota, entry, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
+    private Switch pen, netflix, panel, grid, korean, ota, entry, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
             font, wifi, lhdc, phone, unlock, audio;
     private Button wakeWordLearn, wakeWordForget;
     private boolean wakeWordKnown, wakeWordLearned;
     private final Map<String, Switch> themes = new LinkedHashMap<>();
     private final Map<String, Button> leftPages = new LinkedHashMap<>();
-    private Set<String> pens = Set.of();
+    private Set<String> pens = Set.of(); // The chosen apps, also while the switch is off.
     private Set<String> background;
     private List<String> wifiUnlockTokens = List.of();
     private List<String> btPhoneTokens = List.of();
@@ -237,7 +237,11 @@ final class ToolsPanel {
             power = toggle(powerBox, tr("두 번 눌러 앱 열기"), on -> power("doubleset " + (on ? 1 : 0)));
             action(Controls.row(powerBox), R.string.power_title, tr("앱 선택"), this::choosePowerApp);
             powerMenu = toggle(powerBox, powerMenuLabel(false), on -> powerMenu("powermenuset " + (on ? 1 : 0)));
-            LinearLayout penBox = card(R.id.inputPage, R.string.pen_title, R.string.pen_help);
+            LinearLayout penBox = card(R.id.inputPage, R.string.pen_title, 0);
+            pen = toggle(penBox, activity.getString(R.string.pen_help), on -> {
+                if (on && pens.isEmpty()) message(R.string.pen_title, tr("먼저 앱을 선택하세요."));
+                else pen("penswitch " + (on ? 1 : 0));
+            });
             boost = toggle(penBox, tr("펜 입력 중 CPU/GPU 부스트 (UAH)\n펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다."), on -> pen("penboost " + (on ? 1 : 0)));
             action(Controls.row(penBox), R.string.pen_title, tr("앱 선택"), this::choosePenApps);
         }
@@ -889,12 +893,14 @@ final class ToolsPanel {
             return List.of(root.tool("pen").split("\n"));
         }, lines -> {
             Set<String> apps = new TreeSet<>();
-            for (String line : lines) if (line.startsWith("pen ")) apps.add(line.substring(4));
+            for (String line : lines) if (line.matches("(pen|off) .+")) apps.add(line.substring(4));
             pens = apps;
+            boolean on = lines.stream().anyMatch(line -> line.startsWith("pen "));
+            pen.setChecked(on);
             boost.setChecked(lines.contains("boost"));
-            message((apps.isEmpty() ? tr("적용한 앱 없음") : tr("적용한 앱  ·  ") + String.join(", ", apps.stream().map(app -> label(activity, app)).toList()))
+            message((apps.isEmpty() ? tr("선택한 앱 없음") : tr("선택한 앱  ·  ") + String.join(", ", apps.stream().map(app -> label(activity, app)).toList()))
                     + (lines.contains("stale") ? tr("\nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요.") : "")
-                    + (lines.contains("Pen ready") ? "" : tr("\n화면 타이밍과 부스트는 소프트 재부팅하면 동작합니다.")));
+                    + (!on || lines.contains("Pen ready") ? "" : tr("\n화면 타이밍과 부스트는 소프트 재부팅하면 동작합니다.")));
         });
     }
 

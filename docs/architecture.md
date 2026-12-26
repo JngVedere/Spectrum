@@ -161,7 +161,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `rr.<package>` | Refresh rate per app (1–4) |
 | `keep.<package>`, `bg.push`, `bg.relax`, `bg.services` | Background |
 | `hideroot`, `hide.<package>` | Root hiding. `hide.*` is saved only for apps that differ from the default rule (`1` hidden, `0` visible) |
-| `pen.<package>`, `penboost` | Pen. `2` means Spectrum also changed the refresh rate |
+| `pen.<package>`, `penboost` | Pen. `2` means Spectrum also changed the refresh rate, `0` that the app stays chosen while the switch is off |
 | `google.cts`, `google.hold`, `google.delay`, `google.area` | Circle to Search |
 | `google.cornerassist`, `google.hotword`, `google.powerkey` | Opening the assistant |
 | `google.guard`, `google.global`, `google.homepage` | Lifting China limits |

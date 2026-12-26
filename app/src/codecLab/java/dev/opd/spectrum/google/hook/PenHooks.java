@@ -44,7 +44,7 @@ final class PenHooks {
         chain -> {
           Object result = chain.proceed();
           String app = (String) chain.getArg(0);
-          boolean chosen = app != null && !HookEnv.property("persist.spectrum.pen." + app).isEmpty();
+          boolean chosen = app != null && HookEnv.property("persist.spectrum.pen." + app).matches("[12]"); // 0: chosen, but switched off.
           boolean left = !Objects.equals(front, chosen ? app : null);
           front = chosen ? app : null;
           if (left) want(null);

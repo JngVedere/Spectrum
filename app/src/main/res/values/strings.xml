@@ -110,8 +110,8 @@
     <string name="entry_help">Adds Spectrum to the top of “System &amp; updates” in the Settings app.</string>
     <string name="entry_info">Tap the entry to turn Spectrum\'s features on and off inside the Settings app.\n- Features that need you to choose an app or a file open in the Spectrum app.\n- The search in Settings does not find it.\n- The entry disappears when you turn this off or uninstall Spectrum.\n- The icon of the Spectrum app stays.</string>
     <string name="pen_title">Pen latency</string>
-    <string name="pen_help">Shortens the writing delay in the apps you choose.</string>
-    <string name="pen_info">Gives the apps you choose the pen sensitivity, palm rejection and screen timing of OPPO Notes.\n- OPPO Notes has them already.\n- Apps with an automatic refresh rate go to 120 Hz, and back when you remove them from the list.\n- The stroke prediction of OPPO Notes can\'t be carried over.</string>
+    <string name="pen_help">Reduce writing delay in the chosen apps</string>
+    <string name="pen_info">Gives the apps you choose the pen sensitivity, palm rejection and screen timing of OPPO Notes.\n- OPPO Notes has them already.\n- Apps with an automatic refresh rate go to 120 Hz, and back when you switch it off or remove them from the list.\n- The stroke prediction of OPPO Notes can\'t be carried over.</string>
     <string name="theme_title">Theme store</string>
     <string name="theme_help">Lifts limits of the OPPO theme store.</string>
     <string name="theme_info"># Overseas store\n- It is the global store for the Korea region and shows content for phones.\n- While it is on, it comes before “Lift the China region limit”.\n# When the store updates\nSome of these may stop working.</string>
