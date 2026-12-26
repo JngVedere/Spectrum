@@ -228,6 +228,13 @@ case "$1" in
                 am kill com.android.incallui ;;
         esac
         ;;
+    btoptions)
+        # The Bluetooth page inside the developer options, which only root may open. While they are off, their own page.
+        [ "$(settings get global development_settings_enabled)" = 1 ] &&
+            am start -n com.android.settings/.SubSettings --es :settings:show_fragment \
+                com.oplus.settings.feature.othersettings.development.OplusBluetoothDevelopmentSettingsFragment >/dev/null 2>&1 ||
+            am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS >/dev/null
+        ;;
     btrestart)
         # The codecs register when the Bluetooth process starts, so it has to be a new one.
         [ "$(settings get global bluetooth_on)" = 1 ] || exit 41

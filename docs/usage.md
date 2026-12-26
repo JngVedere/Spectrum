@@ -230,7 +230,7 @@ Turns on codecs the system does not have and decides which place they take in th
 | SSC | Galaxy Buds | 48 kHz, UHQ 96 kHz |
 | L2HC | Huawei earphones | 48 kHz |
 
-Both switches only work while Bluetooth is in Vector's scope. On a new install they are off, and Spectrum asks whether to add it when you first turn one on. After a change, tap **Restart Bluetooth (Bluetooth 다시 켜기)**. Earphones, keyboard and pen disconnect briefly.
+Both switches only work while Bluetooth is in Vector's scope. On a new install they are off, and Spectrum asks whether to add it when you first turn one on. After a change, tap **Restart Bluetooth (Bluetooth 다시 켜기)**. Earphones, keyboard and pen disconnect briefly. **Developer options (개발자 옵션)** opens their Bluetooth page.
 
 **SSC place (SSC 위치)** and **L2HC place (L2HC 위치)** show the stock codec in each place from 0 to 19, whether it is offloaded, and the defaults (15 for SSC, 14 for L2HC). Only the empty places 8–15 can be chosen. The system decides about offloading by the place number, so a codec put in the place of an offloaded one makes no sound. Choosing a place the other codec uses swaps the two.
 

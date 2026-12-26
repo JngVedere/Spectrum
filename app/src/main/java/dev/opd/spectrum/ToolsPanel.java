@@ -210,7 +210,7 @@ final class ToolsPanel {
             codec = Controls.row(codecBox);
             action(codec, R.string.codecs, tr("Bluetooth 다시 켜기"), this::confirmRestart);
         }
-        action(codec, R.string.codecs, tr("개발자 옵션"), () -> launch(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
+        action(codec, R.string.codecs, tr("개발자 옵션"), () -> bluetooth("btoptions"));
         LinearLayout lhdcBox = card(R.id.audioPage, R.string.lhdc, R.string.lhdc_help);
         lhdc = toggle(lhdcBox, tr("허용 목록 사용"), on -> {
             if (on && lhdcList.isEmpty()) message(R.string.lhdc, tr("먼저 이어폰을 추가하세요."));
