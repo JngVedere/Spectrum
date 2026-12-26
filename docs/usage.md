@@ -6,6 +6,7 @@
 - Tap the **i** beside a title for details. Yellow text is something to watch out for.
 - On the tabs, features marked **Zygisk Next** and **Vector** beside their title need both modules turned on. If one is missing or off, Spectrum tells you once when you open the app.
 - Features that hook into apps also show **OK (정상)** or **Needs checking (검사 필요)**. Tap it to see the apps and their versions. [Compatibility](compatibility.md#app-compatibility-of-each-feature) explains the marks.
+- When you come back to Spectrum from another app, it reads the open tab again.
 - Most switches are saved as soon as you tap them. Features that need a restart are listed in [Setup](setup.md#when-do-i-have-to-restart).
 - If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, app widgets in the widget page and device pictures take their app out of the scope when turned off, so they ask again next time.
 - **Soft reboot (소프트 재부팅)** is always at the bottom of the menu.

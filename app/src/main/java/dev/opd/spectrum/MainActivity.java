@@ -40,6 +40,8 @@ public final class MainActivity extends Activity {
     private Button check, pageCheck, restore, ifpc;
     private LinearLayout choose;
     private boolean supported;
+    /** Back from the background with nothing picked, so what is on the screen may be old. */
+    private boolean returned;
     private TextView ifpcStatus;
     private AppsPanel apps;
     private ToolsPanel tools;
@@ -99,7 +101,7 @@ public final class MainActivity extends Activity {
         findViewById(R.id.softReboot).setOnClickListener(v -> askSoftReboot(""));
         check.setOnClickListener(v -> {
             readDrm();
-            refresh(null, null, null);
+            refresh(false, null, null);
         });
         if (savedInstanceState == null) openTab(getIntent());
         if (Updates.finished(this)) askSoftReboot(tr("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n"));
@@ -136,6 +138,11 @@ public final class MainActivity extends Activity {
         };
     }
 
+    @Override protected void onRestart() {
+        super.onRestart();
+        returned = true;
+    }
+
     @Override protected void onStart() {
         super.onStart();
         WallpaperBackdrop.refreshIfChanged(this, screen);
@@ -143,7 +150,12 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (findViewById(R.id.homePage).getVisibility() == View.VISIBLE) dashboard.onReturn();
+        boolean reload = returned && check.isEnabled(); // Otherwise a check or a GPU change is still running.
+        returned = false;
+        if (reload) {
+            tools.reopen();
+            refresh(supported, null, null); // Also reads the overview or the app list again if it is open.
+        } else if (findViewById(R.id.homePage).getVisibility() == View.VISIBLE) dashboard.onReturn();
         else if (findViewById(R.id.googlePage).getVisibility() == View.VISIBLE) tools.open(R.id.googleTab);
         else if (findViewById(R.id.globalPage).getVisibility() == View.VISIBLE) tools.open(R.id.globalTab);
         else if (findViewById(R.id.launcherPage).getVisibility() == View.VISIBLE) tools.open(R.id.launcherTab); // The launcher's settings change it too.
@@ -281,6 +293,7 @@ public final class MainActivity extends Activity {
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        returned = false; // Reading the page again would clear what the picked file has to say.
         if (requestCode == ToolsPanel.FONT_REQUEST) tools.preview(data.getData());
         if (requestCode == ToolsPanel.LENS_REQUEST) tools.searchImage(data.getData());
         if (requestCode == ToolsPanel.SAVE_REQUEST) tools.saveSettings(data.getData());
@@ -314,15 +327,14 @@ public final class MainActivity extends Activity {
 
     private interface Step { void run() throws IOException, InterruptedException; }
 
-    /** Runs the change, if any, then reads everything back. {@code target} is the clock it sets, or null. */
-    private void refresh(RootControl.State previous, Integer target, Step change) {
-        if (previous == null) {
-            loading.refreshing(true);
-            lockChanges();
-        } else gpuWorking(true);
+    /** Runs the change, if any, then reads everything back. {@code keep} leaves the pages usable meanwhile, {@code target} is the clock it sets, or null. */
+    private void refresh(boolean keep, Integer target, Step change) {
+        if (change == null) loading.refreshing(true);
+        if (keep) gpuWorking(true);
+        else lockChanges();
         check.setEnabled(false);
         pageCheck.setEnabled(false);
-        status.setText(previous == null ? tr("루트 확인 중…") : tr("GPU 설정 변경 중…"));
+        status.setText(change == null ? tr("루트 확인 중…") : tr("GPU 설정 변경 중…"));
         details.setText(tr("권한 요청이 뜨면 루트 관리자에서 승인 여부를 선택하세요."));
         WORK.execute(() -> {
             try {
@@ -336,9 +348,9 @@ public final class MainActivity extends Activity {
                     lockChanges(); // Don't reuse the old GPU state.
                     tools.versions.modules(null);
                     loading.refreshing(false);
-                    status.setText(previous == null ? tr("루트 확인 실패") : tr("변경 결과 확인 필요"));
+                    status.setText(change == null ? tr("루트 확인 실패") : tr("변경 결과 확인 필요"));
                     details.setText(e.getMessage());
-                    gpu.setText(previous == null ? getString(R.string.unavailable)
+                    gpu.setText(change == null ? getString(R.string.unavailable)
                             : status.getText() + "\n" + details.getText());
                     check.setText(R.string.again);
                     check.setEnabled(true);
@@ -406,7 +418,7 @@ public final class MainActivity extends Activity {
             ifpc.setOnClickListener(v -> {
                 Popup popup = new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(action));
                 if (enabled) popup.message(Controls.warn(this, "", R.string.ifpc_notice));
-                popup.cancel().primary(tr("적용"), () -> refresh(state, null, () -> root.toggleIfpc(current))).show();
+                popup.cancel().primary(tr("적용"), () -> refresh(true, null, () -> root.toggleIfpc(current))).show();
             });
         }
         String result = target == null ? "" : current.floor() == target ? tr("변경 확인됨\n") : tr("변경한 값이 유지되지 않았습니다.\n");
@@ -426,7 +438,7 @@ public final class MainActivity extends Activity {
         }
         gpuReset.removeAllViews();
         Controls.toggle(gpuReset, tr("소프트 재부팅 시 복구\n시스템 자동으로 돌아갑니다. 끄면 완전히 재부팅할 때까지 그대로입니다."),
-                on -> refresh(state, null, () -> root.tool("gpureset " + (on ? 1 : 0)))).setChecked(current.reset());
+                on -> refresh(true, null, () -> root.tool("gpureset " + (on ? 1 : 0)))).setChecked(current.reset());
         restore.setVisibility(current.floor() == state.original() ? View.GONE : View.VISIBLE);
         restore.setOnClickListener(v -> confirm(state, state.original()));
     }
@@ -439,6 +451,6 @@ public final class MainActivity extends Activity {
         new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(R.string.floor))
                 .note(label(state.gpu().floor()) + " → " + label(target))
                 .message(Controls.warn(this, "", R.string.notice))
-                .cancel().primary(tr("적용"), () -> refresh(state, target, () -> root.change(state, target))).show();
+                .cancel().primary(tr("적용"), () -> refresh(true, target, () -> root.change(state, target))).show();
     }
 }
