@@ -166,7 +166,7 @@ Widgets that need a setup screen when added are not listed. Newly installed apps
 
 ### Tablet home screen layout (태블릿 홈 화면 레이아웃)
 
-Turn it on, long-press the home screen and choose a size under **Layout (레이아웃)**: `6x4`, `6x5`, `7x5`, `8x4`, `8x5`, `8x6` or `10x6`.
+Turn it on, long-press the home screen and choose a size under **Layout (레이아웃)**: `6x4`, `6x5`, `7x5`, `8x4`, `8x5`, `8x6` or `10x6`. `8x6` and `10x6` use smaller icons so that names still fit.
 
 > [!WARNING]
 > Changing the size moves your icons, and going back to 6x4 does not restore the old arrangement. If you turn this off while using another size, the home screen returns to 6x4 by itself.
