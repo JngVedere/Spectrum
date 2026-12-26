@@ -63,7 +63,8 @@ public final class MainActivity extends Activity {
             return insets;
         });
         TextView device = findViewById(R.id.device);
-        device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE, Build.DISPLAY));
+        device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE));
+        ((TextView) findViewById(R.id.firmware)).setText(Build.DISPLAY);
         root = new RootControl(this);
         new SupportCard(this);
         status = findViewById(R.id.status);
