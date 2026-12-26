@@ -126,6 +126,42 @@ public final class PhoneLinkPolicy {
         return korean ? name + "에 연결되었습니다." : "Connected to " + name + ".";
     }
 
+    /** The user's own country where the app falls back to China. */
+    public static String homeCountry(String fallback) {
+        String home = Locale.getDefault().getCountry();
+        return "CN".equals(fallback) && !home.isEmpty() ? home : fallback;
+    }
+
+    /** Older conversations cached a Chinese area even though the actual display number is domestic. */
+    public static String linkedArea(String area, String displayNumber) {
+        Locale locale = Locale.getDefault();
+        if ("KR".equals(locale.getCountry()) && Locale.CHINA.getDisplayCountry(locale).equals(area)
+                && displayNumber != null && displayNumber.matches("010[- ]?[0-9]{4}[- ]?[0-9]{4}")) {
+            return Locale.KOREA.getDisplayCountry(locale);
+        }
+        return area;
+    }
+
+    /** MAP pushes are already seen. Only the download parser sets the wire length, even when FOLDER is absent. */
+    public static boolean isLocalMapPush(String folder, int parsedLength, boolean seen) {
+        return folder == null && parsedLength == 0 && seen;
+    }
+
+    /** Only replace a stale sender on a single-phone tablet with no other SIM, even an inactive one. */
+    public static boolean soleSender(int remoteId, List<Integer> subscriptions, String saved) {
+        return remoteId > 0 && subscriptions != null && subscriptions.equals(List.of(remoteId))
+                && parseTokens(saved).size() == 1;
+    }
+
+    /** ColorOS Messages can see Bluetooth mirrors even after their virtual SIM has been removed. */
+    public static String syncSelection(String selection, List<Integer> subscriptions) {
+        if (selection == null || selection.isBlank() || subscriptions == null) return selection;
+        StringBuilder keep = new StringBuilder("(").append(selection)
+                .append(") AND (creator IS NULL OR creator <> 'com.android.bluetooth' OR sub_id IS NULL OR sub_id <= 0");
+        for (int id : subscriptions) if (id > 0) keep.append(" OR sub_id = ").append(id);
+        return keep.append(')').toString();
+    }
+
     /** Joins multipart SMS chunks into one MAP Client body string. */
     public static String joinSmsParts(List<String> parts) {
         if (parts == null || parts.isEmpty()) return "";

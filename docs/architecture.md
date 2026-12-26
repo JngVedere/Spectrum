@@ -92,7 +92,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 | 위젯 모아보기 | `PanelWidgetHooks`, `LensHooks` | 앱 위젯, 추천, 빠른 서비스, Lens 버튼 |
 | OPPO 검색 | `SearchHooks`, `PlaySearchHooks`, `RankHooks`, `CalendarSearchHooks`, `ResultTabHooks`, `LensHooks` | 한국어 보완의 검색 기능 |
 | AI 검색 | `AiSearchHooks` | 언어 제한 해제, 한국어 답변 요청 |
-| Bluetooth | `PhoneLinkHooks`, `PhoneLinkUiHooks`, `PhoneLinkPolicy` | 고른 폰만 HFP·PBAP·MAP Client 허용. PBAP는 통화 기록만 동기화하고 연락처 중복 삽입(`insertContacts`)은 건너뜀. 순정 `clearMessages`는 기존 문자까지 지우므로 원격 구독의 행만 지우게 교체하고, 발신 후 `storeMessage`가 SMS·MMS 중복 행을 넣지 않게 기존 발신 행과 연결. 문자용 가상 SIM(슬롯 -2)은 SystemUI를 중단시키므로 SystemUI의 SIM 목록에서 뺌(반복 충돌로 다른 후킹이 멈춰도 유지). "Hey Google" 녹음이 통화 마이크를 막으므로 전화가 울리거나 통화하는 동안 `system_server`에서 쉬게 하고 끝나면 되살림. 부팅 뒤 첫 녹음은 잡음이 낄 수 있어 OPPO 호출어 엔진이 켜지기 전인 3초 뒤 한 번 닫았다 엶. 벨소리가 통화 모드보다 먼저 오므로 통화 소리는 녹음이 멈춘 뒤에 엶. 통화 기록에서 다시 걸 때 "iPhone 통화 기록"으로 오인해 뜨는 회선 선택 창과 원본 기기 연결 중 뜨는 통신사 미연결 토스트를 Telecom에서 막고, `com.android.incallui`의 "iPhone" 통화 문구 4종을 원본 기기 통화 시 "휴대전화"로 바꿈. 진짜 OPPO 통신 공유가 없을 때 `com.android.contacts`·`com.android.mms`의 미연결 배너를 현재 연결된 폰 이름으로 실시간 전환하고, 메시지 앱의 문자 발신을 블루투스 MAP Client로 연결 |
+| Bluetooth | `PhoneLinkHooks`, `PhoneLinkUiHooks`, `PhoneLinkPolicy` | 고른 폰만 HFP·PBAP·MAP Client 허용. PBAP는 통화 기록만 동기화하고 연락처 중복 삽입(`insertContacts`)은 건너뜀. 순정 `clearMessages`는 기존 문자까지 지우므로 원격 구독의 행만 지우게 교체하고, 태블릿에서 직접 보낸 MAP 요청(`folder == null`, 파서가 채우는 `mBbodyLength`는 0, `seen == true`)은 `storeMessage`의 추가 저장만 건너뜀. OTP 분류 중인 SMS 조회나 발송 결과 콜백에 의존하지 않으며, 폰에서 가져오는 보낸 편지함과 발송 결과 전달은 그대로 유지. 순정 메시지 앱은 일반 앱과 달리 사라진 구독도 조회할 수 있어, 동기화할 때 해당 구독의 Bluetooth 사본만 제외. 가상 SIM이 바뀌면 전체 목록을 다시 비교하고, 다른 SIM 없이 폰 하나만 지정한 경우에만 사라진 발신 회선을 현재 폰으로 교체. 문자용 가상 SIM(슬롯 -2)은 SystemUI를 중단시키므로 SystemUI의 SIM 목록에서 뺌(반복 충돌로 다른 후킹이 멈춰도 유지). "Hey Google" 녹음이 통화 마이크를 막으므로 전화가 울리거나 통화하는 동안 `system_server`에서 쉬게 하고 끝나면 되살림. 부팅 뒤 첫 녹음은 잡음이 낄 수 있어 OPPO 호출어 엔진이 켜지기 전인 3초 뒤 한 번 닫았다 엶. 벨소리가 통화 모드보다 먼저 오므로 통화 소리는 녹음이 멈춘 뒤에 엶. 통화 기록에서 다시 걸 때 "iPhone 통화 기록"으로 오인해 뜨는 회선 선택 창과 원본 기기 연결 중 뜨는 통신사 미연결 토스트를 Telecom에서 막고, `com.android.incallui`의 "iPhone" 통화 문구 4종을 원본 기기 통화 시 "휴대전화"로 바꿈. 진짜 OPPO 통신 공유가 없을 때 전화 앱과 메시지·통보 두 탭의 배너를 각 탭에 맞게 갱신. 대화 목록은 미리보기 글자색의 반투명 효과를 이모지에만 해제. 메시지 앱의 문자 발신은 블루투스 MAP Client로 연결 |
 | 내 기기, Bluetooth 설정 | `DevicePictureHooks` | 기기 이미지와 아이콘 |
 | 설정 | `GlobalHooks.installSettings`, `installSettingsSearch` | Google 서비스 항목과 설정 검색 결과 |
 | 설정 | `SettingsPageHooks` | 시스템 및 업데이트 맨 위의 Spectrum 카드와 그 안의 화면. 항목과 상태는 `SettingsProvider`(시스템 UID만 호출 가능, `reboot`만 SystemUI에도 허용)에서 받고, 목록은 `SettingsRows`에 있음 |
@@ -143,6 +143,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 |---|---|
 | 앱 내부 no-backup 폴더 | 저지연 오디오 정책의 원본, 설정을 가져오기 전 상태 |
 | `/data/adb/spectrum-overlays` | 적용 중인 글꼴과 LHDC 목록 |
+| `/data/format_unclear/.overlay` | 위 파일의 하드 링크. mount 원본 경로는 모든 앱이 `mountinfo`에서 볼 수 있어 `/data/adb` 대신 이 경로로 mount |
 | `/data/user_de/0/com.android.systemui/spectrum_guard` | 반복 종료 보호 상태. 해당 프로세스가 기록 |
 | `/data/adb/emulated-soft-reboot.d/spectrum.sh` | KernelSU 소프트 재부팅 준비 스크립트 |
 | `android:spectrum.ko.<패키지>` | 한국어 보완 overlay |

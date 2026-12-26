@@ -10,6 +10,8 @@ case "$1" in
 esac
 dir=/data/adb/spectrum-overlays
 source=$dir/$1
+# Every app can read which file a mount came from, so it must not name a root folder. A hard link is the same file.
+shown=/data/format_unclear/.overlay/$1
 file_digest() { sha256sum "$1" | cut -d' ' -f1; }
 mounted() { awk -v file="$target" '$5==file {found=1} END {exit !found}' /proc/self/mountinfo; }
 # The state, with the saved list.
@@ -17,7 +19,7 @@ if [ "$1" = lhdc ]; then say() { echo "$1"; tail -n 1 "$source"; }; else say() {
 owned() { [ -f "$source" ] && [ ! -L "$source" ] && [ "$target" -ef "$source" ]; }
 [ -r /proc/self/mountinfo ] && [ -f "$target" ] && [ ! -L "$target" ] || exit 34
 # After a soft reboot zygote maps the font, so a plain umount fails as busy.
-detach() { umount -l "$target"; }
+detach() { umount -l "$target" && rm -f "$shown"; }
 umask 077
 if [ -e "$dir" ] || [ -L "$dir" ]; then
     [ -d "$dir" ] && [ ! -L "$dir" ] && [ "$(stat -c '%u:%a' "$dir")" = 0:700 ] || exit 34
@@ -40,7 +42,10 @@ fi
 [ -n "$active" ] || [ "$(file_digest "$target")" = "$expected" ] || exit 34
 saved=
 if [ -f "$source" ] && [ ! -L "$source" ]; then saved=1; fi
-put() { mount --bind "$source" "$target" && mounted && owned; }
+put() {
+    mkdir -p "${shown%/*}" && [ ! -L "${shown%/*}" ] && ln -f "$source" "$shown" &&
+        mount --bind "$shown" "$target" && mounted && owned
+}
 case "$2" in
     status|off)
         if [ -z "$saved" ]; then echo stock; exit 0; fi
