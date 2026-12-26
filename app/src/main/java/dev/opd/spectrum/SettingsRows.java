@@ -210,7 +210,7 @@ final class SettingsRows {
                 open("double_app", tr("두 번 눌러 열 앱"), pkg.isEmpty() ? tr("열 앱을 먼저 선택하세요.") : app.apply(pkg), "input");
                 link("powermenu", R.string.power_menu_title, R.string.power_menu_help, "Power menu ready");
                 group(text.apply(R.string.pen_title));
-                Row boost = part("penboost", tr("필기 중 성능 높이기"), tr("배터리를 조금 더 씁니다."), "pen", "boost", "penboost");
+                Row boost = part("penboost", tr("펜 입력 중 CPU/GPU 부스트 (UAH)"), tr("펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다."), "pen", "boost", "penboost");
                 describe(boost, R.string.pen_title, 0);
                 if (boost.on && !has("pen", "Pen ready")) boost.status(this.reboot);
                 Row apps = open("pen_apps", tr("펜 저지연을 적용할 앱"), text.apply(R.string.pen_help), "input");

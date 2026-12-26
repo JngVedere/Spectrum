@@ -409,7 +409,8 @@ SSC·L2HC 위치	SSC and L2HC places
 블루투스 기기 이미지 및 아이콘	Bluetooth device pictures and icons
 전원 버튼 두 번 누르기 · 앱	Double press the power button · app
 전원 메뉴에서 소프트 재부팅	Soft reboot in the power menu
-필기 중 성능 높이기	More performance while writing
+펜 입력 중 CPU/GPU 부스트 (UAH)	CPU/GPU boost during pen input (UAH)
+펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다.	While the pen touches the screen, asks ColorOS for the same boost as its own notes app. Uses a little more battery.
 백그라운드 · 푸시	Background · push
 백그라운드 · 메모리 정리 완화	Background · relax memory clean-up
 백그라운드 · 서비스 유지	Background · keep services
@@ -502,7 +503,6 @@ Bluetooth 다시 켜기 · 코덱 확인	Restart Bluetooth · check the codec
 켰습니다. 내 기기에서 기기를 길게 눌러 이미지를 고르세요.	Turned on. Hold a device in My Devices to choose a picture.
 두 번 눌러 열 앱	App to open
 열 앱을 먼저 선택하세요.	Choose an app first.
-배터리를 조금 더 씁니다.	Uses a little more battery.
 펜 저지연을 적용할 앱	Apps for low pen latency
 ColorOS가 터치 설정을 새로 받았습니다. 앱을 다시 저장하세요.	ColorOS received new touch settings. Save the apps again.
 GPU 최소 클럭 · 프레임 간 절전	GPU minimum clock · inter-frame power saving
@@ -575,7 +575,7 @@ GPU 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not sa
 두 번 눌러 앱 열기	Press twice to open an app
 앱 선택	App selection
 선택한 앱 %s개	Selected: %s
-필기 중 성능 높이기\n배터리를 조금 더 씁니다.	More performance while writing\nUses a little more battery.
+펜 입력 중 CPU/GPU 부스트 (UAH)\n펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다.	CPU/GPU boost during pen input (UAH)\nWhile the pen touches the screen, asks ColorOS for the same boost as its own notes app. Uses a little more battery.
 진동 테스트	Test vibration
 저지연 모드 사용	Use low-latency mode
 새로고침	Refresh
@@ -623,7 +623,7 @@ Google Discover 연결 대기 중입니다.	Waiting for Google Discover to conne
 적용한 앱 없음	No apps chosen
 적용한 앱  ·  	Apps  ·  
 \nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요.	\nColorOS received new touch settings. Save again under “App selection”.
-\n화면 타이밍과 성능 높이기는 소프트 재부팅하면 동작합니다.	\nScreen timing and extra performance work after a soft reboot.
+\n화면 타이밍과 부스트는 소프트 재부팅하면 동작합니다.	\nScreen timing and the boost work after a soft reboot.
 설치된 테마 스토어 버전에서 일부 기능을 찾지 못했습니다.	Some features were not found in the installed theme store version.
 표시합니다.	Shown.
 숨겼습니다.	Hidden.

@@ -238,7 +238,7 @@ final class ToolsPanel {
             action(Controls.row(powerBox), R.string.power_title, tr("앱 선택"), this::choosePowerApp);
             powerMenu = toggle(powerBox, powerMenuLabel(false), on -> powerMenu("powermenuset " + (on ? 1 : 0)));
             LinearLayout penBox = card(R.id.inputPage, R.string.pen_title, R.string.pen_help);
-            boost = toggle(penBox, tr("필기 중 성능 높이기\n배터리를 조금 더 씁니다."), on -> pen("penboost " + (on ? 1 : 0)));
+            boost = toggle(penBox, tr("펜 입력 중 CPU/GPU 부스트 (UAH)\n펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다."), on -> pen("penboost " + (on ? 1 : 0)));
             action(Controls.row(penBox), R.string.pen_title, tr("앱 선택"), this::choosePenApps);
         }
         LinearLayout pad = card(R.id.inputPage, R.string.pad_title, R.string.pad_help);
@@ -894,7 +894,7 @@ final class ToolsPanel {
             boost.setChecked(lines.contains("boost"));
             message((apps.isEmpty() ? tr("적용한 앱 없음") : tr("적용한 앱  ·  ") + String.join(", ", apps.stream().map(app -> label(activity, app)).toList()))
                     + (lines.contains("stale") ? tr("\nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요.") : "")
-                    + (lines.contains("Pen ready") ? "" : tr("\n화면 타이밍과 성능 높이기는 소프트 재부팅하면 동작합니다.")));
+                    + (lines.contains("Pen ready") ? "" : tr("\n화면 타이밍과 부스트는 소프트 재부팅하면 동작합니다.")));
         });
     }
 
