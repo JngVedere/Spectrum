@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
@@ -445,7 +446,11 @@ final class Dashboard {
         stat("꺼짐", "꺼짐", activity.getColor(R.color.inactive));
         stat("미확인", "미확인", activity.getColor(R.color.secondary_text));
         bulk.removeAllViews();
-        if (now == null || !now.supported()) return;
+        if (now == null) return;
+        if (!now.supported()) {
+            if (Build.VERSION.SDK_INT == Firmware.SDK) Controls.button(Controls.row(bulk), "경고 확인 후 사용", ((MainActivity) activity)::acceptFirmware);
+            return;
+        }
         LinearLayout buttons = Controls.row(bulk);
         boolean idle = working.isEmpty();
         (stock.paused() ? Controls.button(buttons, "다시 켜기", this::resumeAll)

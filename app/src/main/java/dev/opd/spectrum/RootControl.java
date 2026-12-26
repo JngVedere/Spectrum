@@ -2,6 +2,7 @@ package dev.opd.spectrum;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import dev.opd.spectrum.google.GoogleSettings;
 import dev.opd.spectrum.google.HookTargets;
 
@@ -53,7 +54,8 @@ final class RootControl {
                 + "\nZygisk Next  ·  " + module(fields[2]) + "\nVector  ·  " + module(fields[3]);
         String note = "GPU 주파수 정보를 확인하지 못해 변경을 잠갔습니다.";
         if (fields.length == 5) {
-            if (fields[4].equals("unsupported")) note = "OPD2515 중국판 17.0.1.201에서만 변경할 수 있습니다.";
+            if (fields[4].equals("unsupported")) note = Build.VERSION.SDK_INT == Firmware.SDK
+                    ? "확인되지 않은 펌웨어라 기능을 잠갔습니다. 경고를 읽고 동의하면 쓸 수 있습니다." : "Android 17에서만 쓸 수 있습니다.";
             else if (fields[4].startsWith("GPU ")) {
                 try {
                     Gpu gpu = Gpu.parse(fields[4]);
@@ -171,6 +173,11 @@ final class RootControl {
         tool("scopeadd " + String.join(" ", targets));
     }
 
+    /** Only after the user read the warning. Holds for this firmware alone. */
+    void acceptFirmware() throws IOException, InterruptedException {
+        execute("accept=1\nset -- saved\n", R.raw.tools, null);
+    }
+
     void softReboot() throws IOException, InterruptedException {
         execute("set -- start\n", R.raw.reboot, null);
     }
@@ -253,7 +260,7 @@ final class RootControl {
                 if (!missing.isEmpty()) throw new MissingTargets(args.substring(args.indexOf("set -- ") + 7).trim(), missing);
             }
             throw new IOException(switch (code) {
-                case 11 -> "OPD2515 중국판 17.0.1.201에서만 지원합니다.";
+                case 11 -> "확인되지 않은 펌웨어입니다. 개요에서 경고를 읽고 동의하면 쓸 수 있습니다.";
                 case 12 -> "GPU 상태가 지원 조건과 다릅니다.";
                 case 13 -> "부팅 세션 또는 GPU 설정이 변경되었습니다. 다시 확인하세요.";
                 case 14 -> "변경이 반영되지 않아 이전 값으로 복구했습니다.";

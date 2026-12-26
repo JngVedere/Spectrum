@@ -4,7 +4,7 @@
 
 ## 준비
 
-- **기기**: OPPO Pad Mini 중국판(OPD2515), 빌드 `OPD2515_17.0.1.201(CN01)`. 설정의 기기 정보에서 확인하세요.
+- **기기**: OPPO Pad Mini 중국판(OPD2515), 빌드 `OPD2515_17.0.1.201(CN01)`. 다른 펌웨어는 [호환성](compatibility.md)을 먼저 읽으세요.
 - **루트**: KernelSU 루트 권한. Spectrum은 루트를 만들지 않습니다.
 - **Zygisk Next와 Vector**: 후킹 기능에 필요합니다. Vector는 모듈 API 102를 지원해야 합니다.
 - **APK**: [직접 빌드](building.md)한 `app-codecLab.apk`

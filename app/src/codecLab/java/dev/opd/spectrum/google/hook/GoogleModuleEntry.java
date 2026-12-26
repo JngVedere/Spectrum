@@ -2,6 +2,7 @@
 // Structure adapted from ColorCTS ModuleMain (MIT, see THIRD_PARTY_LICENSE_COLORCTS.txt).
 package dev.opd.spectrum.google.hook;
 
+import dev.opd.spectrum.Firmware;
 import dev.opd.spectrum.PhoneLinkPolicy;
 import dev.opd.spectrum.RootTraces;
 import dev.opd.spectrum.google.GoogleSettings;
@@ -35,6 +36,11 @@ public final class GoogleModuleEntry extends XposedModule {
     try {
       cl.loadClass("com.android.server.SystemServer");
     } catch (Throwable notServicesLoader) {
+      return;
+    }
+    // Spectrum's soft reboot starts the count again, so the next one tries the hooks once more.
+    if (!Firmware.verified() && Firmware.looping(HookEnv.property("sys.system_server.start_count"))) {
+      HookEnv.info("unverified firmware keeps restarting; no hooks in system");
       return;
     }
     systemInstalled = true;
@@ -254,6 +260,6 @@ public final class GoogleModuleEntry extends XposedModule {
   }
 
   private static boolean firmware() {
-    return "OPD2515_17.0.1.201(CN01)".equals(android.os.Build.DISPLAY);
+    return Firmware.allowed(HookEnv.property(Firmware.KEY));
   }
 }

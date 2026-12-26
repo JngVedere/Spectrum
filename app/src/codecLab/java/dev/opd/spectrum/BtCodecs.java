@@ -10,7 +10,13 @@ import android.util.Log;
 import dev.opd.spectrum.google.hook.HookEnv;
 import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModule;
+import java.io.IOException;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,8 +28,19 @@ import java.util.Map;
 @TargetApi(35) // loaded only by Vector on the Android 17 pad
 public final class BtCodecs extends XposedModule {
     private static final String TAG = "SpectrumBt";
-    // Codec slots, object layout and Settings rows were verified only on this build (see device.sh).
-    private static final boolean VERIFIED = "OPD2515_17.0.1.201(CN01)".equals(Build.DISPLAY);
+    // Codec slots and object layout belong to this very file, so another firmware needs the same one.
+    private static final String STACK = "/system/lib64/libbluetooth_jni.so", STACK_SHA = "4cb165d65bea9eb818177414b6fc1489b04a360fd152c306a7a2f0af6f966d87";
+    private static final boolean VERIFIED = Firmware.verified()
+            || Firmware.allowed(HookEnv.property(Firmware.KEY)) && STACK_SHA.equals(digest(STACK));
+
+    private static String digest(String file) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of(file))));
+        } catch (IOException | NoSuchAlgorithmException | RuntimeException unreadable) {
+            return "";
+        }
+    }
+
     private record Codec(String name, long id) {}
     private static final Codec SSC = new Codec("SSC", 0x01030075ffL), L2HC = new Codec("L2HC", 0x4c37027dffL);
     // CODEC_ID_OPUS: audio service maps it to the software Bluetooth HAL instead of offloaded SBC.

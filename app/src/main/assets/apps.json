@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "apps": [
+    {"package": "com.android.bluetooth", "versions": [
+      {"code": 37, "name": "16.0.0", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["BtCodecs", "PhoneLinkHooks"]}
+    ]},
+    {"package": "com.android.incallui", "versions": [
+      {"code": 17007015, "name": "17.7.15", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["PhoneLinkHooks"]}
+    ]},
+    {"package": "com.android.contacts", "versions": [
+      {"code": 170310006, "name": "17.31.6", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PhoneLinkUiHooks"], "pinned": ["com.oplus.aiunit.vision.uz7"]}
+    ]},
+    {"package": "com.android.mms", "versions": [
+      {"code": 17080000, "name": "17.80.0", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PhoneLinkUiHooks"], "pinned": ["com.oplus.mms.business.virtualcommbusiness.message.b", "com.oplus.mms.foundation.libbaseapi.compat.addonsdk.a", "com.oplus.mms.foundation.libui.c", "com.oplus.mms.foundation.libui.guide.d", "com.oplus.mms.framework.api.virtualcomm.b", "com.oplus.mms.libbusinessutil.n"]}
+    ]},
+    {"package": "com.android.settings", "versions": [
+      {"code": 17000000, "name": "17.0.0", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["BtCodecs", "GlobalHooks", "SettingsPageHooks"]}
+    ]},
+    {"package": "com.oplus.wirelesssettings", "versions": [
+      {"code": 17006006, "name": "17.6.6", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["BtCodecs", "DevicePictureHooks"], "pinned": ["com.oplus.wirelesssettings.bluetooth.B"]}
+    ]},
+    {"package": "com.android.systemui", "versions": [
+      {"code": 179902, "name": "17.99.02", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["SystemUiHooks", "VisibleCircleBridge", "PowerMenuHooks", "WifiUnlockHooks", "PhoneLinkHooks"]}
+    ]},
+    {"package": "com.android.launcher", "versions": [
+      {"code": 170050005, "name": "17.5.5", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["LauncherHooks", "LauncherDexScanner", "DiscoverHooks", "LeftPageSettingsHooks"], "pinned": ["wjb", "wa2", "l8b", "m8b", "ch4", "ip4", "kc2", "p02", "p48", "q97", "p18", "up3", "y18", "ac5", "cg8", "tu9", "yq5", "com.android.launcher.settings.c"]}
+    ]},
+    {"package": "com.google.android.googlequicksearchbox", "versions": [
+      {"code": 301851796, "name": "17.84.16", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["GoogleAppSpoof", "ScrollTranslateHooks", "LensHooks"]}
+    ]},
+    {"package": "com.netflix.mediaclient", "versions": [
+      {"code": 74920, "name": "9.96.1", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["GoogleAppSpoof"]}
+    ]},
+    {"package": "com.coloros.assistantscreen", "versions": [
+      {"code": 170000054, "name": "17.0.54", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PanelWidgetHooks", "LensHooks"], "pinned": ["An.o", "An.v", "J4.a", "Jn.p", "Kq.a", "Kq.c", "Lo.x", "Nq.g", "Nv.O", "Oj.d", "Qm.K0", "Qo.a", "Qo.b", "Qo.g", "Tr.n", "Xm.q", "Xr.g", "Xr.y", "Yw.h", "androidx.recyclerview.widget.Q0", "b3.b", "fo.n", "fx.j", "ix.a", "ix.i", "kx.f", "mp.r", "qs.b", "qs.e", "rs.f", "tn.h", "vz.d", "wr.b"]}
+    ]},
+    {"package": "com.heytap.mydevices", "versions": [
+      {"code": 1725020, "name": "17.25.20", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["DevicePictureHooks"], "pinned": ["aa.hF"]}
+    ]},
+    {"package": "com.heytap.themestore", "versions": [
+      {"code": 1711210, "name": "17.11.21", "status": "verified", "date": "2026-12-26", "hook": "scan", "classes": ["ThemeStoreHooks"]}
+    ]},
+    {"package": "com.heytap.quicksearchbox", "versions": [
+      {"code": 1167004, "name": "11.67.4.20", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["SearchHooks", "PlaySearchHooks", "CalendarSearchHooks", "RankHooks", "ResultTabHooks", "LensHooks", "AiSearchHooks"], "pinned": ["jg.b", "jg.c", "sg.d$a", "com.heytap.common.utils.e", "com.heytap.quicksearchbox.core.net.fetcher.b", "com.heytap.quicksearchbox.core.net.fetcher.d$a", "com.heytap.quicksearchbox.common.helper.c2", "com.heytap.quicksearchbox.common.helper.u2", "com.heytap.quicksearchbox.common.utils.e1", "com.heytap.quicksearchbox.common.utils.e1$a", "com.heytap.quicksearchbox.ui.card.searchresults.d"]}
+    ]},
+    {"package": "com.oplus.dmp", "versions": [
+      {"code": 17021021, "name": "17.21.21", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["AiSearchHooks"], "pinned": ["com.oplus.oss.common.utils.c0"]}
+    ]},
+    {"package": "com.oplus.ovoicemanager.wakeup", "versions": [
+      {"code": 171260, "name": "17.1.260", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["WakeWordHooks"], "pinned": ["com.oplus.ovoicemanager.wakeup.quickoneshot.Qos.u"]}
+    ]},
+    {"package": "com.oplus.aimemory", "versions": [
+      {"code": 17007002, "name": "17.7.2", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["MindSpaceHooks"]}
+    ]},
+    {"package": "com.coloros.operationManual", "versions": [
+      {"code": 17020027, "name": "17.20.27", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["HelpHooks"], "pinned": ["com.coloros.operationManual.common.utils.v"]}
+    ]},
+    {"package": "com.coloros.gallery3d", "versions": [
+      {"code": 17024084, "name": "17.24.84", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["GlobalHooks", "LensHooks"], "pinned": ["com.oplus.aiunit.vision.ja70", "com.oplus.aiunit.vision.g9z", "com.oplus.gallery.photo_page.viewmodel.inputarguments.PhotoInputArgumentsViewModel$c"]}
+    ]},
+    {"package": "com.coloros.smartsidebar", "versions": [
+      {"code": 170011002, "name": "17.11.2", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["LensHooks"]}
+    ]}
+  ]
+}

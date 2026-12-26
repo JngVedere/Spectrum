@@ -6,10 +6,10 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게 쓰기
 - **한국어 ColorOS**: 남아 있는 중국어와 영어 문구를 한국어로 바꾸고, OPPO 검색에 Google·Naver·Google Play를 추가
 - **기기 조정**: 앱별 주사율, 저지연 오디오, SSC·L2HC 코덱, GPU 최소 클럭, 펜 저지연
 
-[설치](docs/setup.md) · [사용법](docs/usage.md) · [문제 해결](docs/troubleshooting.md)
+[설치](docs/setup.md) · [사용법](docs/usage.md) · [문제 해결](docs/troubleshooting.md) · [호환성](docs/compatibility.md)
 
 > [!IMPORTANT]
-> **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`** 에서만 동작합니다. 다른 기기나 빌드에서는 루트 도구가 실행을 거부하고 후킹도 하지 않습니다.
+> **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`** 에서만 직접 확인했습니다. 다른 펌웨어에서는 [경고에 동의해야](docs/compatibility.md) 쓸 수 있고, 일부 기능이 동작하지 않거나 시스템이 불안정해질 수 있습니다.
 
 ## 기능
 
@@ -29,7 +29,7 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게 쓰기
 
 ## 요구 사항
 
-- OPPO Pad Mini 중국판(OPD2515), 위에 적은 빌드
+- OPPO Pad Mini 중국판(OPD2515), 위에 적은 빌드를 권장
 - 이미 확보한 루트 권한. Spectrum은 루트를 만들지 않습니다.
 - 소프트 재부팅 기능이 있는 KernelSU
 - Vector(LSPosed)와 Zygisk Next. `codecLab` 빌드의 후킹 기능에 필요합니다.

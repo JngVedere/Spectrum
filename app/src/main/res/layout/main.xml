@@ -19,7 +19,12 @@
                         android:drawablePadding="12dp" android:gravity="center_vertical" />
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical">
                         <TextView style="@style/Copy.Tag" android:layout_width="wrap_content" android:text="@string/widevine" />
-                        <TextView android:id="@+id/drm" style="@style/Copy.Title" android:layout_marginStart="12dp" android:layout_marginTop="0dp" />
+                        <TextView android:id="@+id/drm" style="@style/Copy.Title" android:layout_width="wrap_content" android:layout_marginStart="12dp" android:layout_marginTop="0dp" />
+                        <LinearLayout android:id="@+id/support" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
+                            android:layout_marginStart="16dp" android:paddingHorizontal="8dp" android:gravity="center_vertical" android:background="?android:attr/selectableItemBackground">
+                            <TextView style="@style/Copy.Tag" android:layout_width="wrap_content" android:text="@string/firmware" />
+                            <TextView android:id="@+id/supportBadge" style="@style/Copy.Tag" android:layout_width="wrap_content" android:layout_marginStart="10dp" android:paddingHorizontal="10dp" android:paddingVertical="5dp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
                 <TextView android:id="@+id/status" style="@style/Copy.Title" android:textSize="15sp" android:text="@string/initial" android:layout_marginTop="16dp" android:accessibilityLiveRegion="polite" />

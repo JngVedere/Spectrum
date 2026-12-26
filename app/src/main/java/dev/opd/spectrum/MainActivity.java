@@ -65,6 +65,7 @@ public final class MainActivity extends Activity {
         TextView device = findViewById(R.id.device);
         device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE, Build.DISPLAY));
         root = new RootControl(this);
+        new SupportCard(this);
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
         gpu = findViewById(R.id.gpu);
@@ -144,6 +145,26 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy() {
         tools.close();
         super.onDestroy();
+    }
+
+    void acceptFirmware() {
+        new Popup(this, R.drawable.nav_home, R.color.system_folder, "확인되지 않은 펌웨어입니다").note(Build.MODEL + "  ·  " + Build.DISPLAY)
+                .message(Controls.warn(this, getString(R.string.firmware_help, Firmware.VERIFIED), R.string.firmware_warn))
+                .cancel().primary("위험을 이해하고 사용", () -> WORK.execute(() -> {
+                    String error = null;
+                    try {
+                        root.acceptFirmware();
+                    } catch (IOException | InterruptedException e) {
+                        error = String.valueOf(e.getMessage());
+                    }
+                    String problem = error;
+                    runOnUiThread(() -> {
+                        if (isDestroyed()) return;
+                        if (problem != null) Toast.makeText(this, problem, Toast.LENGTH_LONG).show();
+                        else askSoftReboot("잠금을 풀었습니다. 앱에 연결되는 기능은 소프트 재부팅해야 동작합니다.\n\n");
+                        refresh(null, null);
+                    });
+                })).show();
     }
 
     /** Shows which of the {@code total} settings is being changed in the loading mark. */
