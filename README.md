@@ -1,18 +1,28 @@
+<div align="center">
+
+<img src="docs/images/icon.svg" width="96" height="96" alt="">
+
 # Spectrum
 
-A root app that makes the Chinese OPPO Pad Mini feel like the global model, or better.
+Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For ColorOS 17 with root.
+
+[Download APK](https://github.com/JngVedere/Spectrum/releases/latest) · [Setup](docs/setup.md) · [Usage](docs/usage.md) · [Troubleshooting](docs/troubleshooting.md) · [Compatibility](docs/compatibility.md) · [Issues](https://github.com/JngVedere/Spectrum/issues)
+
+**English** · [한국어](README.ko.md)
+
+</div>
+
+---
 
 - **Google features**: Circle to Search, the assistant from the corners or the power button, Google Discover, Google Lens
 - **ColorOS in Korean**: translates the Chinese and English text that is left, and adds Google, Naver and Google Play to OPPO search
 - **Device tuning**: refresh rate per app, low-latency audio, SSC and L2HC codecs, minimum GPU clock, pen latency
 
-[Setup](docs/setup.md) · [Usage](docs/usage.md) · [Troubleshooting](docs/troubleshooting.md) · [Compatibility](docs/compatibility.md)
-
 > [!IMPORTANT]
 > Only checked on **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`**. It also runs on [other firmware](docs/compatibility.md), but some features may not work there and the system may become unstable.
 
 > [!NOTE]
-> The app's interface is in Korean. These guides give the label you see on screen in parentheses.
+> The app is in Korean and English. These guides use the English labels and give the Korean ones in parentheses.
 
 ## Features
 
@@ -20,15 +30,15 @@ A root app that makes the Chinese OPPO Pad Mini feel like the global model, or b
 |---|---|
 | [Globalization (글로벌화)](docs/usage.md#globalization-글로벌화) | Korean text fixes, telling apps this is a global device, protecting Google apps |
 | [Google](docs/usage.md#google) | Circle to Search, assistant shortcuts, Google and Gemini shortcuts |
-| [Per-app settings (앱별 설정)](docs/usage.md#per-app-settings-앱별-설정) | Refresh rate, low-latency audio, background and root hiding for each app |
+| [Apps (앱별 설정)](docs/usage.md#apps-앱별-설정) | Refresh rate, low-latency audio, background and root hiding for each app |
 | [Default apps (기본 앱)](docs/usage.md#default-apps-기본-앱) | Android's file picker, your default browser, opening links in Google Play |
 | [Home screen (홈 화면)](docs/usage.md#home-screen-홈-화면) | Choice of left page, ordinary app widgets, layouts up to 10x6, app search icon |
-| [Display and themes (화면 및 테마)](docs/usage.md#display-and-themes-화면-및-테마) | System font, Netflix HDR, theme store |
+| [Display (화면 및 테마)](docs/usage.md#display-화면-및-테마) | System font, Netflix HDR, theme store |
 | [Audio (오디오)](docs/usage.md#audio-오디오) | Volume keys, SSC and L2HC codecs, LHDC v3 allowlist, calls and texts from your phone, device pictures and icons |
-| [Buttons and input (버튼 및 입력)](docs/usage.md#buttons-and-input-버튼-및-입력) | Power button, pen latency, controller rumble test |
+| [Input (버튼 및 입력)](docs/usage.md#input-버튼-및-입력) | Power button, pen latency, controller rumble test |
 | [Performance (성능)](docs/usage.md#performance-성능) | Minimum GPU clock, keeping apps in the background, low-latency Wi-Fi |
 | [System (시스템)](docs/usage.md#system-시스템) | Root hiding, blocking system updates, Spectrum in Settings, trusted Wi-Fi unlock, settings backup |
-| [Settings (설정)](docs/usage.md#settings-설정) | App updates, open source licenses |
+| [Settings (설정)](docs/usage.md#settings-설정) | Language, app updates, open source licenses |
 
 ## Requirements
 

@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Insets;
@@ -98,7 +100,7 @@ public final class MainActivity extends Activity {
             refresh(null, null);
         });
         if (savedInstanceState == null) openTab(getIntent());
-        if (Updates.finished(this)) askSoftReboot("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n");
+        if (Updates.finished(this)) askSoftReboot(tr("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n"));
         check.performClick(); // KernelSU keeps an earlier approval, so opening the app is enough.
     }
 
@@ -179,7 +181,7 @@ public final class MainActivity extends Activity {
 
     private void softReboot() {
         WORK.execute(() -> {
-            String message = "소프트 재부팅을 시작합니다…";
+            String message = tr("소프트 재부팅을 시작합니다…");
             try {
                 root.softReboot();
             } catch (IOException | InterruptedException e) {
@@ -292,9 +294,9 @@ public final class MainActivity extends Activity {
         UUID scheme = UUID.fromString("edef8ba9-79d6-4ace-a3c8-27dcd51d21ed");
         try (MediaDrm drm = new MediaDrm(scheme)) {
             String level = drm.getPropertyString("securityLevel");
-            return level.isBlank() ? "확인 불가" : level;
+            return level.isBlank() ? tr("확인 불가") : level;
         } catch (UnsupportedSchemeException | RuntimeException unavailable) {
-            return "확인 불가";
+            return tr("확인 불가");
         }
     }
 
@@ -315,8 +317,8 @@ public final class MainActivity extends Activity {
         } else gpuWorking(true);
         check.setEnabled(false);
         pageCheck.setEnabled(false);
-        status.setText(previous == null ? "루트 확인 중…" : "GPU 설정 변경 중…");
-        details.setText("권한 요청이 뜨면 루트 관리자에서 승인 여부를 선택하세요.");
+        status.setText(previous == null ? tr("루트 확인 중…") : tr("GPU 설정 변경 중…"));
+        details.setText(tr("권한 요청이 뜨면 루트 관리자에서 승인 여부를 선택하세요."));
         WORK.execute(() -> {
             try {
                 if (target != null) root.change(previous, target);
@@ -330,7 +332,7 @@ public final class MainActivity extends Activity {
                     lockChanges(); // Don't reuse the old GPU state.
                     tools.versions.modules(null);
                     loading.refreshing(false);
-                    status.setText(previous == null ? "루트 확인 실패" : "변경 결과 확인 필요");
+                    status.setText(previous == null ? tr("루트 확인 실패") : tr("변경 결과 확인 필요"));
                     details.setText(e.getMessage());
                     gpu.setText(previous == null ? getString(R.string.unavailable)
                             : status.getText() + "\n" + details.getText());
@@ -357,21 +359,21 @@ public final class MainActivity extends Activity {
         if (state == null) { // The dashboard could not verify a change. Don't reuse the old GPU or root state.
             lockChanges();
             loading.refreshing(false);
-            status.setText("변경 결과 확인 필요");
-            details.setText("루트와 기기 상태를 다시 확인하세요.");
+            status.setText(tr("변경 결과 확인 필요"));
+            details.setText(tr("루트와 기기 상태를 다시 확인하세요."));
             gpu.setText(R.string.unavailable);
             if (!findViewById(R.id.homePage).isShown()) pageCheck.setVisibility(View.VISIBLE);
             return;
         }
         WallpaperBackdrop.refreshIfChanged(this, screen);
-        status.setText("루트 권한 승인됨");
+        status.setText(tr("루트 권한 승인됨"));
         details.setText(state.supported() ? state.modules().replace("\n", "   /   ") : state.note());
         dashboard.update(state);
         tools.versions.modules(state.missing());
         if (!state.missing().isEmpty() && !warned && BuildConfig.BUILD_TYPE.equals("codecLab")) {
             warned = true;
             new Popup(this, R.drawable.nav_home, R.color.system_folder, getString(R.string.modules_title))
-                    .note(state.modules()).message(getString(R.string.modules_missing)).primary("확인", () -> {}).show();
+                    .note(state.modules()).message(getString(R.string.modules_missing)).primary(getString(android.R.string.ok), () -> {}).show();
         }
         check.setText(R.string.again);
         check.setEnabled(true);
@@ -400,10 +402,10 @@ public final class MainActivity extends Activity {
             ifpc.setOnClickListener(v -> {
                 Popup popup = new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(action));
                 if (enabled) popup.message(Controls.warn(this, "", R.string.ifpc_notice));
-                popup.cancel().primary("적용", () -> refresh(state, null)).show();
+                popup.cancel().primary(tr("적용"), () -> refresh(state, null)).show();
             });
         }
-        String result = target == null ? "" : current.floor() == target ? "변경 확인됨\n" : "변경한 값이 유지되지 않았습니다.\n";
+        String result = target == null ? "" : current.floor() == target ? tr("변경 확인됨\n") : tr("변경한 값이 유지되지 않았습니다.\n");
         gpu.setText(getString(R.string.gpu_values, result, label(current.floor()), label(state.original())));
         boolean noPresets = current.choices().size() == 1 && current.floor() == Gpu.AUTO;
         if (noPresets) gpu.append(getString(R.string.no_presets));
@@ -423,13 +425,13 @@ public final class MainActivity extends Activity {
     }
 
     static String label(int mhz) {
-        return mhz == Gpu.AUTO ? "시스템 자동" : mhz + " MHz";
+        return mhz == Gpu.AUTO ? tr("시스템 자동") : mhz + " MHz";
     }
 
     private void confirm(RootControl.State state, int target) {
         new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(R.string.floor))
                 .note(label(state.gpu().floor()) + " → " + label(target))
                 .message(Controls.warn(this, "", R.string.notice))
-                .cancel().primary("적용", () -> refresh(state, target)).show();
+                .cancel().primary(tr("적용"), () -> refresh(state, target)).show();
     }
 }

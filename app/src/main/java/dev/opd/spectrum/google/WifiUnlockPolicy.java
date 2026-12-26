@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -48,9 +50,9 @@ public final class WifiUnlockPolicy {
 
   public static String securityLabel(int securityType) {
     return switch (securityType) {
-      case SEC_OPEN -> "개방형(Open)";
-      case SEC_WEP -> "WEP(취약)";
-      case SEC_OWE -> "개방형(OWE)";
+      case SEC_OPEN -> tr("개방형(Open)");
+      case SEC_WEP -> tr("WEP(취약)");
+      case SEC_OWE -> tr("개방형(OWE)");
       case SEC_PSK -> "WPA2 (PSK)";
       case SEC_SAE -> "WPA3 (SAE)";
       case SEC_EAP, SEC_EAP_WPA3, SEC_EAP_WPA3_192 -> "WPA2/3 Enterprise";
@@ -58,7 +60,7 @@ public final class WifiUnlockPolicy {
       case SEC_OSEN -> "OSEN";
       case SEC_PASSPOINT_R1_R2, SEC_PASSPOINT_R3 -> "Passpoint";
       case SEC_DPP -> "Wi-Fi Easy Connect";
-      default -> "알 수 없음";
+      default -> tr("알 수 없음");
     };
   }
 
@@ -131,13 +133,13 @@ public final class WifiUnlockPolicy {
 
   /** Appends one token if not already present; rejects corrupt saved state or more than MAX_TOKENS. */
   public static String addToken(String raw, String token) {
-    if (!isValidToken(token)) throw new IllegalArgumentException("올바르지 않은 Wi-Fi 식별값입니다.");
+    if (!isValidToken(token)) throw new IllegalArgumentException(tr("올바르지 않은 Wi-Fi 식별값입니다."));
     List<String> existing = parseTokens(raw);
     if (raw != null && !raw.isEmpty() && existing.isEmpty())
-      throw new IllegalArgumentException("저장된 Wi-Fi 목록 형식이 손상되었습니다. 모두 끈 뒤 다시 등록하세요.");
+      throw new IllegalArgumentException(tr("저장된 Wi-Fi 목록 형식이 손상되었습니다. 모두 끈 뒤 다시 등록하세요."));
     if (existing.contains(token)) return String.join(",", existing);
     if (existing.size() >= MAX_TOKENS)
-      throw new IllegalArgumentException("최대 " + MAX_TOKENS + "개 Wi-Fi까지 등록할 수 있습니다.");
+      throw new IllegalArgumentException(tr("최대 %s개 Wi-Fi까지 등록할 수 있습니다.", MAX_TOKENS));
     List<String> next = new ArrayList<>(existing);
     next.add(token);
     return String.join(",", next);

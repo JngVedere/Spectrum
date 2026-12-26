@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google.hook;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Application;
@@ -209,7 +211,7 @@ final class DevicePictureHooks {
           List<Object> items = new ArrayList<>((List<?>) chain.proceed());
           Context context = ((View) chain.getThisObject()).getContext();
           if (device.get(chain.getThisObject()) != null && activity(context) != null)
-            items.add(0, entry.newInstance(MENU, "기기 이미지 변경", pen(context), false));
+            items.add(0, entry.newInstance(MENU, tr("기기 이미지 변경"), pen(context), false));
           return items;
         });
     for (Method click : card.getDeclaredMethods()) {
@@ -398,8 +400,8 @@ final class DevicePictureHooks {
           Context ui = (Context) context.invoke(name);
           Bundle answer = ask(ui, bluetooth, null);
           String[][] rows = {
-            {ICON_ROW, "기기 아이콘", icons(ui).getString(bluetooth.getAddress(), "")},
-            {ROW, "기기 이미지", answer == null ? null : answer.getString(CALL, "")},
+            {ICON_ROW, tr("기기 아이콘"), icons(ui).getString(bluetooth.getAddress(), "")},
+            {ROW, tr("기기 이미지"), answer == null ? null : answer.getString(CALL, "")},
           };
           for (String[] one : rows) {
             if (one[2] == null) continue;
@@ -426,7 +428,7 @@ final class DevicePictureHooks {
             Object listed = shown.get(chain.getThisObject());
             pick(
                 activity,
-                "기기 아이콘",
+                tr("기기 아이콘"),
                 DevicePictures.ICONS,
                 name -> icon(activity, name, dark(activity)),
                 icons(activity).getString(bluetooth.getAddress(), ""),
@@ -527,7 +529,7 @@ final class DevicePictureHooks {
 
   private static void pickPicture(Activity activity, String current, Consumer<String> done) throws Exception {
     Context pictures = activity.createPackageContext(DEVICES, 0);
-    pick(activity, "기기 이미지", DevicePictures.ALL, name -> drawable(pictures, name), current, done);
+    pick(activity, tr("기기 이미지"), DevicePictures.ALL, name -> drawable(pictures, name), current, done);
   }
 
   /** Shows the pictures or icons; gives the chosen one's name, or "" for the app's own. */
@@ -562,7 +564,7 @@ final class DevicePictureHooks {
               mark.setColor(0x26007AFF);
               mark.setStroke(2 * dp, 0xFF007AFF);
               cell.setBackground(mark);
-              cell.setStateDescription("선택됨");
+              cell.setStateDescription(tr("선택됨"));
             }
             ImageView image = new ImageView(parent.getContext());
             if (!name.isEmpty()) image.setImageDrawable(draw.apply(name));

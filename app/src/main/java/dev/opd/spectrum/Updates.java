@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -36,8 +38,8 @@ final class Updates {
         HttpURLConnection connection = open("https://api.github.com/repos/" + REPO + "/releases/latest");
         try {
             int code = connection.getResponseCode();
-            if (code == 404) throw new IOException("아직 배포된 버전이 없습니다.");
-            if (code != 200) throw new IOException("업데이트를 확인하지 못했습니다 (HTTP " + code + "). 잠시 뒤 다시 시도하세요.");
+            if (code == 404) throw new IOException(tr("아직 배포된 버전이 없습니다."));
+            if (code != 200) throw new IOException(tr("업데이트를 확인하지 못했습니다 (HTTP %s). 잠시 뒤 다시 시도하세요.", code));
             try (InputStream in = connection.getInputStream()) {
                 return parse(new String(in.readNBytes(1 << 20), StandardCharsets.UTF_8));
             }
@@ -56,9 +58,9 @@ final class Updates {
                     return new Release(release.getString("tag_name").replaceFirst("^v", ""), release.optString("body").trim(), url);
             }
         } catch (JSONException broken) {
-            throw new IOException("업데이트 정보를 읽지 못했습니다.", broken);
+            throw new IOException(tr("업데이트 정보를 읽지 못했습니다."), broken);
         }
-        throw new IOException("최신 버전에 설치 파일이 없습니다.");
+        throw new IOException(tr("최신 버전에 설치 파일이 없습니다."));
     }
 
     /** Compares the leading numbers only: 0.10.0 is newer than 0.9.1, and "-codec-lab" does not count. */
@@ -85,10 +87,10 @@ final class Updates {
             byte[] buffer = new byte[1 << 16];
             for (int n; (n = in.read(buffer)) > 0; ) {
                 out.write(buffer, 0, n);
-                if ((done += n) > LIMIT) throw new IOException("설치 파일이 너무 큽니다.");
+                if ((done += n) > LIMIT) throw new IOException(tr("설치 파일이 너무 큽니다."));
                 if (size > 0) percent.accept((int) (done * 100 / size));
             }
-            if (size > 0 && done != size) throw new IOException("다운로드가 끊겼습니다. 다시 시도하세요.");
+            if (size > 0 && done != size) throw new IOException(tr("다운로드가 끊겼습니다. 다시 시도하세요."));
             complete = true;
         } finally {
             if (!complete) apk.delete();
@@ -100,7 +102,7 @@ final class Updates {
     /** Ends this process when it works. Android checks that the signature is the installed one's. */
     static void install(Context app, File apk) throws IOException, InterruptedException {
         PackageInfo info = app.getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
-        if (info == null || !app.getPackageName().equals(info.packageName)) throw new IOException("Spectrum 설치 파일이 아닙니다.");
+        if (info == null || !app.getPackageName().equals(info.packageName)) throw new IOException(tr("Spectrum 설치 파일이 아닙니다."));
         String script;
         try (InputStream in = app.getResources().openRawResource(R.raw.update)) {
             script = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
@@ -115,10 +117,10 @@ final class Updates {
                 process = new ProcessBuilder("su", "-c", "set -- " + apk.length() + "\n" + script)
                         .redirectInput(apk).redirectErrorStream(true).redirectOutput(output).start();
             } catch (IOException unavailable) {
-                throw new IOException("su를 실행할 수 없습니다. 루트 환경을 확인하세요.", unavailable);
+                throw new IOException(tr("su를 실행할 수 없습니다. 루트 환경을 확인하세요."), unavailable);
             }
             // Left running when late: stopping it could cut an install short.
-            if (!process.waitFor(3, TimeUnit.MINUTES)) throw new IOException("설치가 아직 끝나지 않았습니다. 잠시 뒤 앱 버전을 확인하세요.");
+            if (!process.waitFor(3, TimeUnit.MINUTES)) throw new IOException(tr("설치가 아직 끝나지 않았습니다. 잠시 뒤 앱 버전을 확인하세요."));
             result = new String(Files.readAllBytes(output.toPath()), StandardCharsets.UTF_8);
             code = process.exitValue();
         } finally {
@@ -126,11 +128,11 @@ final class Updates {
             apk.delete();
         }
         if (code == 0) return;
-        throw new IOException(code == 10 ? "루트 권한을 확인하지 못했습니다. 권한 관리자에서 Spectrum을 확인하세요."
-                : code == 45 ? "지금 앱을 설치하면 기기가 멈출 수 있어 취소했습니다. 전체 재부팅한 뒤 다시 시도하세요."
-                : result.contains("UPDATE_INCOMPATIBLE") ? "서명이 달라 설치할 수 없습니다."
-                : result.contains("VERSION_DOWNGRADE") ? "설치된 버전보다 낮은 버전입니다."
-                : "설치하지 못했습니다. " + result.trim());
+        throw new IOException(code == 10 ? tr("루트 권한을 확인하지 못했습니다. 권한 관리자에서 Spectrum을 확인하세요.")
+                : code == 45 ? tr("지금 앱을 설치하면 기기가 멈출 수 있어 취소했습니다. 전체 재부팅한 뒤 다시 시도하세요.")
+                : result.contains("UPDATE_INCOMPATIBLE") ? tr("서명이 달라 설치할 수 없습니다.")
+                : result.contains("VERSION_DOWNGRADE") ? tr("설치된 버전보다 낮은 버전입니다.")
+                : tr("설치하지 못했습니다. ") + result.trim());
     }
 
     /** True after an update from here, until {@link #seen}: the screen can open twice right after the install. */

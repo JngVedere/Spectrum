@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -221,7 +223,7 @@ final class Dashboard {
                 root.addTargets(missing.targets);
                 change.set(on);
                 if (missing.reboot()) activity.runOnUiThread(() -> {
-                    if (!activity.isDestroyed()) ((MainActivity) activity).askSoftReboot("Vector 대상을 추가했습니다. 소프트 재부팅하면 동작합니다.\n\n");
+                    if (!activity.isDestroyed()) ((MainActivity) activity).askSoftReboot(tr("Vector 대상을 추가했습니다. 소프트 재부팅하면 동작합니다.\n\n"));
                 });
             }, true);
         }, () -> {
@@ -255,8 +257,8 @@ final class Dashboard {
             rows.add(new Popup.Row(option.name, option.reversed ? help(R.string.default_on) : null));
             shown.add(option);
         }
-        popup(label + " " + found.size() + "개").pick(rows, -1, index -> open(shown.get(index).tab, shown.get(index).tool))
-                .button("닫기", () -> {}).show();
+        popup(tr("%s %s개", label, found.size())).pick(rows, -1, index -> open(shown.get(index).tab, shown.get(index).tool))
+                .button(tr("닫기"), () -> {}).show();
     }
 
     /** Every setting Spectrum changed, on all pages, not just the cards here. */
@@ -265,16 +267,15 @@ final class Dashboard {
         all(stock::read, now -> {
             Map<String, String> values = now.values();
             List<StockSettings.Row> found = stock.rows(values, stock.off(values, key -> true));
-            String unread = now.unread().isEmpty() ? "" : "\n확인하지 못해 그대로 두는 항목: " + String.join(", ", now.unread());
+            String unread = now.unread().isEmpty() ? "" : tr("\n확인하지 못해 그대로 두는 항목: ") + String.join(", ", now.unread());
             if (found.isEmpty() && !pause && stock.paused()) { // Also the way out when something can't be turned back on.
-                popup("일시 정지한 항목을 지울까요?").message("지금은 순정 상태입니다. 기억해 둔 " + stock.remembered()
-                                + "개를 지우면 ‘다시 켜기’로 되돌릴 수 없습니다." + unread)
-                        .cancel().primary("지우기", () -> changeAll(values, values, () -> stock.remember(values, values), null)).show();
+                popup(tr("일시 정지한 항목을 지울까요?")).message(tr("지금은 순정 상태입니다. 기억해 둔 %s개를 지우면 ‘다시 켜기’로 되돌릴 수 없습니다.", stock.remembered()) + unread)
+                        .cancel().primary(tr("지우기"), () -> changeAll(values, values, () -> stock.remember(values, values), null)).show();
                 return;
             }
             if (found.isEmpty()) {
-                popup("이미 순정 상태입니다").message((stock.paused() ? "일시 정지한 항목만 남아 있습니다. ‘다시 켜기’로 되돌릴 수 있습니다."
-                        : "Spectrum이 바꾼 설정이 없습니다.") + unread).primary("닫기", () -> {}).show();
+                popup(tr("이미 순정 상태입니다")).message((stock.paused() ? tr("일시 정지한 항목만 남아 있습니다. ‘다시 켜기’로 되돌릴 수 있습니다.")
+                        : tr("Spectrum이 바꾼 설정이 없습니다.")) + unread).primary(tr("닫기"), () -> {}).show();
                 return;
             }
             boolean[] chosen = new boolean[found.size()];
@@ -282,18 +283,18 @@ final class Dashboard {
             for (StockSettings.Row row : found) {
                 chosen[rows.size()] = true;
                 rows.add(new Popup.Row(row.label(), switch (row.keys().get(0)) {
-                    case "ota" -> "끄면 시스템이 업데이트될 수 있습니다.";
-                    case "grid" -> "6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다."; // The launcher itself does, as it starts.
+                    case "ota" -> tr("끄면 시스템이 업데이트될 수 있습니다.");
+                    case "grid" -> tr("6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다."); // The launcher itself does, as it starts.
                     default -> row.detail();
                 }));
             }
-            popup(pause ? "모두 일시 정지할까요?" : "모두 끌까요?")
-                    .note("순정 상태로 되돌립니다. Bluetooth 코덱, LHDC v3, Wi-Fi, 글꼴, 앱별 설정도 함께 해제됩니다.\n"
-                            + (pause ? "‘다시 켜기’를 누르면 지금 상태로 돌아옵니다."
-                            : "다시 쓰려면 하나씩 켜야 합니다. 앱별 주사율, 백그라운드, 펜 설정은 지워집니다."
-                            + (stock.paused() ? " 일시 정지하며 기억해 둔 " + stock.remembered() + "개도 지워져 ‘다시 켜기’를 쓸 수 없습니다." : ""))
-                            + " 체크를 푼 항목은 그대로 둡니다." + unread)
-                    .choose(rows, chosen).cancel().primary(pause ? "일시 정지" : "모두 끄기", () -> {
+            popup(pause ? tr("모두 일시 정지할까요?") : tr("모두 끌까요?"))
+                    .note(tr("순정 상태로 되돌립니다. Bluetooth 코덱, LHDC v3, Wi-Fi, 글꼴, 앱별 설정도 함께 해제됩니다.\n")
+                            + (pause ? tr("‘다시 켜기’를 누르면 지금 상태로 돌아옵니다.")
+                            : tr("다시 쓰려면 하나씩 켜야 합니다. 앱별 주사율, 백그라운드, 펜 설정은 지워집니다.")
+                            + (stock.paused() ? tr(" 일시 정지하며 기억해 둔 %s개도 지워져 ‘다시 켜기’를 쓸 수 없습니다.", stock.remembered()) : ""))
+                            + tr(" 체크를 푼 항목은 그대로 둡니다.") + unread)
+                    .choose(rows, chosen).cancel().primary(pause ? tr("일시 정지") : tr("모두 끄기"), () -> {
                         Set<String> keys = new HashSet<>();
                         for (int i = 0; i < chosen.length; i++) if (chosen[i]) keys.addAll(found.get(i).keys());
                         if (keys.isEmpty()) return;
@@ -301,7 +302,7 @@ final class Dashboard {
                         changeAll(values, target, () -> {
                             stock.byUser();
                             stock.remember(pause ? stock.back(values) : values, pause ? target : values); // On top of an earlier pause.
-                        }, pause ? "일시 정지했습니다." : "모두 껐습니다.");
+                        }, pause ? tr("일시 정지했습니다.") : tr("모두 껐습니다."));
                     }).show();
         });
     }
@@ -321,17 +322,17 @@ final class Dashboard {
             return new Resume(now, target, null);
         }, change -> {
             List<StockSettings.Row> found = stock.rows(change.now, change.target);
-            Popup ask = popup("다시 켤까요?");
+            Popup ask = popup(tr("다시 켤까요?"));
             List<String> notes = new ArrayList<>();
-            if (stock.updateWaits()) notes.add("설치된 업데이트가 아직 적용되지 않았습니다. 지금 켜고 전원 메뉴로 재시작하면 켜진 채로 업데이트됩니다.");
-            if (change.missing != null) notes.add("Vector 대상에 다시 추가할 앱: " + String.join(", ", change.missing.names(activity)));
+            if (stock.updateWaits()) notes.add(tr("설치된 업데이트가 아직 적용되지 않았습니다. 지금 켜고 전원 메뉴로 재시작하면 켜진 채로 업데이트됩니다."));
+            if (change.missing != null) notes.add(tr("Vector 대상에 다시 추가할 앱: ") + String.join(", ", change.missing.names(activity)));
             if (!notes.isEmpty()) ask.note(String.join("\n", notes));
-            ask.message(found.isEmpty() ? "되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다."
+            ask.message(found.isEmpty() ? tr("되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다.")
                             : found.stream().map(row -> "• " + row.label() + ": " + row.detail()).collect(Collectors.joining("\n")))
-                    .cancel().primary(found.isEmpty() ? "확인" : "다시 켜기", () -> changeAll(change.now, change.target, () -> {
+                    .cancel().primary(found.isEmpty() ? activity.getString(android.R.string.ok) : tr("다시 켜기"), () -> changeAll(change.now, change.target, () -> {
                         if (change.missing != null) root.addTargets(change.missing.targets);
                         stock.byUser();
-                    }, found.isEmpty() ? null : "다시 켰습니다.")).show();
+                    }, found.isEmpty() ? null : tr("다시 켰습니다."))).show();
         });
     }
 
@@ -355,8 +356,8 @@ final class Dashboard {
             changed.accept(result.getValue());
             quiet = false;
             List<String> failed = result.getKey();
-            if (done != null) ((MainActivity) activity).askSoftReboot(done + (failed.isEmpty() ? "" : "\n\n바꾸지 못한 항목:\n• " + String.join("\n• ", failed))
-                    + "\n\nBluetooth, 글꼴, 시스템 기능까지 모두 반영하려면 소프트 재부팅이 필요합니다.\n\n");
+            if (done != null) ((MainActivity) activity).askSoftReboot(done + (failed.isEmpty() ? "" : tr("\n\n바꾸지 못한 항목:\n• ") + String.join("\n• ", failed))
+                    + tr("\n\nBluetooth, 글꼴, 시스템 기능까지 모두 반영하려면 소프트 재부팅이 필요합니다.\n\n"));
         });
     }
 
@@ -371,7 +372,7 @@ final class Dashboard {
             try {
                 result = job.call();
             } catch (Exception e) {
-                error = e instanceof IOException ? e.getMessage() : "작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요.";
+                error = e instanceof IOException ? e.getMessage() : tr("작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요.");
             }
             T value = result;
             String problem = error;
@@ -383,7 +384,7 @@ final class Dashboard {
                 }
                 if (problem == null) done.accept(value);
                 else {
-                    popup("완료하지 못했습니다").message(problem).primary("닫기", () -> {}).show();
+                    popup(tr("완료하지 못했습니다")).message(problem).primary(tr("닫기"), () -> {}).show();
                     onReturn();
                 }
             });
@@ -401,7 +402,7 @@ final class Dashboard {
         edit.apply();
         render();
         if (on && !VolumeKeys.enabled(activity)) {
-            Toast.makeText(activity, "접근성 설정에서 Spectrum 볼륨 키 서비스를 켜야 동작합니다.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, tr("접근성 설정에서 Spectrum 볼륨 키 서비스를 켜야 동작합니다."), Toast.LENGTH_LONG).show();
             activity.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }
     }
@@ -416,93 +417,92 @@ final class Dashboard {
                 netflix = values.get("netflix"), panel = values.get("panel"), power = values.get("double");
         if (LAB && google != null) guard(google);
         if (LAB) {
-            section("글로벌화", R.drawable.nav_global, R.color.global_folder, R.id.globalTab);
-            card("한국어 보완", help(R.string.korean_help),
+            section(tr("글로벌화"), R.drawable.nav_global, R.color.global_folder, R.id.globalTab);
+            card(tr("한국어 보완"), help(R.string.korean_help),
                     toggle(values.get("korean")), R.id.globalTab, R.string.korean_title, change(on -> root.tool("koreanset " + (on ? 1 : 0))));
-            integration(GoogleSettings.GUARD, "Google 앱 보호", "HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.", R.id.globalTab);
-            integration(GoogleSettings.GLOBAL, "앱에 글로벌판으로 알리기", "앱이 이 기기를 중국용으로 다루지 않게 합니다.", R.id.globalTab);
-            integration(GoogleSettings.HOMEPAGE, "설정 첫 화면에 Google 서비스 표시", "설정 첫 화면에서 Google 서비스를 바로 엽니다.", R.id.globalTab);
+            integration(GoogleSettings.GUARD, tr("Google 앱 보호"), tr("HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다."), R.id.globalTab);
+            integration(GoogleSettings.GLOBAL, tr("앱에 글로벌판으로 알리기"), tr("앱이 이 기기를 중국용으로 다루지 않게 합니다."), R.id.globalTab);
+            integration(GoogleSettings.HOMEPAGE, tr("설정 첫 화면에 Google 서비스 표시"), tr("설정 첫 화면에서 Google 서비스를 바로 엽니다."), R.id.globalTab);
         }
         section("Google", R.drawable.nav_google, R.color.google_folder, R.id.googleTab);
         if (LAB) {
             integration(GoogleSettings.CTS, "Circle to Search", help(R.string.cts_help), R.id.googleTab);
-            integration(GoogleSettings.HOTWORD, "Hey Google", "음성으로 Google 어시스턴트를 호출합니다.", R.id.googleTab);
-            integration(GoogleSettings.POWER_KEY, "전원 버튼 어시스턴트", "전원 버튼을 길게 눌러 어시스턴트를 호출합니다.", R.id.googleTab);
-            integration(GoogleSettings.CORNER_ASSIST, "모서리 스와이프", "하단 모서리를 밀어 어시스턴트를 호출합니다.", R.id.googleTab);
+            integration(GoogleSettings.HOTWORD, "Hey Google", tr("음성으로 Google 어시스턴트를 호출합니다."), R.id.googleTab);
+            integration(GoogleSettings.POWER_KEY, tr("전원 버튼 어시스턴트"), tr("전원 버튼을 길게 눌러 어시스턴트를 호출합니다."), R.id.googleTab);
+            integration(GoogleSettings.CORNER_ASSIST, tr("모서리 스와이프"), tr("하단 모서리를 밀어 어시스턴트를 호출합니다."), R.id.googleTab);
         }
-        card("Google 어시스턴트", help(R.string.google_assist_help),
-                google == null || google.startsWith("unknown\n") ? "미확인" : google.startsWith("google\n") ? "켜짐" : "꺼짐",
+        card(tr("Google 어시스턴트"), help(R.string.google_assist_help),
+                google == null || google.startsWith("unknown\n") ? tr("미확인") : google.startsWith("google\n") ? tr("켜짐") : tr("꺼짐"),
                 R.id.googleTab, R.string.google_assist_title, null);
         if (LAB) {
-            section("기본 앱", R.drawable.nav_links, R.color.links_folder, R.id.linksTab);
-            card("웹 링크를 기본 브라우저로", help(R.string.browser_help),
+            section(tr("기본 앱"), R.drawable.nav_links, R.color.links_folder, R.id.linksTab);
+            card(tr("웹 링크를 기본 브라우저로"), help(R.string.browser_help),
                     toggle(values.get("browser")), R.id.linksTab, R.string.browser_title, change(on -> root.tool("browserset " + (on ? 1 : 0))));
             card(activity.getString(R.string.market_title), help(R.string.market_help),
                     toggle(values.get("market")), R.id.linksTab, R.string.market_title, change(on -> root.tool("marketset " + (on ? 1 : 0))));
-            section("홈 화면", R.drawable.nav_launcher, R.color.launcher_folder, R.id.launcherTab);
-            card("위젯 모아보기에 앱 위젯", help(R.string.panel_help),
-                    panel == null ? "미확인" : panel.equals("on") ? "켜짐" : "꺼짐", R.id.launcherTab, R.string.panel_title,
+            section(tr("홈 화면"), R.drawable.nav_launcher, R.color.launcher_folder, R.id.launcherTab);
+            card(tr("위젯 모아보기에 앱 위젯"), help(R.string.panel_help),
+                    panel == null ? tr("미확인") : panel.equals("on") ? tr("켜짐") : tr("꺼짐"), R.id.launcherTab, R.string.panel_title,
                     change(on -> root.tool("panelset " + (on ? 1 : 0))));
         }
-        section("화면 및 테마", R.drawable.nav_display, R.color.display_folder, R.id.displayTab);
-        card("앱별 주사율", help(R.string.rates_help), "앱별", R.id.appsTab, R.string.display_rates, null);
+        section(tr("화면 및 테마"), R.drawable.nav_display, R.color.display_folder, R.id.displayTab);
+        card(tr("앱별 주사율"), help(R.string.rates_help), tr("앱별"), R.id.appsTab, R.string.display_rates, null);
         String font = values.get("font");
         String fontName = "active".equals(font) ? ToolsPanel.savedFontName(activity) : "";
-        card("시스템 글꼴", help(R.string.font_help) + (fontName.isEmpty() ? "" : "\n" + FontPreview.activeLabel(fontName)),
+        card(tr("시스템 글꼴"), help(R.string.font_help) + (fontName.isEmpty() ? "" : "\n" + FontPreview.activeLabel(fontName)),
                 overlayStatus(font), R.id.displayTab, R.string.font_title, font == null || font.equals("stock") ? null : change(on -> {
                     root.overlay(on ? "font on" : "font off", null);
                     activity.runOnUiThread(() -> {
-                        if (!activity.isDestroyed()) ((MainActivity) activity).askSoftReboot("시스템과 앱에 글꼴을 반영하려면 소프트 재부팅이 필요합니다.\n\n");
+                        if (!activity.isDestroyed()) ((MainActivity) activity).askSoftReboot(tr("시스템과 앱에 글꼴을 반영하려면 소프트 재부팅이 필요합니다.\n\n"));
                     });
                 }));
         if (LAB) {
             NetflixPresets.Preset nf = NetflixPresets.fromReport(netflix);
             card("Netflix HDR", help(R.string.netflix_help)
-                            + (nf == null ? "" : "\n표시 기기 · " + nf.label()),
-                    netflix == null ? "미확인" : nf != null ? "켜짐" : "꺼짐", R.id.displayTab, R.string.netflix_title,
+                            + (nf == null ? "" : tr("\n표시 기기 · ") + nf.label()),
+                    netflix == null ? tr("미확인") : nf != null ? tr("켜짐") : tr("꺼짐"), R.id.displayTab, R.string.netflix_title,
                     change(on -> root.tool("nfset " + (on ? ToolsPanel.savedNetflix(activity) : "0"))));
         }
-        section("오디오", R.drawable.nav_audio, R.color.audio_folder, R.id.audioTab);
-        card("저지연 오디오", help(R.string.audio_help), "앱별", R.id.appsTab, R.string.audio_title, null);
+        section(tr("오디오"), R.drawable.nav_audio, R.color.audio_folder, R.id.audioTab);
+        card(tr("저지연 오디오"), help(R.string.audio_help), tr("앱별"), R.id.appsTab, R.string.audio_title, null);
         SharedPreferences prefs = activity.getSharedPreferences(VolumeKeys.PREFS, Activity.MODE_PRIVATE);
         boolean service = VolumeKeys.enabled(activity);
         int steps = prefs.getInt("steps", 0);
-        String need = service ? "" : "\n접근성 서비스를 켜야 동작합니다.";
-        card("미세 볼륨", (steps > 0 ? "음악 볼륨을 " + steps + "단계로 조절합니다." : "음악 볼륨을 더 잘게 조절합니다.") + need,
-                service && steps > 0 ? "켜짐" : "꺼짐", R.id.audioTab, R.string.key_title, (v, on) -> volume(true, on));
-        card("볼륨 올림 키 차단", "음악 재생 중 볼륨 올림 키 입력을 막습니다." + need,
-                service && prefs.getBoolean("block", false) ? "켜짐" : "꺼짐", R.id.audioTab, R.string.key_title, (v, on) -> volume(false, on));
-        card("Bluetooth 코덱", help(R.string.codecs_help), "확인", R.id.audioTab, R.string.codecs, null);
-        card("LHDC v3 허용 목록", help(R.string.lhdc_help), overlayStatus(codec), R.id.audioTab, R.string.lhdc,
+        String need = service ? "" : tr("\n접근성 서비스를 켜야 동작합니다.");
+        card(tr("미세 볼륨"), (steps > 0 ? tr("음악 볼륨을 %s단계로 조절합니다.", steps) : tr("음악 볼륨을 더 잘게 조절합니다.")) + need,
+                service && steps > 0 ? tr("켜짐") : tr("꺼짐"), R.id.audioTab, R.string.key_title, (v, on) -> volume(true, on));
+        card(tr("볼륨 올림 키 차단"), tr("음악 재생 중 볼륨 올림 키 입력을 막습니다.") + need,
+                service && prefs.getBoolean("block", false) ? tr("켜짐") : tr("꺼짐"), R.id.audioTab, R.string.key_title, (v, on) -> volume(false, on));
+        card(tr("Bluetooth 코덱"), help(R.string.codecs_help), tr("확인"), R.id.audioTab, R.string.codecs, null);
+        card(tr("LHDC v3 허용 목록"), help(R.string.lhdc_help), overlayStatus(codec), R.id.audioTab, R.string.lhdc,
                 codec == null || codec.equals("stock") ? null : change(on -> root.overlay(on ? "lhdc on" : "lhdc off", null)));
-        section("버튼 및 입력", R.drawable.nav_controller, R.color.input_folder, R.id.inputTab);
+        section(tr("버튼 및 입력"), R.drawable.nav_controller, R.color.input_folder, R.id.inputTab);
         if (LAB) {
-            card("전원 버튼 두 번 누르기", help(R.string.double_help) + (power == null || !power.startsWith("on") ? "" : "\n" + ToolsPanel.doubleState(activity, power)),
-                    power == null ? "미확인" : power.startsWith("on") ? "켜짐" : "꺼짐", R.id.inputTab, R.string.power_title,
+            card(tr("전원 버튼 두 번 누르기"), help(R.string.double_help) + (power == null || !power.startsWith("on") ? "" : "\n" + ToolsPanel.doubleState(activity, power)),
+                    power == null ? tr("미확인") : power.startsWith("on") ? tr("켜짐") : tr("꺼짐"), R.id.inputTab, R.string.power_title,
                     change(on -> root.tool("doubleset " + (on ? 1 : 0))));
         }
-        card("컨트롤러 진동", help(R.string.pad_help), "테스트", R.id.inputTab, R.string.pad_title, null);
-        section("성능", R.drawable.nav_gpu, R.color.gpu_folder, R.id.performanceTab);
-        card("GPU 최소 클럭", gpu == null ? "GPU의 최소 동작 클럭을 설정합니다." : "현재 · " + MainActivity.label(gpu.floor())
-                        + "\n켜면 " + FLOOR + " MHz, 끄면 시스템 자동",
-                gpu == null ? "미확인" : gpu.floor() == Gpu.AUTO ? "꺼짐" : "켜짐", R.id.performanceTab, R.string.floor,
+        card(tr("컨트롤러 진동"), help(R.string.pad_help), tr("테스트"), R.id.inputTab, R.string.pad_title, null);
+        section(tr("성능"), R.drawable.nav_gpu, R.color.gpu_folder, R.id.performanceTab);
+        card(tr("GPU 최소 클럭"), gpu == null ? tr("GPU의 최소 동작 클럭을 설정합니다.") : tr("현재 · %s\n켜면 %s MHz, 끄면 시스템 자동", MainActivity.label(gpu.floor()), FLOOR),
+                gpu == null ? tr("미확인") : gpu.floor() == Gpu.AUTO ? tr("꺼짐") : tr("켜짐"), R.id.performanceTab, R.string.floor,
                 gpu == null || !gpu.choices().contains(FLOOR) ? null : change(on -> root.change(now, on ? FLOOR : Gpu.AUTO)));
-        card("프레임 간 절전", "프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다.",
-                gpu == null || gpu.ifpc() < 0 ? "미확인" : gpu.ifpc() == 1 ? "켜짐" : "꺼짐", R.id.performanceTab, R.string.ifpc_on,
+        card(tr("프레임 간 절전"), tr("프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다."),
+                gpu == null || gpu.ifpc() < 0 ? tr("미확인") : gpu.ifpc() == 1 ? tr("켜짐") : tr("꺼짐"), R.id.performanceTab, R.string.ifpc_on,
                 change(on -> root.toggleIfpc(gpu)));
-        card("Wi-Fi 저지연 모드", help(R.string.wifi_help),
-                switch (wifi == null ? "" : wifi) { case "4" -> "켜짐"; case "0" -> "꺼짐"; default -> "미확인"; },
+        card(tr("Wi-Fi 저지연 모드"), help(R.string.wifi_help),
+                switch (wifi == null ? "" : wifi) { case "4" -> tr("켜짐"); case "0" -> tr("꺼짐"); default -> tr("미확인"); },
                 R.id.performanceTab, R.string.wifi_title, change(on -> root.tool("wifi " + (on ? "enabled" : "disabled"))));
         if (LAB) {
-            section("시스템", R.drawable.nav_system, R.color.system_folder, R.id.systemTab);
-            card("시스템 업데이트 막기", help(R.string.ota_help),
+            section(tr("시스템"), R.drawable.nav_system, R.color.system_folder, R.id.systemTab);
+            card(tr("시스템 업데이트 막기"), help(R.string.ota_help),
                     toggle(values.get("ota")), R.id.systemTab, R.string.ota_title, change(on -> root.tool("otaset " + (on ? 1 : 0))));
         }
         if (LAB) others();
         int paused = stock.remembered(key -> on(key) || stock.idle(key));
-        stat("켜짐", "활성", "", activity.getColor(R.color.active));
-        stat("꺼짐", "꺼짐", paused == 0 ? "" : " (일시 정지 " + paused + "개)", activity.getColor(R.color.inactive));
-        stat("미확인", "미확인", "", activity.getColor(R.color.secondary_text));
+        stat(tr("켜짐"), tr("활성"), "", activity.getColor(R.color.active));
+        stat(tr("꺼짐"), tr("꺼짐"), paused == 0 ? "" : tr(" (일시 정지 %s개)", paused), activity.getColor(R.color.inactive));
+        stat(tr("미확인"), tr("미확인"), "", activity.getColor(R.color.secondary_text));
         bulk.removeAllViews();
         if (now == null || !now.supported()) return;
         if (stock.pausedByUpdate()) {
@@ -512,9 +512,9 @@ final class Dashboard {
         }
         LinearLayout buttons = Controls.row(bulk);
         boolean idle = working.isEmpty();
-        if (stock.paused()) Controls.button(buttons, "다시 켜기", this::resumeAll).setEnabled(idle);
-        Controls.button(buttons, "모두 일시 정지", () -> offAll(true)).setEnabled(idle);
-        Controls.button(buttons, "모두 끄기", () -> offAll(false)).setEnabled(idle);
+        if (stock.paused()) Controls.button(buttons, tr("다시 켜기"), this::resumeAll).setEnabled(idle);
+        Controls.button(buttons, tr("모두 일시 정지"), () -> offAll(true)).setEnabled(idle);
+        Controls.button(buttons, tr("모두 끄기"), () -> offAll(false)).setEnabled(idle);
     }
 
     /** Only shown while crash protection keeps hooks out of SystemUI. */
@@ -522,12 +522,12 @@ final class Dashboard {
         boolean paused = google.contains("\npaused=");
         if (!paused && !google.contains("\nretry=")) return;
         row = null;
-        card(activity.getString(R.string.guard_title), (paused ? "시스템 UI가 반복해서 비정상 종료되어 Spectrum 기능 없이 실행 중입니다."
-                        : "소프트 재부팅하면 Spectrum 기능이 다시 적용됩니다."),
-                paused ? GoogleSettings.PAUSED : "재부팅 필요", 0, R.string.guard_title, paused ? change(on -> {
+        card(activity.getString(R.string.guard_title), (paused ? tr("시스템 UI가 반복해서 비정상 종료되어 Spectrum 기능 없이 실행 중입니다.")
+                        : tr("소프트 재부팅하면 Spectrum 기능이 다시 적용됩니다.")),
+                paused ? GoogleSettings.paused() : tr("재부팅 필요"), 0, R.string.guard_title, paused ? change(on -> {
                     root.tool("guardretry");
                     activity.runOnUiThread(() -> {
-                        if (!activity.isDestroyed()) ((MainActivity) activity).askSoftReboot("보호를 풀었습니다. 소프트 재부팅하면 기능이 다시 적용됩니다.\n\n");
+                        if (!activity.isDestroyed()) ((MainActivity) activity).askSoftReboot(tr("보호를 풀었습니다. 소프트 재부팅하면 기능이 다시 적용됩니다.\n\n"));
                     });
                 }) : null);
     }
@@ -540,7 +540,7 @@ final class Dashboard {
                 case "wakeword", "dock", "audio" -> toggle(values.get(key));
                 case "phone" -> kept(values.get("btphone"));
                 case "unlock" -> kept(values.get("wifiunlock"));
-                default -> saved == null ? "미확인" : SettingsBackup.on(saved, key) ? "켜짐" : "꺼짐";
+                default -> saved == null ? tr("미확인") : SettingsBackup.on(saved, key) ? tr("켜짐") : tr("꺼짐");
             };
             option(stock.title(key), badge, other.getValue()[0], other.getValue()[1], stock.reversed(key));
         }
@@ -561,11 +561,11 @@ final class Dashboard {
         SharedPreferences volume = activity.getSharedPreferences(VolumeKeys.PREFS, Activity.MODE_PRIVATE);
         Gpu gpu = state == null ? null : state.gpu();
         return switch (feature) {
-            case "korean", "wakeword", "ota", "audio" -> toggle(values.get(feature)).equals("켜짐");
-            case "dock" -> toggle(values.get(feature)).equals("꺼짐");
-            case "font", "lhdc" -> overlayStatus(values.get(feature)).equals("켜짐");
-            case "phone" -> kept(values.get("btphone")).equals("켜짐");
-            case "unlock" -> kept(values.get("wifiunlock")).equals("켜짐");
+            case "korean", "wakeword", "ota", "audio" -> toggle(values.get(feature)).equals(tr("켜짐"));
+            case "dock" -> toggle(values.get(feature)).equals(tr("꺼짐"));
+            case "font", "lhdc" -> overlayStatus(values.get(feature)).equals(tr("켜짐"));
+            case "phone" -> kept(values.get("btphone")).equals(tr("켜짐"));
+            case "unlock" -> kept(values.get("wifiunlock")).equals(tr("켜짐"));
             case "wifi" -> "4".equals(values.get("wifi status"));
             case "steps" -> volume.getInt("steps", 0) > 0;
             case "block" -> volume.getBoolean("block", false);
@@ -579,26 +579,26 @@ final class Dashboard {
     }
 
     private static String kept(String report) {
-        return report == null ? "미확인" : KeptList.used(report).isEmpty() ? "꺼짐" : "켜짐";
+        return report == null ? tr("미확인") : KeptList.used(report).isEmpty() ? tr("꺼짐") : tr("켜짐");
     }
 
     /** ColorOS has a {@code reversed} one on, so off is what Spectrum changes. */
     private void option(String name, String badge, int tab, int tool, boolean reversed) {
         options.add(new Option(name,
-                !reversed ? badge : badge.equals("켜짐") ? "꺼짐" : badge.equals("꺼짐") ? "켜짐" : badge, tab, tool, reversed));
+                !reversed ? badge : badge.equals(tr("켜짐")) ? tr("꺼짐") : badge.equals(tr("꺼짐")) ? tr("켜짐") : badge, tab, tool, reversed));
     }
 
     private static String toggle(String report) {
-        return report == null ? "미확인" : report.lines().anyMatch("on"::equals) ? "켜짐" : "꺼짐";
+        return report == null ? tr("미확인") : report.lines().anyMatch("on"::equals) ? tr("켜짐") : tr("꺼짐");
     }
 
     private void integration(String key, String name, String detail, int tab) {
         String google = values.get("google");
         String raw = google == null ? null : GoogleSettings.parseGetprop(google).get(key);
         String working = google == null ? null : GoogleSettings.state(key, google);
-        boolean paused = working != null && working.startsWith(GoogleSettings.PAUSED);
+        boolean paused = working != null && working.startsWith(GoogleSettings.paused());
         card(name, detail + (working == null ? "" : "\n" + working),
-                paused ? GoogleSettings.PAUSED : raw == null ? "미확인" : GoogleSettings.value(key, raw) == 1 ? "켜짐" : "꺼짐", tab, GoogleControls.card(key),
+                paused ? GoogleSettings.paused() : raw == null ? tr("미확인") : GoogleSettings.value(key, raw) == 1 ? tr("켜짐") : tr("꺼짐"), tab, GoogleControls.card(key),
                 paused ? null : change(on -> root.saveGoogle(key, on ? 1 : 0)));
     }
 
@@ -607,7 +607,7 @@ final class Dashboard {
     }
 
     private static String overlayStatus(String value) {
-        return value == null ? "미확인" : value.startsWith("active") ? "켜짐" : "꺼짐";
+        return value == null ? tr("미확인") : value.startsWith("active") ? tr("켜짐") : tr("꺼짐");
     }
 
     private String help(int text) { return activity.getString(text); }
@@ -633,7 +633,7 @@ final class Dashboard {
         if (number > 0) {
             box.setClipToOutline(true);
             box.setForeground(new RippleDrawable(activity.getColorStateList(R.color.ripple), null, new ColorDrawable(-1)));
-            box.setContentDescription(label + " " + number + "개" + note + " 목록 보기");
+            box.setContentDescription(tr("%s %s개%s 목록 보기", label, number, note));
             box.setOnClickListener(v -> list(badge, label));
         }
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
@@ -664,7 +664,7 @@ final class Dashboard {
         header.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
         Button open = new Button(activity, null, android.R.attr.borderlessButtonStyle);
         open.setText(R.string.open_page);
-        open.setContentDescription(title + " 페이지 열기");
+        open.setContentDescription(tr("%s 페이지 열기", title));
         open.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.chevron, 0);
         open.setOnClickListener(v -> tabs.check(tab));
         header.addView(open);
@@ -672,7 +672,7 @@ final class Dashboard {
     }
 
     private void card(String name, String detail, String badge, int tab, int tool, BiConsumer<Switch, Boolean> toggle) {
-        boolean on = badge.equals("켜짐"), disabled = badge.equals("꺼짐"), reversed = tool == R.string.ifpc_on;
+        boolean on = badge.equals(tr("켜짐")), disabled = badge.equals(tr("꺼짐")), reversed = tool == R.string.ifpc_on;
         // The assistant is a default app the user picks, no feature of Spectrum.
         if (tool != R.string.google_assist_title) option(name, badge, tab, tool, reversed);
         if (row == null || filled == columns) {
@@ -700,9 +700,9 @@ final class Dashboard {
         Button open = card.findViewById(R.id.cardOpen);
         if (tab == R.id.appsTab) open.setText(R.string.audio_apps);
         if (tab == 0) open.setVisibility(View.GONE);
-        open.setContentDescription(name + " 자세히");
+        open.setContentDescription(tr("%s 자세히", name));
         open.setOnClickListener(v -> open(tab, tool));
-        if (toggle != null && (on || disabled || badge.equals(GoogleSettings.PAUSED))) {
+        if (toggle != null && (on || disabled || badge.equals(GoogleSettings.paused()))) {
             Switch control = card.findViewById(R.id.cardSwitch);
             control.setVisibility(View.VISIBLE);
             control.setContentDescription(name);

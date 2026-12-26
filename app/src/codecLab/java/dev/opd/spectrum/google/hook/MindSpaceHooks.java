@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google.hook;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -59,10 +61,10 @@ final class MindSpaceHooks {
               } catch (Throwable t) {
                 HookEnv.error("Gemini share failed", t);
                 if (from != null)
-                  Toast.makeText(from, t instanceof ActivityNotFoundException ? "Gemini 앱을 설치해 주세요" : "Gemini로 보내지 못했어요", Toast.LENGTH_SHORT).show();
+                  Toast.makeText(from, t instanceof ActivityNotFoundException ? tr("Gemini 앱을 설치해 주세요") : tr("Gemini로 보내지 못했어요"), Toast.LENGTH_SHORT).show();
               }
             };
-            items.invoke(chain.getThisObject(), new CharSequence[] {"Gemini로 보내기"}, send);
+            items.invoke(chain.getThisObject(), new CharSequence[] {tr("Gemini로 보내기")}, send);
           }
           return chain.proceed();
         });

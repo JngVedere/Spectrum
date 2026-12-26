@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.util.Arrays;
 import java.util.StringJoiner;
 
@@ -37,7 +39,7 @@ final class NativeCodecs {
                     + test(report, "L2HC", L2HC, 48000, 320, 640, 960);
             return new Check(report.toString(), passed);
         } catch (UnsatisfiedLinkError unavailable) {
-            return new Check("인코더를 불러올 수 없습니다. ARM64 실험 빌드를 확인하세요.", 0);
+            return new Check(tr("인코더를 불러올 수 없습니다. ARM64 실험 빌드를 확인하세요."), 0);
         }
     }
 
@@ -62,7 +64,7 @@ final class NativeCodecs {
                 valid = packets != null && (id == SSC ? frame[0] == (byte) 0xff : packets[0][0] == 1);
             }
             if (valid) passed++;
-            results.add(rate + (valid ? " ✓" : " 실패"));
+            results.add(rate + (valid ? " ✓" : tr(" 실패")));
         }
         report.add(name + " · " + (hz / 1000) + " kHz\n" + results + " kbps");
         return passed;

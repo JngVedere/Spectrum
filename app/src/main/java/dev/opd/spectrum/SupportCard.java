@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -57,8 +59,8 @@ final class SupportCard {
             case TESTED -> R.string.support_tested;
             case UNTESTED -> R.string.support_untested;
         }));
-        if (!device.date().isEmpty()) text.append("\n확인한 날: ").append(device.date());
-        if (device.reports() > 0) text.append("\n제보: ").append(device.reports()).append("건");
+        if (!device.date().isEmpty()) text.append(tr("\n확인한 날: %s", device.date()));
+        if (device.reports() > 0) text.append(tr("\n제보: %s건", device.reports()));
         StringBuilder other = new StringBuilder(), versions = new StringBuilder();
         int installed = 0, checked = 0;
         PackageManager pm = activity.getPackageManager();
@@ -77,25 +79,25 @@ final class SupportCard {
             }
             Support.AppVersion known = app.getValue().get(0);
             other.append("\n• ").append(info.applicationInfo.loadLabel(pm)).append(' ').append(info.versionName)
-                    .append(" (확인된 버전 ").append(known.name()).append(')').append(known.pinned() ? " · 기능이 멈추기 쉬움" : "");
+                    .append(tr(" (확인된 버전 %s)", known.name())).append(known.pinned() ? tr(" · 기능이 멈추기 쉬움") : "");
         }
-        text.append("\n\n기능이 연결되는 앱 ").append(installed).append("개 중 ").append(checked).append("개가 확인된 버전입니다.").append(other);
+        text.append(tr("\n\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.", installed, checked)).append(other);
         text.append("\n\n").append(activity.getString(R.string.support_report));
         new Popup(activity, R.drawable.nav_home, R.color.system_folder, device.level().label)
                 .note(Build.MODEL + "  ·  " + Build.DISPLAY).message(text)
-                .button("제보하기", () -> report(versions.toString())).primary("닫기", () -> {}).show();
+                .button(tr("제보하기"), () -> report(versions.toString())).primary(tr("닫기"), () -> {}).show();
     }
 
-    /** Opens GitHub's form; nothing is posted until the user does it there. */
+    /** Opens GitHub's form, in English like the repository; nothing is posted until the user does it there. */
     private void report(String versions) {
-        String body = "- 모델: " + Build.MODEL + "\n- 펌웨어: " + Build.DISPLAY + "\n- Android: " + Build.VERSION.RELEASE
-                + "\n- Spectrum: " + BuildConfig.VERSION_NAME + "\n\n### 잘 되는 기능\n\n\n### 안 되는 기능\n\n\n### 앱 버전\n\n" + versions;
+        String body = "- Model: " + Build.MODEL + "\n- Firmware: " + Build.DISPLAY + "\n- Android: " + Build.VERSION.RELEASE
+                + "\n- Spectrum: " + BuildConfig.VERSION_NAME + "\n\n### What works\n\n\n### What does not work\n\n\n### App versions\n\n" + versions;
         Uri form = Uri.parse("https://github.com/" + Updates.REPO + "/issues/new").buildUpon()
-                .appendQueryParameter("title", "[기기 제보] " + Build.MODEL + " / " + Build.DISPLAY).appendQueryParameter("body", body).build();
+                .appendQueryParameter("title", "[Device report] " + Build.MODEL + " / " + Build.DISPLAY).appendQueryParameter("body", body).build();
         try {
             activity.startActivity(new Intent(Intent.ACTION_VIEW, form));
         } catch (ActivityNotFoundException none) {
-            Toast.makeText(activity, "웹 브라우저가 없습니다.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, tr("웹 브라우저가 없습니다."), Toast.LENGTH_LONG).show();
         }
     }
 }

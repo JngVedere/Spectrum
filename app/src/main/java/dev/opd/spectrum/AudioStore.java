@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.AtomicFile;
@@ -33,10 +35,10 @@ final class AudioStore {
         byte[] response = root.audio("read", null);
         int offset = 0;
         while (offset < response.length && response[offset] != '\n') offset++;
-        if (offset >= response.length) throw new IOException("오디오 정책 응답이 불완전합니다.");
+        if (offset >= response.length) throw new IOException(tr("오디오 정책 응답이 불완전합니다."));
         String mode = new String(response, 0, offset, java.nio.charset.StandardCharsets.US_ASCII);
         boolean online = mode.equals("online");
-        if (!online && !mode.equals("stock")) throw new IOException("오디오 정책을 읽을 수 없습니다.");
+        if (!online && !mode.equals("stock")) throw new IOException(tr("오디오 정책을 읽을 수 없습니다."));
         AudioPolicy current = new AudioPolicy(Arrays.copyOfRange(response, offset + 1, response.length));
         String expected = online ? current.digest() : "absent";
         if (!backup.getBaseFile().exists()) return new State(current, online, current, expected);
@@ -44,13 +46,13 @@ final class AudioStore {
             boolean hadOverride = in.readBoolean();
             String before = in.readUTF(), after = in.readUTF(), originalHash = in.readUTF();
             AudioPolicy original = new AudioPolicy(in.readNBytes(1048577));
-            if (!originalHash.equals(original.digest())) throw new IOException("오디오 백업이 손상되었습니다.");
+            if (!originalHash.equals(original.digest())) throw new IOException(tr("오디오 백업이 손상되었습니다."));
             if (expected.equals(hadOverride ? originalHash : "absent")) {
                 backup.delete();
                 return new State(current, online, current, expected);
             }
             if (!expected.equals(before) && !expected.equals(after)) {
-                throw new IOException("다른 도구가 오디오 정책을 바꿨습니다. 덮어쓰지 않습니다.");
+                throw new IOException(tr("다른 도구가 오디오 정책을 바꿨습니다. 덮어쓰지 않습니다."));
             }
             return new State(original, hadOverride, current, expected);
         }
@@ -76,19 +78,19 @@ final class AudioStore {
         AudioPolicy next = on ? state.current() : state.original();
         if (on) {
             kept.addAll(stored(SKIPPED));
-            if (kept.isEmpty()) throw new IOException("저장된 앱이 없습니다. 먼저 대상 앱을 고르세요.");
+            if (kept.isEmpty()) throw new IOException(tr("저장된 앱이 없습니다. 먼저 대상 앱을 고르세요."));
             for (String app : kept) {
                 String pkg = app.substring(0, app.length() - 2);
                 if (next.level(pkg) < 0) skipped.add(app);
                 else next = next.with(pkg, app.endsWith("1"));
             }
-            if (skipped.size() == kept.size()) throw new IOException("저장된 앱을 모두 제조사 정책이 따로 정하고 있어 켤 수 없습니다. 목록은 그대로 둡니다.");
+            if (skipped.size() == kept.size()) throw new IOException(tr("저장된 앱을 모두 제조사 정책이 따로 정하고 있어 켤 수 없습니다. 목록은 그대로 둡니다."));
         } else {
             Map<String, Boolean> changes = state.changes();
             if (changes.isEmpty()) return;
             kept.removeIf(app -> changes.containsKey(app.substring(0, app.length() - 2)));
             changes.forEach((pkg, allowed) -> kept.add(pkg + (allowed ? " 1" : " 0")));
-            if (!prefs.edit().putStringSet(KEPT, kept).commit()) throw new IOException("앱 목록을 저장하지 못했습니다. 바뀐 것은 없습니다.");
+            if (!prefs.edit().putStringSet(KEPT, kept).commit()) throw new IOException(tr("앱 목록을 저장하지 못했습니다. 바뀐 것은 없습니다."));
         }
         save(state, next);
         if (on) prefs.edit().remove(KEPT).putStringSet(SKIPPED, skipped).apply();
@@ -130,7 +132,7 @@ final class AudioStore {
             throw error;
         }
         if (!Arrays.equals(backup.readFully(), buffer.toByteArray())) {
-            throw new IOException("오디오 백업을 검증하지 못해 적용하지 않았습니다.");
+            throw new IOException(tr("오디오 백업을 검증하지 못해 적용하지 않았습니다."));
         }
         root.audio("save " + state.expected() + " " + target, target.equals("absent") ? null : next.bytes());
         if (restore) backup.delete();

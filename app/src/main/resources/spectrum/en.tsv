@@ -1,0 +1,818 @@
+Vector 대상을 추가해야 합니다. Spectrum 앱에서 켜세요.	A Vector target has to be added. Turn it on in the Spectrum app.
+켰습니다.	Turned on.
+껐습니다.	Turned off.
+ 소프트 재부팅하면 동작합니다.	 Works after a soft reboot.
+일부 상태를 확인하지 못했습니다. 잠시 뒤 다시 여세요.	Some of the current state could not be read. Open this page again in a moment.
+기기 이미지 변경	Change picture
+기기 아이콘	Device icon
+기기 이미지	Device picture
+선택됨	Selected
+위젯 모아서 보기	Widget page
+사용 안 함	None
+바꾸지 못했습니다.	Could not change it.
+홈 화면 왼쪽 패널	Left panel of the home screen
+Google 앱이 없거나 꺼져 있어 Google Discover를 쓸 수 없습니다.	Google Discover is unavailable because the Google app is missing or disabled.
+이 화면을 나가면 홈 화면이 다시 시작됩니다.	The home screen restarts when you leave this page.
+Gemini 앱을 설치해 주세요	Install the Gemini app first
+Gemini로 보내지 못했어요	Could not send it to Gemini
+Gemini로 보내기	Send to Gemini
+앱 정보	App info
+%s 크기로 변경	Resize to %s
+소프트 재부팅	Soft reboot
+소프트 재부팅하지 못했습니다. 	The soft reboot failed. 
+Spectrum을 부르지 못했습니다.	Could not reach Spectrum.
+Spectrum이 응답하지 않습니다.	Spectrum does not respond.
+Spectrum에 연결할 수 없습니다. 앱을 한 번 연 뒤 다시 시도하세요.	Could not connect to Spectrum. Open the app once and try again.
+Vector 대상 추가	Add Vector targets
+수락	Accept
+취소	Cancel
+시스템 업데이트 전에 Spectrum 기능을 일시 정지합니다. 끝나면 다시 시작합니다.	Pausing Spectrum before the system update. The restart follows when that is done.
+시스템 업데이트에 대비해 Spectrum 기능을 모두 일시 정지했습니다.	All Spectrum features are paused for the system update.
+시스템 업데이트 전에 끄지 못한 기능이 있습니다. 재시작하기 전에 Spectrum에서 확인하세요.	Some features could not be turned off before the system update. Check Spectrum before you restart.
+호출어 작업을 시작하지 못했습니다.	Could not start the wake word task.
+준비하고 있습니다. 안내가 나오면 말하세요.	Getting ready. Speak when you are asked to.
+지금 “헤이 구글”이라고 말하세요. (%s/4)	Say “헤이 구글” (hey-ee goo-geul) now. (%s/4)
+잘 들리지 않았습니다. 잠시 기다리세요.	That was hard to hear. Wait a moment.
+들었습니다. 잠시 기다리세요.	Got it. Wait a moment.
+“헤이 구글” 등록을 마쳤습니다. 화면을 끄고 불러 보세요.	“헤이 구글” is set up. Turn the screen off and try it.
+등록하지 못했습니다. 오류 %s	Setup failed. Error %s
+등록을 멈췄습니다.	Setup stopped.
+등록 시간이 지났습니다. 다시 시도하세요.	Setup timed out. Try again.
+정상	OK
+검사 필요	Needs checking
+이 기능에 필요한 모듈	Module this feature needs
+설치되지 않음	Not installed
+\n확인된 버전 %s	\nChecked version: %s
+호환됨	Compatible
+미검증	Unverified
+앱 호환 목록	App compatibility
+\nZygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.	\nCould not tell whether Zygisk Next and Vector are on.
+\n미검증 버전에서는 일부 기능이 동작하지 않을 수 있습니다.	\nSome features may not work with an unverified version.
+닫기	Close
+개요에서 루트 권한을 확인하면 설정을 변경할 수 있습니다.	Check root access on the overview to change settings.
+주사율: 	Refresh rate: 
+오디오: 	Audio: 
+백그라운드: 	Keep alive: 
+루팅 숨기기: 	Root hiding: 
+루팅 숨기기: 소프트 재부팅하면 동작합니다.	Root hiding: works after a soft reboot.
+누르면 바로 적용됩니다.	Changes apply right away.
+앱 목록을 읽지 못했습니다. 새로고침하세요.	Could not read the app list. Refresh.
+%s, %s, 알림 상태 확인	%s, %s, check notification status
+%s 주사율 %s	%s refresh rate %s
+%s 저지연 오디오 %s	%s low-latency audio %s
+허용	Allowed
+일부 허용	Partly allowed
+꺼짐	Off
+제조사 설정	Set by OPPO
+%s 백그라운드 유지	%s keep alive
+%s 루팅 숨기기	%s root hiding
+%s 루팅 숨기기 불가	%s: root can't be hidden
+UID를 공유하는 앱에는 루팅을 숨길 수 없습니다.	Root can't be hidden from an app that shares its UID.
+시스템 UID를 쓰는 앱에는 루팅을 숨길 수 없습니다.	Root can't be hidden from an app that uses a system UID.
+루팅 숨기기	Root hiding
+켜기	Turn on
+켜짐	On
+ (기본값)	 (default)
+ · 소프트 재부팅하면 동작합니다.	 · works after a soft reboot.
+%s 루팅 숨기기 설정을 해제했습니다.	Removed the root hiding setting of %s.
+%s 루팅 숨기기 %s	%s: root hiding %s
+ 켜짐	 On
+ 꺼짐	 Off
+루트 권한을 확인하면 나머지 항목도 읽습니다.	The other items are read once root access is checked.
+%s 앱을 찾을 수 없습니다.	Could not find the app %s.
+앱 알림 설정	Notification settings
+방해 금지	Do Not Disturb
+주의	Caution
+확인 못함	Unknown
+이 설정 화면을 열 수 없습니다.	Could not open this settings page.
+기타 정책	Other policy
+자동	Auto
+주사율	Refresh rate
+ · 시스템 정책을 따릅니다.	 · follows the system.
+ 적용. 재부팅 후에도 유지하려면 Vector에서 Spectrum이 켜져 있어야 합니다.	 applied. Spectrum has to stay on in Vector to keep it after a reboot.
+ 적용. 일반 빌드에서는 재부팅 후 유지되지 않습니다.	 applied. This build does not keep it after a reboot.
+%s 저지연 오디오 %s · 일부(MMAP)는 재부팅 후 반영됩니다.	%s low-latency audio: %s · part of it (MMAP) needs a reboot.
+해제	Off
+오디오 정책을 읽을 수 없습니다.	Could not read the audio policy.
+오디오 정책 형식을 확인할 수 없어 변경하지 않습니다.	Nothing was changed because the audio policy has an unknown format.
+오디오 정책 응답이 불완전합니다.	The audio policy came back incomplete.
+오디오 백업이 손상되었습니다.	The audio backup is damaged.
+다른 도구가 오디오 정책을 바꿨습니다. 덮어쓰지 않습니다.	Another tool changed the audio policy. It is not overwritten.
+저장된 앱이 없습니다. 먼저 대상 앱을 고르세요.	No apps saved. Choose apps first.
+저장된 앱을 모두 제조사 정책이 따로 정하고 있어 켤 수 없습니다. 목록은 그대로 둡니다.	Can't turn it on: OPPO's own policy covers every saved app. The list is kept.
+앱 목록을 저장하지 못했습니다. 바뀐 것은 없습니다.	Could not save the app list. Nothing changed.
+오디오 백업을 검증하지 못해 적용하지 않았습니다.	Not applied because the audio backup could not be verified.
+시스템 예약	Reserved
+빈 자리	Empty
+시스템이 사용 중	Used by the system
+오프로딩	Offloaded
+SSC 기본값	SSC default
+L2HC 기본값	L2HC default
+지금 위치	Current place
+지금 %s 위치, 고르면 서로 바꿈	Taken by %s, choosing it swaps the two
+Vector 대상을 추가했습니다. 소프트 재부팅하면 동작합니다.\n\n	Added the Vector targets. It works after a soft reboot.\n\n
+%s %s개	%s: %s
+\n확인하지 못해 그대로 두는 항목: 	\nLeft as they are because they could not be read: 
+일시 정지한 항목을 지울까요?	Clear the paused items?
+지금은 순정 상태입니다. 기억해 둔 %s개를 지우면 ‘다시 켜기’로 되돌릴 수 없습니다.	Everything is stock now. If you clear the remembered items (%s), “Resume” can't restore them.
+지우기	Clear
+이미 순정 상태입니다	Already stock
+일시 정지한 항목만 남아 있습니다. ‘다시 켜기’로 되돌릴 수 있습니다.	Only paused items are left. “Resume” restores them.
+Spectrum이 바꾼 설정이 없습니다.	Spectrum has not changed any setting.
+끄면 시스템이 업데이트될 수 있습니다.	The system can update once this is off.
+6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다.	Goes back to 6x4 and turns off. Turning it on again does not restore the size or icon positions.
+모두 일시 정지할까요?	Pause everything?
+모두 끌까요?	Turn everything off?
+순정 상태로 되돌립니다. Bluetooth 코덱, LHDC v3, Wi-Fi, 글꼴, 앱별 설정도 함께 해제됩니다.\n	Goes back to stock, including Bluetooth codecs, LHDC v3, Wi-Fi, the font and per-app settings.\n
+‘다시 켜기’를 누르면 지금 상태로 돌아옵니다.	“Resume” restores the current state.
+다시 쓰려면 하나씩 켜야 합니다. 앱별 주사율, 백그라운드, 펜 설정은 지워집니다.	You have to turn features on one by one again. Per-app refresh rate, background and pen settings are deleted.
+ 일시 정지하며 기억해 둔 %s개도 지워져 ‘다시 켜기’를 쓸 수 없습니다.	 The items remembered by the pause (%s) are cleared too, so “Resume” goes away.
+ 체크를 푼 항목은 그대로 둡니다.	 Unchecked items stay as they are.
+일시 정지	Pause
+모두 끄기	Turn off all
+일시 정지했습니다.	Paused.
+모두 껐습니다.	Everything is off.
+다시 켤까요?	Resume?
+설치된 업데이트가 아직 적용되지 않았습니다. 지금 켜고 전원 메뉴로 재시작하면 켜진 채로 업데이트됩니다.	An installed update has not been applied yet. If you turn features on now and restart from the power menu, the update runs with them on.
+Vector 대상에 다시 추가할 앱: 	Apps to add to Vector's targets again: 
+되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다.	Nothing to restore. You changed every item yourself after the pause.
+다시 켜기	Resume
+다시 켰습니다.	Resumed.
+\n\n바꾸지 못한 항목:\n• 	\n\nCould not change:\n• 
+\n\nBluetooth, 글꼴, 시스템 기능까지 모두 반영하려면 소프트 재부팅이 필요합니다.\n\n	\n\nBluetooth, the font and system features need a soft reboot to follow.\n\n
+작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요.	Could not finish. Check root access and the state of the device.
+완료하지 못했습니다	Could not finish
+접근성 설정에서 Spectrum 볼륨 키 서비스를 켜야 동작합니다.	Turn on Spectrum's volume key service in the accessibility settings to use this.
+글로벌화	Globalization
+한국어 보완	Korean text fixes
+Google 앱 보호	Protect Google apps
+HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.	Keeps the HeyTap store from disabling or hiding Google apps.
+앱에 글로벌판으로 알리기	Tell apps this is a global device
+앱이 이 기기를 중국용으로 다루지 않게 합니다.	Keeps apps from treating this device as a China model.
+설정 첫 화면에 Google 서비스 표시	Google services on the first Settings page
+설정 첫 화면에서 Google 서비스를 바로 엽니다.	Opens Google services straight from the first Settings page.
+음성으로 Google 어시스턴트를 호출합니다.	Calls Google Assistant by voice.
+전원 버튼 어시스턴트	Power button assistant
+전원 버튼을 길게 눌러 어시스턴트를 호출합니다.	Hold the power button to call the assistant.
+모서리 스와이프	Corner swipe
+하단 모서리를 밀어 어시스턴트를 호출합니다.	Swipe from a bottom corner to call the assistant.
+Google 어시스턴트	Google Assistant
+미확인	Unknown
+기본 앱	Default apps
+웹 링크를 기본 브라우저로	Web links in the default browser
+홈 화면	Home screen
+위젯 모아보기에 앱 위젯	App widgets in the widget page
+화면 및 테마	Display
+앱별 주사율	Per-app refresh rate
+앱별	Per app
+시스템 글꼴	System font
+시스템과 앱에 글꼴을 반영하려면 소프트 재부팅이 필요합니다.\n\n	The system and apps need a soft reboot to use the font.\n\n
+\n표시 기기 · 	\nShown as · 
+오디오	Audio
+저지연 오디오	Low-latency audio
+\n접근성 서비스를 켜야 동작합니다.	\nNeeds the accessibility service.
+미세 볼륨	Fine volume
+음악 볼륨을 %s단계로 조절합니다.	Music volume in %s steps.
+음악 볼륨을 더 잘게 조절합니다.	Smaller steps for the music volume.
+볼륨 올림 키 차단	Block volume up
+음악 재생 중 볼륨 올림 키 입력을 막습니다.	Ignores the volume up key while music plays.
+Bluetooth 코덱	Bluetooth codecs
+확인	Check
+LHDC v3 허용 목록	LHDC v3 allowlist
+버튼 및 입력	Input
+전원 버튼 두 번 누르기	Double press the power button
+컨트롤러 진동	Controller rumble
+테스트	Test
+성능	Performance
+GPU 최소 클럭	GPU minimum clock
+GPU의 최소 동작 클럭을 설정합니다.	Sets the lowest clock the GPU runs at.
+현재 · %s\n켜면 %s MHz, 끄면 시스템 자동	Now · %s\nOn: %s MHz, off: set by the system
+프레임 간 절전	Inter-frame power saving
+프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다.	Rests the GPU between frames to save battery.
+Wi-Fi 저지연 모드	Low-latency Wi-Fi
+시스템	System
+시스템 업데이트 막기	Block system updates
+활성	Active
+ (일시 정지 %s개)	 (%s paused)
+모두 일시 정지	Pause all
+시스템 UI가 반복해서 비정상 종료되어 Spectrum 기능 없이 실행 중입니다.	System UI kept crashing, so it runs without Spectrum's features.
+소프트 재부팅하면 Spectrum 기능이 다시 적용됩니다.	A soft reboot applies Spectrum's features again.
+재부팅 필요	Reboot needed
+보호를 풀었습니다. 소프트 재부팅하면 기능이 다시 적용됩니다.\n\n	Protection is off. A soft reboot applies the features again.\n\n
+%s %s개%s 목록 보기	%s: %s%s, show the list
+%s 페이지 열기	Open the %s page
+%s 자세히	%s details
+주사율 정책 형식을 확인할 수 없습니다.	The refresh rate policy has an unknown format.
+앱별 주사율 값을 확인할 수 없습니다.	Could not read the per-app refresh rates.
+백그라운드 기능이 일부만 연결됐습니다. 소프트 재부팅해도 같으면 Vector 로그를 확인하세요.	Only part of the background features is connected. If a soft reboot does not help, check Vector's log.
+백그라운드 기능은 Vector에서 모듈을 켜고 소프트 재부팅하면 동작합니다.	Background features work once the module is on in Vector and after a soft reboot.
+주소 앞 3바이트만 입력하세요. 예: 40:ed:98	Enter only the first three bytes of the address, such as 40:ed:98
+최대 32개까지 가능합니다.	Up to 32 are possible.
+Bluetooth를 다시 켜면 꺼집니다.	Turns off when Bluetooth restarts.
+Bluetooth를 다시 켜면 켜집니다.	Turns on when Bluetooth restarts.
+Bluetooth를 다시 켜면 %s번으로 옮깁니다.	Moves to place %s when Bluetooth restarts.
+사용 중	In use
+연결 기기에서 선택 가능	Available on the connected device
+시스템 목록에 있음	In the system's list
+이어폰을 연결하면 확인	Connect earbuds to check
+지원 미확인	Support unknown
+문서 선택기에서 글꼴을 선택하세요.	Choose the font in the document picker.
+글꼴을 열 수 없습니다.	Could not open the font.
+24 MB 이하의 글꼴만 지원합니다.	Only fonts up to 24 MB are supported.
+단일 TTF 또는 OTF 파일이 필요합니다.	A single TTF or OTF file is needed.
+기본 영문·숫자 글리프가 부족합니다. 시스템 글꼴은 변경하지 않습니다.	The font lacks basic Latin letters or digits. The system font stays as it is.
+임시 글꼴 사용 중	Using a temporary font
+임시 글꼴 사용 중 - %s	Using a temporary font - %s
+제스처 바 길게 누르기	Hold the gesture bar
+길게 누르는 시간	Hold time
+검색 실행 지연	Delay before searching
+터치 영역 넓히기	Larger touch area
+하단 모서리 스와이프	Bottom corner swipe
+“Hey Google” 음성	“Hey Google” by voice
+전원 버튼 길게 누르기	Hold the power button
+HeyTap 스토어에서 Google 앱 보호	Protect Google apps from the HeyTap store
+기본	Default
+위로 %s dp, 양옆 %s dp	%s dp up, %s dp to each side
+ (기본)	 (default)
+저장된 설정을 확인하지 못했습니다. 새로고침하세요.	Could not read the saved settings. Refresh.
+끄면 바로, 켜면 소프트 재부팅한 뒤 적용됩니다.	Off applies right away, on after a soft reboot.
+목록을 저장하지 못했습니다. 바뀐 것은 없습니다.	Could not save the list. Nothing changed.
+저장된 목록이 없습니다. 먼저 추가하세요.	No saved list. Add something first.
+새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n	The new version is installed. It needs a soft reboot to apply every change.\n\n
+소프트 재부팅을 시작합니다…	Starting the soft reboot…
+확인 불가	Unknown
+루트 확인 중…	Checking root…
+GPU 설정 변경 중…	Changing the GPU setting…
+권한 요청이 뜨면 루트 관리자에서 승인 여부를 선택하세요.	If you are asked for permission, answer in the root manager.
+루트 확인 실패	Root check failed
+변경 결과 확인 필요	Check the result
+루트와 기기 상태를 다시 확인하세요.	Check root and the state of the device again.
+루트 권한 승인됨	Root access granted
+적용	Apply
+변경 확인됨\n	Change confirmed\n
+변경한 값이 유지되지 않았습니다.\n	The new value did not stay.\n
+시스템 자동	Set by the system
+필요한 앱이 Vector 대상에 없습니다. 껐다가 다시 켜서 추가하세요.	Vector's targets lack an app this needs. Turn it off and on again to add it.
+%s 숨기기	Hide: %s
+화면 꺼짐 “Hey Google”	Screen-off “Hey Google”
+이 기능	this feature
+인코더를 불러올 수 없습니다. ARM64 실험 빌드를 확인하세요.	Could not load the encoder. Check the ARM64 build.
+ 실패	 failed
+앱 상태	App state
+사용 안 함으로 꺼져 있습니다.	The app is disabled.
+강제 종료됐거나 설치 후 열지 않았습니다. 한 번 열어야 알림을 받습니다.	Force stopped, or never opened. Open it once to get notifications.
+실행할 수 있음	Can run
+배터리 최적화	Battery optimization
+제외됨	Exempt
+적용 중(대부분 앱의 기본값). 화면을 끄고 오래 두면 일부 알림이 늦을 수 있습니다.	Applied (the default for most apps). Some notifications may be late after a long time with the screen off.
+백그라운드 실행	Background activity
+제한됨	Restricted
+허용됨	Allowed
+백그라운드 데이터	Background data
+데이터 사용량이 제한된 네트워크에서 막힙니다.	Blocked on metered networks.
+자동 시작	Auto start
+연계 시작	Start by other apps
+알림 허용	Notifications
+이 앱의 알림이 꺼져 있습니다.	This app's notifications are off.
+앱 일시 중지	Paused app
+일시 중지되어 알림이 숨겨집니다.	The app is paused, so its notifications are hidden.
+아님	No
+알림 채널	Notification channels
+앱이 만든 채널이 아직 없습니다. 앱을 열어 알림을 설정하세요.	The app has not made any channel yet. Open it to set up notifications.
+꺼진 채널	Channels turned off
+없음	None
+무음 채널	Silent channels
+%s (앱의 기본값일 수 있음)	%s (may be the app's default)
+켜져 있어 소리나 표시가 막힐 수 있습니다.	On, so sounds or pop-ups may be blocked.
+사용 빈도 등급	Standby bucket
+제한 없음	Unrestricted
+작업 세트	Working set
+자주	Frequent
+드물게. 백그라운드 작업이 늦어집니다.	Rare. Background work is delayed.
+제한됨. 백그라운드 작업이 크게 줄어듭니다.	Restricted. Background work is cut down a lot.
+사용한 적 없음. 백그라운드 작업이 늦어집니다.	Never used. Background work is delayed.
+시스템 앱은 다른 규칙을 따라 확인할 수 없습니다.	System apps follow other rules, so this can't be told.
+허용 목록에 없습니다. 앱이 종료된 뒤에는 알림을 받지 못할 수 있습니다.	Not on the allowlist. Notifications may not arrive once the app is closed.
+값을 읽지 못했습니다.	Could not read the value.
+ 외 %s개	 and %s more
+소프트 재부팅, Google 통합, 주사율, 테마 스토어	Soft reboot, Google integration, refresh rate, theme store
+Circle to Search, 어시스턴트 제스처	Circle to Search, assistant gestures
+Circle to Search, 어시스턴트 호출	Circle to Search, calling the assistant
+SSC 코덱	SSC codec
+Bluetooth 코덱 등록, L2HC 연결	Bluetooth codec registration, L2HC connection
+L2HC 코덱	L2HC codec
+L2HC 인코더	L2HC encoder
+SSC 인코더	SSC encoder
+Bluetooth 라이브러리 기호 읽기	Reading symbols of the Bluetooth library
+비공개 Android API 호출	Calling hidden Android APIs
+Vector 모듈 연결	Vector module interface
+Kishi V3 Pro 진동 형식	Kishi V3 Pro vibration format
+ColorOS 16용 원본	The original for ColorOS 16
+후킹 환경의 동작	How the hooking framework behaves
+L2HC 구현 비교	Comparing L2HC implementations
+ColorOS 17 기능 조사	Study of ColorOS 17 features
+권한 방식 비교	Comparing permission methods
+주사율 조사	Study of refresh rates
+주사율 요청 방식	How refresh rates are requested
+라이선스 표시 없음	No license stated
+외부 디스플레이 제어	External display control
+USB 권한을 허용한 뒤 다시 누르세요.	Allow USB access and press again.
+%s · 150ms 진동을 보냈습니다.	%s · sent a 150 ms vibration.
+진동 모터를 제공하는 외장 게임패드 또는 HID 모드의 Kishi V3 Pro를 연결하세요.	Connect a gamepad with a vibration motor, or a Kishi V3 Pro in HID mode.
+Kishi가 햅틱 프레임을 받지 못했습니다.	The Kishi did not take the haptic frame.
+햅틱 프레임 전송 완료. 실제 진동 여부는 컨트롤러에서 확인하세요.	Haptic frame sent. Feel the controller to see whether it vibrated.
+햅틱 인터페이스를 사용할 수 없습니다. 연결 모드와 다른 앱의 사용 여부를 확인하세요.	The haptic interface is unavailable. Check the connection mode and whether another app uses it.
+다른 기기 %s개 보기	Show other devices (%s)
+설치됨	Installed
+비활성	Disabled
+미감지	Not found
+루트 응답을 확인할 수 없습니다.	Could not read the answer from root.
+KernelSU 계열  ·  	KernelSU family  ·  
+감지됨	Found
+GPU 주파수 정보를 확인하지 못해 변경을 잠갔습니다.	Changes are locked because the GPU clocks could not be read.
+Android 17에서만 쓸 수 있습니다.	Only works on Android 17.
+저장된 복원 값이 현재 GPU와 맞지 않습니다.	The saved original value does not fit this GPU.
+지원 주파수와 현재 값이 맞지 않아 변경을 잠갔습니다.	Changes are locked because the current value is not a supported clock.
+원래 값을 저장하지 못해 변경을 취소했습니다.	Canceled because the original value could not be saved.
+오디오 작업 값이 올바르지 않습니다.	Invalid value for the audio task.
+개요 조회 결과가 잘렸습니다.	The overview report was cut off.
+개요 조회 결과를 확인하지 못했습니다.	Could not read the overview report.
+알 수 없는 개요 항목입니다.	Unknown overview item.
+지원하지 않는 작업입니다.	Unsupported action.
+Google 설정을 다시 읽은 값이 다릅니다. 새로고침하세요.	The Google setting reads back differently. Refresh.
+파일 또는 주소 형식이 맞지 않습니다.	The file or address has the wrong format.
+임시 파일 상태를 확인하지 못했습니다.	Could not check the temporary files.
+su를 실행할 수 없습니다. 기존 루트 환경을 확인하세요.	Could not run su. Check your root setup.
+응답 시간이 초과되었습니다. 상태를 다시 확인하세요.	Timed out. Check the state again.
+정책 파일이 너무 큽니다.	The policy file is too large.
+GPU 상태가 지원 조건과 다릅니다.	The GPU is not in a supported state.
+부팅 세션 또는 GPU 설정이 변경되었습니다. 다시 확인하세요.	The device restarted or the GPU setting changed. Check again.
+변경이 반영되지 않아 이전 값으로 복구했습니다.	The change did not take effect, so the earlier value was restored.
+복구를 확인하지 못했습니다. GPU 상태를 확인하거나 재부팅하세요.	Could not confirm the restore. Check the GPU or reboot.
+오디오 정책 파일을 읽을 수 없습니다.	Could not read the audio policy file.
+다른 도구에서 오디오 정책을 바꿨습니다. 덮어쓰지 않습니다.	Another tool changed the audio policy. It is not overwritten.
+오디오 파일 검증에 실패해 적용을 취소했습니다.	Canceled because the audio file could not be verified.
+오디오 변경을 확인하지 못해 이전 값으로 복구했습니다.	The audio change could not be confirmed, so the earlier value was restored.
+오디오 복구 실패. 앱 데이터를 지우지 말고 백업을 보존하세요.	Restoring audio failed. Keep the backup: do not clear the app's data.
+정책은 저장했지만 오디오 서비스가 다시 시작됐는지 확인하지 못했습니다.	The policy is saved, but the restart of the audio service could not be confirmed.
+이 빌드에서 제조사 주사율 서비스를 사용할 수 없습니다.	OPPO's refresh rate service is unavailable on this firmware.
+주사율이 다른 곳에서 변경됐습니다. 다시 확인하세요.	The refresh rate was changed elsewhere. Check again.
+요청한 주사율을 확인하지 못했습니다. 설정을 다시 조회하세요.	Could not confirm the refresh rate. Read the settings again.
+Wi-Fi 서비스에서 저지연 모드 변경을 확인할 수 없습니다.	The Wi-Fi service did not confirm the low-latency mode.
+원본 파일 또는 장착 조건이 맞지 않아 적용하지 않았습니다.	Not applied because the original file or the mount is not as expected.
+이미 적용된 설정이 있습니다. 적용한 도구에서 먼저 끄세요.	Another tool already applied this. Turn it off there first.
+파일 복원 상태를 확인할 수 없습니다. 완전 재부팅 시 임시 적용이 해제됩니다.	Could not confirm that the file is restored. A full reboot removes the temporary change.
+루트 권한을 확인하지 못했습니다. 권한 관리자에서 Spectrum을 확인하세요.	No root access. Check Spectrum in your root manager.
+Google 설정을 저장하지 못했습니다. Google 메뉴를 다시 열어 상태를 확인하세요.	Could not save the Google setting. Open the Google page again to check it.
+Vector 대상을 추가하지 못했습니다. Vector가 실행 중인지 확인하세요.	Could not add the Vector targets. Check that Vector is running.
+KernelSU에서 소프트 재부팅을 실행할 수 없습니다.	KernelSU could not run the soft reboot.
+코덱 설정을 저장하지 못했습니다. 새로고침 후 다시 시도하세요.	Could not save the codec setting. Refresh and try again.
+Bluetooth가 꺼져 있습니다. 켜면 저장한 설정이 적용됩니다.	Bluetooth is off. The saved settings apply when you turn it on.
+Bluetooth를 다시 켜지 못했습니다. 빠른 설정에서 직접 켜세요.	Could not turn Bluetooth back on. Turn it on in quick settings.
+Bluetooth가 완전히 다시 시작되지 않았습니다. 소프트 재부팅하면 적용됩니다.	Bluetooth did not restart completely. A soft reboot applies the change.
+백그라운드 설정을 저장하거나 읽지 못했습니다. 새로고침 후 다시 시도하세요.	Could not save or read the background settings. Refresh and try again.
+Vector의 이전 컴파일러 연결을 풀지 못해 소프트 재부팅을 취소했습니다. 이 상태로 앱을 설치하면 기기가 멈출 수 있으니 전체 재부팅하세요.	The soft reboot was canceled because Vector's old compiler mount could not be removed. Installing an app now can crash the device, so do a full reboot.
+Netflix HDR 설정을 저장하지 못했습니다. Netflix가 설치돼 있는지 확인하세요.	Could not save the Netflix HDR setting. Check that Netflix is installed.
+두 번 누르기로 열 앱을 먼저 선택하세요. 지운 앱이면 다시 선택하세요.	First choose the app the double press opens. If you removed that app, choose again.
+위젯 모아보기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the widget page setting. Try again.
+블루투스 기기 이미지 및 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the Bluetooth picture setting. Try again.
+펜 설정을 저장하지 못했습니다. 새로고침 후 다시 시도하세요.	Could not save the pen settings. Refresh and try again.
+테마 스토어 설정을 저장하지 못했습니다. 테마 스토어가 설치돼 있는지 확인하세요.	Could not save the theme store setting. Check that the theme store is installed.
+작업 표시줄 앱 검색 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the app search icon in the taskbar setting. Try again.
+파일 선택기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the file picker setting. Try again.
+태블릿 홈 화면 레이아웃 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the home screen layout setting. Try again.
+한국어 보완 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the Korean text fixes setting. Try again.
+시스템 업데이트 설정을 바꾸지 못했습니다. 다시 시도하세요.	Could not change the system update setting. Try again.
+기본 브라우저 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the default browser setting. Try again.
+Google Play 링크 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the Google Play link setting. Try again.
+호출어 앱에 Spectrum을 연결하지 못했습니다. 다시 시도하세요.	Could not connect Spectrum to the wake word app. Try again.
+왼쪽 페이지를 적용하지 못했습니다. 홈 화면 탭을 다시 열어 확인하세요.	Could not apply the left page. Open the Home screen tab again to check.
+설정 앱 항목을 저장하지 못했습니다. 다시 시도하세요.	Could not save the Settings entry. Try again.
+신뢰 Wi-Fi 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the trusted Wi-Fi setting. Try again.
+보호 상태를 해제하지 못했습니다. 다시 시도하세요.	Could not end the protection. Try again.
+전화 문자 연동 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the calls and texts setting. Try again.
+전원 메뉴 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the power menu setting. Try again.
+루팅 숨기기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the root hiding setting. Try again.
+먼저 목소리를 등록하세요.	Set up your voice first.
+저장된 글꼴이나 주소가 없습니다. 먼저 고르세요.	No saved font or address. Choose one first.
+전원 버튼 설정을 저장하거나 읽지 못했습니다. 다시 시도하세요.	Could not save or read the power button setting. Try again.
+명령 실행 실패 (코드 %s). 루트 승인과 서비스 상태를 확인하세요.	The command failed (code %s). Check root access and the service.
+루팅 도구 아이콘이 홈 화면에서 사라질 수 있습니다.	Icons of root tools may disappear from the home screen.
+이 시스템 앱의 일부 기능이 제대로 동작하지 않을 수 있습니다.	Some features of this system app may not work properly.
+이 OPPO 앱의 일부 기능이 제대로 동작하지 않을 수 있습니다.	Some features of this OPPO app may not work properly.
+루팅 도구끼리 서로 찾지 못해 제대로 동작하지 않을 수 있습니다.	Root tools may not find each other and stop working properly.
+\nSpectrum의 앱 목록에서도 다른 루팅 도구가 보이지 않게 됩니다. 이 스위치는 그대로 끌 수 있습니다.	\nOther root tools also disappear from Spectrum's app list. You can still turn this switch off.
+이 앱에서 Shizuku를 쓸 수 없게 됩니다.	This app can no longer use Shizuku.
+실행 지연	Delay
+터치 영역	Touch area
+설정에 Google 서비스 표시	Google services in Settings
+Android 파일 선택기	Android file picker
+웹 링크를 기본 브라우저로 열기	Open web links in the default browser
+앱 링크를 Google Play로 열기	Open app links in Google Play
+테마 스토어 · 해외 스토어	Theme store · overseas store
+테마 스토어 · 중국 지역 제한 풀기	Theme store · no China region limit
+테마 스토어 · 서명 없는 테마	Theme store · unsigned themes
+테마 스토어 · 체험 만료 막기	Theme store · trials don't expire
+테마 스토어 · 업데이트 막기	Theme store · block updates
+SSC·L2HC 위치	SSC and L2HC places
+블루투스 기기 이미지 및 아이콘	Bluetooth device pictures and icons
+전원 버튼 두 번 누르기 · 앱	Double press the power button · app
+전원 메뉴에서 소프트 재부팅	Soft reboot in the power menu
+필기 중 성능 높이기	More performance while writing
+백그라운드 · 푸시	Background · push
+백그라운드 · 메모리 정리 완화	Background · relax memory clean-up
+백그라운드 · 서비스 유지	Background · keep services
+설정 앱에 Spectrum 표시	Spectrum in Settings
+태블릿 홈 화면 레이아웃	Tablet home screen layout
+홈 화면 왼쪽 페이지	Left page of the home screen
+앱별 %s	Per-app %s
+앱별 %s %s개	Per-app %s: %s
+저장된 설정을 모두 읽지 못했습니다. 다시 시도하세요.	Could not read all saved settings. Try again.
+설정 파일을 만들지 못했습니다.	Could not create the settings file.
+Spectrum 설정 파일이 아닙니다.	This is not a Spectrum settings file.
+이 버전의 Spectrum에서 읽을 수 없는 설정 파일입니다.	This version of Spectrum can't read that settings file.
+허용되지 않는 항목이 있어 아무것도 바꾸지 않았습니다: 	Nothing was changed because of an item that is not allowed: 
+설정 파일을 읽을 수 없습니다. 파일이 손상됐을 수 있습니다.	Could not read the settings file. It may be damaged.
+펜 저지연	Pen latency
+백그라운드 유지	Keep alive
+끔	Off
+켬 (120 Hz 포함)	On (with 120 Hz)
+켬	On
+저장된 값이 다릅니다.	The saved value differs.
+저장했지만 확인이 필요합니다.	Saved, but needs a check.
+업데이트 확인	Check for updates
+이 앱	This app
+프로젝트 열기	Open project
+인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 시도하세요.	No internet connection. Check it and try again.
+최신 버전입니다.	You have the latest version.
+현재 %s	Installed: %s
+새 버전이 있습니다.	A new version is available.
+설치	Install
+내려받는 중 %s%%	Downloading %s%%
+설치하는 중입니다. 끝나면 앱이 다시 열립니다.	Installing. The app opens again when it is done.
+소프트 재부팅하면 동작합니다.	Works after a soft reboot.
+기능	Features
+한국어 보완, 내수용 제한 해제	Korean text fixes, lifting China limits
+Circle to Search, Hey Google, 전원 버튼 어시스턴트	Circle to Search, Hey Google, power button assistant
+앱마다 주사율, 저지연 오디오, 백그라운드 유지, 루팅 숨기기	Refresh rate, low-latency audio, background and hiding root for each app
+파일 선택기, 기본 브라우저, Google Play	File picker, default browser, Google Play
+왼쪽 페이지, 앱 위젯, 레이아웃, 작업 표시줄	Left page, app widgets, layout, taskbar
+Netflix HDR, 테마 스토어, 글꼴	Netflix HDR, theme store, font
+Bluetooth 코덱, 블루투스 기기 이미지 및 아이콘, 볼륨 키	Bluetooth codecs, device pictures and icons, volume keys
+전원 버튼, 펜 저지연	Power button, pen latency
+백그라운드, GPU, Wi-Fi 저지연	Background, GPU, low-latency Wi-Fi
+루팅 숨기기, 시스템 업데이트 막기, 신뢰 Wi-Fi	Root hiding, block system updates, trusted Wi-Fi
+Spectrum 앱 열기	Open the Spectrum app
+모든 기능과 현재 상태를 봅니다.	Shows every feature and its state.
+켠 기능 중 일부는 소프트 재부팅한 뒤 동작합니다.	Some features only work after a soft reboot.
+OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확인한 뒤 껐다 켜세요.	OPPO search is not changed yet. Check that Vector is on, then turn this off and on again.
+누르는 시간과 터치 영역	Hold time and touch area
+길게 누르는 시간, 실행 지연, 터치 영역을 조절합니다.	Adjusts the hold time, the delay and the touch area.
+화면 꺼짐 “Hey Google” 호출	“Hey Google” with the screen off
+화면이 꺼져 있을 때 “헤이 구글”로 어시스턴트를 엽니다.	Opens the assistant with “헤이 구글” while the screen is off.
+화면 꺼짐 “Hey Google” 호출 등록됨	Screen-off “Hey Google” is set up
+화면 꺼짐 “Hey Google” 등록	Set up screen-off “Hey Google”
+목소리를 다시 등록하거나 지웁니다.	Sets up your voice again or deletes it.
+목소리를 등록하거나 지웁니다.	Sets up your voice or deletes it.
+바로가기	Shortcuts
+어시스턴트 · 검색 도구 · Google 서비스	Assistant · search tools · Google services
+기본 어시스턴트, Google Lens, 자동 완성, 백업 화면을 엽니다.	Opens the default assistant, Google Lens, autofill and backup pages.
+Vector 대상에 홈 화면이 없습니다. 다른 항목을 골랐다가 다시 고르면 추가할 수 있습니다.	Vector's targets lack the home screen. Choose another item and then this one again to add it.
+Discover를 연결하지 못해 순정 홈 화면을 사용합니다.	Discover could not be connected, so the stock home screen is used.
+켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.	Turned on. Add app widgets with the + button of the panel.
+켰습니다. 홈 화면을 길게 눌러 ‘레이아웃’에서 원하는 크기를 고르세요.	Turned on. Hold the home screen and choose a size under “Layout”.
+설치된 런처 버전에서 레이아웃 제한을 찾지 못했습니다.	The installed launcher version has no layout limit that Spectrum knows.
+ Netflix 데이터를 지우고 다시 로그인하면 반영됩니다. 저장한 영상도 지워집니다.	 It takes effect once you clear Netflix's data and sign in again. That also deletes downloads.
+Ember에서도 켜져 있습니다. 한쪽만 켜세요.	Also on in Ember. Use only one of them.
+Netflix에 표시할 기기	Device shown to Netflix
+기기를 고르면 Netflix HDR도 켜집니다.	Choosing a device also turns Netflix HDR on.
+이 기기로 켰습니다.	Turned on with this device.
+Netflix 데이터 지우기	Clear Netflix's data
+Spectrum에서 Netflix 앱 정보를 엽니다.	Opens Netflix's app info from Spectrum.
+해외 스토어로 바꾸기	Use the overseas store
+메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.	Opens the global store with menus and content in English.
+중국 지역 제한 풀기	Lift the China region limit
+중국 외 계정으로도 목록을 봅니다.	Shows the lists with an account from outside China too.
+서명 없는 테마 적용 허용	Allow unsigned themes
+직접 만든 .theme 파일도 적용합니다.	Also applies .theme files you made yourself.
+5분 체험 만료 막기	Keep 5-minute trials
+체험 중인 테마·글꼴·배경을 계속 씁니다.	Themes, fonts and wallpapers on trial stay in use.
+테마 스토어 업데이트 막기	Block theme store updates
+스토어 앱이 스스로 업데이트하지 못하게 합니다.	Keeps the store app from updating itself.
+켰습니다. 테마 스토어를 다시 여세요.	Turned on. Open the theme store again.
+Spectrum에서 설정	Set in Spectrum
+SSC 활성화	Turn on SSC
+Galaxy Buds용 고음질 코덱	High-quality codec for Galaxy Buds
+L2HC 활성화	Turn on L2HC
+Huawei 이어폰용 고음질 코덱	High-quality codec for Huawei earbuds
+Bluetooth 다시 켜기 · 코덱 확인	Restart Bluetooth · check the codec
+연결된 코덱을 보고 바꾼 설정을 적용합니다.	Shows the codec in use and applies changed settings.
+기기와 볼륨	Devices and volume
+켰습니다. 내 기기에서 기기를 길게 눌러 이미지를 고르세요.	Turned on. Hold a device in My Devices to choose a picture.
+두 번 눌러 열 앱	App to open
+열 앱을 먼저 선택하세요.	Choose an app first.
+배터리를 조금 더 씁니다.	Uses a little more battery.
+펜 저지연을 적용할 앱	Apps for low pen latency
+ColorOS가 터치 설정을 새로 받았습니다. 앱을 다시 저장하세요.	ColorOS received new touch settings. Save the apps again.
+GPU 최소 클럭 · 프레임 간 절전	GPU minimum clock · inter-frame power saving
+GPU의 최소 동작 클럭과 절전을 정합니다.	Sets the lowest GPU clock and its power saving.
+끄면 설정 앱에서 이 페이지가 사라집니다. 다시 켜려면 Spectrum 앱의 ‘시스템’ 탭을 여세요.	Turning this off removes this page from the Settings app. To get it back, open the System tab of the Spectrum app.
+동작 중	Working
+작업 표시줄 앱 검색 아이콘	App search icon in the taskbar
+전화 문자 연동	Calls and texts from your phone
+앱별 저지연 오디오	Low-latency audio per app
+이 클럭을 더는 쓸 수 없습니다.	This clock is no longer available.
+프레임 간 절전(IFPC)	Inter-frame power saving (IFPC)
+상태를 확인하지 못했습니다.	Could not read the state.
+신뢰 Wi-Fi 잠금 해제	Trusted Wi-Fi unlock
+지금 상태를 저장하지 못해 바꾸지 않았습니다.	Nothing was changed because the current state could not be saved.
+%s단계	%s steps
+꺼 둔 앱까지 켬	On, including apps kept off
+바꾼 값이 유지되지 않았습니다.	The new value did not stay.
+지원 목록을 읽지 못했습니다.	Could not read the support list.
+앱 버전 목록을 읽지 못했습니다.	Could not read the app version list.
+기능별 앱 목록을 읽지 못했습니다.	Could not read the list of apps for each feature.
+\n확인한 날: %s	\nChecked on: %s
+\n제보: %s건	\nReports: %s
+ (확인된 버전 %s)	 (checked version: %s)
+ · 기능이 멈추기 쉬움	 · likely to break features
+\n\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.	\n\nOf the %1$s apps Spectrum hooks into, %2$s have a checked version.
+제보하기	Report
+웹 브라우저가 없습니다.	No web browser found.
+미번역 중국어 모두 번역	Translate the remaining Chinese
+등록한 목소리 지우기	Delete registered voice
+설정 새로고침	Refresh settings
+기본 어시스턴트 설정	Default assistant settings
+핸즈프리 음성 검색	Hands-free voice search
+이미지로 검색	Search with an image
+자동 완성 설정	Autofill settings
+비밀번호·패스키 설정	Password and passkey settings
+Google 백업 설정	Google backup settings
+이 태블릿 찾기 설정	Settings for finding this tablet
+Find Hub 앱	Find Hub app
+OPPO 파일 강제 연결 막기	Don't force OPPO's file app
+OPPO 브라우저 강제 연결 막기	Don't force OPPO's browser
+Google Play 우선 연결	Prefer Google Play
+앱 위젯 추가 허용	Allow app widgets
+레이아웃 제한 풀기 (6x4 ~ 10x6)	Lift the layout limit (6x4 to 10x6)
+앱 검색 아이콘 표시	Show the search icon
+앱별 주사율 설정	Set refresh rates per app
+고른 글꼴 사용	Use the chosen font
+글꼴 파일 선택	Choose a font file
+기기 선택	Choose device
+Netflix 앱 정보 · 데이터 지우기	Netflix app info · clear data
+해외 스토어로 바꾸기\n메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.	Use the overseas store\nOpens the global store with menus and content in English.
+중국 지역 제한 풀기\n중국 외 계정으로도 목록을 봅니다.	Lift the China region limit\nShows the lists with an account from outside China too.
+서명 없는 테마 적용 허용\n직접 만든 .theme 파일도 적용합니다.	Allow unsigned themes\nAlso applies .theme files you made yourself.
+5분 체험 만료 막기\n체험 중인 테마·글꼴·배경을 계속 씁니다.	Keep 5-minute trials\nThemes, fonts and wallpapers on trial stay in use.
+테마 스토어 업데이트 막기\n스토어 앱이 스스로 업데이트하지 못하게 합니다.	Block theme store updates\nKeeps the store app from updating itself.
+고른 앱에 저지연 오디오 허용	Allow low-latency audio for the chosen apps
+Bluetooth 다시 켜기	Restart Bluetooth
+개발자 옵션	Developer options
+허용 목록 사용	Use the allowlist
+먼저 이어폰을 추가하세요.	Add earbuds first.
+페어링 목록에서 추가	Add from paired devices
+주소 직접 입력	Enter an address
+전화 문자 연동 사용	Use calls and texts from your phone
+먼저 원본 기기를 선택하세요.	Choose a source device first.
+원본 기기 선택	Choose source devices
+기기 이미지 및 아이콘 변경	Change device pictures and icons
+두 번 눌러 앱 열기	Press twice to open an app
+앱 선택	App selection
+필기 중 성능 높이기\n배터리를 조금 더 씁니다.	More performance while writing\nUses a little more battery.
+진동 테스트	Test vibration
+저지연 모드 사용	Use low-latency mode
+새로고침	Refresh
+루팅 숨기기 사용	Use root hiding
+시스템 업데이트 끄기	Turn system updates off
+시스템 및 업데이트에 Spectrum 표시	Show Spectrum under System & updates
+신뢰 Wi-Fi에서 잠금 해제	Stay unlocked on trusted Wi-Fi
+먼저 Wi-Fi를 추가하세요.	Add a Wi-Fi network first.
+현재 Wi-Fi 추가	Add the current Wi-Fi
+목록 관리	Manage list
+파일로 저장	Save to a file
+파일에서 가져오기	Import from a file
+되돌리기	Undo
+취소했습니다. 바뀐 것은 없습니다.	Canceled. Nothing changed.
+이 기기에서 해당 앱 또는 설정을 열 수 없습니다.	That app or settings page can't be opened on this device.
+%s 위치 · %s번	%s place · %s
+%s번  ·  %s	%s  ·  %s
+%s 위치	%s place
+이름은 순정 상태에서 그 자리에 있는 코덱입니다. Bluetooth를 다시 켜면 옮겨집니다.	The names are the codecs that are in each place on a stock system. The move happens when Bluetooth restarts.
+연결된 이어폰, 키보드, 펜이 잠시 끊깁니다. 소리가 태블릿 스피커로 나올 수 있습니다.	Connected earbuds, keyboards and pens drop out for a moment. Sound may come from the tablet's speakers.
+허용 목록  ·  	Allowlist  ·  
+ (꺼짐)	 (off)
+\nBluetooth를 껐다 켜면 반영됩니다.	\nTurn Bluetooth off and on to apply it.
+설정한 앱 %s개	Apps set: %s
+ · 꺼 둔 앱 %s개	 · kept off: %s
+ · 제조사 정책 때문에 건너뛴 앱 %s개	 · skipped because of OPPO's policy: %s
+꺼짐 · 저장된 앱 %s개	Off · saved apps: %s
+설정한 앱 없음	No apps set
+%s로 표시\n%s	Shown as %s\n%s
+고르면 바로 적용됩니다.	Applies as soon as you choose.
+%s(으)로 켰습니다.	Turned on as %s.
+Google Discover가 연결됐습니다.	Google Discover is connected.
+Google Discover 연결 대기 중입니다.	Waiting for Google Discover to connect.
+선택을 저장했습니다. 홈 화면을 열어 확인하세요.	Saved. Open the home screen to check.
+껐습니다. 추가한 앱 위젯은 패널에서 빠집니다.	Turned off. Added app widgets leave the panel.
+껐습니다. 기본 6x4 제한으로 돌아갑니다.	Turned off. The stock 6x4 limit is back.
+설치된 런처 버전에서 레이아웃 제한 메서드를 찾지 못했습니다.	The installed launcher version has no layout limit method that Spectrum knows.
+ 알림 서랍과 빠른 설정까지 모두 바꾸려면 소프트 재부팅하세요.\n	 The notification shade and quick settings follow after a soft reboot.\n
+소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.	Works after a soft reboot. From then on it switches right away.
+켰습니다. 이미 열려 있는 앱은 완전히 닫았다가 다시 여세요.	Turned on. Close apps that are already open completely and open them again.
+껐습니다. 앱을 다시 열면 원래대로 보입니다.	Turned off. Apps see everything again when you reopen them.
+업데이트를 막았습니다.	Updates are blocked.
+다시 업데이트할 수 있습니다. 업데이트가 설치되면 Spectrum 기능은 자동으로 일시 정지됩니다.	Updates are possible again. Spectrum's features pause by themselves when one is installed.
+켰습니다. 설정 앱의 ‘시스템 및 업데이트’ 맨 위에서 확인하세요.	Turned on. Find it at the top of “System & updates” in the Settings app.
+껐습니다. 설정 앱에서 항목이 사라집니다.	Turned off. The entry leaves the Settings app.
+적용한 앱 없음	No apps chosen
+적용한 앱  ·  	Apps  ·  
+\nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요.	\nColorOS received new touch settings. Save again under “App selection”.
+\n화면 타이밍과 성능 높이기는 소프트 재부팅하면 동작합니다.	\nScreen timing and extra performance work after a soft reboot.
+설치된 테마 스토어 버전에서 일부 기능을 찾지 못했습니다.	Some features were not found in the installed theme store version.
+표시합니다.	Shown.
+숨겼습니다.	Hidden.
+켰습니다. 이제 Android 기본 파일 선택기를 씁니다.	Turned on. Apps now use Android's own file picker.
+전원 메뉴에서 소프트 재부팅 - 원을 눌러 부팅 옵션 전환 가능	Soft reboot in the power menu - tap the circle to switch
+전원 메뉴  ·  소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.	Power menu  ·  Works after a soft reboot. From then on it switches right away.
+전원 메뉴  ·  켰습니다. 전원 메뉴가 소프트 재부팅으로 열리며 가운데 원을 눌러 바꿀 수 있습니다.	Power menu  ·  Turned on. The menu opens with soft reboot; tap the circle in the middle to switch.
+전원 메뉴  ·  껐습니다. ColorOS 기본 동작으로 돌아갑니다.	Power menu  ·  Turned off. ColorOS works as usual again.
+켰습니다. 웹 링크가 기본 브라우저로 열립니다.	Turned on. Web links open in the default browser.
+켰습니다. 앱 상세·검색 링크는 Google Play를 우선합니다.	Turned on. App and search links prefer Google Play.
+껐습니다. ColorOS 기본 동작으로 돌아갑니다.	Turned off. ColorOS works as usual again.
+원본 기기 %s대 · 뺀 기기는 Bluetooth를 다시 켜면 해제됩니다.	Source devices: %s · removed ones are released when Bluetooth restarts.
+원본 기기 %s대 · 동작 중 (Bluetooth에서 기기를 연결하세요)	Source devices: %s · working (connect the phone in Bluetooth)
+원본 기기 %s대 저장됨 · Bluetooth를 다시 켜면 동작합니다.	Source devices saved: %s · works when Bluetooth restarts.
+원본 기기 없음	No source device
+꺼짐 · 저장된 원본 기기 %s대	Off · saved source devices: %s
+ · Bluetooth를 다시 켜면 해제됩니다.	 · released when Bluetooth restarts.
+껐습니다. 원래 이미지로 보이며, 고른 이미지는 다시 켜면 돌아옵니다.	Turned off. The original pictures are shown; yours return when you turn it on again.
+등록한 목소리를 지웠습니다. 화면이 꺼지면 더 듣지 않습니다.	Deleted the saved voice. The tablet no longer listens with the screen off.
+화면 꺼짐 “Hey Google” 호출을 켰습니다.	Turned on “Hey Google” with the screen off.
+화면 꺼짐 “Hey Google” 호출을 껐습니다. 등록한 목소리는 유지됩니다.	Turned off “Hey Google” with the screen off. The saved voice is kept.
+목소리 다시 등록	Set up your voice again
+새로 등록하면 기존 목소리가 바뀝니다. 등록을 시작한 뒤 멈추면 기존 목소리도 지워질 수 있습니다. 다시 등록할까요?	This replaces the saved voice. If you stop halfway, the saved voice may be deleted too. Set it up again?
+다시 등록	Set up again
+“헤이 구글” 등록	Set up “헤이 구글”
+목소리는 등록했지만 호출어를 켜지 못했습니다. 다시 등록하세요.	The voice is saved, but the wake word could not be turned on. Set it up again.
+열 앱을 선택하세요.	Choose the app to open.
+여는 앱  ·  	Opens  ·  
+\n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요.	\nWorks after a soft reboot. If it still does not, turn it off and on again.
+%s (설치되지 않음)	%s (not installed)
+Bluetooth 기기	Bluetooth device
+휴대폰	Phone
+오디오 기기	Audio device
+태블릿	Tablet
+노트북	Laptop
+데스크톱	Desktop
+컴퓨터	Computer
+컨트롤러	Controller
+펜	Pen
+입력 기기	Input device
+Bluetooth를 켜고 다시 시도하세요.	Turn Bluetooth on and try again.
+페어링된 기기	Paired devices
+LHDC v3로 연결할 이어폰을 고르세요.	Choose the earbuds to connect with LHDC v3.
+다음	Next
+Bluetooth 기기 목록 권한이 필요합니다.	Permission to see Bluetooth devices is needed.
+먼저 설정에서 연동할 기기를 Bluetooth 페어링하세요.	First pair the phone over Bluetooth in Settings.
+최대 %s대까지 고를 수 있습니다.	You can choose up to %s.
+최대 %s대까지만 선택할 수 있습니다.	Only up to %s can be chosen.
+저장	Save
+Bluetooth 기기 목록을 읽을 수 없습니다.	Could not read the list of Bluetooth devices.
+이어폰 Bluetooth 주소의 처음 세 바이트를 입력하세요. 같은 접두사의 모든 기기에 적용됩니다. 완전 재부팅하면 꺼집니다.	Enter the first three bytes of the earbuds' Bluetooth address. It applies to every device that starts with them. A full reboot turns it off.
+먼저 글꼴 파일을 선택하세요.	Choose a font file first.
+기본 글꼴 사용 중	Using the default font
+ · 저장된 글꼴 - %s	 · saved font - %s
+고른 글꼴로 바꿨습니다.	Changed to the chosen font.
+기본 글꼴로 되돌렸습니다.	Back to the default font.
+ 소프트 재부팅하면 화면에 반영됩니다.	 It shows after a soft reboot.
+ 시스템과 앱에 반영하려면 소프트 재부팅이 필요합니다.\n\n	 The system and apps need a soft reboot to use it.\n\n
+문서 선택기를 사용할 수 없습니다.	The document picker is unavailable.
+한글 샘플 포함	Includes Korean letters
+한글은 기존 대체 글꼴 사용	Korean letters use the existing fallback font
+\n\n신뢰하는 파일만 적용하세요. Roboto 기본 글꼴만 일시적으로 교체합니다. 캐시된 UI에는 반영되지 않을 수 있습니다. 글자가 깨지면 완전 재부팅으로 복원됩니다.	\n\nOnly apply files you trust. This replaces only the default font, Roboto, for now. Cached screens may not change. If text looks broken, a full reboot restores it.
+시스템 글꼴 미리보기	System font preview
+임시 적용	Apply for now
+임시 글꼴을 적용했습니다.	Applied the temporary font.
+저지연	Low latency
+기타 또는 확인 불가	Other or unknown
+현재 동작 모드  ·  	Current mode  ·  
+지원	Supported
+\n무선 규격 확인 불가	\nCould not tell the wireless standards
+저장된 Wi-Fi 목록이 손상되어 동작하지 않습니다. 스위치를 끄고 다시 추가하세요.	The saved Wi-Fi list is damaged, so this does not work. Turn the switch off and add the networks again.
+등록된 Wi-Fi 없음	No Wi-Fi added
+등록됨	Added
+꺼짐 · 저장됨	Off · saved
+\n반복 종료 보호로 시스템 UI 기능이 일시 중지되어 신뢰 해제도 꺼져 있습니다.	\nCrash protection paused the System UI features, so trusted unlock is off too.
+\nVector 대상에 시스템 UI가 없어 동작하지 않습니다. 스위치를 껐다 켜면 추가할 수 있습니다.	\nThis does not work because Vector's targets lack System UI. Turn the switch off and on to add it.
+\n소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.	\nWorks after a soft reboot. From then on it switches right away.
+먼저 신뢰할 Wi-Fi에 연결하세요.	Connect to the Wi-Fi you trust first.
+Wi-Fi 이름이나 주소를 읽을 수 없습니다. 위치 설정과 연결 상태를 확인하세요.	Could not read the name or address of the Wi-Fi. Check location settings and the connection.
+보안이 없는 Wi-Fi(%s)는 등록할 수 없습니다.	Wi-Fi without security (%s) can't be added.
+현재 Wi-Fi 정보를 확인하지 못했습니다.	Could not read the current Wi-Fi.
+현재 연결된 Wi-Fi는 이미 등록되어 있습니다.	The connected Wi-Fi is already added.
+최대 %s개 Wi-Fi까지 등록할 수 있습니다. 먼저 목록에서 하나를 지우세요.	Up to %s networks can be added. Remove one from the list first.
+최대 %s개 Wi-Fi까지 등록할 수 있습니다.	Up to %s networks can be added.
+보안 방식: 	Security: 
+별명 (선택, 예: 집 5G)	Nickname (optional, such as Home 5G)
+추가	Add
+등록된 Wi-Fi가 없습니다.	No Wi-Fi has been added.
+Wi-Fi %s (별명 없음)	Wi-Fi %s (no nickname)
+이름: 	Name: 
+지금 주변에 없어 확인 불가	unknown, not nearby
+등록된 Wi-Fi	Added Wi-Fi
+누르면 목록에서 삭제합니다. Wi-Fi 이름은 보여 주기만 하고 저장하지 않습니다.	Tap one to remove it. The Wi-Fi name is only shown, never saved.
+파일에 쓸 수 없습니다. 다른 위치를 고르세요.	Could not write to the file. Choose another place.
+설정을 저장했습니다.	Settings saved.
+파일이 너무 큽니다. Spectrum 설정 파일인지 확인하세요.	The file is too large. Check that it is a Spectrum settings file.
+설정 가져오기	Import settings
+가져오기 전으로 되돌리기	Undo the import
+되돌릴 설정이 없습니다. 파일을 가져온 적이 있어야 합니다.	Nothing to undo. You have to import a file first.
+바뀔 설정이 없습니다.	No setting would change.
+\n이 설정에 필요해 Vector 대상에 추가할 앱: 	\nApps these settings need in Vector's targets: 
+바뀌는 설정 %s개	Settings that change: %s
+\n바꾸는 동안 홈 화면, 설정 앱 등이 다시 시작될 수 있습니다.	\nThe home screen, the Settings app and others may restart meanwhile.
+%s개를 바꿨습니다. 소프트 재부팅하면 모두 반영됩니다.	Settings changed: %s. All of them apply after a soft reboot.
+\n바꾸지 못함:\n	\nCould not change:\n
+\n설치되지 않아 건너뛴 앱: 	\nSkipped because they are not installed: 
+저장했습니다.	Saved.
+기본 어시스턴트: Google	Default assistant: Google
+기본 어시스턴트: Google 외 또는 미설정	Default assistant: other than Google or not set
+\n전원 길게 누르기: 어시스턴트 설정값	\nHolding the power button: set to the assistant
+\n전원 버튼 설정 미확인	\nPower button setting unknown
+아직 배포된 버전이 없습니다.	No version has been released yet.
+업데이트를 확인하지 못했습니다 (HTTP %s). 잠시 뒤 다시 시도하세요.	Could not check for updates (HTTP %s). Try again in a moment.
+업데이트 정보를 읽지 못했습니다.	Could not read the update information.
+최신 버전에 설치 파일이 없습니다.	The latest version has no file to install.
+설치 파일이 너무 큽니다.	The install file is too large.
+다운로드가 끊겼습니다. 다시 시도하세요.	The download was interrupted. Try again.
+Spectrum 설치 파일이 아닙니다.	This is not a Spectrum install file.
+su를 실행할 수 없습니다. 루트 환경을 확인하세요.	Could not run su. Check your root setup.
+설치가 아직 끝나지 않았습니다. 잠시 뒤 앱 버전을 확인하세요.	The installation is not finished yet. Check the app version in a moment.
+지금 앱을 설치하면 기기가 멈출 수 있어 취소했습니다. 전체 재부팅한 뒤 다시 시도하세요.	Canceled because installing an app now can crash the device. Do a full reboot and try again.
+서명이 달라 설치할 수 없습니다.	Can't install it: the signature differs.
+설치된 버전보다 낮은 버전입니다.	It is older than the installed version.
+설치하지 못했습니다. 	The installation failed. 
+시스템 기본 간격	System steps
+미디어 재생 중 볼륨 올림 키 차단	Block volume up while media plays
+접근성 설정에서 서비스 켜기 / 끄기	Turn the service on or off in accessibility settings
+미디어 재생 중	While media plays
+접근성 설정 필요	Needs accessibility
+이어폰	Earbuds
+오픈형 이어폰	Open earbuds
+넥밴드	Neckband
+헤드폰	Headphones
+헤드폰 2	Headphones 2
+스피커	Speaker
+자동차	Car
+키보드	Keyboard
+시계	Watch
+밴드	Band
+모니터	Monitor
+카메라	Camera
+게임패드	Gamepad
+마우스	Mouse
+프린터	Printer
+보청기	Hearing aid
+음악	Music
+자동 완성: 	Autofill: 
+\n비밀번호·패스키 기본: 	\nDefault for passwords and passkeys: 
+\n등록된 공급자: 	\nRegistered providers: 
+\n기기 백업: 	\nDevice backup: 
+ · 백업 서비스: 	 · backup service: 
+미설정	Not set
+보호를 위해 잠시 꺼짐	Off for protection
+설정 앱의 Vector 대상을 확인하지 못했습니다. 껐다가 다시 켜세요.	Could not confirm that Settings is a Vector target. Turn this off and on again.
+설정 앱 첫 화면에서 확인하세요.	Check the first page of the Settings app.
+Ember에서 같은 기능이 켜져 있어 Ember가 처리합니다.	Ember has the same feature on, so Ember handles it.
+Vector 상태를 확인하지 못했습니다.	Could not read Vector's state.
+아직 동작하지 않음 · 껐다가 다시 켜면 필요한 Vector 대상을 추가합니다.	Not working yet · turn it off and on again to add the Vector targets it needs.
+ · 개요 맨 위에서 다시 켜세요.	 · turn it back on at the top of the overview.
+통화 화면	Call screen
+전화	Phone app
+메시지	Messages
+설정	Settings
+Bluetooth 설정	Bluetooth settings
+시스템 UI	System UI
+위젯 모아보기	Widget page
+내 기기	My Devices
+테마 스토어	Theme store
+OPPO 검색	OPPO search
+AI 검색	AI search
+OPPO 호출어	OPPO wake word
+도움말	Help
+사진	Photos
+스마트 사이드바	Smart Sidebar
+‘%s’ 옵션을 켜려면 다음 앱을 Vector 대상에 추가해야 합니다.\n\n• 	To turn on “%s”, these apps have to be added to Vector's targets.\n\n• 
+\n\n동작하려면 소프트 재부팅이 필요합니다.	\n\nIt needs a soft reboot to work.
+같은 브랜드(OPPO) · Dolby Vision · HDR10	Same brand (OPPO) · Dolby Vision · HDR10
+태블릿 · Dolby Vision · HDR10	Tablet · Dolby Vision · HDR10
+태블릿 · HDR10	Tablet · HDR10
+글로벌 태블릿 · Dolby Vision · HDR10	Global tablet · Dolby Vision · HDR10
+OPLUS 계열 · Dolby Vision · HDR10	OPLUS family · Dolby Vision · HDR10
+개방형(Open)	Open
+WEP(취약)	WEP (weak)
+개방형(OWE)	Open (OWE)
+알 수 없음	Unknown
+올바르지 않은 Wi-Fi 식별값입니다.	Invalid Wi-Fi identifier.
+저장된 Wi-Fi 목록 형식이 손상되었습니다. 모두 끈 뒤 다시 등록하세요.	The saved Wi-Fi list is damaged. Turn everything off and add the networks again.

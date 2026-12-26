@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -85,7 +87,7 @@ public final class DevicePictures {
 
   /** The label of a picture or an icon. */
   public static String label(String name) {
-    return ALL.getOrDefault(name, ICONS.getOrDefault(name, "기본"));
+    return tr(ALL.getOrDefault(name, ICONS.getOrDefault(name, "기본")));
   }
 
   /** The app's id for a Bluetooth device: the MD5 of its address. */

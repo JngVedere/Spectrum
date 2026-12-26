@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.Manifest;
 import android.app.Activity;
 import android.app.AppOpsManager;
@@ -139,18 +141,18 @@ final class AppsPanel extends BaseAdapter {
             List<String> hideReport = null;
             List<String> notes = new ArrayList<>();
             savedAudio = null;
-            if (!inspect) notes.add("개요에서 루트 권한을 확인하면 설정을 변경할 수 있습니다.");
+            if (!inspect) notes.add(tr("개요에서 루트 권한을 확인하면 설정을 변경할 수 있습니다."));
             try {
                 if (inspect) {
                     try { overrides = DeviceOptions.rates(root.tool("rates")); }
-                    catch (IOException e) { notes.add("주사율: " + e.getMessage()); }
+                    catch (IOException e) { notes.add(tr("주사율: ") + e.getMessage()); }
                     try { savedAudio = policy = store.load(); }
-                    catch (IOException e) { notes.add("오디오: " + e.getMessage()); }
+                    catch (IOException e) { notes.add(tr("오디오: ") + e.getMessage()); }
                     if (lab) {
                         try { report = Set.copyOf(List.of(root.tool("keep").split("\n"))); }
-                        catch (IOException e) { notes.add("백그라운드: " + e.getMessage()); }
+                        catch (IOException e) { notes.add(tr("백그라운드: ") + e.getMessage()); }
                         try { hideReport = List.of(root.tool("hideroot").split("\n")); }
-                        catch (IOException e) { notes.add("루팅 숨기기: " + e.getMessage()); }
+                        catch (IOException e) { notes.add(tr("루팅 숨기기: ") + e.getMessage()); }
                     }
                 }
                 boolean hideOn = hideReport != null && !hideReport.isEmpty() && "on".equals(hideReport.get(0));
@@ -198,11 +200,11 @@ final class AppsPanel extends BaseAdapter {
                     if (saved != null && onBackground != null) onBackground.accept(saved);
                     String missing = saved == null ? "" : DeviceOptions.backgroundState(saved);
                     if (!missing.isEmpty()) notes.add(missing);
-                    if (hideOn && !hideReadyFlag) notes.add("루팅 숨기기: 소프트 재부팅하면 동작합니다.");
-                    finish(notes.isEmpty() ? "누르면 바로 적용됩니다." : String.join("\n", notes));
+                    if (hideOn && !hideReadyFlag) notes.add(tr("루팅 숨기기: 소프트 재부팅하면 동작합니다."));
+                    finish(notes.isEmpty() ? tr("누르면 바로 적용됩니다.") : String.join("\n", notes));
                 });
             } catch (InterruptedException | RuntimeException e) {
-                activity.runOnUiThread(() -> finish("앱 목록을 읽지 못했습니다. 새로고침하세요."));
+                activity.runOnUiThread(() -> finish(tr("앱 목록을 읽지 못했습니다. 새로고침하세요.")));
             }
         });
     }
@@ -279,24 +281,24 @@ final class AppsPanel extends BaseAdapter {
         Controls.loading(label, working.stream().anyMatch(change -> change.endsWith(" " + pkg)));
         ((TextView) row.findViewById(R.id.appPackage)).setText(pkg);
         View name = row.findViewById(R.id.appName);
-        name.setContentDescription(app.label + ", " + pkg + ", 알림 상태 확인");
+        name.setContentDescription(tr("%s, %s, 알림 상태 확인", app.label, pkg));
         name.setOnClickListener(v -> checkNotices(app));
         name.setEnabled(!busy && !working.contains("notices " + pkg));
         Button rate = row.findViewById(R.id.appRate);
         int mode = rates == null ? -1 : rates.getOrDefault(pkg, 0);
         rate.setText(rateLabel(mode));
-        rate.setContentDescription(app.label + " 주사율 " + rate.getText());
+        rate.setContentDescription(tr("%s 주사율 %s", app.label, rate.getText()));
         rate.setEnabled(!busy && ready && !working.contains("rate " + pkg) && mode >= 0 && mode < DeviceOptions.HZ.size());
         Controls.highlight(rate, mode > 0);
         rate.setOnClickListener(v -> chooseRate(app, mode));
         Switch toggle = row.findViewById(R.id.appAudio);
         int level = audio == null ? -1 : audio.current().level(pkg);
-        String state = switch (level) { case 2 -> "허용"; case 1 -> "일부 허용"; case 0 -> "꺼짐"; default -> audio == null ? "—" : "제조사 설정"; };
+        String state = switch (level) { case 2 -> tr("허용"); case 1 -> tr("일부 허용"); case 0 -> tr("꺼짐"); default -> audio == null ? "—" : tr("제조사 설정"); };
         Controls.tapOnly(toggle);
         toggle.setChecked(level == 2);
         toggle.jumpDrawablesToCurrentState();
         toggle.setEnabled(!busy && ready && !working.contains("audio " + pkg) && level >= 0);
-        toggle.setContentDescription(app.label + " 저지연 오디오 " + state);
+        toggle.setContentDescription(tr("%s 저지연 오디오 %s", app.label, state));
         toggle.setOnClickListener(v -> {
             toggle.setChecked(level == 2);
             setAudio(app, level != 2);
@@ -310,8 +312,8 @@ final class AppsPanel extends BaseAdapter {
         keep.setChecked(on("keep " + pkg));
         keep.jumpDrawablesToCurrentState();
         keep.setEnabled(!busy && ready && !working.contains("keepset " + pkg) && background != null);
-        keep.setContentDescription(app.label + " 백그라운드 유지");
-        keep.setOnClickListener(v -> setBackground("keepset " + pkg, keep.isChecked(), app.label + " 백그라운드 유지"));
+        keep.setContentDescription(tr("%s 백그라운드 유지", app.label));
+        keep.setOnClickListener(v -> setBackground("keepset " + pkg, keep.isChecked(), tr("%s 백그라운드 유지", app.label)));
         View hideBox = row.findViewById(R.id.appHideBox);
         hideBox.setVisibility(showHide() ? View.VISIBLE : View.GONE);
         Switch hide = row.findViewById(R.id.appHide);
@@ -324,7 +326,7 @@ final class AppsPanel extends BaseAdapter {
             hide.setChecked(effective);
             hide.jumpDrawablesToCurrentState();
             hide.setEnabled(!busy && ready && !working.contains("hideset " + pkg) && hideOverrides != null);
-            hide.setContentDescription(app.label + " 루팅 숨기기");
+            hide.setContentDescription(tr("%s 루팅 숨기기", app.label));
             hide.setOnClickListener(v -> {
                 hide.setChecked(effective);
                 if (!app.installed) { setHide(app, false); return; }
@@ -335,9 +337,9 @@ final class AppsPanel extends BaseAdapter {
         } else {
             hide.setVisibility(View.GONE);
             hideState.setVisibility(View.VISIBLE);
-            hideState.setContentDescription(app.label + " 루팅 숨기기 불가");
+            hideState.setContentDescription(tr("%s 루팅 숨기기 불가", app.label));
             hideState.setOnClickListener(v -> Toast.makeText(activity, app.sharedUid
-                    ? "UID를 공유하는 앱에는 루팅을 숨길 수 없습니다." : "시스템 UID를 쓰는 앱에는 루팅을 숨길 수 없습니다.",
+                    ? tr("UID를 공유하는 앱에는 루팅을 숨길 수 없습니다.") : tr("시스템 UID를 쓰는 앱에는 루팅을 숨길 수 없습니다."),
                     Toast.LENGTH_SHORT).show());
         }
         return row;
@@ -353,8 +355,8 @@ final class AppsPanel extends BaseAdapter {
         String warning = RootTraces.warning(app.pkg, app.system, app.home, app.shizuku,
                 app.pkg.equals(activity.getPackageName()));
         if (warning == null) { setHide(app, true); return; }
-        new Popup(activity, R.drawable.nav_system, R.color.system_folder, "루팅 숨기기").note(app.label).message(warning)
-                .cancel().primary("켜기", () -> setHide(app, true)).show();
+        new Popup(activity, R.drawable.nav_system, R.color.system_folder, tr("루팅 숨기기")).note(app.label).message(warning)
+                .cancel().primary(tr("켜기"), () -> setHide(app, true)).show();
     }
 
     private void setHide(App app, boolean target) {
@@ -369,9 +371,9 @@ final class AppsPanel extends BaseAdapter {
                 root.tool(change + " " + value);
                 saved = List.of(root.tool("hideroot").split("\n"));
                 boolean readyAfter = saved.contains("Root hiding ready");
-                if (!app.installed) message = app.label + " 루팅 숨기기 설정을 해제했습니다.";
-                else message = app.label + " 루팅 숨기기 " + (target ? "켜짐" : "꺼짐")
-                        + (clear ? " (기본값)" : "") + (readyAfter ? "" : " · 소프트 재부팅하면 동작합니다.");
+                if (!app.installed) message = tr("%s 루팅 숨기기 설정을 해제했습니다.", app.label);
+                else message = tr("%s 루팅 숨기기 %s", app.label, target ? tr("켜짐") : tr("꺼짐"))
+                        + (clear ? tr(" (기본값)") : "") + (readyAfter ? "" : tr(" · 소프트 재부팅하면 동작합니다."));
             } catch (IOException | InterruptedException e) {
                 message = e.getMessage();
             }
@@ -402,7 +404,7 @@ final class AppsPanel extends BaseAdapter {
                 root.tool(action + (on ? " 1" : " 0"));
                 saved = Set.copyOf(List.of(root.tool("keep").split("\n")));
                 String state = DeviceOptions.backgroundState(saved);
-                message = title + (on ? " 켜짐" : " 꺼짐") + (state.isEmpty() ? "" : " · " + state);
+                message = title + (on ? tr(" 켜짐") : tr(" 꺼짐")) + (state.isEmpty() ? "" : " · " + state);
             } catch (IOException | InterruptedException e) {
                 message = e.getMessage();
             }
@@ -426,7 +428,7 @@ final class AppsPanel extends BaseAdapter {
         start(change);
         worker.execute(() -> {
             NotificationCheck.App state = null;
-            String report = "", note = inspect ? "" : "루트 권한을 확인하면 나머지 항목도 읽습니다.";
+            String report = "", note = inspect ? "" : tr("루트 권한을 확인하면 나머지 항목도 읽습니다.");
             try {
                 ApplicationInfo info = activity.getPackageManager().getApplicationInfo(app.pkg, 0);
                 AppOpsManager ops = activity.getSystemService(AppOpsManager.class);
@@ -440,7 +442,7 @@ final class AppsPanel extends BaseAdapter {
                         read(() -> activity.getSystemService(NotificationManager.class).getCurrentInterruptionFilter()));
                 if (inspect) report = root.tool("notices " + app.pkg + " " + info.uid);
             } catch (PackageManager.NameNotFoundException removed) {
-                note = app.label + " 앱을 찾을 수 없습니다.";
+                note = tr("%s 앱을 찾을 수 없습니다.", app.label);
             } catch (IOException | InterruptedException e) {
                 note = e.getMessage();
             }
@@ -468,13 +470,13 @@ final class AppsPanel extends BaseAdapter {
         ((TextView) box.findViewById(R.id.noticeDisplay)).setText(notices(NotificationCheck.display(facts, report)));
         ((TextView) box.findViewById(R.id.noticeLimit)).setText((note.isEmpty() ? "" : note + "\n") + activity.getString(R.string.notice_limit));
         LinearLayout pages = Controls.row(box);
-        Controls.button(pages, "앱 알림 설정", () -> openSettings(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        Controls.button(pages, tr("앱 알림 설정"), () -> openSettings(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, app.pkg)));
-        Controls.button(pages, "앱 정보", () -> openSettings(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Controls.button(pages, tr("앱 정보"), () -> openSettings(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", app.pkg, null))));
-        Controls.button(pages, "방해 금지", () -> openSettings(new Intent("android.settings.ZEN_MODE_SETTINGS")));
+        Controls.button(pages, tr("방해 금지"), () -> openSettings(new Intent("android.settings.ZEN_MODE_SETTINGS")));
         for (int i = 0; i < pages.getChildCount(); i++) Controls.fill((Button) pages.getChildAt(i), R.color.raised);
-        new Popup(activity, R.drawable.nav_apps, R.color.system_folder, app.label).view(box).button("닫기", () -> {}).show();
+        new Popup(activity, R.drawable.nav_apps, R.color.system_folder, app.label).view(box).button(tr("닫기"), () -> {}).show();
     }
 
     private CharSequence notices(List<NotificationCheck.Item> items) {
@@ -483,9 +485,9 @@ final class AppsPanel extends BaseAdapter {
             if (text.length() > 0) text.append('\n');
             String line = " · " + item.title() + ": " + item.detail();
             switch (item.state()) {
-                case FINE -> text.append("정상").append(line);
-                case CHECK -> text.append("⚠\uFE0E 주의" + line, new ForegroundColorSpan(activity.getColor(R.color.warning)), 0);
-                case UNKNOWN -> text.append("확인 못함").append(line);
+                case FINE -> text.append(tr("정상")).append(line);
+                case CHECK -> text.append("⚠\uFE0E " + tr("주의") + line, new ForegroundColorSpan(activity.getColor(R.color.warning)), 0);
+                case UNKNOWN -> text.append(tr("확인 못함")).append(line);
             }
         }
         return text;
@@ -495,14 +497,14 @@ final class AppsPanel extends BaseAdapter {
         try {
             activity.startActivity(page.setPackage("com.android.settings"));
         } catch (ActivityNotFoundException | SecurityException unavailable) {
-            Toast.makeText(activity, "이 설정 화면을 열 수 없습니다.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, tr("이 설정 화면을 열 수 없습니다."), Toast.LENGTH_SHORT).show();
         }
     }
 
     private static String rateLabel(int mode) {
         if (mode < 0) return "—";
-        if (mode >= DeviceOptions.HZ.size()) return "기타 정책";
-        return mode == 0 ? "자동" : DeviceOptions.HZ.get(mode) + " Hz";
+        if (mode >= DeviceOptions.HZ.size()) return tr("기타 정책");
+        return mode == 0 ? tr("자동") : DeviceOptions.HZ.get(mode) + " Hz";
     }
 
     private void chooseRate(App app, int before) {
@@ -510,7 +512,7 @@ final class AppsPanel extends BaseAdapter {
         Arrays.stream(activity.getDisplay().getSupportedModes()).mapToInt(m -> Math.round(m.getRefreshRate()))
                 .distinct().sorted().map(DeviceOptions.HZ::indexOf).filter(id -> id > 0).forEach(modes::add);
         List<Popup.Row> rows = modes.stream().map(mode -> new Popup.Row(rateLabel(mode), null)).toList();
-        new Popup(activity, R.drawable.nav_display, R.color.display_folder, "주사율").note(app.label)
+        new Popup(activity, R.drawable.nav_display, R.color.display_folder, tr("주사율")).note(app.label)
                 .pick(rows, modes.indexOf(before), index -> setRate(app, before, modes.get(index))).cancel().show();
     }
 
@@ -523,9 +525,9 @@ final class AppsPanel extends BaseAdapter {
                 root.tool("rate " + app.pkg + " " + before + " " + mode);
                 activity.runOnUiThread(() -> {
                     rates.put(app.pkg, mode);
-                    done(change, app.label + " · " + rateLabel(mode) + (mode == 0 ? " · 시스템 정책을 따릅니다."
-                            : lab ? " 적용. 재부팅 후에도 유지하려면 Vector에서 Spectrum이 켜져 있어야 합니다."
-                            : " 적용. 일반 빌드에서는 재부팅 후 유지되지 않습니다."));
+                    done(change, app.label + " · " + rateLabel(mode) + (mode == 0 ? tr(" · 시스템 정책을 따릅니다.")
+                            : lab ? tr(" 적용. 재부팅 후에도 유지하려면 Vector에서 Spectrum이 켜져 있어야 합니다.")
+                            : tr(" 적용. 일반 빌드에서는 재부팅 후 유지되지 않습니다.")));
                 });
             } catch (IOException | InterruptedException e) {
                 activity.runOnUiThread(() -> done(change, e.getMessage()));
@@ -538,11 +540,11 @@ final class AppsPanel extends BaseAdapter {
         String change = "audio " + app.pkg;
         start(change);
         worker.execute(() -> {
-            String message = app.label + " 저지연 오디오 " + (on ? "허용" : "해제") + " · 일부(MMAP)는 재부팅 후 반영됩니다.";
+            String message = tr("%s 저지연 오디오 %s · 일부(MMAP)는 재부팅 후 반영됩니다.", app.label, on ? tr("허용") : tr("해제"));
             AudioStore.State after = null;
             try {
                 AudioStore.State before = savedAudio;
-                if (before == null) throw new IOException("오디오 정책을 읽을 수 없습니다.");
+                if (before == null) throw new IOException(tr("오디오 정책을 읽을 수 없습니다."));
                 store.save(before, app.pkg, on);
             } catch (IOException | InterruptedException e) {
                 message = e.getMessage();

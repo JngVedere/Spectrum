@@ -29,13 +29,22 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `SettingsBackup` | Allowlist, validation and comparison for the settings file. Values are applied through each switch's `tools.sh` command, not `setprop` |
 | `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
 | `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
-| `SettingsPanel`, `Updates`, `OpenSource` | Settings tab: app update and licenses |
+| `SettingsPanel`, `Updates`, `OpenSource` | Settings tab: language, app update and licenses |
+| `Lang` | Text written in the code, in the language in use |
 | `Popup`, `Controls` | The shared popup, switches, buttons and capsules |
 | `Gpu` | Works out the supported clocks |
 | `NotificationCheck` | Reads and shows the notification settings of one app. Values the app cannot read are read with `app_process` |
 | `KoreanOverlay` | Runs through `app_process` and registers the translation overlays |
 | `VolumeKeys`, `VolumeTile` | Accessibility service and quick settings tile |
 | `google/*` | Setting names, link detection, and search and chart parsing shared by screens and hooks |
+
+### Languages
+
+- Text in `strings.xml` is English in `res/values` and Korean in `res/values-ko`. Everything but Korean falls back to English.
+- Text written in the code is Korean inside `tr("…")`. Its English is a line in `app/src/main/resources/spectrum/en.tsv`: the Korean text, a tab, the English one. `%s` takes a value, and both sides need the same number of them. Tables such as `HookTargets` keep plain Korean, and the code that shows them calls `tr`.
+- `tr` follows the locale of the process. In the app that is the language chosen for Spectrum, in a hook the one of the app it runs in.
+- What the Korean text fixes put into OPPO apps is Korean only.
+- `features.json` names the cards by their Korean title.
 
 ## Scripts
 

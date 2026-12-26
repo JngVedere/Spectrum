@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google.hook;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.content.ContentProviderClient;
 import android.content.Context;
 import android.os.Binder;
@@ -37,7 +39,7 @@ final class UpdateHooks {
             .getDeclaredMethod("reboot", boolean.class, String.class, boolean.class),
         chain -> {
           if (fromUpdater(Binder.getCallingUid())) {
-            toast("시스템 업데이트 전에 Spectrum 기능을 일시 정지합니다. 끝나면 다시 시작합니다.");
+            toast(tr("시스템 업데이트 전에 Spectrum 기능을 일시 정지합니다. 끝나면 다시 시작합니다."));
             try {
               WORKER.submit(() -> pause(null) || pause(null)).get(LIMIT_S, TimeUnit.SECONDS);
             } catch (Exception late) { // The update goes on either way.
@@ -60,8 +62,8 @@ final class UpdateHooks {
     if (left == 0) return;
     boolean done = pause(update);
     left = done ? 0 : left - 1;
-    if (done && changed > 0) toast("시스템 업데이트에 대비해 Spectrum 기능을 모두 일시 정지했습니다.");
-    else if (left == 0 && !done) toast("시스템 업데이트 전에 끄지 못한 기능이 있습니다. 재시작하기 전에 Spectrum에서 확인하세요.");
+    if (done && changed > 0) toast(tr("시스템 업데이트에 대비해 Spectrum 기능을 모두 일시 정지했습니다."));
+    else if (left == 0 && !done) toast(tr("시스템 업데이트 전에 끄지 못한 기능이 있습니다. 재시작하기 전에 Spectrum에서 확인하세요."));
   }
 
   /** Whether everything is off. Must not throw: that would end the watch. */

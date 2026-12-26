@@ -50,7 +50,8 @@ app/src/
 ├── main/
 │   ├── java/dev/opd/spectrum/         screens, running root commands, plain logic
 │   │   └── google/                    settings and parsing shared by screens and hooks
-│   └── res/raw/                       scripts that run as root, translation list
+│   ├── res/raw/                       scripts that run as root, translation list
+│   └── resources/spectrum/en.tsv      English for the text written in the code
 └── codecLab/
     ├── java/dev/opd/spectrum/         Bluetooth codec hooks (BtCodecs)
     │   └── google/hook/               all other hooks
