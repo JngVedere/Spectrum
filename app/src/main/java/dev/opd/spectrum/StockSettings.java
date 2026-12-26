@@ -161,7 +161,12 @@ final class StockSettings {
 
     /** How many features the pause remembers, counted like the overview does. */
     int remembered() {
-        return (int) paused.getAll().keySet().stream().map(SettingsBackup::feature).distinct().count();
+        return remembered(key -> false);
+    }
+
+    /** The same without those that are {@code on} again. */
+    int remembered(Predicate<String> on) {
+        return (int) paused.getAll().keySet().stream().map(SettingsBackup::feature).distinct().filter(on.negate()).count();
     }
 
     String title(String feature) {

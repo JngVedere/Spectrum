@@ -502,9 +502,10 @@ final class Dashboard {
                     toggle(values.get("ota")), R.id.systemTab, R.string.ota_title, change(on -> root.tool("otaset " + (on ? 1 : 0))));
         }
         if (LAB) others();
-        stat("켜짐", "활성", activity.getColor(R.color.active));
-        stat("꺼짐", "꺼짐", activity.getColor(R.color.inactive));
-        stat("미확인", "미확인", activity.getColor(R.color.secondary_text));
+        int paused = stock.remembered(this::on);
+        stat("켜짐", "활성", "", activity.getColor(R.color.active));
+        stat("꺼짐", "꺼짐", paused == 0 ? "" : " (일시 정지 " + paused + "개)", activity.getColor(R.color.inactive));
+        stat("미확인", "미확인", "", activity.getColor(R.color.secondary_text));
         bulk.removeAllViews();
         if (now == null || !now.supported()) return;
         if (stock.pausedByUpdate()) {
@@ -535,12 +536,7 @@ final class Dashboard {
     }
 
     private void others() {
-        Map<String, String> saved = null;
-        try {
-            if (values.get("saved") != null) saved = SettingsBackup.read(values.get("saved"));
-        } catch (IOException unreadable) {
-            // Stays unknown.
-        }
+        Map<String, String> saved = saved();
         for (Map.Entry<String, int[]> other : OTHERS.entrySet()) {
             String key = other.getKey();
             String badge = switch (key) {
@@ -553,6 +549,36 @@ final class Dashboard {
         }
         // In the order of the pages.
         options.sort(Comparator.comparingInt((Option option) -> tabs.indexOfChild(tabs.findViewById(option.tab))).thenComparing(Option::name));
+    }
+
+    private Map<String, String> saved() {
+        try {
+            return values.get("saved") == null ? null : SettingsBackup.read(values.get("saved"));
+        } catch (IOException unreadable) {
+            return null; // Stays unknown.
+        }
+    }
+
+    /** For a feature the pause turned off: whether it is on again. */
+    private boolean on(String feature) {
+        SharedPreferences volume = activity.getSharedPreferences(VolumeKeys.PREFS, Activity.MODE_PRIVATE);
+        Gpu gpu = state == null ? null : state.gpu();
+        return switch (feature) {
+            case "korean", "wakeword", "ota", "audio" -> toggle(values.get(feature)).equals("켜짐");
+            case "dock" -> toggle(values.get(feature)).equals("꺼짐");
+            case "font", "lhdc" -> overlayStatus(values.get(feature)).equals("켜짐");
+            case "phone" -> kept(values.get("btphone")).equals("켜짐");
+            case "unlock" -> kept(values.get("wifiunlock")).equals("켜짐");
+            case "wifi" -> "4".equals(values.get("wifi status"));
+            case "steps" -> volume.getInt("steps", 0) > 0;
+            case "block" -> volume.getBoolean("block", false);
+            case "floor" -> gpu != null && gpu.floor() != Gpu.AUTO;
+            case "ifpc" -> gpu != null && gpu.ifpc() == 0;
+            default -> {
+                Map<String, String> saved = saved();
+                yield saved != null && SettingsBackup.on(saved, feature);
+            }
+        };
     }
 
     private static String kept(String report) {
@@ -591,7 +617,7 @@ final class Dashboard {
 
     private int dp(int n) { return Math.round(n * activity.getResources().getDisplayMetrics().density); }
 
-    private void stat(String badge, String label, int color) {
+    private void stat(String badge, String label, String note, int color) {
         int number = with(badge).size();
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -603,14 +629,14 @@ final class Dashboard {
         value.setTextSize(26);
         box.addView(value);
         TextView caption = new TextView(activity);
-        caption.setText(label);
+        caption.setText(label + note);
         caption.setTextSize(13);
         caption.setTextColor(activity.getColor(R.color.secondary_text));
         box.addView(caption);
         if (number > 0) {
             box.setClipToOutline(true);
             box.setForeground(new RippleDrawable(activity.getColorStateList(R.color.ripple), null, new ColorDrawable(-1)));
-            box.setContentDescription(label + " " + number + "개 목록 보기");
+            box.setContentDescription(label + " " + number + "개" + note + " 목록 보기");
             box.setOnClickListener(v -> list(badge, label));
         }
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
