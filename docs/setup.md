@@ -14,7 +14,7 @@ The versions that were checked are in [Tested environment](hardware.md).
 ## Steps
 
 1. **Install the APK.** To replace a version you already have, the new APK needs the same signature.
-2. **Open Spectrum and allow root access.** If you denied it, allow it in KernelSU and tap **Check again (다시 확인)** on the overview.
+2. **Open Spectrum and allow root access.** If you denied it, tap **Open KernelSU (KernelSU 열기)** on the overview, allow Spectrum there and come back. If KernelSU is not installed, the button opens its GitHub page.
 3. **Check the device on the overview.** It shows the model, build, root, Zygisk Next and Vector. "Installed (설치됨)" means the module's files are there, not that it has been loaded.
 4. **Turn on the Spectrum module in the Vector manager.** You do not have to pick the target apps yourself.
 5. **Turn on the features you want.** Only the system is in scope by default. When a feature needs another app, Spectrum tells you which one and adds it only when you **Accept (수락)**. [Usage](usage.md) describes each feature.

@@ -16,7 +16,7 @@
 
 ## Overview (개요)
 
-Shows the device, build, root and module state together with the switches you use most. If you denied root access, ask for it again here.
+Shows the device, build, root and module state together with the switches you use most. If you denied root access, the button beside the root state opens KernelSU, or its GitHub page if it is not installed.
 
 - **Verified · Tested · Not tested**: whether this device and firmware were ever checked. Tap it to see apps with a different version and to send a report. [Compatibility](compatibility.md) explains the marks.
 - **Active (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, and tap a feature to go to its setting.

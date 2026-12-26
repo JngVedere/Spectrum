@@ -91,16 +91,16 @@ final class SettingsPanel {
 
     private void open(OpenSource project) {
         if (project.file() == null) {
-            browse(project.url());
+            browse(activity, project.url());
             return;
         }
         Popup popup = new Popup(activity, R.drawable.nav_settings, R.color.system_folder, project.name())
                 .note(tr(project.license())).text(OpenSource.reflow(text(project.file())));
-        if (project.url() != null) popup.button(tr("프로젝트 열기"), () -> browse(project.url()));
+        if (project.url() != null) popup.button(tr("프로젝트 열기"), () -> browse(activity, project.url()));
         popup.primary(tr("닫기"), () -> {}).show();
     }
 
-    private void browse(String url) {
+    static void browse(android.app.Activity activity, String url) {
         try {
             activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (ActivityNotFoundException none) {
