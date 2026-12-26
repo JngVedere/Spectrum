@@ -85,7 +85,8 @@ fi
 if ! { mv -f "$tmp" "$source" && put; }; then
     if owned; then detach || exit 36; fi
     mounted && exit 36
-    [ -z "$saved" ] || mv -f "$source.old" "$source" || exit 36
+    rm -f "$shown"
+    if [ -n "$saved" ]; then mv -f "$source.old" "$source" || exit 36; else rm -f "$source"; fi
     [ -z "$active" ] || put || exit 36
     exit 34
 fi

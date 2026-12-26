@@ -150,8 +150,9 @@ final class PhoneLinkHooks {
         if (ctx != null && subId > 0) {
           ContentResolver cr = ctx.getContentResolver();
           String[] arg = {Integer.toString(subId)};
-          cr.delete(Telephony.Sms.CONTENT_URI, "sub_id = ?", arg);
-          cr.delete(Telephony.Mms.CONTENT_URI, "sub_id = ?", arg);
+          // Not a text that failed to send: the phone never had it, so it would not come back.
+          cr.delete(Telephony.Sms.CONTENT_URI, "sub_id = ? AND type <> " + Telephony.Sms.MESSAGE_TYPE_FAILED, arg);
+          cr.delete(Telephony.Mms.CONTENT_URI, "sub_id = ? AND msg_box <> " + Telephony.Mms.MESSAGE_BOX_OUTBOX, arg);
         }
       } catch (Throwable t) {
         HookEnv.error("MAP clearMessages", t);
@@ -282,13 +283,6 @@ final class PhoneLinkHooks {
    * the home screen then crashes SystemUI. Always on: without a linked phone there is no such SIM.
    */
   static void installSystemUi(ClassLoader cl) throws Exception {
-    // The readers may hold a copy of the short list methods.
-    for (String[] reader : new String[][] {
-        {"com.android.systemui.statusbar.connectivity.NetworkControllerImpl", "doUpdateMobileControllers"},
-        {"com.android.keyguard.KeyguardUpdateMonitor", "getSubscriptionInfo"},
-        {"com.android.systemui.statusbar.pipeline.mobile.data.repository.prod.MobileConnectionsRepositoryImpl"
-            + "$fetchSubscriptionsList$2", "invokeSuspend"}})
-      for (Method m : HookEnv.methods(cl.loadClass(reader[0]), reader[1])) HookEnv.deoptimize(m);
     for (String name : new String[] {"getActiveSubscriptionInfoList", "getCompleteActiveSubscriptionInfoList"})
       for (Method m : HookEnv.methods(SubscriptionManager.class, name))
         HookEnv.hook(m, chain -> {
@@ -298,6 +292,15 @@ final class PhoneLinkHooks {
               == SubscriptionManager.SUBSCRIPTION_TYPE_REMOTE_SIM);
           return own;
         });
+    // The readers may hold a copy of the short list methods. One that another firmware renamed must not cost the filter.
+    for (String[] reader : new String[][] {
+        {"com.android.systemui.statusbar.connectivity.NetworkControllerImpl", "doUpdateMobileControllers"},
+        {"com.android.keyguard.KeyguardUpdateMonitor", "getSubscriptionInfo"},
+        {"com.android.systemui.statusbar.pipeline.mobile.data.repository.prod.MobileConnectionsRepositoryImpl"
+            + "$fetchSubscriptionsList$2", "invokeSuspend"}}) {
+      Class<?> owner = HookEnv.optionalClass(cl, reader[0]);
+      if (owner != null) for (Method m : HookEnv.methods(owner, reader[1])) HookEnv.deoptimize(m);
+    }
     HookEnv.info("Phone link SIM hidden from SystemUI");
   }
 
@@ -369,7 +372,8 @@ final class PhoneLinkHooks {
     Method toastCaller = cl.loadClass("com.android.server.telecom.oplus.j1")
         .getDeclaredMethod("b", Intent.class, String.class, boolean.class, boolean.class, boolean.class);
 
-    HookEnv.hook(history, chain -> false);
+    HookEnv.hook(history, chain ->
+        !PhoneLinkPolicy.parseTokens(HookEnv.property(PhoneLinkPolicy.KEY)).isEmpty() ? false : chain.proceed());
     for (Method m : dialCallers) HookEnv.deoptimize(m);
     HookEnv.hook(noNetToast, chain -> hasAllowedHfpAccount((Context) chain.getArg(0)) ? null : chain.proceed());
     HookEnv.deoptimize(toastCaller);

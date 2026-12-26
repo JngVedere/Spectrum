@@ -454,16 +454,14 @@ final class PhoneLinkUiHooks {
       if (ctx == null) return;
       Runnable sync = new Runnable() {
         private int lastSim = -1;
-        private int retries;
 
         @Override public void run() {
           try {
             if (PhoneLinkPolicy.parseTokens(HookEnv.property(PhoneLinkPolicy.KEY)).isEmpty()) return;
             if ((boolean) syncing.invoke(manager.invoke(model.invoke(null)))) {
-              if (++retries <= 5) main.postDelayed(this, SYNC_DELAY_MS);
+              main.postDelayed(this, SYNC_DELAY_MS); // That sync may have passed the change already.
               return;
             }
-            retries = 0;
             SubscriptionInfo remote = PhoneLinkHooks.connectedRemoteSim(ctx);
             int id = remote == null ? -1 : remote.getSubscriptionId();
             // Two links can have identical counts and dates but different message URIs.
@@ -532,6 +530,7 @@ final class PhoneLinkUiHooks {
     }
     Context app = ctx.getApplicationContext();
     mapSender.execute(() -> {
+      ProxyTicket ticket = null;
       try {
         BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
         if (adapter == null || !adapter.isEnabled()) {
@@ -546,7 +545,7 @@ final class PhoneLinkUiHooks {
         }
         BluetoothDevice device = adapter.getRemoteDevice(mac);
         Uri[] contacts = {Uri.fromParts("tel", dest, null)};
-        ProxyTicket ticket = createSentProxy(app, sentIntents);
+        ticket = createSentProxy(app, sentIntents);
         boolean queued = invokeMapSend(proxy, device, contacts, body, ticket.intent);
         if (!queued) {
           ticket.cancel();
@@ -554,6 +553,7 @@ final class PhoneLinkUiHooks {
         }
       } catch (Throwable t) {
         HookEnv.error("MAP SMS send", t);
+        if (ticket != null) ticket.cancel();
         finishSentIntents(sentIntents, SmsManager.RESULT_ERROR_GENERIC_FAILURE);
       }
     });
@@ -566,13 +566,12 @@ final class PhoneLinkUiHooks {
     synchronized (proxyLock) {
       if (mapProxy != null) return mapProxy;
       if (proxyLatch == null) {
-        proxyLatch = new CountDownLatch(1);
-        adapter.getProfileProxy(app, new BluetoothProfile.ServiceListener() {
+        CountDownLatch waiting = new CountDownLatch(1);
+        boolean asked = adapter.getProfileProxy(app, new BluetoothProfile.ServiceListener() {
           @Override public void onServiceConnected(int profile, BluetoothProfile proxy) {
             if (profile == PhoneLinkPolicy.MAP_CLIENT) {
               mapProxy = proxy;
-              CountDownLatch l = proxyLatch;
-              if (l != null) l.countDown();
+              waiting.countDown();
             }
           }
 
@@ -585,6 +584,8 @@ final class PhoneLinkUiHooks {
             }
           }
         }, PhoneLinkPolicy.MAP_CLIENT);
+        if (!asked) return null; // The next text asks again.
+        proxyLatch = waiting;
       }
       latch = proxyLatch;
     }

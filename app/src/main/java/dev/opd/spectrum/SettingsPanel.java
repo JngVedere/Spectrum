@@ -145,7 +145,10 @@ final class SettingsPanel {
                 shown[0] = percent / 10;
                 ui(() -> say("내려받는 중 " + percent + "%"));
             });
-            if (activity.isDestroyed()) return;
+            if (activity.isDestroyed()) {
+                apk.delete();
+                return;
+            }
             ui(() -> say("설치하는 중입니다. 끝나면 앱이 다시 열립니다."));
             // In turn with the root changes: the app ends with the install.
             worker.execute(() -> attempt(() -> Updates.install(activity.getApplicationContext(), apk)));

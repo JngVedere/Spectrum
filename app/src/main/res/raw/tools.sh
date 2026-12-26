@@ -217,7 +217,16 @@ case "$1" in
                 pm grant com.android.contacts android.permission.BLUETOOTH_CONNECT >/dev/null 2>&1 || :
                 ;;
         esac
+        old=$(getprop persist.spectrum.bt.phone)
         setprop persist.spectrum.bt.phone "$new" && [ "$(getprop persist.spectrum.bt.phone)" = "$new" ] || exit 70
+        # These get or lose their hooks when they start. The call screen is only ended while nothing uses it.
+        case "$old:$new" in
+            :|?*:?*) ;;
+            *)
+                am force-stop com.android.mms
+                am force-stop com.android.contacts
+                am kill com.android.incallui ;;
+        esac
         ;;
     btrestart)
         # The codecs register when the Bluetooth process starts, so it has to be a new one.
