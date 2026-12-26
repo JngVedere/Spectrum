@@ -15,6 +15,7 @@ import dev.opd.spectrum.google.GoogleSettings;
 import dev.opd.spectrum.google.NetflixPresets;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -45,14 +46,44 @@ final class Dashboard {
     private boolean pending;
     /** Names of the cards with a change on the way. Changes still run one after another. */
     private final Set<String> working = new HashSet<>();
-    private static final List<String> READS = List.of(LAB ? "dashboard" : "google", "font", "lhdc", "wifi status");
+    private static final List<String> READS = LAB ? List.of("dashboard", "font", "lhdc", "wifi status", "audio") : List.of("google", "font", "lhdc", "wifi status");
+    private static final String[] REPORTS = {"google", "netflix", "panel", "double", "browser", "market", "korean", "ota",
+            "saved", "wakeword", "dock", "btphone", "wifiunlock"};
+    /** The features without a card, and where they are. The cards only show a selection; the numbers above them count everything. */
+    static final Map<String, int[]> OTHERS = Map.ofEntries(
+            Map.entry("wakeword", new int[]{R.id.googleTab, R.string.assist_title}),
+            Map.entry("rr", new int[]{R.id.appsTab, R.string.display_rates}),
+            Map.entry("keep", new int[]{R.id.appsTab, R.string.background_title}),
+            Map.entry("audio", new int[]{R.id.appsTab, R.string.audio_title}),
+            Map.entry("filepicker", new int[]{R.id.linksTab, R.string.picker_title}),
+            Map.entry("leftpage", new int[]{R.id.launcherTab, R.string.left_page_title}),
+            Map.entry("grid", new int[]{R.id.launcherTab, R.string.grid_title}),
+            Map.entry("dock", new int[]{R.id.launcherTab, R.string.dock_title}),
+            Map.entry("theme.english", new int[]{R.id.displayTab, R.string.theme_title}),
+            Map.entry("theme.region", new int[]{R.id.displayTab, R.string.theme_title}),
+            Map.entry("theme.local", new int[]{R.id.displayTab, R.string.theme_title}),
+            Map.entry("theme.trial", new int[]{R.id.displayTab, R.string.theme_title}),
+            Map.entry("theme.update", new int[]{R.id.displayTab, R.string.theme_title}),
+            Map.entry("bt.ssc", new int[]{R.id.audioTab, R.string.codecs}),
+            Map.entry("bt.l2hc", new int[]{R.id.audioTab, R.string.codecs}),
+            Map.entry("phone", new int[]{R.id.audioTab, R.string.bt_phone_title}),
+            Map.entry("earbuds", new int[]{R.id.audioTab, R.string.earbuds_title}),
+            Map.entry("power.menu", new int[]{R.id.inputTab, R.string.power_title}),
+            Map.entry("pen", new int[]{R.id.inputTab, R.string.pen_title}),
+            Map.entry("penboost", new int[]{R.id.inputTab, R.string.pen_title}),
+            Map.entry("bg.push", new int[]{R.id.performanceTab, R.string.background_title}),
+            Map.entry("bg.relax", new int[]{R.id.performanceTab, R.string.background_title}),
+            Map.entry("bg.services", new int[]{R.id.performanceTab, R.string.background_title}),
+            Map.entry("hideroot", new int[]{R.id.systemTab, R.string.hide_root_title}),
+            Map.entry("entry", new int[]{R.id.systemTab, R.string.entry_title}),
+            Map.entry("unlock", new int[]{R.id.systemTab, R.string.wifi_unlock_title}));
     /** By tool action; null or missing while unknown. */
     private Map<String, String> values = Map.of();
     private RootControl.State state;
 
     private interface Change { void set(boolean on) throws IOException, InterruptedException; }
 
-    /** A card as last drawn. */
+    /** A feature as last read. */
     private record Option(String name, String section, String badge, int tab, int tool) {}
 
     private final List<Option> options = new ArrayList<>();
@@ -118,7 +149,8 @@ final class Dashboard {
                 if (generation != request || activity.isDestroyed()) return;
                 try {
                     switch (key) {
-                        case "dashboard" -> read.putAll(root.dashboard());
+                        case "dashboard" -> read.putAll(root.dashboard(REPORTS));
+                        case "audio" -> read.put(key, stock.audioOn() ? "on" : "off");
                         case "font", "lhdc" -> read.put(key, root.overlay(key + " status", null));
                         default -> read.put(key, root.tool(key));
                     }
@@ -452,6 +484,7 @@ final class Dashboard {
             card("시스템 업데이트 막기", help(R.string.ota_help),
                     toggle(values.get("ota")), R.id.systemTab, R.string.ota_title, change(on -> root.tool("otaset " + (on ? 1 : 0))));
         }
+        if (LAB) others();
         stat("켜짐", "활성", activity.getColor(R.color.active));
         stat("꺼짐", "꺼짐", activity.getColor(R.color.inactive));
         stat("미확인", "미확인", activity.getColor(R.color.secondary_text));
@@ -482,6 +515,38 @@ final class Dashboard {
                         if (!activity.isDestroyed()) ((MainActivity) activity).askSoftReboot("보호를 풀었습니다. 소프트 재부팅하면 기능이 다시 적용됩니다.\n\n");
                     });
                 }) : null);
+    }
+
+    private void others() {
+        Map<String, String> saved = null;
+        try {
+            if (values.get("saved") != null) saved = SettingsBackup.read(values.get("saved"));
+        } catch (IOException unreadable) {
+            // Stays unknown.
+        }
+        for (Map.Entry<String, int[]> other : OTHERS.entrySet()) {
+            String key = other.getKey();
+            int tab = other.getValue()[0];
+            String badge = switch (key) {
+                case "wakeword", "dock", "audio" -> toggle(values.get(key));
+                case "phone" -> kept(values.get("btphone"));
+                case "unlock" -> kept(values.get("wifiunlock"));
+                default -> saved == null ? "미확인" : SettingsBackup.on(saved, key) ? "켜짐" : "꺼짐";
+            };
+            option(stock.title(key), tabs.findViewById(tab).getContentDescription().toString(), badge, tab, other.getValue()[1], stock.reversed(key));
+        }
+        // In the order of the pages.
+        options.sort(Comparator.comparingInt((Option option) -> tabs.indexOfChild(tabs.findViewById(option.tab))).thenComparing(Option::name));
+    }
+
+    private static String kept(String report) {
+        return report == null ? "미확인" : KeptList.used(report).isEmpty() ? "꺼짐" : "켜짐";
+    }
+
+    /** ColorOS has a {@code reversed} one on, so off is what Spectrum changes. */
+    private void option(String name, String section, String badge, int tab, int tool, boolean reversed) {
+        options.add(new Option(name, section + (reversed ? " · " + help(R.string.default_on) : ""),
+                !reversed ? badge : badge.equals("켜짐") ? "꺼짐" : badge.equals("꺼짐") ? "켜짐" : badge, tab, tool));
     }
 
     private static String toggle(String report) {
@@ -568,11 +633,9 @@ final class Dashboard {
     }
 
     private void card(String name, String detail, String badge, int tab, int tool, BiConsumer<Switch, Boolean> toggle) {
-        // ColorOS has this one on, so off is what Spectrum changes.
         boolean on = badge.equals("켜짐"), disabled = badge.equals("꺼짐"), reversed = tool == R.string.ifpc_on;
         // The assistant is a default app the user picks, no feature of Spectrum.
-        if (tool != R.string.google_assist_title) options.add(new Option(name, section + (reversed ? " · " + help(R.string.default_on) : ""),
-                !reversed ? badge : on ? "꺼짐" : disabled ? "켜짐" : badge, tab, tool));
+        if (tool != R.string.google_assist_title) option(name, section, badge, tab, tool, reversed);
         if (row == null || row.getChildCount() == columns) {
             row = new LinearLayout(activity);
             row.setWeightSum(columns);

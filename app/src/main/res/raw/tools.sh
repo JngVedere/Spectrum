@@ -745,13 +745,12 @@ esac
 
 overview=0
 if [ "$1" = dashboard ]; then
-    # One scope and current system_server log snapshot per refresh, for the named actions or the overview. Never batch writes.
+    # One scope and current system_server log snapshot per refresh, for the named actions. Never batch writes.
     scope_list=$(vector scope ls dev.opd.spectrum) || scope_list=
     answered "$scope_list" || scope_list=
     system_ready=$(logged system_server | grep -E '( ready|^ready in system: [a-z ]*)$' || :)
     overview=1
     shift
-    [ $# -gt 0 ] || set -- google netflix panel double browser market korean ota
     for action; do
         # Each action gets a subshell: its exit must not discard other cards. Values may span lines.
         report=$(tool "$action" '') || continue

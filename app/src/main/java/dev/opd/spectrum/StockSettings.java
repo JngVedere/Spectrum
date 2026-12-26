@@ -152,9 +152,23 @@ final class StockSettings {
         return targets;
     }
 
-    /** How many settings the pause remembers. */
+    /** How many features the pause remembers, counted like the overview does. */
     int remembered() {
-        return paused.getAll().size();
+        return (int) paused.getAll().keySet().stream().map(SettingsBackup::feature).distinct().count();
+    }
+
+    String title(String feature) {
+        Extra extra = extras.get(feature);
+        return extra != null ? extra.label : SettingsBackup.title(feature);
+    }
+
+    /** ColorOS has it on, so off is what Spectrum changes. */
+    boolean reversed(String feature) {
+        return extras.containsKey(feature) && extras.get(feature).stock.equals("1");
+    }
+
+    boolean audioOn() throws IOException, InterruptedException {
+        return extras.get("audio").read.get().equals("1");
     }
 
     boolean paused() {

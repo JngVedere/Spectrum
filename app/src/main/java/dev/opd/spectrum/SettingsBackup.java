@@ -109,6 +109,30 @@ final class SettingsBackup {
     /** The choices of a switch, which do nothing while it is off. */
     private static final Set<String> CHOICES = Set.of("google.hold", "google.delay", "google.area", "bt.slots", "power.app");
 
+    /** Every switch, and each kind of app setting as one. A choice, or an app left out of root hiding, is no feature of its own. */
+    static Set<String> features() {
+        Set<String> keys = new TreeSet<>(ITEMS.keySet());
+        keys.removeAll(CHOICES);
+        keys.addAll(PER_APP.keySet());
+        keys.remove("hide");
+        return keys;
+    }
+
+    static String feature(String key) {
+        return app(key) == null ? key : kind(key);
+    }
+
+    static String title(String feature) {
+        Item item = ITEMS.get(feature);
+        return item != null ? item.label : "앱별 " + kindLabel(feature);
+    }
+
+    /** Whether Spectrum changes it, on this device or for any app. */
+    static boolean on(Map<String, String> values, String feature) {
+        if (PER_APP.containsKey(feature)) return values.keySet().stream().anyMatch(key -> kind(key).equals(feature));
+        return !Objects.equals(values.get(feature), stock(feature, null));
+    }
+
     /** What the stock system has instead, or null for an app without a setting of its own. */
     static String stock(String key, String now) {
         if (CHOICES.contains(key) || kind(key).equals("hide")) return now;

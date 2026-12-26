@@ -103,7 +103,7 @@ final class RootControl {
         return execute("set -- " + operation + "\n", R.raw.audio, xml);
     }
 
-    /** The named reads in one root call, or the overview's. Failed ones are missing. */
+    /** The named reads in one root call. Failed ones are missing. */
     Map<String, String> dashboard(String... actions) throws IOException, InterruptedException {
         return parseDashboard(new String(execute("set -- dashboard " + String.join(" ", actions) + "\n", R.raw.tools, null), StandardCharsets.UTF_8));
     }
@@ -132,6 +132,8 @@ final class RootControl {
                         || value.lines().allMatch(line -> line.matches("(on|pen|keep) .+|ready( .+)?|boost|stale|Pen ready"));
                 case "codecs" -> value.contains("saved ssc ") && value.contains("saved l2hc ");
                 case "wakeword" -> value.equals("off") || value.equals("off\nlearned") || value.equals("on\nlearned");
+                case "saved" -> value.endsWith("\nend");
+                case "wifiunlock" -> value.matches("saved=([0-9a-f]{12}(,[0-9a-f]{12})*)?(\n[a-z]+=[a-z]*)*");
                 case "panel", "ota", "dock", "earbuds", "entry" -> value.equals("on") || value.equals("off");
                 default -> throw new IOException("알 수 없는 개요 항목입니다.");
             };
