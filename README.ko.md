@@ -4,6 +4,8 @@
 
 # Spectrum
 
+**Beyond Color, It is Spectrum.**
+
 OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>루팅한 ColorOS 17용 앱입니다.
 
 [APK 받기](https://github.com/JngVedere/Spectrum/releases/latest) · [설치](docs/setup.md) · [사용법](docs/usage.md) · [문제 해결](docs/troubleshooting.md) · [호환성](docs/compatibility.md) · [이슈](https://github.com/JngVedere/Spectrum/issues)
