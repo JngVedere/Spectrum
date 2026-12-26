@@ -1,49 +1,50 @@
-# 기여하기
+# Contributing
 
 [← README](README.md)
 
-## PR 규칙
+## Pull request rules
 
-1. **반드시 `dev_0.x` 브랜치로 보냅니다.** 여기서 갈라 나와 같은 곳으로 PR을 엽니다. `main`으로 보낸 PR은 받지 않습니다.
-2. **PR 하나에는 기능 하나만 담습니다.** 객체 지향의 단일 책임 원칙처럼 PR도 바뀌는 이유가 하나여야 합니다. "그리고" 없이 한 문장으로 설명할 수 없으면 나눠 주세요. 버그 수정과 리팩터링도 각각 하나로 셉니다.
-3. **그 기능과 상관없는 파일은 수정하지 않습니다.** 지나가다 본 오타, 줄 정렬, 이름 바꾸기는 따로 보냅니다. 기능에 필요한 문자열, 문서, 호환 목록은 같은 PR에 넣습니다.
+1. **Always target the `dev_0.x` branch.** Branch off from it and open the pull request against it. Pull requests to `main` are not accepted.
+2. **One pull request holds one feature.** As with the single responsibility principle in object-oriented design, a pull request should have one reason to change. If you cannot describe it in one sentence without "and", split it. A bug fix or a refactoring counts as one, too.
+3. **Do not touch files that have nothing to do with that feature.** Send typos, formatting and renames you come across separately. Strings, documents and compatibility lists the feature needs belong in the same pull request.
+4. **Write in English.** This covers titles, descriptions, commit messages and documents. Text shown in the app stays Korean.
 
-다른 PR이 먼저 필요하면 설명 맨 위에 그 번호를 적어 주세요.
+If another pull request has to go in first, put its number at the top of the description.
 
-## PR 제목
+## Pull request titles
 
-[Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/) 형식인 `종류(범위): 바뀐 점`으로 씁니다. 범위는 바꾼 기능이나 화면의 짧은 영어 이름이고, 바뀐 점은 한국어로 써도 됩니다.
+Use the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) form `type(scope): change`. The scope is a short name for the feature or screen you changed.
 
-| 종류 | 쓰는 때 |
+| Type | Use it for |
 |---|---|
-| `feat` | 새 기능 |
-| `fix` | 버그 수정 |
-| `ui` | 동작은 그대로 두고 화면, 배치, 문구만 변경 |
-| `perf` | 속도, 메모리, 배터리 개선 |
-| `refactor` | 동작이 같은 코드 정리 |
-| `docs` | 문서만 변경 |
-| `compat` | `devices.json`, `apps.json`의 확인된 버전 추가 |
-| `chore` | 빌드, 버전, 저장소 관리 |
+| `feat` | A new feature |
+| `fix` | A bug fix |
+| `ui` | Look, layout or wording only, with the same behavior |
+| `perf` | Better speed, memory or battery use |
+| `refactor` | Tidying code without changing what it does |
+| `docs` | Documents only |
+| `compat` | Newly checked versions in `devices.json` or `apps.json` |
+| `chore` | Build, version and repository upkeep |
 
 ```text
-feat(panel): 앱 위젯 크기 조절 추가
-fix(phone-link): 재연결 뒤 문자가 여러 번 표시되던 문제 수정
-ui(audio): 좁은 화면에서 코덱 버튼 줄바꿈
+feat(panel): add resizing for app widgets
+fix(phone-link): show a text only once after reconnecting
+ui(audio): wrap the codec buttons on narrow screens
 ```
 
-종류가 둘 이상 떠오르면 PR을 나눌 때입니다. 기존 설정이나 동작이 호환되지 않게 바뀌면 `feat(grid)!:`처럼 `!`를 붙이고 설명에 이유를 적습니다.
+If more than one type fits, it is time to split the pull request. If existing settings or behavior change in an incompatible way, add `!` as in `feat(grid)!:` and explain why in the description.
 
-## 코드
+## Code
 
-- 클래스 하나는 한 가지 일만 맡습니다. 새 기능은 되도록 새 클래스에 두고, 기존 클래스에는 연결하는 코드만 더합니다.
-- 이미 있는 클래스와 함수를 먼저 씁니다. 전체 구조는 [구조](docs/architecture.md)에 있습니다.
-- 앱을 후킹하면 [`features.json`과 `apps.json`](docs/compatibility.md#목록-고치기)도 고칩니다.
-- 읽기 전용 시스템 파일은 바꾸지 않습니다.
+- A class does one thing. Put a new feature in a new class where you can, and add only the connecting code to existing ones.
+- Use the classes and functions that already exist. [Architecture](docs/architecture.md) gives the overview.
+- If you hook an app, update [`features.json` and `apps.json`](docs/compatibility.md#editing-the-lists) as well.
+- Never change read-only system files.
 
-## 보내기 전에
+## Before you send it
 
-- [빌드](docs/building.md)와 lint를 통과해야 합니다.
-- PR 설명에 바뀐 점, 확인한 기기와 펌웨어, 확인하지 못한 것을 적습니다.
-- 로그와 스크린샷에서 전화번호, 계정, 기기 번호를 지웁니다.
+- The [build](docs/building.md) and lint have to pass.
+- In the description, say what changed, which device and firmware you checked it on, and what you could not check.
+- Remove phone numbers, accounts and serial numbers from logs and screenshots.
 
-기능이 되는지만 알려 주려면 PR 대신 [제보](docs/compatibility.md#제보하기)를 보내 주세요.
+If you only want to tell us whether a feature works, send a [report](docs/compatibility.md#reporting) instead of a pull request.

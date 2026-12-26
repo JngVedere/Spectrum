@@ -1,111 +1,111 @@
-# 문제 해결
+# Troubleshooting
 
 [← README](../README.md)
 
-## 먼저 확인할 것
+## Check these first
 
-1. 개요의 모델 이름 옆 표시를 눌러 펌웨어와 앱 버전이 [확인된 것](compatibility.md)인지 봅니다.
-2. 개요에서 루트 권한과 Vector 상태를 확인합니다. 루트가 풀렸다면 다시 확보하세요.
-3. Vector 관리자에서 Spectrum 모듈이 켜져 있는지 확인합니다.
-4. 동작하지 않는 기능을 껐다가 다시 켭니다. 빠진 Vector 대상이 있으면 추가할지 묻습니다.
-5. **소프트 재부팅**을 누릅니다.
-6. Ember에서 같은 기능이 켜져 있으면 한쪽을 끕니다.
+1. Tap the mark beside the model name on the overview to see whether your firmware and app versions [were checked](compatibility.md).
+2. Check root access and Vector on the overview. If you lost root, get it back first.
+3. Check that the Spectrum module is on in the Vector manager.
+4. Turn the feature that does not work off and on again. If a Vector target is missing, Spectrum asks whether to add it.
+5. Tap **Soft reboot (소프트 재부팅)**.
+6. If the same feature is on in Ember, turn one of them off.
 
-## 증상별 해결 방법
+## By symptom
 
-### 켰는데 동작하지 않음
+### A feature is on but does not work
 
-카드에 "소프트 재부팅하면 동작합니다"가 있으면 아직 후킹되지 않은 상태입니다. 위 순서대로 했는데도 같다면 [Vector 로그](#vector-로그-보기)를 확인하세요.
+If the card says "Works after a soft reboot (소프트 재부팅하면 동작합니다)", it is not hooked yet. If nothing changes after the steps above, check the [Vector log](#reading-the-vector-log).
 
-기능이 연결되는 앱이 업데이트됐을 수도 있습니다. 개요의 모델 이름 옆 표시를 누르면 버전이 다른 앱이 나옵니다.
+The app the feature hooks into may also have been updated. Tap the mark beside the model name on the overview to see apps with a different version.
 
-### 모든 후킹 기능이 동작하지 않음
+### None of the hooked features work
 
-임시 루트(KernelSU 늦은 로드)에서는 Zygisk가 부팅 때 자동으로 시작되지 않습니다. 이 상태에서는 Vector가 앱에 들어가지 못합니다. `/data/adb/modules/zygisksu/post-fs-data.sh`와 Vector의 `service.sh`를 루트로 실행한 뒤 소프트 재부팅하세요.
+With temporary root (KernelSU loaded late), Zygisk does not start by itself at boot, and Vector cannot get into the apps. Run `/data/adb/modules/zygisksu/post-fs-data.sh` and Vector's `service.sh` as root, then soft reboot.
 
-### 이어폰 소리가 나지 않음
+### No sound from the earphones
 
-1. 개발자 옵션에서 L2HC가 96 kHz로 되어 있으면 48 kHz로 바꿉니다.
-2. **오디오** 탭에서 SSC와 L2HC를 끄고 **Bluetooth 다시 켜기**를 누릅니다.
-3. 소리가 돌아오면 하나씩 켜서 원인을 찾습니다.
+1. If L2HC is set to 96 kHz in the developer options, change it to 48 kHz.
+2. On the **Audio (오디오)** tab, turn off SSC and L2HC and tap **Restart Bluetooth (Bluetooth 다시 켜기)**.
+3. If the sound is back, turn them on one at a time to find the cause.
 
-### Bluetooth가 다시 켜지지 않음
+### Bluetooth does not come back on
 
-빠른 설정에서 직접 켜 보세요. 그래도 안 되면 SSC와 L2HC를 끄고 소프트 재부팅합니다.
+Turn it on yourself in the quick settings. If that does not help, turn off SSC and L2HC and soft reboot.
 
-### Discover가 나오지 않음
+### Discover does not appear
 
-Google 앱이 설치돼 있는지, ColorOS 홈 화면 설정에서 왼쪽 페이지가 켜져 있는지 확인하세요. 런처 버전이 17.5.5가 아니면 ColorOS 기본 동작을 유지합니다. **위젯 모아보기**를 고르면 원래대로 돌아갑니다.
+Check that the Google app is installed and that the left page is on in ColorOS's home screen settings. If the launcher is not version 17.5.5, the stock behavior is kept. Choose the **Widget page (위젯 모아서 보기)** to go back to stock.
 
-### Netflix에서 HDR이 나오지 않거나 재생이 안 됨
+### Netflix shows no HDR or does not play
 
-Netflix 데이터를 지우고 다시 로그인했는지 확인하세요. 그래도 안 되면 다른 기기를 골라 보거나, 끄고 데이터를 지우세요.
+Check that you cleared Netflix's data and signed in again. If it still does not work, try another device, or turn the feature off and clear the data.
 
-### Quick Share가 공유 창에 없음
+### Quick Share is not in the share sheet
 
-**앱에 글로벌판으로 알리기**를 켜고 소프트 재부팅했는지, 재부팅 후 화면 잠금을 풀었는지 확인하세요. 상대 기기에서 패드가 안 보이면 Bluetooth와 Wi-Fi를 켜고 Quick Share의 **나와 공유할 수 있는 대상**을 바꾸세요.
+Check that you turned on **Tell apps this is a global device (앱에 글로벌판으로 알리기)**, soft rebooted, and unlocked the screen afterwards. If the other device cannot see the pad, turn on Bluetooth and Wi-Fi and change who can share with you in Quick Share.
 
-### "Hey Google"에 반응하지 않음
+### No response to "Hey Google"
 
-**화면이 켜져 있을 때:** Google 앱에서 Voice Match를 다시 등록하세요.
+**While the screen is on:** set up Voice Match again in the Google app.
 
-**화면이 꺼져 있을 때:** **전원 버튼 길게 누르기**나 **하단 모서리 스와이프** 중 하나가 켜져 있는지 확인하세요. OPPO 음성 엔진이 듣습니다. "헤이 구글"을 또박또박 말하고, 계속 반응이 없으면 조용한 곳에서 목소리를 다시 등록하세요. 등록을 도중에 멈추면 전에 등록한 목소리도 지워지므로 끝까지 마쳐야 합니다.
+**While the screen is off:** check that either **Hold the power button (전원 버튼 길게 누르기)** or **Swipe from a bottom corner (하단 모서리 스와이프)** is on. OPPO's voice engine is the one listening. Say "헤이 구글" clearly, and if it still does not respond, register your voice again in a quiet place. Finish the registration once you start it: stopping halfway also deletes the voice you registered before.
 
-### 한국어 보완을 켰는데 일부가 중국어로 나옴
+### Some text is still Chinese with the Korean text fixes on
 
-알림 서랍과 빠른 설정은 소프트 재부팅한 뒤 바뀝니다. 서버에서 받는 글과 그림 속 글자는 대부분 바뀌지 않습니다.
+The notification shade and quick settings change after a soft reboot. Most text that comes from a server or sits inside pictures does not change.
 
-### 검색에서 앱 결과나 인기 검색어가 비어 있음
+### No app results or popular searches in search
 
-공개 웹 페이지를 읽는 기능이라 인터넷 연결이나 페이지 구조가 바뀌면 비어 있을 수 있습니다. 앱 결과는 검색 설정의 검색 범위에서 **Play 스토어**를 끄면 앱 마켓 결과로 돌아갑니다.
+These are read from public web pages, so they can be empty without internet or when a page changes its structure. To get App Market results back, turn off **Play Store (Play 스토어)** under the search scope in the search settings.
 
-### 펜 저지연이 풀림
+### Pen latency stopped working
 
-ColorOS가 터치 설정을 새로 받으면 풀립니다. **버튼 및 입력** 탭의 **앱 선택**에서 다시 저장하세요.
+It is lost when ColorOS downloads new touch settings. Save your choice again under **Choose apps (앱 선택)** on the **Buttons and input (버튼 및 입력)** tab.
 
-### 소프트 재부팅 후 Play 스토어 업데이트가 사라짐
+### The Play Store update is gone after a soft reboot
 
-ColorOS가 재시작을 시스템 충돌로 세기 때문입니다. Spectrum을 한 번 열면 이 기록을 지우는 스크립트가 저장되고, KernelSU에서 직접 소프트 재부팅할 때도 적용됩니다.
+ColorOS counts the restart as a system crash. Opening Spectrum once saves a script that clears this record, and it also applies when you soft reboot from KernelSU directly.
 
-### 앱 설치 중 기기가 멈춤
+### The device freezes while installing an app
 
-다른 도구로 Android를 다시 시작하면 Vector의 이전 컴파일러 연결이 남습니다. 이 상태에서 앱을 설치하면 메모리가 바닥나 기기가 멈출 수 있습니다. Spectrum의 **소프트 재부팅**은 이 연결을 먼저 풉니다. 풀지 못했다는 메시지가 나오면 앱을 설치하지 말고 완전 재부팅하세요.
+If another tool restarted Android, Vector's old compiler mount is left behind. Installing an app in this state can use up all memory and freeze the device. Spectrum's **Soft reboot (소프트 재부팅)** removes this mount first. If it says it could not, do not install any apps and fully reboot.
 
-## 오류 메시지
+## Error messages
 
-| 메시지 | 할 일 |
+| Message | What to do |
 |---|---|
-| 루트 권한을 확인하지 못했습니다 | KernelSU에서 Spectrum을 허용한 뒤 **다시 확인** |
-| Android 17에서만 쓸 수 있습니다 | 다른 Android 버전은 지원하지 않습니다. [호환성](compatibility.md) |
-| 부팅 세션 또는 GPU 설정이 변경되었습니다 | 새로 읽은 뒤 다시 시도. 다른 GPU 도구가 있으면 끄세요 |
-| 다른 도구에서 오디오 정책을 바꿨습니다 | 그 도구에서 먼저 되돌리세요. Spectrum은 덮어쓰지 않습니다 |
-| 오디오 복구 실패 | 앱 데이터를 지우지 말고 백업을 보존하세요 |
-| 원본 파일 또는 장착 조건이 맞지 않아 적용하지 않았습니다 | 다른 모듈이 같은 파일을 바꿨는지 확인하세요 |
-| 이미 적용된 설정이 있습니다 | 적용한 도구에서 먼저 끄세요 |
-| Vector 대상을 추가하지 못했습니다 | Vector가 실행 중인지 확인하세요 |
-| KernelSU에서 소프트 재부팅을 실행할 수 없습니다 | 소프트 재부팅을 지원하는 KernelSU로 업데이트하세요 |
-| Bluetooth가 완전히 다시 시작되지 않았습니다 | 소프트 재부팅하면 적용됩니다 |
-| Vector의 이전 컴파일러 연결을 풀지 못해… | 앱을 설치하지 말고 완전 재부팅하세요 |
+| Could not get root access (루트 권한을 확인하지 못했습니다) | Allow Spectrum in KernelSU, then tap **Check again (다시 확인)** |
+| Only works on Android 17 (Android 17에서만 쓸 수 있습니다) | Other Android versions are not supported. See [Compatibility](compatibility.md) |
+| The boot session or GPU settings changed (부팅 세션 또는 GPU 설정이 변경되었습니다) | Read the values again and retry. Turn off any other GPU tool |
+| Another tool changed the audio policy (다른 도구에서 오디오 정책을 바꿨습니다) | Undo it in that tool first. Spectrum does not overwrite it |
+| Audio recovery failed (오디오 복구 실패) | Do not clear the app's data; keep the backup |
+| Not applied because the original file or mount conditions do not match (원본 파일 또는 장착 조건이 맞지 않아 적용하지 않았습니다) | Check whether another module changed the same file |
+| A setting is already applied (이미 적용된 설정이 있습니다) | Turn it off in the tool that applied it |
+| Could not add the Vector target (Vector 대상을 추가하지 못했습니다) | Check that Vector is running |
+| KernelSU cannot run a soft reboot (KernelSU에서 소프트 재부팅을 실행할 수 없습니다) | Update to a KernelSU version with soft reboot support |
+| Bluetooth did not restart completely (Bluetooth가 완전히 다시 시작되지 않았습니다) | It applies after a soft reboot |
+| Could not remove Vector's old compiler mount… (Vector의 이전 컴파일러 연결을 풀지 못해…) | Do not install any apps, and fully reboot |
 
-## Vector 로그 보기
+## Reading the Vector log
 
 ```sh
 adb shell "su -c 'grep -h dev.opd.spectrum /data/adb/lspd/log/modules_*.log | tail -n 50'"
 ```
 
-- `Google: ready in system: cts guard`: 시스템에서 켜진 Google 기능 목록입니다.
-- `Bluetooth: ready:`: 등록을 요청한 코덱입니다. 이어폰과 연결된 코덱이 아닙니다.
-- `hooks failed`, `missing`: 앱 버전이 달라 연결할 위치를 찾지 못했습니다.
+- `Google: ready in system: cts guard`: the Google features that are on in the system.
+- `Bluetooth: ready:`: the codecs that were requested to be registered, not the one your earphones are using.
+- `hooks failed`, `missing`: the place to hook was not found because the app has a different version.
 
-로그에는 이전에 실행된 프로세스의 줄도 남아 있으니 시각을 확인하세요.
+The log still has lines from earlier processes, so check the time.
 
-## 문제를 알릴 때
+## Reporting a problem
 
-다음을 함께 적으면 원인을 찾기 쉽습니다.
+These help to find the cause:
 
-- ColorOS 빌드, Spectrum 버전과 빌드 종류
-- KernelSU, Zygisk Next, Vector 버전
-- 문제가 있는 앱의 버전
-- 재현 순서와 위 로그
+- ColorOS build and Spectrum version
+- KernelSU, Zygisk Next and Vector versions
+- Version of the app with the problem
+- Steps to reproduce it, and the log above
 
-로그에 계정, 기기 주소 같은 개인 정보가 있으면 지우고 보내세요.
+Remove personal information such as accounts and device addresses from the log before you send it.

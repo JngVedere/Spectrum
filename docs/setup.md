@@ -1,51 +1,52 @@
-# 설치
+# Setup
 
 [← README](../README.md)
 
-## 준비
+## What you need
 
-- **기기**: OPPO Pad Mini 중국판(OPD2515), 빌드 `OPD2515_17.0.1.201(CN01)`. 다른 펌웨어는 [호환성](compatibility.md)을 먼저 읽으세요.
-- **루트**: KernelSU 루트 권한. Spectrum은 루트를 만들지 않습니다.
-- **Zygisk Next와 Vector**: 후킹 기능에 필요합니다. Vector는 모듈 API 102를 지원해야 합니다.
-- **APK**: [릴리스](https://github.com/JngVedere/Spectrum/releases/latest)에서 받거나 [직접 빌드](building.md)한 `codecLab` APK
+- **Device**: a Chinese OPPO Pad Mini (OPD2515) on build `OPD2515_17.0.1.201(CN01)`. For other firmware, read [Compatibility](compatibility.md) first.
+- **Root**: root access through KernelSU. Spectrum does not root the device.
+- **Zygisk Next and Vector**: needed for the features marked with their names in the app. Vector has to support module API 102.
+- **APK**: from [Releases](https://github.com/JngVedere/Spectrum/releases/latest), or one you [built yourself](building.md)
 
-확인한 버전은 [검증된 환경](hardware.md)에 있습니다.
+The versions that were checked are in [Tested environment](hardware.md).
 
-## 순서
+## Steps
 
-1. **APK를 설치합니다.** 일반 빌드를 쓰고 있었다면 같은 서명으로 빌드한 APK로 덮어 설치하세요.
-2. **Spectrum을 열고 루트 권한을 허용합니다.** 거부했다면 KernelSU에서 허용한 뒤 개요의 **다시 확인**을 누르세요.
-3. **개요에서 기기 상태를 확인합니다.** 모델과 빌드, 루트, Zygisk Next, Vector 상태가 나옵니다. "설치됨"은 모듈 파일이 있다는 뜻이며 실제로 불러왔는지는 알려 주지 않습니다.
-4. **Vector 관리자에서 Spectrum 모듈을 켭니다.** 대상 앱은 직접 고르지 않아도 됩니다.
-5. **쓸 기능을 켭니다.** 기본 대상은 시스템뿐입니다. 다른 앱이 필요한 기능을 켜면 추가할 앱을 알려 주고, **수락**했을 때만 추가합니다. 기능별 설명은 [사용법](usage.md)에 있습니다.
-6. **메뉴 맨 아래의 소프트 재부팅을 누릅니다.** 저장하지 않은 작업은 사라집니다.
+1. **Install the APK.** To replace a version you already have, the new APK needs the same signature.
+2. **Open Spectrum and allow root access.** If you denied it, allow it in KernelSU and tap **Check again (다시 확인)** on the overview.
+3. **Check the device on the overview.** It shows the model, build, root, Zygisk Next and Vector. "Installed (설치됨)" means the module's files are there, not that it has been loaded.
+4. **Turn on the Spectrum module in the Vector manager.** You do not have to pick the target apps yourself.
+5. **Turn on the features you want.** Only the system is in scope by default. When a feature needs another app, Spectrum tells you which one and adds it only when you **Accept (수락)**. [Usage](usage.md) describes each feature.
+6. **Tap Soft reboot (소프트 재부팅) at the bottom of the menu.** Unsaved work is lost.
 
 > [!WARNING]
-> 임시 루트를 쓴다면 완전 재부팅하지 마세요. 루트가 풀릴 수 있습니다. 소프트 재부팅은 Android만 다시 시작하므로 커널과 루트가 유지됩니다.
+> If your root is temporary, do not fully reboot: you may lose root. A soft reboot restarts only Android, so the kernel and root stay.
 
-## 언제 다시 시작해야 하나요?
+## When do I have to restart?
 
-| 기능 | 켤 때 | 끌 때 |
+| Feature | Turning on | Turning off |
 |---|---|---|
-| Circle to Search, 어시스턴트 호출, Google 앱 보호, 글로벌판으로 알리기 | 소프트 재부팅 | 바로 |
-| 파일 선택기, 기본 브라우저, Google Play 링크, 백그라운드 유지, 전원 버튼 두 번 누르기, 전원 메뉴에서 소프트 재부팅 | 처음 한 번 소프트 재부팅, 이후 바로 | 바로 |
-| 펜 저지연 | 펜 감도는 바로, 화면 타이밍과 성능 높이기는 소프트 재부팅 | 바로 |
-| 닫은 앱도 푸시 알림 받기, 메모리 정리 완화, 모두 닫기에서 서비스 유지, 루팅 숨기기, 신뢰 Wi-Fi 잠금 해제 | 처음 한 번 소프트 재부팅, 이후 바로 | 바로 |
-| 화면 꺼짐 "Hey Google" | Vector 대상을 추가했다면 소프트 재부팅, 아니면 바로 | 바로 |
-| 설정 앱에 Spectrum 표시, 설정 첫 화면에 Google 서비스 표시 | 설정 앱을 완전히 닫았다가 다시 열기 | 같음 |
-| 홈 화면 왼쪽 페이지, 레이아웃, 작업 표시줄 앱 검색 아이콘 | 홈 화면이 자동으로 다시 시작 | 같음 |
-| 앱 위젯, 테마 스토어, Netflix HDR | 해당 앱이 자동으로 종료됨 | 같음 |
-| 테마 스토어 업데이트 막기 | 처음 한 번 소프트 재부팅, 이후 바로 | 바로 |
-| 한국어 보완 | 바로. 알림 서랍과 빠른 설정은 소프트 재부팅 | 같음 |
-| SSC·L2HC | **Bluetooth 다시 켜기** | 같음 |
-| 전화 문자 연동 | 처음 한 번 소프트 재부팅, 이후 **Bluetooth 다시 켜기** | **Bluetooth 다시 켜기** |
-| 시스템 글꼴 | 소프트 재부팅 | 소프트 재부팅 |
+| Circle to Search, assistant shortcuts, Google app protection, telling apps this is a global device | Soft reboot | At once |
+| File picker, default browser, Google Play links, keeping apps in the background, power button double press, soft reboot in the power menu | Soft reboot the first time, then at once | At once |
+| Pen latency | Pen sensitivity at once; display timing and the performance boost need a soft reboot | At once |
+| Push notifications for closed apps, relaxed memory clean-up, keeping services on "Close all", root hiding, trusted Wi-Fi unlock | Soft reboot the first time, then at once | At once |
+| Screen-off "Hey Google" | Soft reboot if an app was added to Vector's scope, otherwise at once | At once |
+| Spectrum in Settings | At once; the Settings app may close the first time | At once |
+| Google services on the first Settings page | At once | At once |
+| Left page of the home screen, layout, app search icon in the taskbar | The home screen restarts by itself | Same |
+| App widgets, theme store, Netflix HDR | The app in question is closed by itself | Same |
+| Blocking theme store updates | Soft reboot the first time, then at once | At once |
+| Korean text fixes | At once, and the home screen restarts by itself; the notification shade and quick settings need a soft reboot | Same |
+| SSC and L2HC | **Restart Bluetooth (Bluetooth 다시 켜기)** | Same |
+| Calls and texts from your phone | Soft reboot the first time, then **Restart Bluetooth** | **Restart Bluetooth** |
+| System font | Soft reboot | Soft reboot |
 
-## Ember와 함께 쓸 때
+## Using it together with Ember
 
-Ember와 앱 데이터, 서명을 공유하지 않으므로 함께 설치할 수 있습니다. 같은 기능은 한쪽에서만 켜세요. 내수용 제한 해제(Ember의 Google 통합)가 양쪽에서 켜져 있으면 Ember가 처리합니다. 저지연 오디오와 GPU처럼 같은 값을 바꾸는 기능도 한 앱에서만 관리하세요.
+Spectrum shares no app data or signature with Ember, so both can be installed. Turn each feature on in only one of them. If the China limits (Ember's Google integration) are lifted in both, Ember handles it. Features that change the same value, such as low-latency audio and the GPU, should also be managed by one app only.
 
-## 다음 단계
+## Next
 
-- [사용법](usage.md)
-- 기능이 동작하지 않으면 [문제 해결](troubleshooting.md)
+- [Usage](usage.md)
+- [Troubleshooting](troubleshooting.md), if a feature does not work

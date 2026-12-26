@@ -1,53 +1,53 @@
-# 업데이트와 제거
+# Updating and uninstalling
 
 [← README](../README.md)
 
-## Spectrum 업데이트
+## Updating Spectrum
 
-**설정** 탭의 **업데이트 확인**을 누르거나, 같은 서명의 새 APK를 덮어 설치하세요. 설정은 유지됩니다. 후킹 코드가 바뀐 버전은 소프트 재부팅한 뒤 적용됩니다.
+Tap **Check for updates (업데이트 확인)** on the **Settings (설정)** tab, or install a new APK with the same signature over the old one. Your settings are kept. Versions with changed hooks apply after a soft reboot.
 
-서명이 다르면 덮어 설치할 수 없습니다. 지우고 다시 설치해야 한다면 먼저 [제거 전에 할 일](#제거-전에-할-일)을 따르세요.
+An APK with a different signature cannot be installed over the old one. If you have to uninstall and install again, follow [Before you uninstall](#before-you-uninstall) first.
 
-## 시스템 업데이트 전에 할 일
+## Before a system update
 
 > [!WARNING]
-> 업데이트해도 Spectrum은 잠기지 않아 켜 둔 기능이 [새 펌웨어에 그대로 적용](compatibility.md)됩니다. 새 펌웨어에서는 되돌리기가 안 될 수도 있으니 **업데이트하기 전에** 끄세요.
+> Spectrum is not locked after an update, so the features you turned on [apply to the new firmware as they are](compatibility.md). Undoing them may not work on the new firmware, so turn them off **before you update**.
 
-**자동 일시 정지:** 업데이트 설치가 끝나면 Spectrum이 30초 안에 모든 기능을 순정 상태로 되돌리고 무엇을 켜 두었는지 기억합니다. 업데이트 앱이 바로 재시작하려 하면 최대 2분 기다리게 합니다. 끄지 못한 기능이 있으면 알려 주니 재시작하기 전에 확인하세요. 새 버전으로 재시작한 뒤 개요의 **다시 켜기**로 되돌릴 수 있습니다. 그 전에 다시 켜면 같은 업데이트에는 자동으로 멈추지 않습니다. 업데이트 앱의 재시작 버튼을 누를 때는 멈춥니다. 홈 화면은 6x4로 돌아가고 아이콘 위치는 복원되지 않습니다.
+**Automatic pause:** within 30 seconds after an update has been installed, Spectrum returns every feature to stock and remembers what was on. If the update app wants to restart right away, it is held for up to 2 minutes. If a feature could not be turned off, you are told, so check before you restart. After restarting into the new version, **Resume (다시 켜기)** on the overview brings everything back. If you resume before that, Spectrum does not pause again by itself for the same update, except when you tap the restart button in the update app. The home screen goes back to 6x4 and the icon positions are not restored.
 
-다음 경우에는 자동으로 되지 않으니 직접 하세요: Vector나 루트가 꺼져 있을 때, 재부팅하고 잠금을 한 번도 풀지 않았을 때, 설치가 끝나고 30초 안에 전원 메뉴로 재시작했을 때, 컴퓨터나 복구 모드로 설치할 때.
+It does not work by itself in these cases, so do it by hand: Vector or root is off, you have not unlocked the device since it booted, you restarted from the power menu within 30 seconds after the install finished, or you install from a computer or recovery.
 
-직접 끄려면 개요에서 **모두 일시 정지**를 누르거나 아래 순서대로 하세요.
+To do it by hand, tap **Pause all (모두 일시 정지)** on the overview or follow these steps.
 
-1. **오디오** 탭에서 **앱별 저지연 오디오**를 끕니다. 원본 정책의 백업은 Spectrum 안에만 있습니다.
-2. **글로벌화** 탭에서 **한국어 보완**을 끕니다.
-3. **홈 화면** 탭에서 **레이아웃 제한 풀기**를 끕니다. 홈 화면이 6x4로 돌아갑니다.
-4. **버튼 및 입력** 탭에서 펜 저지연 앱을 모두 뺍니다.
-5. 시스템 글꼴과 LHDC v3 허용 목록을 끕니다.
-6. **시스템** 탭에서 **시스템 업데이트 끄기**를 끕니다. 업데이트 항목이 설정에 다시 나타납니다.
+1. On the **Audio (오디오)** tab, turn off **Low-latency audio per app (앱별 저지연 오디오)**. The only backup of the original policy is inside Spectrum.
+2. On the **Globalization (글로벌화)** tab, turn off **Korean text fixes (한국어 보완)**.
+3. On the **Home screen (홈 화면)** tab, turn off **Lift layout limits (레이아웃 제한 풀기)**. The home screen goes back to 6x4.
+4. On the **Buttons and input (버튼 및 입력)** tab, remove all pen latency apps.
+5. Turn off the system font and the LHDC v3 allowlist.
+6. On the **System (시스템)** tab, turn off **Turn off system updates (시스템 업데이트 끄기)**. The update entry comes back in Settings.
 
-## 제거 전에 할 일
+## Before you uninstall
 
-위의 1~6번을 모두 한 뒤, 다음도 확인하세요.
+Do steps 1–6 above, then also:
 
-1. 켜 둔 기능을 모두 끕니다. 왼쪽 페이지는 **위젯 모아보기**로, 주사율은 **자동**으로 되돌립니다.
-2. GPU 값을 **원래 값으로 복원**합니다.
-3. 접근성 설정에서 Spectrum의 볼륨 키 서비스를 끕니다.
-4. Vector에서 모듈을 끄고 Spectrum을 지운 뒤 소프트 재부팅합니다.
+1. Turn off every feature that is on. Set the left page to the **Widget page (위젯 모아서 보기)** and refresh rates to **Auto (자동)**.
+2. Use **Restore the original value (원래 값으로 복원)** for the GPU.
+3. Turn off Spectrum's volume key service in the accessibility settings.
+4. Turn off the module in Vector, uninstall Spectrum and soft reboot.
 
-소프트 재부팅 준비 스크립트 `/data/adb/emulated-soft-reboot.d/spectrum.sh`는 남습니다. 다른 도구의 소프트 재부팅에도 도움이 되지만, 필요 없으면 지워도 됩니다.
+The preparation script for soft reboots, `/data/adb/emulated-soft-reboot.d/spectrum.sh`, stays. It also helps when other tools soft reboot, but you can delete it if you do not need it.
 
-## 끄지 않고 업데이트하거나 지웠다면
+## If you updated or uninstalled without turning things off
 
-| 남은 것 | 되돌리는 방법 |
+| What is left | How to undo it |
 |---|---|
-| 시스템 업데이트가 막혀 있음 | `adb shell pm enable com.oplus.ota` (루트 필요 없음) |
-| 문구가 깨지거나 앱이 이상함 | 아래 명령으로 한국어 보완을 끕니다 |
-| 글꼴, LHDC 목록 | 완전 재부팅하면 풀립니다. 임시 루트도 풀릴 수 있습니다 |
-| GPU 최소 클럭, 절전 | 완전 재부팅하면 풀립니다 |
-| 저지연 오디오 정책 | Spectrum과 빌드가 그대로라면 앱에서 끕니다. Spectrum이나 앱 데이터를 지웠다면 원본 백업이 없고, 시스템을 업데이트했다면 앱에서 되돌릴 수 없습니다 |
+| System updates are blocked | `adb shell pm enable com.oplus.ota` (no root needed) |
+| Broken text or apps acting up | Turn off the Korean text fixes with the commands below |
+| Font, LHDC list | A full reboot removes them. You may also lose temporary root |
+| Minimum GPU clock, power saving | A full reboot undoes them |
+| Low-latency audio policy | If Spectrum and the build are still the same, turn it off in the app. If you removed Spectrum or its data, the original is gone; if you updated the system, the app cannot restore it |
 
-한국어 보완은 패키지마다 하나씩 등록됩니다. 목록을 확인하고 필요한 것을 끄세요.
+The Korean text fixes are registered as one overlay per package. List them and turn off the ones you need to.
 
 ```sh
 adb shell cmd overlay list | grep spectrum.ko
