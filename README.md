@@ -15,16 +15,16 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게 쓰기
 
 | 탭 | 할 수 있는 일 |
 |---|---|
-| [글로벌화](docs/usage.md#시스템) | 한국어 보완, 앱에 글로벌판으로 알리기, Google 앱 보호 |
+| [글로벌화](docs/usage.md#글로벌화) | 한국어 보완, 앱에 글로벌판으로 알리기, Google 앱 보호 |
 | [Google](docs/usage.md#google) | Circle to Search, 어시스턴트 호출, Google·Gemini 바로가기 |
-| [앱별 설정](docs/usage.md#앱) | 앱별 주사율, 저지연 오디오, 백그라운드 유지, 루팅 숨기기 |
+| [앱별 설정](docs/usage.md#앱별-설정) | 앱별 주사율, 저지연 오디오, 백그라운드 유지, 루팅 숨기기 |
 | [기본 앱](docs/usage.md#기본-앱) | Android 파일 선택기, 기본 브라우저, Google Play로 링크 열기 |
 | [홈 화면](docs/usage.md#홈-화면) | 왼쪽 페이지 선택, 일반 앱 위젯, 10x6까지 레이아웃, 앱 검색 아이콘 |
-| [화면 및 테마](docs/usage.md#디스플레이) | 시스템 글꼴, Netflix HDR, 테마 스토어 |
+| [화면 및 테마](docs/usage.md#화면-및-테마) | 시스템 글꼴, Netflix HDR, 테마 스토어 |
 | [오디오](docs/usage.md#오디오) | 볼륨 키, SSC·L2HC 코덱, LHDC v3 허용 목록, 전화 문자 연동, 기기 이미지와 아이콘 |
-| [버튼 및 입력](docs/usage.md#입력) | 전원 버튼, 펜 저지연, 컨트롤러 진동 시험 |
-| [성능](docs/usage.md#gpu) | GPU 최소 클럭, 백그라운드 유지, Wi-Fi 저지연 |
-| [시스템](docs/usage.md#시스템) | 루팅 숨기기, 시스템 업데이트 막기, 신뢰 Wi-Fi 잠금 해제, 설정 백업 |
+| [버튼 및 입력](docs/usage.md#버튼-및-입력) | 전원 버튼, 펜 저지연, 컨트롤러 진동 시험 |
+| [성능](docs/usage.md#성능) | GPU 최소 클럭, 백그라운드 유지, Wi-Fi 저지연 |
+| [시스템](docs/usage.md#시스템) | 루팅 숨기기, 시스템 업데이트 막기, 설정 앱에 표시, 신뢰 Wi-Fi 잠금 해제, 설정 백업 |
 | [설정](docs/usage.md#설정) | 앱 업데이트, 오픈소스 라이선스 |
 
 ## 요구 사항
@@ -54,7 +54,7 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게 쓰기
 자세한 순서는 [설치](docs/setup.md)에 있습니다.
 
 > [!WARNING]
-> 시스템을 업데이트하거나 Spectrum을 지우기 전에 일부 기능을 먼저 꺼야 합니다. [업데이트와 제거](docs/upgrading.md)를 확인하세요.
+> 시스템 업데이트가 설치되면 기능을 자동으로 일시 정지하지만, 되지 않는 경우가 있습니다. Spectrum을 지울 때는 일부 기능을 먼저 직접 꺼야 합니다. [업데이트와 제거](docs/upgrading.md)를 확인하세요.
 
 ## 빌드
 

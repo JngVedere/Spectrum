@@ -111,20 +111,20 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 
 ## 설정과 파일
 
-시스템 속성은 재부팅해도 남습니다. 값이 비어 있으면 꺼짐이고, `.bt.*`만 비어 있을 때 켜짐입니다.
+시스템 속성은 재부팅해도 남습니다. 값이 비어 있으면 꺼짐이고, `bt.ssc`와 `bt.l2hc`만 비어 있을 때 켜짐입니다(Bluetooth가 Vector 대상일 때).
 
 | 속성 `persist.spectrum.` | 기능 |
 |---|---|
 | `rr.<패키지>` | 앱별 주사율 (1~4) |
-| `keep.<패키지>`, `bg.relax`, `bg.services` | 백그라운드 |
+| `keep.<패키지>`, `bg.push`, `bg.relax`, `bg.services` | 백그라운드 |
 | `hideroot`, `hide.<패키지>` | 루팅 숨기기. `hide.*`는 기본 규칙과 다르게 정한 앱만 저장 (`1` 숨김, `0` 보임) |
 | `pen.<패키지>`, `penboost` | 펜. `2`는 주사율도 Spectrum이 바꿨다는 뜻 |
-| `google.cts`, `google.hold`, `google.delay` | Circle to Search |
+| `google.cts`, `google.hold`, `google.delay`, `google.area` | Circle to Search |
 | `google.cornerassist`, `google.hotword`, `google.powerkey` | 어시스턴트 호출 |
-| `google.guard`, `google.global`, `google.homepage` | Google 통합 |
+| `google.guard`, `google.global`, `google.homepage` | 내수용 제한 해제 |
 | `google.wakeup` | 전원 버튼 설정의 원래 값 |
 | `wakeword` | 화면 꺼짐 "Hey Google" (`1` 등록·켬, `0` 등록·끔, 빈 값 미등록). 설정 파일에 넣지 않음 |
-| `bt.ssc`, `bt.l2hc` | 코덱 |
+| `bt.ssc`, `bt.l2hc`, `bt.slots` | 코덱과 위치 |
 | `bt.phone` | 연동을 허용한 폰의 주소 해시. 설정 파일에 넣지 않음 |
 | `netflix` | 표시할 기기 |
 | `widgets`, `grid` | 홈 화면 |
@@ -134,6 +134,8 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 | `power.double`, `power.app` | 전원 버튼 두 번 누르기 |
 | `power.menu` | 전원 메뉴에서 소프트 재부팅 |
 | `searchbox` | 한국어 보완의 후킹 부분 |
+| `entry` | 설정 앱에 Spectrum 표시 |
+| `wifi.unlock` | 신뢰 Wi-Fi의 해시. 설정 파일에 넣지 않음 |
 
 왼쪽 페이지만 `Settings.Secure`에 있습니다(`LeftPage`). 순정 스위치 `disable_assistant_screen`이 켜고 끄기, `spectrum_left_page`(`google`, `stock`)가 종류입니다. 예전 속성 `leftpage`는 새 값이 없을 때만 읽습니다. 설정 파일의 형식은 그대로입니다.
 
@@ -145,7 +147,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 | `/data/adb/emulated-soft-reboot.d/spectrum.sh` | KernelSU 소프트 재부팅 준비 스크립트 |
 | `android:spectrum.ko.<패키지>` | 한국어 보완 overlay |
 | `/data/oplus/os/effecttouch/sys_touch_scene_config.xml` | 펜 앱 목록. `SPECTRUM_PEN` 표시 사이만 사용 |
-| ColorOS 설정 `enable_launcher_tools_allapps_entry` | 독 아이콘 |
+| ColorOS 설정 `enable_launcher_tools_allapps_entry` | 작업 표시줄 앱 검색 아이콘 |
 
 ## 중요 고려 사항
 

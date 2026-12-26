@@ -815,7 +815,7 @@ final class ToolsPanel {
             return root.tool("ota");
         }, state -> {
             ota.setChecked(state.equals("on"));
-            if (change != null) message(state.equals("on") ? "업데이트를 막았습니다." : "다시 업데이트할 수 있습니다. 업데이트하기 전에 ‘한국어 보완’을 끄세요.");
+            if (change != null) message(state.equals("on") ? "업데이트를 막았습니다." : "다시 업데이트할 수 있습니다. 업데이트가 설치되면 Spectrum 기능은 자동으로 일시 정지됩니다.");
         });
     }
 
@@ -999,6 +999,11 @@ final class ToolsPanel {
         });
     }
 
+    private void wakeWordNeeds() {
+        wakeWord.setText("화면 꺼짐 “Hey Google” 호출"
+                + (wakeWord.isChecked() && !integrations.opensAssistant() ? "\n" + activity.getString(R.string.wake_word_needs) : ""));
+    }
+
     /** Runs the change, if any, then reads the wake-word state back. */
     private void wakeWord(String change) {
         current = R.string.assist_title;
@@ -1009,6 +1014,7 @@ final class ToolsPanel {
             wakeWordKnown = true;
             wakeWordLearned = lines.contains("learned");
             wakeWord.setChecked(lines.contains("on"));
+            wakeWordNeeds();
             wakeWordLearn.setText(wakeWordLearned ? "화면 꺼짐 “Hey Google” 호출 등록됨" : "화면 꺼짐 “Hey Google” 등록");
             enable();
             if ("wakewordset forget".equals(change))
@@ -1639,6 +1645,7 @@ final class ToolsPanel {
         }
         if (integrations != null) {
             boolean valid = integrations.render(result);
+            wakeWordNeeds();
             enable();
             message(R.string.cts_title, valid ? "" : "저장된 설정을 확인하지 못했습니다. 새로고침하세요.");
         }

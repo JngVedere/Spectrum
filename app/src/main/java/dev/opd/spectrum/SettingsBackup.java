@@ -82,7 +82,7 @@ final class SettingsBackup {
         item("hideroot", "hiderootset", "루팅 숨기기");
         item("entry", "entryset", "설정 앱에 Spectrum 표시");
         item("widgets", "panelset", "위젯 모아보기에 앱 위젯");
-        item("grid", "gridset", "태블릿 레이아웃");
+        item("grid", "gridset", "태블릿 홈 화면 레이아웃");
         ITEMS.put("leftpage", new Item("leftset", "홈 화면 왼쪽 페이지", "stock|google|none", "stock"));
     }
 

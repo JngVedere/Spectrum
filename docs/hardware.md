@@ -2,7 +2,7 @@
 
 [← README](../README.md)
 
-2026-12-24 기준입니다.
+2026-12-26 기준입니다. 앱 버전의 전체 목록은 [`apps.json`](../app/src/main/assets/apps.json)에 있습니다.
 
 ## 기기
 
@@ -29,7 +29,7 @@
 
 | 앱 | 버전 | 관련 기능 |
 |---|---|---|
-| 홈 화면 `com.android.launcher` | 17.5.5 | 왼쪽 페이지, 레이아웃, 독, Circle to Search |
+| 홈 화면 `com.android.launcher` | 17.5.5 | 왼쪽 페이지, 레이아웃, 작업 표시줄 아이콘, Circle to Search |
 | 위젯 모아보기 `com.coloros.assistantscreen` | 17.0.54 | 앱 위젯, 추천, Lens 버튼 |
 | OPPO 검색 `com.heytap.quicksearchbox` | 11.67.4 | 한국어 보완의 검색 기능 |
 | AI 검색 `com.oplus.dmp` | 17.21.21 | 한국어 AI 검색 |
@@ -38,6 +38,12 @@
 | 테마 스토어 `com.heytap.themestore` | 17.11.21 | 테마 스토어 스위치 |
 | Breeno Memory `com.oplus.aimemory` | 17.7.2 | Gemini로 보내기 |
 | 도움말 `com.coloros.operationManual` | 17.20.27 | 글로벌판 화면 |
+| 시스템 UI `com.android.systemui` | 17.99.02 | 제스처와 전원 메뉴, 신뢰 Wi-Fi |
+| 전화 `com.android.contacts` | 17.31.6 | 전화 문자 연동 |
+| 메시지 `com.android.mms` | 17.80.0 | 전화 문자 연동 |
+| 통화 화면 `com.android.incallui` | 17.7.15 | 전화 문자 연동 |
+| OPPO 호출어 `com.oplus.ovoicemanager.wakeup` | 17.1.260 | 화면 꺼짐 "Hey Google" |
+| Netflix `com.netflix.mediaclient` | 9.96.1 | Netflix HDR |
 | Google Play 서비스 | 26.49.34 | Quick Share |
 | 사진 `com.coloros.gallery3d` | 17.24.84 | 공유 화면의 Quick Share 버튼, Google Lens 버튼 |
 | 스마트 사이드바 `com.coloros.smartsidebar` | 17.11.2 | 화면 번역 |
@@ -55,6 +61,10 @@
 - **앱 위젯**: 추가, 크기 변경(4×1 포함), 추천
 - **한국어 보완**: 검색 엔진, Play 결과, 인기 검색어, 결과 탭, Lens, AI 검색의 한국어 답변
 - **Netflix HDR**: OnePlus 12로 표시했을 때
+- **화면 꺼짐 "Hey Google"**: 화면이 꺼진 상태에서 Gemini 열기
+- **전화 문자 연동**: 폰 연결, 패드에서 전화 걸고 받기, 통화 마이크, 연결을 끊은 뒤 정리
+- **전원 메뉴의 소프트 재부팅**, **모두 일시 정지 · 다시 켜기**, 가짜 업데이트 신호로 자동 일시 정지
+- **설정 백업 · 복원**, 설정 검색의 Google 서비스 항목
 
 ## 아직 확인하지 않은 것
 
@@ -65,7 +75,9 @@
 | L2HC | 음질 비교 |
 | 펜 저지연 | 실제 필기에서 느껴지는 차이 |
 | 테마 스토어 | 서명 없는 테마 적용, 해외 스토어에서 받은 테마 적용과 결제 |
-| 설정의 Google 서비스 항목 | 세로 화면, 설정 검색, 끈 뒤 원복 |
+| 설정의 Google 서비스 항목 | 세로 화면, 끈 뒤 원복 |
+| 전화 문자 연동 | 보낸 문자가 한 번만 보이는지, 이어폰과 함께 쓰기, 오래 연결해 두기 |
+| 자동 일시 정지 | 실제 시스템 업데이트 |
 | 앱에 글로벌판으로 알리기 | Quick Share 외에 앱별로 달라지는 점, 끈 뒤 Quick Share가 다시 꺼지는지 |
 
 ## 바꾸지 않는 것

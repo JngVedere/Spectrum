@@ -50,7 +50,7 @@ final class StockSettings {
         toggle("korean", "한국어 보완", "0", () -> lines("korean").contains("on"), on -> root.tool("koreanset " + (on ? 1 : 0)));
         toggle("wakeword", "화면 꺼짐 “Hey Google” 호출", "0", () -> lines("wakeword").contains("on"),
                 on -> root.tool("wakewordset " + (on ? "enable" : "disable")));
-        toggle("dock", "독의 앱 검색 아이콘", "1", () -> lines("dock").contains("on"), on -> root.tool("dockset " + (on ? 1 : 0)));
+        toggle("dock", "작업 표시줄 앱 검색 아이콘", "1", () -> lines("dock").contains("on"), on -> root.tool("dockset " + (on ? 1 : 0)));
         toggle("font", "시스템 글꼴", "0", () -> root.overlay("font status", null).startsWith("active"),
                 on -> root.overlay("font " + (on ? "on" : "off"), null));
         toggle("lhdc", "LHDC v3 허용 목록", "0", () -> root.overlay("lhdc status", null).startsWith("active"),

@@ -62,13 +62,14 @@
     <string name="google_services_info">아래에 자동 완성, 비밀번호·패스키, 기기 백업에 Google을 쓰고 있는지 표시합니다.\n이 태블릿 찾기 설정: 별도 앱 없이 Google에서 이 태블릿을 찾도록 허용할지 선택합니다.\nFind Hub 앱: 다른 기기를 찾는 앱을 엽니다. 앱을 열 수 없으면 Google Play에서 해당 앱을 보여 줍니다.\nSpectrum은 위치를 조회하거나 설정을 바꾸지 않습니다.</string>
     <string name="integrations">내수용 제한 해제</string>
     <string name="integrations_help">내수용 ColorOS에서 강제하는 일부 기능 등을 해제하거나 금지합니다.</string>
-    <string name="integrations_info">Google 앱 보호: HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.\n앱에 글로벌판으로 알리기: OPPO 앱을 뺀 앱에 중국용 Google 기기 표시를 숨깁니다. 켜고 소프트 재부팅하면 Quick Share, 사진 앱의 Quick Share·Google Lens 버튼, 스마트 사이드바(전체 &gt; 더 보기)의 화면 번역을 함께 쓸 수 있습니다. 화면 번역은 Google 탭의 Circle to Search가 켜져 있어야 동작합니다. 기기 모델과 빌드 정보는 바꾸지 않습니다.\n설정 첫 화면에 Google 서비스 표시: 설정 앱을 완전히 종료하고 다시 열면 적용됩니다.</string>
+    <string name="integrations_info">Google 앱 보호: HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.\n앱에 글로벌판으로 알리기: OPPO 앱을 뺀 앱에 중국용 Google 기기 표시를 숨깁니다. 켜고 소프트 재부팅하면 Quick Share, 사진 앱의 Quick Share·Google Lens 버튼, 스마트 사이드바(전체 &gt; 더 보기)의 화면 번역을 함께 쓸 수 있습니다. 화면 번역은 Google 탭의 Circle to Search가 켜져 있어야 동작합니다. 기기 모델과 빌드 정보는 바꾸지 않습니다. Breeno Memory도 Vector 대상에 추가하며, 기억의 공유 창에 ‘Gemini로 보내기’가 나옵니다.\n설정 첫 화면에 Google 서비스 표시: 설정 앱을 완전히 종료하고 다시 열면 적용됩니다.</string>
     <string name="cts_title">Circle to Search</string>
     <string name="cts_help">제스처 바를 길게 눌러 화면을 검색합니다.</string>
     <string name="cts_info">길게 누르는 시간: 짧을수록 빨리 열리지만 홈으로 밀 때 잘못 열릴 수 있습니다.\n검색 실행 지연: 인식한 뒤 검색 화면을 열기까지 기다리는 시간입니다.\n터치 영역 넓히기: 바 바로 위와 양옆에서 시작한 터치도 바를 누른 것으로 봅니다. 크게 하면 앱 아래쪽 버튼이나 키보드와 겹칠 수 있습니다.\n시간과 영역은 바로 바뀝니다. 스위치는 끄면 바로, 켜면 소프트 재부팅한 뒤 적용됩니다.</string>
     <string name="assist_title">어시스턴트 호출</string>
     <string name="assist_help">모서리, 음성, 화면 꺼짐 호출, 전원 버튼으로 기본 어시스턴트를 엽니다.</string>
-    <string name="assist_info">끄면 바로, 켜면 소프트 재부팅한 뒤 적용됩니다.\n\n화면 꺼짐 “Hey Google” (시험 중)\n등록을 누르고 안내가 나올 때마다 “헤이 구글”이라고 네 번 말하세요. 화면이 꺼져 있을 때 OPPO 호출어 앱이 듣고 어시스턴트를 엽니다.\n목소리를 등록하면 스위치로 목소리를 지우지 않고 바로 켜고 끌 수 있습니다. 다시 등록하면 기존 목소리가 바뀌고, 등록을 시작한 뒤 멈추면 기존 목소리도 지워질 수 있습니다.\n목소리는 그 앱 안에만 저장됩니다. 비슷한 말에 잘못 켜질 수 있습니다.</string>
+    <string name="assist_info">끄면 바로, 켜면 소프트 재부팅한 뒤 적용됩니다.\n\n화면 꺼짐 “Hey Google” (시험 중)\n등록을 누르고 안내가 나올 때마다 “헤이 구글”이라고 네 번 말하세요. 화면이 꺼져 있을 때 OPPO 호출어 앱이 듣고 어시스턴트를 엽니다. ‘전원 버튼 길게 누르기’나 ‘하단 모서리 스와이프’ 중 하나도 켜져 있어야 열립니다.\n목소리를 등록하면 스위치로 목소리를 지우지 않고 바로 켜고 끌 수 있습니다. 다시 등록하면 기존 목소리가 바뀌고, 등록을 시작한 뒤 멈추면 기존 목소리도 지워질 수 있습니다.\n목소리는 그 앱 안에만 저장됩니다. 비슷한 말에 잘못 켜질 수 있습니다.</string>
+    <string name="wake_word_needs">‘전원 버튼 길게 누르기’나 ‘하단 모서리 스와이프’도 켜야 열립니다.</string>
     <string name="codecs">Bluetooth 코덱 · SSC / L2HC</string>
     <string name="lhdc">LHDC v3 허용 목록</string>
     <string name="widevine">Widevine</string>
@@ -97,7 +98,7 @@
     <string name="korean_title">한국어 보완</string>
     <string name="korean_help">중국판에 남은 중국어·영어를 한국어로 바꾸고, 순정 검색과 위젯 모아보기도 함께 개선합니다.</string>
     <string name="korean_info">설정, 배터리, 알림, 홈 화면, OPPO 검색 등 여러 시스템·OPPO 앱에 적용됩니다. 영어로 된 앱 이름은 그대로 둡니다.\n순정 검색(OPPO 검색·AI 검색): 중국어 추천 검색어를 끄고 Google·Naver 검색, 인기 검색어, Play 앱 결과, 한국어 AI 검색을 함께 바꿉니다. 켜져 있는 동안 OPPO 검색과 AI 검색은 업데이트되지 않습니다.\n위젯 모아보기: Breeno 버튼을 숨기고 자주 쓴 앱을 위쪽에 보여 주며, 스캔 버튼에서 Google Lens를 엽니다.\n\n인터넷에서 받아 오는 글과 그림 속 글자는 대부분 바뀌지 않습니다.\n원본 파일은 고치지 않으며 끄면 원래대로 돌아갑니다.</string>
-    <string name="korean_warn">시스템을 업데이트하기 전에 끄세요. 바꾸면 홈 화면이 다시 시작됩니다.</string>
+    <string name="korean_warn">시스템 업데이트가 설치되면 자동으로 꺼집니다. 컴퓨터로 업데이트할 때는 먼저 끄세요. 바꾸면 홈 화면이 다시 시작됩니다.</string>
     <string name="ota_title">시스템 업데이트 막기</string>
     <string name="ota_help">ColorOS 업데이트를 막습니다.</string>
     <string name="ota_info">업데이트 앱을 사용 중지해 새 버전을 확인하거나 설치하지 못하게 합니다. 설정의 업데이트 항목도 사라집니다.\n재부팅해도 유지되고, 끄면 바로 돌아옵니다.\n앱 업데이트는 막지 않습니다. 설치를 마치고 재부팅만 남은 업데이트는 막지 못합니다.</string>
@@ -149,7 +150,7 @@
     <string name="wifi_title">Wi-Fi 저지연 모드</string>
     <string name="backup_title">설정 백업 · 복원</string>
     <string name="backup_help">Spectrum 설정을 파일로 저장하고 다시 가져옵니다.</string>
-    <string name="backup_info">가져오기 전에 바뀔 항목을 먼저 보여 줍니다. 앱별 설정은 파일과 똑같아지므로 파일에 없는 앱은 꺼집니다.\n마지막으로 가져오기 전 상태로 한 번 되돌릴 수 있습니다.\n\n저장하지 않는 것: 신뢰 Wi-Fi, 연동 원본 기기, 등록한 목소리, 한국어 보완, 독 아이콘, 시스템 업데이트 막기, 글꼴, LHDC 목록, 저지연 오디오, GPU.</string>
+    <string name="backup_info">가져오기 전에 바뀔 항목을 먼저 보여 줍니다. 앱별 설정은 파일과 똑같아지므로 파일에 없는 앱은 꺼집니다.\n마지막으로 가져오기 전 상태로 한 번 되돌릴 수 있습니다.\n\n저장하지 않는 것: 신뢰 Wi-Fi, 연동 원본 기기, 등록한 목소리, 한국어 보완, 작업 표시줄 앱 검색 아이콘, 시스템 업데이트 막기, 글꼴, LHDC 목록, 저지연 오디오, 볼륨 키, GPU, Wi-Fi 저지연 모드.</string>
     <string name="backup_warn">파일에는 설정한 앱의 이름이 들어갑니다.</string>
     <string name="wifi_unlock_title">신뢰 Wi-Fi 잠금 해제</string>
     <string name="wifi_unlock_help">등록한 보안 Wi-Fi에 연결된 동안 잠금화면을 건너뜁니다. 처음 한 번 잠금을 푼 뒤부터 유지됩니다.</string>
@@ -198,6 +199,6 @@
     <string name="audio_title">앱별 저지연 오디오</string>
     <string name="audio_apps">대상 앱 선택</string>
     <string name="audio_help">고른 앱의 소리 지연을 줄입니다.</string>
-    <string name="audio_info">앱이 AAudio와 ULL 저지연 경로를 요청할 수 있게 합니다. 실제로 쓰는지는 앱과 출력 장치에 따라 다릅니다.\n앱별 설정 탭에서 앱을 고릅니다. 스위치를 끄면 원래 정책으로 돌아가고 고른 앱은 남습니다. 바꾸면 소리가 잠시 끊기고, 일부(MMAP)는 재부팅한 뒤 반영됩니다.\n켠 상태로 Spectrum을 지우거나 펌웨어를 업데이트하면 바꾼 정책이 남을 수 있으니 먼저 스위치를 끄세요.</string>
-    <string name="audio_ready">Spectrum을 지우거나 펌웨어를 업데이트하기 전에 끄세요.</string>
+    <string name="audio_info">앱이 AAudio와 ULL 저지연 경로를 요청할 수 있게 합니다. 실제로 쓰는지는 앱과 출력 장치에 따라 다릅니다.\n앱별 설정 탭에서 앱을 고릅니다. 스위치를 끄면 원래 정책으로 돌아가고 고른 앱은 남습니다. 바꾸면 소리가 잠시 끊기고, 일부(MMAP)는 재부팅한 뒤 반영됩니다.\n켠 상태로 Spectrum을 지우면 바꾼 정책이 남으니 먼저 스위치를 끄세요. 시스템 업데이트가 설치되면 자동으로 꺼지지만, 컴퓨터로 업데이트할 때는 먼저 끄세요.</string>
+    <string name="audio_ready">Spectrum을 지우거나 컴퓨터로 시스템을 업데이트하기 전에 끄세요.</string>
 </resources>
