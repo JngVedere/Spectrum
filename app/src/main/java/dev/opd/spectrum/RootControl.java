@@ -254,7 +254,7 @@ final class RootControl {
                 if (!missing.isEmpty()) throw new MissingTargets(args.substring(args.indexOf("set -- ") + 7).trim(), missing);
             }
             throw new IOException(switch (code) {
-                case 11 -> "확인되지 않은 펌웨어입니다. 개요에서 경고를 읽고 동의하면 쓸 수 있습니다.";
+                case 11 -> "Android 17에서만 쓸 수 있습니다.";
                 case 12 -> "GPU 상태가 지원 조건과 다릅니다.";
                 case 13 -> "부팅 세션 또는 GPU 설정이 변경되었습니다. 다시 확인하세요.";
                 case 14 -> "변경이 반영되지 않아 이전 값으로 복구했습니다.";

@@ -47,7 +47,7 @@ EOF
 sh "$hook" unmount || exit 45
 # Detached, so it outlives the app and this root shell. No single quotes inside.
 setsid sh -c '
-sleep 1
+sleep 0.3
 sh /data/adb/emulated-soft-reboot.d/spectrum.sh
 [ "$1" = 1 ] || exec /data/adb/ksud soft-reboot
 busybox=/data/adb/ksu/bin/busybox
