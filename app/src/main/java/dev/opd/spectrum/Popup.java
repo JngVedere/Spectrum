@@ -46,7 +46,7 @@ final class Popup {
 
     final Dialog dialog;
     private final Activity activity;
-    private final View content;
+    final View content;
     private final FrameLayout body;
     private final LinearLayout buttons;
 
@@ -148,7 +148,7 @@ final class Popup {
             });
             Controls.fill(expand, android.R.color.transparent);
             expand.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.expand, 0);
-            expand.setCompoundDrawablePadding(dp(6));
+            expand.setCompoundDrawablePadding(size(R.dimen.space_xs));
             ((LinearLayout.LayoutParams) expand.getLayoutParams()).width = LinearLayout.LayoutParams.WRAP_CONTENT;
             ((LinearLayout.LayoutParams) expand.getLayoutParams()).weight = 0;
             footer.setGravity(Gravity.CENTER);
@@ -162,7 +162,7 @@ final class Popup {
     private ListView list(List<Row> rows, int mode) {
         ListView list = new ListView(activity);
         list.setDivider(new ColorDrawable(0));
-        list.setDividerHeight(dp(8));
+        list.setDividerHeight(size(R.dimen.space_s));
         list.setSelector(new ColorDrawable(0));
         list.setVerticalFadingEdgeEnabled(true);
         Map<String, Drawable> icons = new HashMap<>();
@@ -180,9 +180,9 @@ final class Popup {
                 if (getItem(index).heading()) {
                     TextView heading = old != null ? (TextView) old : new TextView(activity);
                     heading.setText(getItem(index).title);
-                    heading.setTextSize(14);
+                    Controls.textSize(heading, R.dimen.text_body);
                     heading.setTextColor(activity.getColor(R.color.secondary_text));
-                    heading.setPaddingRelative(dp(4), index == 0 ? 0 : dp(12), 0, 0);
+                    heading.setPaddingRelative(size(R.dimen.space_xs), index == 0 ? 0 : size(R.dimen.space_m), 0, 0);
                     heading.setAccessibilityHeading(true);
                     return heading;
                 }
@@ -192,7 +192,7 @@ final class Popup {
                 view.many = mode == ListView.CHOICE_MODE_MULTIPLE;
                 ImageView icon = view.findViewById(R.id.rowIcon), mark = view.findViewById(R.id.rowMark);
                 icon.setVisibility(row.symbol == 0 && row.app == null ? View.GONE : View.VISIBLE);
-                int inset = row.app == null ? dp(6) : 0; // An app's icon has its own margin.
+                int inset = row.app == null ? size(R.dimen.space_xs) : 0; // An app's icon has its own margin.
                 icon.setPadding(inset, inset, inset, inset);
                 if (row.app != null) icon.setImageDrawable(icons.computeIfAbsent(row.app, this::icon));
                 else if (row.symbol != 0) icon.setImageResource(row.symbol);
@@ -241,8 +241,7 @@ final class Popup {
 
     private Popup button(CharSequence label, boolean primary, BooleanSupplier done) {
         Button button = Controls.button(buttons, label.toString(), () -> { if (done.getAsBoolean()) dialog.dismiss(); });
-        ((LinearLayout.LayoutParams) button.getLayoutParams()).setMargins(buttons.getChildCount() > 1 ? dp(8) : 0, 0, 0, 0);
-        Controls.fill(button, primary ? R.color.action_blue : R.color.popup_fill);
+                Controls.fill(button, primary ? R.color.action_blue : R.color.raised);
         return this;
     }
 
@@ -262,7 +261,7 @@ final class Popup {
 
     private void fit() {
         Rect screen = activity.getWindowManager().getCurrentWindowMetrics().getBounds();
-        int width = Math.min(dp(480), screen.width() - dp(32)), tallest = screen.height() * 4 / 5;
+        int width = Math.min(size(R.dimen.popup_max_width), screen.width() - size(R.dimen.space_xxl)), tallest = screen.height() * 4 / 5;
         content.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(tallest, View.MeasureSpec.AT_MOST));
         // A long list scrolls inside instead of filling the screen.
@@ -278,7 +277,7 @@ final class Popup {
         screen.setRenderEffect(open > 0 ? RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP) : null);
     }
 
-    private int dp(int n) {
-        return Math.round(n * activity.getResources().getDisplayMetrics().density);
+    private int size(int dimen) {
+        return activity.getResources().getDimensionPixelSize(dimen);
     }
 }

@@ -1,13 +1,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Card" android:orientation="vertical"
-    android:layout_height="match_parent" android:padding="16dp" android:layout_marginTop="0dp">
+    android:layout_height="match_parent" android:paddingTop="@dimen/space_s" android:layout_marginTop="0dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-        <TextView android:id="@+id/cardTitle" style="@style/Copy.Title" android:layout_width="0dp" android:layout_weight="1" android:textSize="17sp" android:layout_marginTop="0dp" android:layout_marginEnd="8dp" />
-        <TextView android:id="@+id/cardBadge" style="@style/Copy.Tag" android:layout_width="wrap_content" android:paddingHorizontal="10dp" android:paddingVertical="5dp" android:letterSpacing="0" android:textSize="12sp" />
+        <TextView android:id="@+id/cardTitle" style="@style/Copy.Title.Item" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="@dimen/space_s" />
+        <TextView android:id="@+id/cardBadge" style="@style/Copy.Tag" android:layout_width="wrap_content" android:paddingHorizontal="@dimen/space_s" android:paddingVertical="@dimen/space_xs" />
     </LinearLayout>
-    <TextView android:id="@+id/cardSummary" style="@style/Copy" android:textSize="14sp" android:lineBreakWordStyle="phrase" android:layout_height="0dp" android:layout_weight="1" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="6dp">
-        <Button android:id="@+id/cardOpen" style="?android:attr/borderlessButtonStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="48dp" android:paddingHorizontal="4dp" android:text="@string/details" />
-        <TextView android:id="@+id/cardDefault" style="@style/Copy" android:layout_width="0dp" android:layout_weight="1" android:layout_marginTop="0dp" android:layout_marginEnd="8dp" android:gravity="end" android:textSize="12sp" />
-        <Switch android:id="@+id/cardSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:visibility="gone" />
+    <TextView android:id="@+id/cardSummary" style="@style/Copy" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="@dimen/space_xs">
+        <Button android:id="@+id/cardOpen" style="?android:attr/borderlessButtonStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/size_touch" android:paddingHorizontal="0dp" android:gravity="start|center_vertical" android:text="@string/details" />
+        <TextView android:id="@+id/cardDefault" style="@style/Copy" android:layout_width="0dp" android:layout_weight="1" android:layout_marginTop="0dp" android:layout_marginEnd="@dimen/space_s" android:gravity="end" android:textSize="@dimen/text_label" />
+        <Switch android:id="@+id/cardSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/size_touch" android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

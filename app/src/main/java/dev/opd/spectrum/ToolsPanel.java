@@ -293,7 +293,13 @@ final class ToolsPanel {
         TextView title = card.findViewById(R.id.toolTitle);
         title.setText(label);
         LinearLayout row = Controls.info(title, details(label));
-        if (HOOKED.contains(label)) Controls.modules(row, "Zygisk Next", "Vector");
+        if (HOOKED.contains(label)) {
+            if (!activity.getResources().getBoolean(R.bool.wide)) { // Beside it, a long title would be squeezed.
+                row = new LinearLayout(activity);
+                card.addView(row, 1);
+            }
+            Controls.modules(row, "Zygisk Next", "Vector");
+        }
         TextView line = card.findViewById(R.id.toolHelp);
         if (help == 0) line.setVisibility(TextView.GONE);
         else line.setText(Controls.warn(activity, activity.getString(help), caution(label)));
@@ -1383,11 +1389,11 @@ final class ToolsPanel {
         run(() -> FontPreview.read(activity.getContentResolver(), uri), preview -> {
             TextView sample = new TextView(activity);
             sample.setTypeface(preview.typeface());
-            sample.setTextSize(24);
+            Controls.textSize(sample, R.dimen.text_headline);
             sample.setTextColor(activity.getColor(R.color.primary_text));
             sample.setGravity(Gravity.CENTER);
             sample.setBackgroundResource(R.drawable.popup_field);
-            int gap = Math.round(20 * activity.getResources().getDisplayMetrics().density);
+            int gap = Controls.size(sample, R.dimen.space_l);
             sample.setPadding(gap, gap, gap, gap);
             sample.setText("Spectrum 0123456789\n가나다 한글 테스트");
             String coverage = preview.korean() ? "한글 샘플 포함" : "한글은 기존 대체 글꼴 사용";
@@ -1395,7 +1401,7 @@ final class ToolsPanel {
             box.setOrientation(LinearLayout.VERTICAL);
             box.addView(sample, -1, -2);
             TextView notice = new TextView(activity, null, 0, R.style.Copy);
-            notice.setPadding(0, gap * 3 / 4, 0, 0);
+            notice.setPadding(0, gap, 0, 0);
             box.addView(notice, -1, -2);
             notice.setText(coverage + "\n\n신뢰하는 파일만 적용하세요. Roboto 기본 글꼴만 일시적으로 교체합니다. 캐시된 UI에는 반영되지 않을 수 있습니다. 글자가 깨지면 완전 재부팅으로 복원됩니다.");
             new Popup(activity, R.drawable.nav_display, R.color.display_folder, "시스템 글꼴 미리보기").note(preview.name())

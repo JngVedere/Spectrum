@@ -204,15 +204,14 @@ public final class MainActivity extends Activity {
         RadioGroup tabs = findViewById(R.id.tabs);
         if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab})
             tabs.removeView(findViewById(empty));
-        if (getResources().getConfiguration().screenWidthDp >= 600) {
-            float density = getResources().getDisplayMetrics().density;
+        if (getResources().getBoolean(R.bool.wide)) {
             screen.setOrientation(LinearLayout.HORIZONTAL);
             screen.bringChildToFront(content);
             content.setLayoutParams(new LinearLayout.LayoutParams(0, -1, 1));
             NavigationRail rail = findViewById(R.id.rail);
             rail.setupVertical(findViewById(R.id.navigation), tabs, findViewById(R.id.softReboot), findViewById(R.id.settingsTab));
             content.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
-                int inset = Math.max(0, (r - l - Math.round(880 * density)) / 2);
+                int inset = Math.max(0, (r - l - getResources().getDimensionPixelSize(R.dimen.content_max_width)) / 2);
                 v.setPadding(inset, 0, inset, 0);
             });
         } else {
@@ -223,9 +222,15 @@ public final class MainActivity extends Activity {
             strip.setFillViewport(true);
             navigation.addView(strip);
             strip.addView(tabs, -2, -2);
-            int width = Math.round(84 * getResources().getDisplayMetrics().density);
+            int width = getResources().getDimensionPixelSize(R.dimen.nav_item_width);
             for (int i = 0; i < tabs.getChildCount(); i++) {
                 tabs.getChildAt(i).setLayoutParams(new RadioGroup.LayoutParams(width, -2));
+            }
+            for (int id : new int[]{R.id.softReboot, R.id.settingsTab}) { // Leaves the tabs most of the bar.
+                TextView fixed = findViewById(id);
+                fixed.setContentDescription(fixed.getText());
+                NavigationRail.iconOnly(fixed);
+                fixed.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
             }
         }
         int[][] pages = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},

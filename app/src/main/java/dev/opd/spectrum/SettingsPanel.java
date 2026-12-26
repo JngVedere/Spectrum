@@ -52,7 +52,7 @@ final class SettingsPanel {
         heading.setText(text);
         heading.setAccessibilityHeading(true);
         LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, -2);
-        place.topMargin = dp(16);
+        place.topMargin = size(R.dimen.space_l);
         list.addView(heading, place);
     }
 
@@ -63,7 +63,7 @@ final class SettingsPanel {
         ((TextView) row.findViewById(R.id.rowTitle)).setText(project.name());
         ((TextView) row.findViewById(R.id.rowDetail)).setText(project.license() + "  ·  " + project.use());
         row.setOnClickListener(v -> open(project));
-        ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = dp(8);
+        ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = size(R.dimen.space_s);
         list.addView(row);
     }
 
@@ -169,7 +169,7 @@ final class SettingsPanel {
         status.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
-    private int dp(int n) {
-        return Math.round(n * activity.getResources().getDisplayMetrics().density);
+    private int size(int dimen) {
+        return activity.getResources().getDimensionPixelSize(dimen);
     }
 }

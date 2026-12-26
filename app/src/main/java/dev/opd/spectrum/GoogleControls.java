@@ -57,7 +57,7 @@ final class GoogleControls {
         SeekBar bar = new SeekBar(activity);
         bar.setMin(min / step);
         bar.setMax(max / step);
-        bar.setMinHeight(Math.round(48 * activity.getResources().getDisplayMetrics().density));
+        bar.setMinHeight(Controls.size(box, R.dimen.size_touch));
         IntConsumer describe = progress -> {
             caption.setText(title + ": " + label(key, progress * step));
             bar.setStateDescription(label(key, progress * step));
