@@ -17,6 +17,8 @@ final class SettingsRows {
         /** Shown after switching on or choosing. */
         String done;
         boolean enabled = true, on;
+        /** Settings reads this only when it opens a page, so its open pages are made again. */
+        boolean reopen;
         List<String> values = List.of(), labels = List.of();
 
         Row(String type, String key, String title) {
@@ -93,13 +95,13 @@ final class SettingsRows {
             case "global" -> {
                 title = text.apply(R.string.global);
                 Row korean = toggle("korean", R.string.korean_title, R.string.korean_help, "koreanset");
-                korean.confirm = "바꾸는 동안 설정 앱과 홈 화면이 닫힙니다. 잠시 뒤 설정을 다시 여세요.";
+                korean.reopen = true;
                 if (korean.on && !has("korean", "search"))
                     korean.status("OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확인한 뒤 껐다 켜세요.");
                 group(text.apply(R.string.integrations));
                 google(GoogleSettings.GUARD, "Google 앱 보호", "HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.").info = text.apply(R.string.integrations_info);
                 google(GoogleSettings.GLOBAL, "앱에 글로벌판으로 알리기", "앱이 이 기기를 중국용으로 다루지 않게 합니다.");
-                google(GoogleSettings.HOMEPAGE, "설정 첫 화면에 Google 서비스 표시", "설정 첫 화면에서 Google 서비스를 바로 엽니다.");
+                google(GoogleSettings.HOMEPAGE, "설정 첫 화면에 Google 서비스 표시", "설정 첫 화면에서 Google 서비스를 바로 엽니다.").reopen = true;
             }
             case "google" -> {
                 title = text.apply(R.string.google);
@@ -231,7 +233,7 @@ final class SettingsRows {
             case "system" -> {
                 title = text.apply(R.string.system);
                 link("hideroot", R.string.hide_root_title, R.string.hide_root_help, "Root hiding ready");
-                toggle("ota", R.string.ota_title, R.string.ota_help, "otaset").confirm = "바꾸면 설정 앱이 닫힙니다. 설정을 다시 열면 업데이트 항목에 반영됩니다.";
+                toggle("ota", R.string.ota_title, R.string.ota_help, "otaset").reopen = true;
                 Row entry = toggle("entry", R.string.entry_title, R.string.entry_help, "entryset");
                 if (entry.on) entry.confirm = "끄면 설정 앱에서 이 페이지가 사라집니다. 다시 켜려면 Spectrum 앱의 ‘시스템’ 탭을 여세요.";
                 Row unlock = open("wifi_unlock", R.string.wifi_unlock_title, text.apply(R.string.wifi_unlock_help), "system");

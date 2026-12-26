@@ -183,7 +183,7 @@ public final class GoogleSettings {
     // This switch runs in Settings, not in the system_server boot report.
     if (HOMEPAGE.equals(key)) return report.contains("\nhomepage=missing")
         ? "설정 앱의 Vector 대상을 확인하지 못했습니다. 껐다가 다시 켜세요."
-        : "설정 앱을 완전히 종료한 뒤 다시 열어 확인하세요.";
+        : "설정 앱 첫 화면에서 확인하세요.";
     String name = key.substring(PREFIX.length());
     String missing = "unknown", loaded = "";
     for (String line : report.split("\n")) {

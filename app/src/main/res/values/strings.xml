@@ -64,7 +64,7 @@
     <string name="integrations_help">내수용 ColorOS에서 강제하는 일부 기능 등을 해제하거나 금지합니다.</string>
     <string name="modules_title">필요한 모듈이 꺼져 있거나 없습니다</string>
     <string name="modules_missing">이름 옆에 Zygisk Next와 Vector 표시가 있는 기능은 두 모듈이 모두 켜져 있어야 동작합니다. 루트 관리자에서 설치하거나 켠 뒤 소프트 재부팅하세요.\n\n표시가 없는 기능은 그대로 쓸 수 있습니다.</string>
-    <string name="integrations_info">Google 앱 보호: HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.\n앱에 글로벌판으로 알리기: OPPO 앱을 뺀 앱에 중국용 Google 기기 표시를 숨깁니다. 켜고 소프트 재부팅하면 Quick Share, 사진 앱의 Quick Share·Google Lens 버튼, 스마트 사이드바(전체 &gt; 더 보기)의 화면 번역을 함께 쓸 수 있습니다. 화면 번역은 Google 탭의 Circle to Search가 켜져 있어야 동작합니다. 기기 모델과 빌드 정보는 바꾸지 않습니다. Breeno Memory도 Vector 대상에 추가하며, 기억의 공유 창에 ‘Gemini로 보내기’가 나옵니다.\n설정 첫 화면에 Google 서비스 표시: 설정 앱을 완전히 종료하고 다시 열면 적용됩니다.</string>
+    <string name="integrations_info">Google 앱 보호: HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.\n앱에 글로벌판으로 알리기: OPPO 앱을 뺀 앱에 중국용 Google 기기 표시를 숨깁니다. 켜고 소프트 재부팅하면 Quick Share, 사진 앱의 Quick Share·Google Lens 버튼, 스마트 사이드바(전체 &gt; 더 보기)의 화면 번역을 함께 쓸 수 있습니다. 화면 번역은 Google 탭의 Circle to Search가 켜져 있어야 동작합니다. 기기 모델과 빌드 정보는 바꾸지 않습니다. Breeno Memory도 Vector 대상에 추가하며, 기억의 공유 창에 ‘Gemini로 보내기’가 나옵니다.\n설정 첫 화면에 Google 서비스 표시: 켜면 설정 앱 첫 화면에 바로 나옵니다.</string>
     <string name="cts_title">Circle to Search</string>
     <string name="cts_help">제스처 바를 길게 눌러 화면을 검색합니다.</string>
     <string name="cts_info">길게 누르는 시간: 짧을수록 빨리 열리지만 홈으로 밀 때 잘못 열릴 수 있습니다.\n검색 실행 지연: 인식한 뒤 검색 화면을 열기까지 기다리는 시간입니다.\n터치 영역 넓히기: 바 바로 위와 양옆에서 시작한 터치도 바를 누른 것으로 봅니다. 크게 하면 앱 아래쪽 버튼이나 키보드와 겹칠 수 있습니다.\n시간과 영역은 바로 바뀝니다. 스위치는 끄면 바로, 켜면 소프트 재부팅한 뒤 적용됩니다.</string>

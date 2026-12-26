@@ -16,6 +16,7 @@ import android.text.style.ForegroundColorSpan;
 import android.view.View;
 import android.widget.Toast;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,7 @@ import java.util.concurrent.Executors;
 final class SettingsPageHooks {
   private SettingsPageHooks() {}
 
-  private static final String SPECTRUM = "dev.opd.spectrum", CARD = "spectrum_entry", PAGE = "spectrum_page";
+  private static final String SPECTRUM = "dev.opd.spectrum", CARD = "spectrum_entry", PAGE = "spectrum_page", KEPT = "spectrum_rows";
   private static final Uri ROWS = Uri.parse("content://dev.opd.spectrum.settings");
   /** A stock page with nothing but one list: no controllers, and it reports no clicks to OPPO. */
   private static final String HOST = "com.oplus.settings.feature.othersettings.trackpad.TrackpadPageMotionFragment";
@@ -43,7 +44,7 @@ final class SettingsPageHooks {
       Bundle args = (Bundle) call(chain.getThisObject(), "getArguments");
       String page = args == null ? null : args.getString(PAGE);
       if (page == null) return chain.proceed();
-      new Page(cl, chain.getThisObject(), page);
+      new Page(cl, chain.getThisObject(), page, args);
       return null;
     });
     Class<?> system = cl.loadClass("com.oplus.settings.feature.othersettings.MoreSystemSettingsFragment");
@@ -95,27 +96,42 @@ final class SettingsPageHooks {
         .putExtra(":settings:show_fragment_title", title);
   }
 
+  /** Makes every open page again: what Settings shows is read anew, and Android keeps the back stack and scroll places. */
+  private static void reopen() throws ReflectiveOperationException {
+    Class<?> type = Class.forName("android.app.ActivityThread");
+    Object thread = type.getMethod("currentActivityThread").invoke(null);
+    for (Object open : List.copyOf(((Map<?, ?>) HookEnv.field(type, "mActivities").get(thread)).values())) {
+      Activity activity = (Activity) HookEnv.field(open.getClass(), "activity").get(open);
+      if (activity != null && !activity.isFinishing()) activity.recreate();
+    }
+  }
+
   /** One open page. Everything except the provider call runs on the main thread. */
   private static final class Page {
     private final ClassLoader cl;
     private final Object fragment, screen;
     private final Activity activity;
     private final String page;
+    private final Bundle args;
     private final Map<String, Bundle> rows = new HashMap<>();
     private List<Bundle> shown = List.of();
     private int pending;
 
-    Page(ClassLoader cl, Object fragment, String page) throws ReflectiveOperationException {
+    Page(ClassLoader cl, Object fragment, String page, Bundle args) throws ReflectiveOperationException {
       this.cl = cl;
       this.fragment = fragment;
       this.page = page;
+      this.args = args;
       activity = (Activity) call(fragment, "getActivity");
       Object manager = call(fragment, "getPreferenceManager");
       screen = manager.getClass().getMethod("createPreferenceScreen", Context.class).invoke(manager, activity);
       set(fragment, "setPreferenceScreen", cl.loadClass("androidx.preference.PreferenceScreen"), screen);
+      // Android can only put a page made again back in its place if the rows are there from the start.
+      List<Bundle> kept = args.getParcelableArrayList(KEPT, Bundle.class);
+      if (kept != null) draw(shown = kept);
       // Also runs when the page first opens, and after a change made in Spectrum itself.
       activity.registerActivityLifecycleCallbacks((Application.ActivityLifecycleCallbacks) Proxy.newProxyInstance(
-          Page.class.getClassLoader(), new Class<?>[] {Application.ActivityLifecycleCallbacks.class}, (self, method, args) -> {
+          Page.class.getClassLoader(), new Class<?>[] {Application.ActivityLifecycleCallbacks.class}, (self, method, given) -> {
             if (method.getName().equals("onActivityResumed")) ask("page", page, null);
             return null;
           }));
@@ -133,6 +149,11 @@ final class SettingsPageHooks {
         Bundle result = answer;
         activity.runOnUiThread(() -> {
           pending--;
+          if (result != null && result.getBoolean("reopen")) try {
+            reopen(); // Starts after this block. Also for a page that new texts have already replaced.
+          } catch (ReflectiveOperationException | RuntimeException e) {
+            HookEnv.error("Settings pages not reopened", e);
+          }
           if (activity.isDestroyed()) return;
           String consent = result == null ? null : result.getString("consent");
           String text = consent != null ? null : result == null ? "Spectrum에 연결할 수 없습니다. 앱을 한 번 연 뒤 다시 시도하세요."
@@ -162,6 +183,7 @@ final class SettingsPageHooks {
     }
 
     private void draw(List<Bundle> list) throws ReflectiveOperationException {
+      args.putParcelableArrayList(KEPT, new ArrayList<>(list));
       Object group = null;
       for (Bundle row : list) {
         String type = row.getString("type"), key = row.getString("key");
