@@ -42,7 +42,7 @@ Android 17이면 펌웨어 버전이 달라도 잠그지 않습니다. 켜 둔 �
 
 ## 목록 고치기
 
-파일을 고쳐 [`dev_0.*` 브랜치로 PR](building.md#브랜치와-pr)을 보내세요. `devices.json`과 `apps.json`은 `main`에 합쳐지면 앱을 업데이트하지 않아도 반영됩니다. `features.json`은 앱 업데이트에 함께 들어갑니다.
+파일을 고쳐 [`dev_0.x` 브랜치로 PR](building.md#브랜치와-pr)을 보내세요. `devices.json`과 `apps.json`은 `main`에 합쳐지면 앱을 업데이트하지 않아도 반영됩니다. `features.json`은 앱 업데이트에 함께 들어갑니다.
 
 ### [`devices.json`](../app/src/main/assets/devices.json)
 
