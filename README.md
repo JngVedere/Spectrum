@@ -1,12 +1,22 @@
+<div align="center">
+
+<img src="docs/images/icon.svg" width="96" height="96" alt="">
+
 # Spectrum
 
-A root app that makes the Chinese OPPO Pad Mini feel like the global model, or better.
+Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For ColorOS 17 with root.
+
+[Download APK](https://github.com/JngVedere/Spectrum/releases/latest) · [Setup](docs/setup.md) · [Usage](docs/usage.md) · [Troubleshooting](docs/troubleshooting.md) · [Compatibility](docs/compatibility.md) · [Issues](https://github.com/JngVedere/Spectrum/issues)
+
+**English** · [한국어](README.ko.md)
+
+</div>
+
+---
 
 - **Google features**: Circle to Search, the assistant from the corners or the power button, Google Discover, Google Lens
 - **ColorOS in Korean**: translates the Chinese and English text that is left, and adds Google, Naver and Google Play to OPPO search
 - **Device tuning**: refresh rate per app, low-latency audio, SSC and L2HC codecs, minimum GPU clock, pen latency
-
-[Setup](docs/setup.md) · [Usage](docs/usage.md) · [Troubleshooting](docs/troubleshooting.md) · [Compatibility](docs/compatibility.md)
 
 > [!IMPORTANT]
 > Only checked on **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`**. It also runs on [other firmware](docs/compatibility.md), but some features may not work there and the system may become unstable.
