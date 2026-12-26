@@ -90,7 +90,7 @@ final class ToolsPanel {
     private String lhdcList = "";
     private boolean fontSaved;
     private final AudioStore audioStore;
-    private String doubleStatus = "", powerMenuStatus = "";
+    private String doubleApp = "", doubleStatus = "", powerMenuStatus = "";
     private Popup lesson;
     private Runnable picked;
 
@@ -501,6 +501,7 @@ final class ToolsPanel {
         next.clear();
         last = null;
         background = null;
+        doubleApp = "";
         doubleStatus = "";
         powerMenuStatus = "";
         wakeWordKnown = false;
@@ -895,15 +896,10 @@ final class ToolsPanel {
         run(this::apps, apps -> {
             apps.removeIf(app -> app.getKey().equals("com.coloros.note"));
             for (String app : pens) if (apps.stream().noneMatch(e -> e.getKey().equals(app))) apps.add(Map.entry(app, label(activity, app)));
-            apps.sort(Comparator.comparing(app -> !pens.contains(app.getKey()))); // Stable, so names stay in order.
-            boolean[] on = new boolean[apps.size()];
-            for (int i = 0; i < on.length; i++) on[i] = pens.contains(apps.get(i).getKey());
+            Set<String> selected = new LinkedHashSet<>(pens);
             new Popup(activity, R.drawable.dev_pen, R.color.input_folder, tr("펜 저지연을 적용할 앱"))
-                    .choose(rows(apps), on).cancel().primary(tr("적용"), () -> {
-                        StringBuilder list = new StringBuilder("penset");
-                        for (int i = 0; i < on.length; i++) if (on[i]) list.append(' ').append(apps.get(i).getKey());
-                        pen(list.toString());
-                    }).show();
+                    .appPicker(appRows(apps, selected), selected, null).cancel().primary(tr("적용"), () ->
+                            pen(selected.isEmpty() ? "penset" : "penset " + String.join(" ", selected))).show();
         });
     }
 
@@ -1163,6 +1159,7 @@ final class ToolsPanel {
                 return new String[]{null, failed.getMessage()};
             }
         }, result -> {
+            doubleApp = result[0] == null ? "" : DeviceOptions.doubleApp(result[0]);
             if (result[0] != null) {
                 power.setChecked(result[0].startsWith("on"));
                 doubleStatus = doubleState(activity, result[0]);
@@ -1174,7 +1171,7 @@ final class ToolsPanel {
     }
 
     static String doubleState(Context context, String report) {
-        String pkg = report.lines().filter(line -> line.startsWith("app=")).findFirst().orElse("app=").substring(4);
+        String pkg = DeviceOptions.doubleApp(report);
         if (pkg.isEmpty()) return tr("열 앱을 선택하세요.");
         return tr("여는 앱  ·  ") + label(context, pkg) + (!report.startsWith("on") || report.endsWith("ready") ? ""
                 : tr("\n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요."));
@@ -1201,13 +1198,16 @@ final class ToolsPanel {
     private void choosePowerApp() {
         run(this::apps, apps -> {
             showPowerStatus();
+            Set<String> selected = Set.of(doubleApp);
             new Popup(activity, R.drawable.nav_apps, R.color.input_folder, tr("두 번 눌러 열 앱"))
-                    .pick(rows(apps), -1, i -> power("doubleset " + apps.get(i).getKey())).cancel().show();
+                    .appPicker(appRows(apps, selected), selected, pkg -> power("doubleset " + pkg)).cancel().show();
         });
     }
 
-    private static List<Popup.Row> rows(List<Map.Entry<String, String>> apps) {
-        return apps.stream().map(app -> new Popup.Row(0, app.getKey(), app.getValue(), null)).toList();
+    private static List<Popup.Row> appRows(List<Map.Entry<String, String>> apps, Set<String> selected) {
+        // Stable: keep name order in each group and never move rows while the user is picking.
+        return apps.stream().sorted(Comparator.comparing(app -> !selected.contains(app.getKey())))
+                .map(app -> new Popup.Row(0, app.getKey(), app.getValue(), null)).toList();
     }
 
     /** What a paired device is, as far as it says so itself. */

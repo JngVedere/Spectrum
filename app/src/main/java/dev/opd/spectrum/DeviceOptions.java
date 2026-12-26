@@ -43,6 +43,10 @@ final class DeviceOptions {
                 : tr("백그라운드 기능은 Vector에서 모듈을 켜고 소프트 재부팅하면 동작합니다.");
     }
 
+    static String doubleApp(String report) {
+        return report.lines().filter(line -> line.startsWith("app=")).findFirst().orElse("app=").substring(4);
+    }
+
     static boolean matchesApp(String label, String pkg, String query, boolean onlyCustom, boolean custom) {
         if (onlyCustom && !custom) return false;
         String q = query.trim().toLowerCase(Locale.ROOT);
