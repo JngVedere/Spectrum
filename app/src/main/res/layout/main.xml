@@ -25,6 +25,7 @@
                 <TextView android:id="@+id/status" style="@style/Copy.Title" android:textSize="15sp" android:text="@string/initial" android:layout_marginTop="16dp" android:accessibilityLiveRegion="polite" />
                 <TextView android:id="@+id/details" style="@style/Copy" android:textSize="13sp" android:text="@string/explain" />
                 <LinearLayout android:id="@+id/summary" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:baselineAligned="false" />
+                <LinearLayout android:id="@+id/bulk" style="@style/Page" android:orientation="vertical" android:layout_marginTop="8dp" />
                 <LinearLayout android:id="@+id/sections" style="@style/Page" android:orientation="vertical" />
             </LinearLayout>
             <Button android:id="@+id/pageCheck" style="@style/Action" android:text="@string/check" android:visibility="gone" />

@@ -3,7 +3,9 @@ package dev.opd.spectrum;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
@@ -11,6 +13,7 @@ import android.widget.*;
 import dev.opd.spectrum.google.GoogleSettings;
 import dev.opd.spectrum.google.NetflixPresets;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -19,6 +22,7 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 final class Dashboard {
     private static final int FLOOR = 1025;
@@ -26,13 +30,12 @@ final class Dashboard {
     private final Activity activity;
     private final Executor worker;
     private final RootControl root;
-    private final LinearLayout summary, sections;
+    private final LinearLayout summary, bulk, sections;
     private final RadioGroup tabs;
     private final int columns;
     private LinearLayout row;
     private final Consumer<RootControl.State> changed;
     private final Consumer<Boolean> onLoading;
-    private int active, off, unknown;
     private volatile int generation;
     /** {@code quiet}: the read after a change leaves the other switches usable. */
     private boolean reading, quiet;
@@ -45,13 +48,28 @@ final class Dashboard {
 
     private interface Change { void set(boolean on) throws IOException, InterruptedException; }
 
+    /** {@code tap} is what the card's switch does; {@code change} alone is one step of changing them all. */
+    private record Toggle(Change change, BiConsumer<Switch, Boolean> tap) {}
+
+    /** A card as last drawn. {@code change} is null without a switch. */
+    record Option(String name, String section, String badge, int tab, int tool, Change change) {
+        /** Frame power saving is on in the stock system, so turning everything off leaves it alone. */
+        boolean switchable() { return change != null && tool != R.string.ifpc_on; }
+    }
+
+    private final List<Option> options = new ArrayList<>();
+    private String section = "";
+    private final SharedPreferences store;
+
     Dashboard(Activity activity, Executor worker, RootControl root, Consumer<RootControl.State> changed, Consumer<Boolean> onLoading) {
         this.activity = activity;
         this.worker = worker;
         this.root = root;
         this.changed = changed;
         this.onLoading = onLoading;
+        store = activity.getSharedPreferences("paused", Activity.MODE_PRIVATE);
         summary = activity.findViewById(R.id.summary);
+        bulk = activity.findViewById(R.id.bulk);
         sections = activity.findViewById(R.id.sections);
         tabs = activity.findViewById(R.id.tabs);
         int width = activity.getResources().getConfiguration().screenWidthDp;
@@ -115,6 +133,8 @@ final class Dashboard {
                 reading = false;
                 values = read;
                 render();
+                // Only after a fresh read: one switched on by hand must not come back after it is switched off again.
+                if (store.contains("names")) store.edit().putStringSet("names", paused()).apply();
                 syncLoading();
             });
         });
@@ -180,8 +200,118 @@ final class Dashboard {
         });
     }
 
-    /** Volume keys need no root, only the accessibility service the user turns on. */
-    private void volume(boolean fine, boolean on) {
+    private List<Option> with(String badge) {
+        return options.stream().filter(option -> option.badge.equals(badge)).toList();
+    }
+
+    /** Names of the options the pause button turned off. One that is on again no longer counts. */
+    private Set<String> paused() {
+        Set<String> names = new HashSet<>(store.getStringSet("names", Set.of()));
+        for (Option option : with("켜짐")) if (!working.contains(option.name)) names.remove(option.name);
+        return names;
+    }
+
+    private Popup popup(String title) {
+        return new Popup(activity, R.drawable.nav_home, R.color.system_folder, title);
+    }
+
+    private void list(String badge, String label) {
+        List<Option> found = with(badge);
+        popup(label + " " + found.size() + "개").pick(rows(found), -1, index -> open(found.get(index).tab, found.get(index).tool))
+                .button("닫기", () -> {}).show();
+    }
+
+    private static List<Popup.Row> rows(List<Option> options) {
+        return options.stream().map(option -> new Popup.Row(option.name, option.section)).toList();
+    }
+
+    private void offAll(boolean pause) {
+        if (busy()) return;
+        List<Option> on = with("켜짐"), found = on.stream().filter(Option::switchable).toList();
+        String kept = on.stream().filter(option -> !option.switchable()).map(Option::name).collect(Collectors.joining(", "));
+        String note = (pause ? "‘다시 켜기’를 누르면 지금 상태로 돌아옵니다." : "다시 켜려면 하나씩 켜야 합니다.")
+                + (kept.isEmpty() ? "" : "\n그대로 두는 항목: " + kept);
+        List<Popup.Row> rows = new ArrayList<>();
+        boolean[] chosen = new boolean[found.size()];
+        for (Option option : found) {
+            boolean updates = option.tool == R.string.ota_title; // Unblocked, the system may update itself.
+            chosen[rows.size()] = !updates;
+            rows.add(new Popup.Row(option.name, updates ? "끄면 시스템이 업데이트될 수 있습니다." : option.section));
+        }
+        popup(pause ? "모두 일시 정지할까요?" : "모두 끌까요?").note(note).choose(rows, chosen).cancel()
+                .primary(pause ? "일시 정지" : "모두 끄기", () -> {
+                    List<Option> picked = new ArrayList<>();
+                    for (int i = 0; i < chosen.length; i++) if (chosen[i]) picked.add(found.get(i));
+                    SharedPreferences.Editor edit = store.edit().clear();
+                    if (pause) { // Saved first, so nothing is forgotten if the app ends halfway.
+                        edit.putStringSet("names", picked.stream().map(Option::name).collect(Collectors.toSet()));
+                        if (state.gpu() != null && state.gpu().floor() != Gpu.AUTO) edit.putInt("floor", state.gpu().floor());
+                    }
+                    edit.commit();
+                    changeAll(picked, false);
+                }).show();
+    }
+
+    private void resumeAll() {
+        if (busy()) return;
+        Set<String> names = paused();
+        List<Option> found = with("꺼짐").stream().filter(option -> option.switchable() && names.contains(option.name)).toList();
+        if (found.isEmpty()) {
+            Toast.makeText(activity, "지금은 다시 켤 수 있는 항목이 없습니다. 상태를 다시 확인하세요.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        changeAll(found, true);
+    }
+
+    private boolean busy() {
+        if (!reading && working.isEmpty() && state != null && state.supported()) return false;
+        Toast.makeText(activity, R.string.loading, Toast.LENGTH_SHORT).show();
+        return true;
+    }
+
+    /** One after another; a failure doesn't stop the rest. */
+    private void changeAll(List<Option> chosen, boolean on) {
+        if (chosen.isEmpty()) {
+            render();
+            return;
+        }
+        for (Option option : chosen) working.add(option.name);
+        generation++;
+        render();
+        worker.execute(() -> {
+            List<String> failed = new ArrayList<>();
+            for (Option option : chosen) {
+                try {
+                    option.change.set(on);
+                } catch (IOException | InterruptedException e) {
+                    failed.add(option.name + ": " + e.getMessage());
+                }
+            }
+            RootControl.State next = null;
+            try {
+                next = root.inspect();
+            } catch (IOException | InterruptedException e) {
+                failed.add(String.valueOf(e.getMessage()));
+            }
+            RootControl.State result = next;
+            activity.runOnUiThread(() -> {
+                for (Option option : chosen) working.remove(option.name);
+                if (activity.isDestroyed()) return;
+                quiet = true;
+                changed.accept(result);
+                quiet = false;
+                if (failed.isEmpty()) Toast.makeText(activity, chosen.size() + (on ? "개를 다시 켰습니다." : "개를 껐습니다.")
+                        + " 소프트 재부팅하면 모두 반영됩니다.", Toast.LENGTH_LONG).show();
+                else popup("바꾸지 못한 항목이 있습니다").message(String.join("\n", failed)).primary("닫기", () -> {}).show();
+            });
+        });
+    }
+
+    private Toggle volumeToggle(boolean fine) {
+        return new Toggle(on -> saveVolume(fine, on), (control, on) -> volume(fine, on));
+    }
+
+    private void saveVolume(boolean fine, boolean on) {
         SharedPreferences prefs = activity.getSharedPreferences(VolumeKeys.PREFS, Activity.MODE_PRIVATE);
         SharedPreferences.Editor edit = prefs.edit();
         int steps = prefs.getInt("steps", 0);
@@ -189,6 +319,11 @@ final class Dashboard {
         else if (!on) edit.putInt("last", steps).putInt("steps", 0);
         else if (steps == 0) edit.putInt("steps", Math.max(20, prefs.getInt("last", 100)));
         edit.apply();
+    }
+
+    /** Volume keys need no root, only the accessibility service the user turns on. */
+    private void volume(boolean fine, boolean on) {
+        saveVolume(fine, on);
         render();
         if (on && !VolumeKeys.enabled(activity)) {
             Toast.makeText(activity, "접근성 설정에서 Spectrum 볼륨 키 서비스를 켜야 동작합니다.", Toast.LENGTH_LONG).show();
@@ -199,7 +334,7 @@ final class Dashboard {
     private void render() {
         sections.removeAllViews();
         summary.removeAllViews();
-        active = off = unknown = 0;
+        options.clear();
         RootControl.State now = state;
         Gpu gpu = now == null ? null : now.gpu();
         String wifi = values.get("wifi status"), codec = values.get("lhdc"), google = values.get("google"),
@@ -254,9 +389,9 @@ final class Dashboard {
         int steps = prefs.getInt("steps", 0);
         String need = service ? "" : "\n접근성 서비스를 켜야 동작합니다.";
         card("미세 볼륨", (steps > 0 ? "음악 볼륨을 " + steps + "단계로 조절합니다." : "음악 볼륨을 더 잘게 조절합니다.") + need,
-                service && steps > 0 ? "켜짐" : "꺼짐", R.id.audioTab, R.string.key_title, (v, on) -> volume(true, on));
+                service && steps > 0 ? "켜짐" : "꺼짐", R.id.audioTab, R.string.key_title, volumeToggle(true));
         card("볼륨 올림 키 차단", "음악 재생 중 볼륨 올림 키 입력을 막습니다." + need,
-                service && prefs.getBoolean("block", false) ? "켜짐" : "꺼짐", R.id.audioTab, R.string.key_title, (v, on) -> volume(false, on));
+                service && prefs.getBoolean("block", false) ? "켜짐" : "꺼짐", R.id.audioTab, R.string.key_title, volumeToggle(false));
         card("Bluetooth 코덱", help(R.string.codecs_help), "확인", R.id.audioTab, R.string.codecs, null);
         card("LHDC v3 허용 목록", help(R.string.lhdc_help), overlayStatus(codec), R.id.audioTab, R.string.lhdc, null);
         section("버튼 및 입력", R.drawable.nav_controller, R.color.input_folder, R.id.inputTab);
@@ -266,11 +401,12 @@ final class Dashboard {
                     change(on -> root.tool("doubleset " + (on ? 1 : 0))));
         }
         card("컨트롤러 진동", help(R.string.pad_help), "테스트", R.id.inputTab, R.string.pad_title, null);
+        int floor = gpu != null && gpu.choices().contains(store.getInt("floor", FLOOR)) ? store.getInt("floor", FLOOR) : FLOOR;
         section("성능", R.drawable.nav_gpu, R.color.gpu_folder, R.id.performanceTab);
         card("GPU 최소 클럭", gpu == null ? "GPU의 최소 동작 클럭을 설정합니다." : "현재 · " + MainActivity.label(gpu.floor())
-                        + "\n켜면 " + FLOOR + " MHz, 끄면 시스템 자동",
+                        + "\n켜면 " + floor + " MHz, 끄면 시스템 자동",
                 gpu == null ? "미확인" : gpu.floor() == Gpu.AUTO ? "꺼짐" : "켜짐", R.id.performanceTab, R.string.floor,
-                gpu == null || !gpu.choices().contains(FLOOR) ? null : change(on -> root.change(now, on ? FLOOR : Gpu.AUTO)));
+                gpu == null || !gpu.choices().contains(floor) ? null : change(on -> root.change(now, on ? floor : Gpu.AUTO)));
         card("프레임 간 절전", "프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다.",
                 gpu == null || gpu.ifpc() < 0 ? "미확인" : gpu.ifpc() == 1 ? "켜짐" : "꺼짐", R.id.performanceTab, R.string.ifpc_on,
                 change(on -> root.toggleIfpc(gpu)));
@@ -282,9 +418,18 @@ final class Dashboard {
             card("시스템 업데이트 막기", help(R.string.ota_help),
                     toggle(values.get("ota")), R.id.systemTab, R.string.ota_title, change(on -> root.tool("otaset " + (on ? 1 : 0))));
         }
-        stat(active, "활성", activity.getColor(R.color.active));
-        stat(off, "꺼짐", activity.getColor(R.color.inactive));
-        stat(unknown, "미확인", activity.getColor(R.color.secondary_text));
+        stat("켜짐", "활성", activity.getColor(R.color.active));
+        stat("꺼짐", "꺼짐", activity.getColor(R.color.inactive));
+        stat("미확인", "미확인", activity.getColor(R.color.secondary_text));
+        bulk.removeAllViews();
+        if (now == null || !now.supported()) return;
+        LinearLayout buttons = Controls.row(bulk);
+        int waiting = paused().size();
+        boolean idle = working.isEmpty(), on = with("켜짐").stream().anyMatch(Option::switchable);
+        Button pause = waiting > 0 ? Controls.button(buttons, "다시 켜기 (" + waiting + "개)", this::resumeAll)
+                : Controls.button(buttons, "모두 일시 정지", () -> offAll(true));
+        pause.setEnabled(idle && (waiting > 0 || on));
+        Controls.button(buttons, "모두 끄기", () -> offAll(false)).setEnabled(idle && (waiting > 0 || on));
     }
 
     /** Only shown while crash protection keeps hooks out of SystemUI. */
@@ -316,8 +461,8 @@ final class Dashboard {
                 paused ? null : change(on -> root.saveGoogle(key, on ? 1 : 0)));
     }
 
-    private BiConsumer<Switch, Boolean> change(Change change) {
-        return (control, on) -> apply(control, change, on);
+    private Toggle change(Change change) {
+        return new Toggle(change, (control, on) -> apply(control, change, on));
     }
 
     private static String overlayStatus(String value) {
@@ -328,7 +473,8 @@ final class Dashboard {
 
     private int dp(int n) { return Math.round(n * activity.getResources().getDisplayMetrics().density); }
 
-    private void stat(int number, String label, int color) {
+    private void stat(String badge, String label, int color) {
+        int number = with(badge).size();
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setBackgroundResource(R.drawable.card);
@@ -343,6 +489,12 @@ final class Dashboard {
         caption.setTextSize(13);
         caption.setTextColor(activity.getColor(R.color.secondary_text));
         box.addView(caption);
+        if (number > 0) {
+            box.setClipToOutline(true);
+            box.setForeground(new RippleDrawable(activity.getColorStateList(R.color.ripple), null, new ColorDrawable(-1)));
+            box.setContentDescription(label + " " + number + "개 목록 보기");
+            box.setOnClickListener(v -> list(badge, label));
+        }
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
         if (summary.getChildCount() > 0) p.setMarginStart(dp(12));
         summary.addView(box, p);
@@ -350,6 +502,7 @@ final class Dashboard {
 
     private void section(String title, int icon, int color, int tab) {
         row = null;
+        section = title;
         LinearLayout header = new LinearLayout(activity);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(4), dp(16), 0, 0);
@@ -377,7 +530,8 @@ final class Dashboard {
         sections.addView(header);
     }
 
-    private void card(String name, String detail, String badge, int tab, int tool, BiConsumer<Switch, Boolean> toggle) {
+    private void card(String name, String detail, String badge, int tab, int tool, Toggle toggle) {
+        options.add(new Option(name, section, badge, tab, tool, toggle == null ? null : toggle.change));
         if (row == null || row.getChildCount() == columns) {
             row = new LinearLayout(activity);
             row.setWeightSum(columns);
@@ -397,7 +551,6 @@ final class Dashboard {
         TextView pill = card.findViewById(R.id.cardBadge);
         pill.setText(badge);
         boolean on = badge.equals("켜짐"), disabled = badge.equals("꺼짐");
-        if (on) active++; else if (disabled) off++; else if (badge.equals("미확인")) unknown++;
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(dp(16));
         bg.setColor(on ? 0x99003f36 : disabled ? 0x99492534 : 0x55122335);
@@ -407,12 +560,7 @@ final class Dashboard {
         if (tab == R.id.appsTab) open.setText(R.string.audio_apps);
         if (tab == 0) open.setVisibility(View.GONE);
         open.setContentDescription(name + " 자세히");
-        open.setOnClickListener(v -> {
-            tabs.check(tab);
-            View target = activity.findViewById(R.id.content).findViewWithTag(tool);
-            if (target != null) target.post(() -> target.requestRectangleOnScreen(
-                    new android.graphics.Rect(0, 0, target.getWidth(), target.getHeight())));
-        });
+        open.setOnClickListener(v -> open(tab, tool));
         if (toggle != null && (on || disabled || badge.equals(GoogleSettings.PAUSED))) {
             Switch control = card.findViewById(R.id.cardSwitch);
             control.setVisibility(View.VISIBLE);
@@ -423,8 +571,15 @@ final class Dashboard {
             Controls.loading(control, working.contains(name));
             control.setOnClickListener(v -> {
                 control.setChecked(on);
-                toggle.accept(control, !on);
+                toggle.tap.accept(control, !on);
             });
         }
+    }
+
+    private void open(int tab, int tool) {
+        tabs.check(tab);
+        View target = activity.findViewById(R.id.content).findViewWithTag(tool);
+        if (target != null) target.post(() -> target.requestRectangleOnScreen(
+                new android.graphics.Rect(0, 0, target.getWidth(), target.getHeight())));
     }
 }
