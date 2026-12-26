@@ -16,6 +16,8 @@ mounted() { awk -v file="$target" '$5==file {found=1} END {exit !found}' /proc/s
 if [ "$1" = lhdc ]; then say() { echo "$1"; tail -n 1 "$source"; }; else say() { echo "$1"; }; fi
 owned() { [ -f "$source" ] && [ ! -L "$source" ] && [ "$target" -ef "$source" ]; }
 [ -r /proc/self/mountinfo ] && [ -f "$target" ] && [ ! -L "$target" ] || exit 34
+# After a soft reboot zygote maps the font, so a plain umount fails as busy.
+detach() { umount -l "$target"; }
 umask 077
 if [ -e "$dir" ] || [ -L "$dir" ]; then
     [ -d "$dir" ] && [ ! -L "$dir" ] && [ "$(stat -c '%u:%a' "$dir")" = 0:700 ] || exit 34
@@ -27,7 +29,7 @@ if mounted; then
     case "$2" in
         status) say active; exit 0 ;;
         off) # The file stays for the next "on".
-            umount "$target" || exit 36
+            detach || exit 36
             mounted && exit 36
             [ "$(file_digest "$target")" = "$expected" ] || exit 36
             say off; exit 0 ;;
@@ -46,7 +48,7 @@ case "$2" in
     on)
         [ -n "$saved" ] || exit 74
         if ! put; then
-            if owned; then umount "$target" || exit 36; fi
+            if owned; then detach || exit 36; fi
             mounted && exit 36
             exit 34
         fi
@@ -69,13 +71,13 @@ esac
 chmod 0644 "$tmp" && /system/bin/toybox chcon u:object_r:system_file:s0 "$tmp" || exit 34
 if [ -n "$active" ]; then
     # The new font is checked by now. Keep the old one until the new one is in place.
-    umount "$target" || exit 36
+    detach || exit 36
     mounted && exit 36
     [ "$(file_digest "$target")" = "$expected" ] && mv -f "$source" "$source.old" || exit 36
 elif mounted; then exit 35
 fi
 if ! { mv -f "$tmp" "$source" && put; }; then
-    if owned; then umount "$target" || exit 36; fi
+    if owned; then detach || exit 36; fi
     mounted && exit 36
     [ -z "$active" ] || { mv -f "$source.old" "$source" && put; } || exit 36
     exit 34
