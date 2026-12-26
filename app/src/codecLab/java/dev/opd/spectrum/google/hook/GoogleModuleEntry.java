@@ -32,7 +32,7 @@ public final class GoogleModuleEntry extends XposedModule {
   }
 
   private synchronized void installSystem(ClassLoader cl) {
-    if (systemInstalled || cl == null || !firmware()) return;
+    if (systemInstalled || cl == null || !Firmware.supported()) return;
     try {
       cl.loadClass("com.android.server.SystemServer");
     } catch (Throwable notServicesLoader) {
@@ -92,7 +92,7 @@ public final class GoogleModuleEntry extends XposedModule {
         run("debugging hiding", () -> RootHideHooks.installSettings(param.getClassLoader()));
       return;
     }
-    if (!param.isFirstPackage() || !firmware()) return;
+    if (!param.isFirstPackage() || !Firmware.supported()) return;
     if (param.getPackageName().equals("com.android.settings")) {
       run("Google services row", () -> GlobalHooks.installSettings(param.getClassLoader()));
       run("Google services search", () -> GlobalHooks.installSettingsSearch(param.getClassLoader()));
@@ -257,9 +257,5 @@ public final class GoogleModuleEntry extends XposedModule {
     } catch (Throwable t) {
       HookEnv.error(label + " hooks failed", t);
     }
-  }
-
-  private static boolean firmware() {
-    return Firmware.allowed(HookEnv.property(Firmware.KEY));
   }
 }

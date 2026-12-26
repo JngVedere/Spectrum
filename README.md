@@ -9,7 +9,7 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게 쓰기
 [설치](docs/setup.md) · [사용법](docs/usage.md) · [문제 해결](docs/troubleshooting.md) · [호환성](docs/compatibility.md)
 
 > [!IMPORTANT]
-> **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`** 에서만 직접 확인했습니다. 다른 펌웨어에서는 [경고에 동의해야](docs/compatibility.md) 쓸 수 있고, 일부 기능이 동작하지 않거나 시스템이 불안정해질 수 있습니다.
+> **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`** 에서만 직접 확인했습니다. [다른 펌웨어](docs/compatibility.md)에서도 쓸 수 있지만, 일부 기능이 동작하지 않거나 시스템이 불안정해질 수 있습니다.
 
 ## 기능
 

@@ -54,8 +54,7 @@ final class RootControl {
                 + "\nZygisk Next  ·  " + module(fields[2]) + "\nVector  ·  " + module(fields[3]);
         String note = "GPU 주파수 정보를 확인하지 못해 변경을 잠갔습니다.";
         if (fields.length == 5) {
-            if (fields[4].equals("unsupported")) note = Build.VERSION.SDK_INT == Firmware.SDK
-                    ? "확인되지 않은 펌웨어라 기능을 잠갔습니다. 경고를 읽고 동의하면 쓸 수 있습니다." : "Android 17에서만 쓸 수 있습니다.";
+            if (fields[4].equals("unsupported")) note = "Android 17에서만 쓸 수 있습니다.";
             else if (fields[4].startsWith("GPU ")) {
                 try {
                     Gpu gpu = Gpu.parse(fields[4]);
@@ -171,11 +170,6 @@ final class RootControl {
     /** Only after the user agreed. */
     void addTargets(List<String> targets) throws IOException, InterruptedException {
         tool("scopeadd " + String.join(" ", targets));
-    }
-
-    /** Only after the user read the warning. Holds for this firmware alone. */
-    void acceptFirmware() throws IOException, InterruptedException {
-        execute("accept=1\nset -- saved\n", R.raw.tools, null);
     }
 
     void softReboot() throws IOException, InterruptedException {

@@ -446,11 +446,7 @@ final class Dashboard {
         stat("꺼짐", "꺼짐", activity.getColor(R.color.inactive));
         stat("미확인", "미확인", activity.getColor(R.color.secondary_text));
         bulk.removeAllViews();
-        if (now == null) return;
-        if (!now.supported()) {
-            if (Build.VERSION.SDK_INT == Firmware.SDK) Controls.button(Controls.row(bulk), "경고 확인 후 사용", ((MainActivity) activity)::acceptFirmware);
-            return;
-        }
+        if (now == null || !now.supported()) return;
         LinearLayout buttons = Controls.row(bulk);
         boolean idle = working.isEmpty();
         (stock.paused() ? Controls.button(buttons, "다시 켜기", this::resumeAll)

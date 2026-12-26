@@ -39,7 +39,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 
 | 파일 | 역할 |
 |---|---|
-| `device.sh` | 루트, SDK, 빌드 또는 사용자가 동의한 펌웨어(`persist.spectrum.firmware`) 확인. 다른 스크립트보다 먼저 실행 |
+| `device.sh` | 루트와 SDK 확인. 다른 스크립트보다 먼저 실행 |
 | `tools.sh` | 대부분의 조회와 설정 |
 | `control.sh` | GPU 최소 클럭과 IFPC |
 | `audio.sh` | 저지연 오디오 정책 |

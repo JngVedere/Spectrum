@@ -31,7 +31,7 @@ public final class BtCodecs extends XposedModule {
     // Codec slots and object layout belong to this very file, so another firmware needs the same one.
     private static final String STACK = "/system/lib64/libbluetooth_jni.so", STACK_SHA = "4cb165d65bea9eb818177414b6fc1489b04a360fd152c306a7a2f0af6f966d87";
     private static final boolean VERIFIED = Firmware.verified()
-            || Firmware.allowed(HookEnv.property(Firmware.KEY)) && STACK_SHA.equals(digest(STACK));
+            || Firmware.supported() && STACK_SHA.equals(digest(STACK));
 
     private static String digest(String file) {
         try {

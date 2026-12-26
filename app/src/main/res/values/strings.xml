@@ -74,10 +74,8 @@
     <string name="widevine">Widevine</string>
     <string name="support_verified">개발자나 기여자가 이 기기와 펌웨어에서 직접 확인했습니다.</string>
     <string name="support_tested">이 기기와 펌웨어에서 잘 된다는 제보가 충분히 모였습니다. 개발자가 직접 확인하지는 않았습니다.</string>
-    <string name="support_untested">이 기기와 펌웨어는 확인된 적이 없거나 제보가 적습니다. 일부 기능이 동작하지 않을 수 있습니다.</string>
+    <string name="support_untested">이 기기와 펌웨어는 확인된 적이 없거나 제보가 적습니다. 일부 기능이 동작하지 않거나, 홈 화면이나 시스템 UI가 반복해서 종료될 수 있습니다. 기능은 하나씩 켜 보세요.</string>
     <string name="support_report">‘제보하기’를 누르면 모델, 펌웨어, 위 앱들의 버전을 채운 GitHub 글쓰기 화면이 열립니다. 직접 올리기 전에는 게시되지 않습니다.</string>
-    <string name="firmware_help">Spectrum은 %1$s에서만 직접 확인했습니다. 이 기기에서는 기능이 동작하지 않거나 다르게 동작할 수 있습니다.\n\n• 중요한 데이터를 먼저 백업하세요.\n• 기능은 한 번에 하나씩 켜 보세요.\n• 전에 켜 둔 기능은 소프트 재부팅하면 한꺼번에 다시 적용됩니다.\n• Bluetooth 코덱처럼 시스템 파일이 똑같아야 하는 기능은 계속 잠겨 있을 수 있습니다.\n• 시스템이 업데이트되면 다시 묻습니다.</string>
-    <string name="firmware_warn">홈 화면이나 시스템 UI가 반복해서 종료되거나, 홈 화면 배치가 바뀌거나, 부팅이 반복될 수 있습니다. 임시 루트라면 루트가 풀릴 수 있습니다.</string>
     <string name="display_rates">앱별 주사율</string>
     <string name="netflix_title">Netflix HDR</string>
     <string name="netflix_help">Netflix에만 HDR 지원 기기로 표시합니다.</string>
