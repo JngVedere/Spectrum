@@ -170,7 +170,7 @@ final class RootControl {
     static boolean known(String action) {
         return HookTargets.adds(action) || action.matches("saved|codecs|btset (ssc|l2hc) [01]|btslots (8|9|1[0-5]),(8|9|1[0-5])|btphone|btphoneset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,3})|btrestart|rates|google( services)?|wifi (status|enabled|disabled)|guardretry|rate [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-4] [0-4]"
                 + "|pen|penboost [01]|penset( [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*|theme|themeset (english|region|local|trial|update) [01]"
-                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|netflix|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
+                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|netflix|nfclear|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
     }
 
     String tool(String action) throws IOException, InterruptedException {
@@ -352,6 +352,7 @@ final class RootControl {
                 case 72 -> tr("루팅 숨기기 설정을 저장하지 못했습니다. 다시 시도하세요.");
                 case 73 -> tr("먼저 목소리를 등록하세요.");
                 case 74 -> tr("저장된 글꼴이나 주소가 없습니다. 먼저 고르세요.");
+                case 75 -> tr("Netflix 데이터를 지우지 못했습니다. Netflix가 설치돼 있는지 확인하세요.");
                 case 48 -> tr("전원 버튼 설정을 저장하거나 읽지 못했습니다. 다시 시도하세요.");
                 default -> tr("명령 실행 실패 (코드 %s). 루트 승인과 서비스 상태를 확인하세요.", code);
             });

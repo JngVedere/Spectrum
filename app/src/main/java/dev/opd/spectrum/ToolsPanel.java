@@ -186,8 +186,7 @@ final class ToolsPanel {
             netflix = toggle(box, netflixLabel(savedNetflix(activity)), on -> netflix("nfset " + (on ? savedNetflix(activity) : "0")));
             LinearLayout nfRow = Controls.row(box);
             action(nfRow, R.string.netflix_title, tr("기기 선택"), this::chooseNetflixDevice);
-            action(nfRow, R.string.netflix_title, tr("Netflix 앱 정보 · 데이터 지우기"), () -> launch(new Intent(
-                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:com.netflix.mediaclient"))));
+            action(nfRow, R.string.netflix_title, tr("Netflix 데이터 지우기"), this::confirmNetflixClear);
             LinearLayout theme = card(R.id.displayPage, R.string.theme_title, R.string.theme_help);
             for (String[] row : new String[][] {
                     {"english", tr("해외 스토어로 바꾸기\n메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.")},
@@ -752,6 +751,13 @@ final class ToolsPanel {
                 .note(tr("고르면 바로 적용됩니다."))
                 .pick(items, checked, which -> netflix("nfset " + NetflixPresets.ALL.get(which).id())) // Remembered once it is on.
                 .cancel().show();
+    }
+
+    private void confirmNetflixClear() {
+        new Popup(activity, R.drawable.nav_display, R.color.display_folder, tr("Netflix 데이터 지우기"))
+                .message(tr("- Netflix에서 로그아웃됩니다.\n- 저장한 영상이 모두 지워집니다."))
+                .cancel().primary(tr("지우기"), () -> runOn(R.string.netflix_title, () -> root.tool("nfclear"),
+                        done -> message(tr("Netflix 데이터를 지웠습니다. Netflix를 열어 다시 로그인하세요.")))).show();
     }
 
     /** Runs the change, if any, then reads the switch back. */
