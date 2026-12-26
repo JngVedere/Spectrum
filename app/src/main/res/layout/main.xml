@@ -17,11 +17,15 @@
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
                         <LinearLayout android:id="@+id/support" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="12dp"
                             android:minHeight="48dp" android:orientation="vertical" android:gravity="center_vertical" android:background="?android:attr/selectableItemBackground">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-                                <TextView android:id="@+id/device" style="@style/Copy.Title" android:layout_width="wrap_content" android:layout_marginTop="0dp" android:textSize="17sp" />
-                                <TextView android:id="@+id/supportBadge" style="@style/Copy.Tag" android:layout_width="wrap_content" android:layout_marginStart="10dp" android:paddingHorizontal="10dp" android:paddingVertical="3dp" />
+                            <!-- As wide as its content; on a narrow screen the text shrinks, not the mark. -->
+                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                                    <TextView android:id="@+id/device" style="@style/Copy.Title" android:layout_width="wrap_content" android:layout_marginTop="0dp" android:textSize="17sp" />
+                                    <TextView android:id="@+id/firmware" style="@style/Copy.Title" android:layout_width="wrap_content" android:layout_marginTop="2dp" android:textSize="17sp" />
+                                </LinearLayout>
+                                <TextView android:id="@+id/supportBadge" style="@style/Copy.Tag" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginStart="14dp"
+                                    android:gravity="center" android:paddingHorizontal="18dp" android:textSize="18sp" />
                             </LinearLayout>
-                            <TextView android:id="@+id/firmware" style="@style/Copy.Title" android:layout_marginTop="2dp" android:textSize="17sp" />
                         </LinearLayout>
                         <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/spectrum" android:importantForAccessibility="no" />
                     </LinearLayout>
