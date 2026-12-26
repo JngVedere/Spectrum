@@ -252,6 +252,7 @@ final class Controls {
         shape.setColor(c.getColor(R.color.surface));
         shape.setStroke(size(anchor, R.dimen.stroke), c.getColor(R.color.rim));
         content.setBackground(shape);
+        content.setClipToOutline(true); // PopupWindow does not clip a scrolled text to the bubble.
         content.setAccessibilityPaneTitle(anchor.getContentDescription());
 
         Rect frame = new Rect();
