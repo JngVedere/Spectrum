@@ -144,8 +144,12 @@ public final class MainActivity extends Activity {
     void askSoftReboot(String reason) {
         new Popup(this, R.drawable.nav_reboot, R.color.system_folder, getString(R.string.soft_reboot_ask))
                 .message(reason + getString(R.string.soft_reboot_notice))
-                .button(getString(reason.isEmpty() ? android.R.string.cancel : R.string.later), () -> {})
-                .primary(getString(R.string.soft_reboot), this::softReboot).show();
+                .button(getString(reason.isEmpty() ? android.R.string.cancel : R.string.later), () -> Updates.seen(this))
+                .onCancel(() -> Updates.seen(this))
+                .primary(getString(R.string.soft_reboot), () -> {
+                    Updates.seen(this);
+                    softReboot();
+                }).show();
     }
 
     private void softReboot() {

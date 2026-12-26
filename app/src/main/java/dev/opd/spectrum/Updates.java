@@ -117,14 +117,17 @@ final class Updates {
                 : "설치하지 못했습니다. " + result.trim());
     }
 
-    /** True once, in the first start after an update from here. */
+    /** True after an update from here, until {@link #seen}: the screen can open twice right after the install. */
     static boolean finished(Context app) {
-        var saved = app.getSharedPreferences("update", Context.MODE_PRIVATE);
-        long from = saved.getLong("from", 0);
+        long from = app.getSharedPreferences("update", Context.MODE_PRIVATE).getLong("from", 0);
         if (from == 0 || from == installedAt(app)) return false;
-        saved.edit().clear().apply();
         new File(app.getCacheDir(), "update.apk").delete();
         return true;
+    }
+
+    /** The user answered the question about the soft reboot. */
+    static void seen(Context app) {
+        app.getSharedPreferences("update", Context.MODE_PRIVATE).edit().clear().commit();
     }
 
     private static long installedAt(Context app) {
