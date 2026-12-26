@@ -8,6 +8,7 @@ import dev.opd.spectrum.google.NetflixPresets;
 import java.util.*;
 import java.util.function.IntFunction;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 /** What the Spectrum page in the Settings app lists. Anything needing a picker or a slider opens the app instead. */
 final class SettingsRows {
@@ -210,10 +211,15 @@ final class SettingsRows {
                 open("double_app", tr("두 번 눌러 열 앱"), pkg.isEmpty() ? tr("열 앱을 먼저 선택하세요.") : app.apply(pkg), "input");
                 link("powermenu", R.string.power_menu_title, R.string.power_menu_help, "Power menu ready");
                 group(text.apply(R.string.pen_title));
+                String pens = states.getOrDefault("pen", "");
+                String chosen = pens.lines().filter(line -> line.matches("(pen|off) .+")).map(line -> app.apply(line.substring(4))).collect(Collectors.joining(", "));
+                Row pen = part("pen", text.apply(R.string.pen_help), "", "pen", "", "penswitch");
+                pen.on = pens.contains("pen ");
+                describe(pen, R.string.pen_title, 0);
+                if (pen.on && !has("pen", "Pen ready")) pen.status(this.reboot);
                 Row boost = part("penboost", tr("펜 입력 중 CPU/GPU 부스트 (UAH)"), tr("펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다."), "pen", "boost", "penboost");
-                describe(boost, R.string.pen_title, 0);
                 if (boost.on && !has("pen", "Pen ready")) boost.status(this.reboot);
-                Row apps = open("pen_apps", tr("펜 저지연을 적용할 앱"), text.apply(R.string.pen_help), "input");
+                Row apps = open("pen_apps", tr("펜 저지연을 적용할 앱"), chosen.isEmpty() ? tr("먼저 앱을 선택하세요.") : chosen, "input");
                 if (has("pen", "stale")) apps.status(tr("ColorOS가 터치 설정을 새로 받았습니다. 앱을 다시 저장하세요."));
                 group(text.apply(R.string.pad_title));
                 open("pad", R.string.pad_title, text.apply(R.string.pad_help), "input");

@@ -22,7 +22,7 @@ To do it by hand, tap **Pause all (모두 일시 정지)** on the overview or fo
 1. On the **Audio (오디오)** tab, turn off **Low-latency audio per app (앱별 저지연 오디오)**. The only backup of the original policy is inside Spectrum.
 2. On the **Globalization (글로벌화)** tab, turn off **Korean text fixes (한국어 보완)**.
 3. On the **Home screen (홈 화면)** tab, turn off **Lift layout limits (레이아웃 제한 풀기)**. The home screen goes back to 6x4.
-4. On the **Input (버튼 및 입력)** tab, remove all pen latency apps.
+4. On the **Input (버튼 및 입력)** tab, turn off **Reduce writing delay in the chosen apps (선택한 앱에서 필기 중 지연 감소)**.
 5. Turn off the system font and the LHDC v3 allowlist.
 6. On the **System (시스템)** tab, turn off **Turn system updates off (시스템 업데이트 끄기)**. The update entry comes back in Settings.
 

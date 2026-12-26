@@ -35,8 +35,8 @@ logged() {
     pid=$(pidof "$1") || return 0
     cat /data/adb/lspd/log/modules_*.log 2>/dev/null | sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: //p"
 }
-# Pen apps, as saved: 1, or 2 when Spectrum also chose 120 Hz for the app.
-pens() { getprop | sed -n 's/^\[persist\.spectrum\.pen\.\([A-Za-z0-9_.]*\)\]: \[[12]\]$/\1/p'; }
+# Pen apps, as saved: 1, or 2 when Spectrum also chose 120 Hz for the app. 0 keeps the choice while the switch is off.
+pens() { getprop | sed -n 's/^\[persist\.spectrum\.pen\.\([A-Za-z0-9_.]*\)\]: \[['"${1:-12}"']\]$/\1/p'; }
 scene=/data/oplus/os/effecttouch/sys_touch_scene_config.xml
 themes=com.heytap.themestore
 finder=com.heytap.quicksearchbox
@@ -262,6 +262,7 @@ case "$1" in
         ;;
     pen)
         pens | sed 's/^/pen /'
+        pens 0 | sed 's/^/off /'
         [ "$(getprop persist.spectrum.penboost)" != 1 ] || echo boost
         logged system_server | grep -xm1 'Pen ready'
         # ColorOS may replace the touch file when it updates its settings.
@@ -271,7 +272,13 @@ case "$1" in
         case "$2" in 0) new= ;; 1) new=1 ;; *) exit 51 ;; esac
         setprop persist.spectrum.penboost "$new" && [ "$(getprop persist.spectrum.penboost)" = "$new" ] || exit 51
         ;;
-    penset)
+    penset|penswitch)
+        left=
+        case "$*" in
+            'penswitch 0') left=0; set -- penset ;;
+            'penswitch 1') set -- penset $(pens 012); [ $# -gt 1 ] || exit 80 ;;
+            penswitch*) exit 51 ;;
+        esac
         # The whole list of chosen apps. They get a block of their own in ColorOS's touch file, with the
         # values it has for its Notes app, so taking the block out gives back the original file.
         shift
@@ -293,13 +300,13 @@ case "$1" in
             [ "$(grep -c '</filter-conf>' "$scene.spectrum")" = 1 ] &&
             chcon "$(stat -c %C "$scene")" "$scene.spectrum" && mv "$scene.spectrum" "$scene" ||
             { rm -f "$scene.spectrum"; exit 51; }
-        for app in $(pens); do
+        for app in $(pens 012); do
             case " $* " in *" $app "*) continue ;; esac
             if [ "$(getprop "persist.spectrum.pen.$app")" = 2 ] && [ "$(rule "$app")" = 3 ]; then set_rate "$app" 0; fi
-            setprop "persist.spectrum.pen.$app" ''
+            setprop "persist.spectrum.pen.$app" "$left"
         done
         for app; do
-            [ -z "$(getprop "persist.spectrum.pen.$app")" ] || continue
+            case "$(getprop "persist.spectrum.pen.$app")" in [12]) continue ;; esac
             # The pen follows the screen's rate. A rate the user chose stays.
             value=1; if [ "$(rule "$app")" = 0 ] && set_rate "$app" 3; then value=2; fi
             setprop "persist.spectrum.pen.$app" $value
