@@ -386,6 +386,10 @@ final class ToolsPanel {
         });
     }
 
+    void reopen() {
+        open(selectedTab);
+    }
+
     void open(int tab) {
         selectedTab = tab;
         versions.update();
