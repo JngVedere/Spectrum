@@ -220,6 +220,12 @@ final class Dashboard {
             Map<String, String> values = now.values();
             List<StockSettings.Row> found = stock.rows(values, stock.off(values, key -> true));
             String unread = now.unread().isEmpty() ? "" : "\n확인하지 못해 그대로 두는 항목: " + String.join(", ", now.unread());
+            if (found.isEmpty() && !pause && stock.paused()) { // Also the way out when something can't be turned back on.
+                popup("일시 정지한 항목을 지울까요?").message("지금은 순정 상태입니다. 기억해 둔 " + stock.remembered()
+                                + "개를 지우면 ‘다시 켜기’로 되돌릴 수 없습니다." + unread)
+                        .cancel().primary("지우기", () -> changeAll(values, values, () -> stock.remember(values, values), null)).show();
+                return;
+            }
             if (found.isEmpty()) {
                 popup("이미 순정 상태입니다").message((stock.paused() ? "일시 정지한 항목만 남아 있습니다. ‘다시 켜기’로 되돌릴 수 있습니다."
                         : "Spectrum이 바꾼 설정이 없습니다.") + unread).primary("닫기", () -> {}).show();
@@ -238,7 +244,8 @@ final class Dashboard {
             popup(pause ? "모두 일시 정지할까요?" : "모두 끌까요?")
                     .note("순정 상태로 되돌립니다. Bluetooth 코덱, LHDC v3, Wi-Fi, 글꼴, 앱별 설정도 함께 해제됩니다.\n"
                             + (pause ? "‘다시 켜기’를 누르면 지금 상태로 돌아옵니다."
-                            : "다시 쓰려면 하나씩 켜야 합니다. 앱별 주사율, 백그라운드, 펜 설정은 지워집니다.")
+                            : "다시 쓰려면 하나씩 켜야 합니다. 앱별 주사율, 백그라운드, 펜 설정은 지워집니다."
+                            + (stock.paused() ? " 일시 정지하며 기억해 둔 " + stock.remembered() + "개도 지워져 ‘다시 켜기’를 쓸 수 없습니다." : ""))
                             + " 체크를 푼 항목은 그대로 둡니다." + unread)
                     .choose(rows, chosen).cancel().primary(pause ? "일시 정지" : "모두 끄기", () -> {
                         Set<String> keys = new HashSet<>();
@@ -246,10 +253,9 @@ final class Dashboard {
                         if (keys.isEmpty()) return;
                         Map<String, String> target = stock.off(values, keys::contains);
                         changeAll(values, target, () -> {
-                            stock.byUpdate(false);
-                            stock.remember(values, pause ? target : values);
-                        },
-                                pause ? "일시 정지했습니다." : "모두 껐습니다.");
+                            stock.byUser();
+                            stock.remember(pause ? stock.back(values) : values, pause ? target : values); // On top of an earlier pause.
+                        }, pause ? "일시 정지했습니다." : "모두 껐습니다.");
                     }).show();
         });
     }
@@ -262,7 +268,7 @@ final class Dashboard {
         all(() -> {
             Map<String, String> now = stock.read().values(), target = stock.back(now);
             try {
-                root.require("scopecheck", SettingsBackup.targets(now, target));
+                root.require("scopecheck", StockSettings.targets(now, target));
             } catch (MissingTargets needed) {
                 return new Resume(now, target, needed);
             }
@@ -270,11 +276,15 @@ final class Dashboard {
         }, change -> {
             List<StockSettings.Row> found = stock.rows(change.now, change.target);
             Popup ask = popup("다시 켤까요?");
-            if (change.missing != null) ask.note("Vector 대상에 다시 추가할 앱: " + String.join(", ", change.missing.names(activity)));
+            List<String> notes = new ArrayList<>();
+            if (stock.updateWaits()) notes.add("설치된 업데이트가 아직 적용되지 않았습니다. 지금 켜고 전원 메뉴로 재시작하면 켜진 채로 업데이트됩니다.");
+            if (change.missing != null) notes.add("Vector 대상에 다시 추가할 앱: " + String.join(", ", change.missing.names(activity)));
+            if (!notes.isEmpty()) ask.note(String.join("\n", notes));
             ask.message(found.isEmpty() ? "되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다."
                             : found.stream().map(row -> "• " + row.label() + ": " + row.detail()).collect(Collectors.joining("\n")))
                     .cancel().primary(found.isEmpty() ? "확인" : "다시 켜기", () -> changeAll(change.now, change.target, () -> {
                         if (change.missing != null) root.addTargets(change.missing.targets);
+                        stock.byUser();
                     }, found.isEmpty() ? null : "다시 켰습니다.")).show();
         });
     }
@@ -454,8 +464,8 @@ final class Dashboard {
         }
         LinearLayout buttons = Controls.row(bulk);
         boolean idle = working.isEmpty();
-        (stock.paused() ? Controls.button(buttons, "다시 켜기", this::resumeAll)
-                : Controls.button(buttons, "모두 일시 정지", () -> offAll(true))).setEnabled(idle);
+        if (stock.paused()) Controls.button(buttons, "다시 켜기", this::resumeAll).setEnabled(idle);
+        Controls.button(buttons, "모두 일시 정지", () -> offAll(true)).setEnabled(idle);
         Controls.button(buttons, "모두 끄기", () -> offAll(false)).setEnabled(idle);
     }
 

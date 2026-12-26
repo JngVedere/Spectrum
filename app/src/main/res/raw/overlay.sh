@@ -73,13 +73,15 @@ if [ -n "$active" ]; then
     # The new font is checked by now. Keep the old one until the new one is in place.
     detach || exit 36
     mounted && exit 36
-    [ "$(file_digest "$target")" = "$expected" ] && mv -f "$source" "$source.old" || exit 36
+    [ "$(file_digest "$target")" = "$expected" ] || exit 36
 elif mounted; then exit 35
 fi
+[ -z "$saved" ] || mv -f "$source" "$source.old" || exit 36
 if ! { mv -f "$tmp" "$source" && put; }; then
     if owned; then detach || exit 36; fi
     mounted && exit 36
-    [ -z "$active" ] || { mv -f "$source.old" "$source" && put; } || exit 36
+    [ -z "$saved" ] || mv -f "$source.old" "$source" || exit 36
+    [ -z "$active" ] || put || exit 36
     exit 34
 fi
 rm -f "$source.old"

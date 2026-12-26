@@ -16,8 +16,13 @@ rule() {
 }
 # OPD2515_17.0.1.201 IOplusScreenMode.requestGameRefreshRate(String,int).
 set_rate() {
-    [ "$(sha256sum /system/framework/oplus-framework.jar | cut -d' ' -f1)" = 823ce79962ef81ba2599fa48be97322e2f917a0c36a3735f85874cbdb685546a ] || return 30
     key=persist.spectrum.rr.$1
+    if [ "$(sha256sum /system/framework/oplus-framework.jar | cut -d' ' -f1)" != 823ce79962ef81ba2599fa48be97322e2f917a0c36a3735f85874cbdb685546a ]; then
+        # The hook still follows a rate from before a system update, so that can be taken back on any build.
+        [ "$2" = 0 ] || return 30
+        setprop "$key" '' && [ -z "$(getprop "$key")" ] || return 32
+        return 0
+    fi
     old=$(getprop "$key")
     new=$2; [ "$new" = 0 ] && new=
     setprop "$key" "$new" && [ "$(getprop "$key")" = "$new" ] || return 32
@@ -517,6 +522,8 @@ case "$1" in
             cmd wifi help 2>&1 | grep -q 'force-low-latency-mode' || exit 33
             reply=$(cmd wifi force-low-latency-mode "$2" 2>&1) || exit 33
             [ -z "$reply" ] || exit 33
+            # Lost with every restart of Android; reboot.sh asks for it again. Gone after a full reboot.
+            if [ "$2" = enabled ]; then setprop debug.spectrum.wifi 1; else setprop debug.spectrum.wifi ''; fi
         fi
         dumpsys wifi 2>/dev/null | awk '/^Dump of WifiLockManager/ {seen=1} seen && /^Current operation mode: [0-9]+$/ {print $4; exit}'
         ;;

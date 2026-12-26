@@ -46,9 +46,25 @@ EOF
 [ "$1" = hook ] && exit 0
 [ "$1" = start ] || exit 39
 sh "$hook" unmount || exit 45
-# Detached, so it outlives the app and this root shell. No single quotes inside.
+# Detached, so they outlive the app and this root shell. No single quotes inside.
+[ "$(getprop debug.spectrum.wifi)" != 1 ] || setsid sh -c '
+old=$(pidof system_server)
+i=0
+while [ $i -lt 90 ]; do
+    sleep 1
+    i=$((i + 1))
+    now=$(pidof system_server)
+    [ -n "$now" ] && [ "$now" != "$old" ] && [ "$(getprop sys.boot_completed)" = 1 ] || continue
+    cmd wifi force-low-latency-mode enabled
+    dumpsys wifi | grep -q "^Current operation mode: 4" && break
+done
+' </dev/null >/dev/null 2>&1 &
 setsid sh -c '
-[ "$1" = 1 ] || exec /data/adb/ksud soft-reboot # Runs the file above itself, before it stops Android.
+if [ "$1" != 1 ]; then
+    # ksud runs the file above itself before it stops Android; one that does not know the folder needs it now.
+    grep -q emulated-soft-reboot /data/adb/ksud || sh /data/adb/emulated-soft-reboot.d/spectrum.sh
+    exec /data/adb/ksud soft-reboot
+fi
 sh /data/adb/emulated-soft-reboot.d/spectrum.sh
 busybox=/data/adb/ksu/bin/busybox
 export ASH_STANDALONE=1 PATH=/data/adb/ksu/bin:/system/bin:/vendor/bin:$PATH

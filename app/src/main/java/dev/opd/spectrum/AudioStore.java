@@ -15,6 +15,9 @@ final class AudioStore {
     }
 
     /** The changed apps while the switch is off, as "package 1" or "package 0". */
+    private static final String KEPT = "audio";
+    /** Those the maker's policy didn't let through the last time; tried again at the next. */
+    private static final String SKIPPED = "audio_skipped";
     private final SharedPreferences prefs;
 
     private final AtomicFile backup;
@@ -55,33 +58,51 @@ final class AudioStore {
 
     /** How many apps the switch would bring back. */
     int kept() {
-        return prefs.getStringSet("audio", Set.of()).size();
+        return stored(KEPT).size();
+    }
+
+    int skipped() {
+        return stored(SKIPPED).size();
+    }
+
+    private Set<String> stored(String key) {
+        return new TreeSet<>(prefs.getStringSet(key, Set.of()));
     }
 
     /** Off puts the original policy back and keeps the apps; on applies them to it again. */
     void set(boolean on) throws IOException, InterruptedException {
         State state = load();
-        Set<String> kept = new TreeSet<>(prefs.getStringSet("audio", Set.of()));
+        Set<String> kept = stored(KEPT), skipped = new TreeSet<>();
         AudioPolicy next = on ? state.current() : state.original();
         if (on) {
+            kept.addAll(stored(SKIPPED));
             if (kept.isEmpty()) throw new IOException("저장된 앱이 없습니다. 먼저 대상 앱을 고르세요.");
             for (String app : kept) {
                 String pkg = app.substring(0, app.length() - 2);
-                if (next.level(pkg) >= 0) next = next.with(pkg, app.endsWith("1"));
+                if (next.level(pkg) < 0) skipped.add(app);
+                else next = next.with(pkg, app.endsWith("1"));
             }
+            if (skipped.size() == kept.size()) throw new IOException("저장된 앱을 모두 제조사 정책이 따로 정하고 있어 켤 수 없습니다. 목록은 그대로 둡니다.");
         } else {
             Map<String, Boolean> changes = state.changes();
             if (changes.isEmpty()) return;
             kept.removeIf(app -> changes.containsKey(app.substring(0, app.length() - 2)));
             changes.forEach((pkg, allowed) -> kept.add(pkg + (allowed ? " 1" : " 0")));
-            if (!prefs.edit().putStringSet("audio", kept).commit()) throw new IOException("앱 목록을 저장하지 못했습니다. 바뀐 것은 없습니다.");
+            if (!prefs.edit().putStringSet(KEPT, kept).commit()) throw new IOException("앱 목록을 저장하지 못했습니다. 바뀐 것은 없습니다.");
         }
         save(state, next);
-        if (on) prefs.edit().remove("audio").apply();
+        if (on) prefs.edit().remove(KEPT).putStringSet(SKIPPED, skipped).apply();
     }
 
     void save(State state, String pkg, boolean on) throws IOException, InterruptedException {
         save(state, state.current().with(pkg, on));
+        // Chosen by hand since, so the kept choice for this app no longer counts.
+        SharedPreferences.Editor edit = prefs.edit();
+        for (String key : new String[]{KEPT, SKIPPED}) {
+            Set<String> apps = stored(key);
+            if (apps.removeIf(app -> app.startsWith(pkg + " "))) edit.putStringSet(key, apps);
+        }
+        edit.apply();
     }
 
     private void save(State state, AudioPolicy next) throws IOException, InterruptedException {

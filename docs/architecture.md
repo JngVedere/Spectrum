@@ -44,7 +44,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 | `control.sh` | GPU 최소 클럭과 IFPC |
 | `audio.sh` | 저지연 오디오 정책 |
 | `overlay.sh` | 글꼴과 LHDC 목록의 임시 bind mount |
-| `reboot.sh` | 소프트 재부팅과 준비 스크립트 |
+| `reboot.sh` | 소프트 재부팅과 준비 스크립트. 켜 둔 Wi-Fi 저지연 모드(`debug.spectrum.wifi`)는 Android가 다시 뜬 뒤 다시 요청 |
 
 ## 후킹
 
@@ -70,7 +70,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 | `FilePickerHooks` | OPPO 내 파일로 강제 연결 방지 |
 | `WifiUnlockHooks` | 신뢰 Wi-Fi에 연결된 동안 잠금화면 건너뛰기. SystemUI에서도 동작. 판단은 `WifiUnlockPolicy` |
 | `GlobalHooks` | `cn.google.services` 기능을 숨김. OPPO 앱에는 그대로 답함. 앱이 시스템에 묻도록 ColorOS의 공유 기능 목록(`OplusFeaturesCache`)을 끔 |
-| `UpdateHooks` | 시스템 업데이트 설치가 끝나면(`ota.other.vbmeta_digest`가 채워지면) `SettingsProvider`의 `pause`로 모두 일시 정지. `com.oplus.ota`의 재시작 요청은 끝날 때까지 최대 2분 붙잡음. 종료가 시작된 뒤에는 커널이 시간을 재므로 그 전인 `PowerManagerService.reboot`에서 처리 |
+| `UpdateHooks` | 시스템 업데이트 설치가 끝나면(`ota.other.vbmeta_digest`가 채워지면) `SettingsProvider`의 `pause`로 모두 일시 정지. 다 끈 업데이트의 값은 기억해 두고 다시 멈추지 않음. `com.oplus.ota`의 재시작 요청은 끝날 때까지 최대 2분 붙잡음. 종료가 시작된 뒤에는 커널이 시간을 재므로 그 전인 `PowerManagerService.reboot`에서 처리 |
 | `AppGuardHooks` | HeyTap 스토어가 Google 앱을 끄지 못하게 함 |
 | `RootHideHooks` | 전역 `루팅 숨기기`(`persist.spectrum.hideroot`)와 앱별 예외(`persist.spectrum.hide.<패키지>`, `1` 숨김 · `0` 보임 · 비어 있으면 `RootTraces.shouldHideFrom` 기본 규칙). 기본은 시스템 앱·시스템 UID, 루팅 도구(`RootTraces.tool`), OPPO 앱(패키지 접두사), Shizuku 권한을 요청하는 앱을 제외한 모든 앱에 루팅 도구 패키지(`AppsFilterBase`)와 USB 디버깅 설정(`SettingsProvider`)을 숨김. 자기 자신 조회는 항상 허용하며, 단일·다중 `SharedUserApi` 호출자도 구성원 전체 기준으로 처리 |
 | `ThemeStoreHooks.installGuard` | 테마 스토어, OPPO 검색, AI 검색의 업데이트 거부. 루트와 adb 설치는 허용 |

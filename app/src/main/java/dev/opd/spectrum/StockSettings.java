@@ -2,6 +2,9 @@ package dev.opd.spectrum;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
+
+import dev.opd.spectrum.google.HookTargets;
 
 import java.io.IOException;
 import java.util.*;
@@ -28,15 +31,21 @@ final class StockSettings {
     private final UnaryOperator<String> name;
     /** What the pause turned off, by key. */
     private final SharedPreferences paused;
-    /** Whether a system update did it. */
+    /** "build": where a system update did it. "id": the last update everything was paused for. */
     private final SharedPreferences update;
+    private final AudioStore audio;
+    /** For low-latency audio: some app is on already, and the kept ones have to follow. */
+    private static final String REST = "2";
+    /** What turning on a setting outside the settings file needs, by key and value. */
+    private static final Map<String, String> ACTIONS = Map.of("korean 1", "koreanset 1", "wakeword 1", "wakewordset enable",
+            "dock 0", "dockset 0", "phone 1", "btphoneset on", "unlock 1", "wifiunlockset on");
 
     StockSettings(Context context, RootControl root) {
         this.root = root;
         name = pkg -> ToolsPanel.label(context, pkg);
         paused = context.getSharedPreferences("paused", Context.MODE_PRIVATE);
         update = context.getSharedPreferences("update_pause", Context.MODE_PRIVATE);
-        AudioStore audio = new AudioStore(context, root);
+        audio = new AudioStore(context, root);
         SharedPreferences volume = context.getSharedPreferences(VolumeKeys.PREFS, Context.MODE_PRIVATE);
         toggle("korean", "한국어 보완", "0", () -> lines("korean").contains("on"), on -> root.tool("koreanset " + (on ? 1 : 0)));
         toggle("wakeword", "화면 꺼짐 “Hey Google” 호출", "0", () -> lines("wakeword").contains("on"),
@@ -47,7 +56,7 @@ final class StockSettings {
         toggle("lhdc", "LHDC v3 허용 목록", "0", () -> root.overlay("lhdc status", null).startsWith("active"),
                 on -> root.overlay("lhdc " + (on ? "on" : "off"), null));
         toggle("phone", "전화 문자 연동", "0", () -> !KeptList.used(root.tool("btphone")).isEmpty(), on -> KeptList.PHONE.set(context, root, on));
-        toggle("audio", "앱별 저지연 오디오", "0", () -> !audio.load().changes().isEmpty(), audio::set);
+        extras.put("audio", new Extra("앱별 저지연 오디오", "0", () -> audio.load().changes().isEmpty() ? "0" : "1", value -> audio.set(!value.equals("0"))));
         extras.put("steps", new Extra("미세 볼륨", "0", () -> "" + volume.getInt("steps", 0),
                 value -> volume.edit().putInt("steps", Integer.parseInt(value)).apply()));
         toggle("block", "볼륨 올림 키 차단", "0", () -> volume.getBoolean("block", false), on -> volume.edit().putBoolean("block", on).apply());
@@ -127,31 +136,65 @@ final class StockSettings {
     Map<String, String> back(Map<String, String> now) {
         Map<String, String> saved = new TreeMap<>();
         paused.getAll().forEach((key, value) -> saved.put(key, String.valueOf(value)));
-        return back(now, off(now, key -> true), saved);
+        Map<String, String> target = back(now, off(now, key -> true), saved);
+        // One app switched on by hand since doesn't stand for the others.
+        if (saved.containsKey("audio") && "1".equals(now.get("audio")) && audio.kept() > 0) target.put("audio", REST);
+        return target;
+    }
+
+    /** Every Vector target the changes need. */
+    static Set<String> targets(Map<String, String> now, Map<String, String> target) {
+        Set<String> targets = SettingsBackup.targets(now, target);
+        ACTIONS.forEach((on, action) -> {
+            String key = on.substring(0, on.length() - 2), value = on.substring(on.length() - 1);
+            if (value.equals(target.get(key)) && !value.equals(now.get(key))) targets.addAll(HookTargets.of(action));
+        });
+        return targets;
+    }
+
+    /** How many settings the pause remembers. */
+    int remembered() {
+        return paused.getAll().size();
     }
 
     boolean paused() {
-        return !paused.getAll().isEmpty();
+        return remembered() > 0;
     }
 
     boolean pausedByUpdate() {
-        return paused() && update.getBoolean("on", false);
+        return paused() && update.contains("build");
     }
 
-    void byUpdate(boolean on) {
-        update.edit().putBoolean("on", on).apply();
+    /** The update is installed, but the old system is still running. */
+    boolean updateWaits() {
+        return pausedByUpdate() && Build.DISPLAY.equals(update.getString("build", ""));
     }
 
-    /** Pauses everything without asking, on top of what is paused already. Returns how many settings that changed. */
-    int pauseForUpdate(SettingsBackup.Root device) throws IOException, InterruptedException {
-        Map<String, String> now = read().values(), target = off(now, key -> true);
+    void byUser() {
+        update.edit().remove("build").apply();
+    }
+
+    /** {@code failed} is what may still be on, with the reason. */
+    record Paused(int count, List<String> failed) {}
+
+    /**
+     * Pauses everything without asking, on top of what is paused already. {@code id} is the installed update: once that is
+     * done for it, what the user turns on again stays on. Null pauses in any case.
+     */
+    Paused pauseForUpdate(String id, SettingsBackup.Root device) throws IOException, InterruptedException {
+        if (id != null && id.equals(update.getString("id", ""))) return new Paused(0, List.of());
+        Now read = read();
+        Map<String, String> now = read.values(), target = off(now, key -> true);
+        List<String> failed = new ArrayList<>(read.unread());
         int count = count(now, target);
-        if (count == 0) return 0;
-        remember(back(now), target);
-        byUpdate(true);
-        apply(now, target, device);
-        settle();
-        return count;
+        if (count > 0) {
+            remember(back(now), target);
+            update.edit().putString("build", Build.DISPLAY).apply();
+            failed.addAll(apply(now, target, device));
+            settle();
+        }
+        if (id != null && failed.isEmpty()) update.edit().putString("id", id).apply();
+        return new Paused(count, failed);
     }
 
     /** Only what is still off and was on before. */
@@ -181,6 +224,7 @@ final class StockSettings {
         return switch (key) {
             case "floor" -> MainActivity.label(Integer.parseInt(value));
             case "steps" -> value.equals("0") ? "끔" : value + "단계";
+            case "audio" -> value.equals(REST) ? "꺼 둔 앱까지 켬" : value.equals("1") ? "켬" : "끔";
             default -> value.equals("1") ? "켬" : "끔";
         };
     }
@@ -200,7 +244,7 @@ final class StockSettings {
             device.changing(List.of(entry.getKey()));
             try {
                 extra.write.set(value);
-                if (!value.equals(extra.read.get())) throw new IOException("바꾼 값이 유지되지 않았습니다.");
+                if (!(value.equals(REST) ? "1" : value).equals(extra.read.get())) throw new IOException("바꾼 값이 유지되지 않았습니다.");
             } catch (IOException e) {
                 failed.add(extra.label + ": " + e.getMessage());
             }

@@ -672,10 +672,11 @@ final class ToolsPanel {
         current = R.string.audio_title;
         run(() -> {
             if (on != null) audioStore.set(on);
-            return new int[]{audioStore.load().changes().size(), audioStore.kept()};
+            return new int[]{audioStore.load().changes().size(), audioStore.kept(), audioStore.skipped()};
         }, apps -> {
             audio.setChecked(apps[0] > 0);
-            message(apps[0] > 0 ? "설정한 앱 " + apps[0] + "개" : apps[1] > 0 ? "꺼짐 · 저장된 앱 " + apps[1] + "개" : "설정한 앱 없음");
+            message(apps[0] > 0 ? "설정한 앱 " + apps[0] + "개" + (apps[1] > 0 ? " · 꺼 둔 앱 " + apps[1] + "개" : "")
+                    + (apps[2] > 0 ? " · 제조사 정책 때문에 건너뛴 앱 " + apps[2] + "개" : "") : apps[1] > 0 ? "꺼짐 · 저장된 앱 " + apps[1] + "개" : "설정한 앱 없음");
             if (on != null) activity.reloadApps();
         });
     }

@@ -26,7 +26,9 @@ final class UpdateHooks {
   private static final int EVERY_S = 30, LIMIT_S = 120, TRIES = 10;
 
   private static final ScheduledExecutorService WORKER = Executors.newSingleThreadScheduledExecutor();
-  private static int left = TRIES; // WORKER only. Stops asking when there is no root, or once it is done.
+  // WORKER only.
+  private static int left = TRIES; // Stops when it is done, or when something can't be switched off.
+  private static int changed;
 
   static void install(ClassLoader cl) throws ReflectiveOperationException {
     // Before the shutdown starts: ColorOS's kernel watches how long that takes.
@@ -37,7 +39,7 @@ final class UpdateHooks {
           if (fromUpdater(Binder.getCallingUid())) {
             toast("시스템 업데이트 전에 Spectrum 기능을 일시 정지합니다. 끝나면 다시 시작합니다.");
             try {
-              WORKER.submit(UpdateHooks::pause).get(LIMIT_S, TimeUnit.SECONDS);
+              WORKER.submit(() -> pause(null) || pause(null)).get(LIMIT_S, TimeUnit.SECONDS);
             } catch (Exception late) { // The update goes on either way.
               HookEnv.error("restarting for the update before the pause was done", late);
             }
@@ -49,12 +51,21 @@ final class UpdateHooks {
   }
 
   private static void watch() {
-    if (HookEnv.property(STAGED).isEmpty()) left = TRIES;
-    else if (left > 0) left = pause() ? 0 : left - 1;
+    String update = HookEnv.property(STAGED);
+    if (update.isEmpty()) {
+      left = TRIES;
+      changed = 0;
+      return;
+    }
+    if (left == 0) return;
+    boolean done = pause(update);
+    left = done ? 0 : left - 1;
+    if (done && changed > 0) toast("시스템 업데이트에 대비해 Spectrum 기능을 모두 일시 정지했습니다.");
+    else if (left == 0 && !done) toast("시스템 업데이트 전에 끄지 못한 기능이 있습니다. 재시작하기 전에 Spectrum에서 확인하세요.");
   }
 
-  /** Must not throw: that would end the watch. */
-  private static boolean pause() {
+  /** Whether everything is off. Must not throw: that would end the watch. */
+  private static boolean pause(String update) {
     PowerManager.WakeLock awake = null;
     try {
       Context context = HookEnv.systemContext();
@@ -62,15 +73,14 @@ final class UpdateHooks {
       awake.acquire(LIMIT_S * 1000L);
       // Unstable: a stable one would take this process down with the app.
       try (ContentProviderClient app = context.getContentResolver().acquireUnstableContentProviderClient("dev.opd.spectrum.settings")) {
-        Bundle result = app == null ? null : app.call("pause", null, null);
+        Bundle result = app == null ? null : app.call("pause", update, null);
+        if (result != null) changed += result.getInt("count");
         String error = result == null ? "no answer" : result.getString("error");
         if (error != null) {
           HookEnv.info("update pause failed: " + error);
           return false;
         }
-        int count = result.getInt("count");
-        HookEnv.info("paused for a system update: " + count);
-        if (count > 0) toast("시스템 업데이트에 대비해 Spectrum 기능을 모두 일시 정지했습니다.");
+        HookEnv.info("paused for a system update: " + result.getInt("count"));
         return true;
       }
     } catch (Throwable t) {

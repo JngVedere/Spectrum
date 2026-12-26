@@ -33,7 +33,9 @@ public final class SettingsProvider extends ContentProvider {
             case "pause" -> work(() -> { // For UpdateHooks.
                 Bundle result = new Bundle();
                 try {
-                    result.putInt("count", new StockSettings(getContext(), root).pauseForUpdate(root::setting));
+                    StockSettings.Paused paused = new StockSettings(getContext(), root).pauseForUpdate(arg, root::setting);
+                    result.putInt("count", paused.count());
+                    if (!paused.failed().isEmpty()) result.putString("error", String.join(", ", paused.failed()));
                 } catch (IOException failed) {
                     result.putString("error", failed.getMessage());
                 }
