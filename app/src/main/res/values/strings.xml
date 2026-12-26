@@ -87,8 +87,8 @@
     <string name="panel_warn">바꾸면 패널이 다시 시작됩니다.</string>
     <string name="grid_title">태블릿 홈 화면 레이아웃</string>
     <string name="grid_help">6x4로 고정된 홈 화면 크기를 10x6까지 고릅니다.</string>
-    <string name="grid_info">켠 다음 홈 화면을 길게 눌러 ‘레이아웃’에서 고르세요.\n6x4, 6x5, 7x5, 8x4, 8x5, 8x6, 10x6을 쓸 수 있고, 세로 화면에서는 가로와 세로가 바뀝니다.\n다른 크기로 둔 채 끄면 아이콘 배치가 흐트러질 수 있습니다.</string>
-    <string name="grid_warn">끄기 전에 6x4로 되돌리세요. 바꾸면 홈 화면이 다시 시작됩니다.</string>
+    <string name="grid_info">켠 다음 홈 화면을 길게 눌러 ‘레이아웃’에서 고르세요.\n6x4, 6x5, 7x5, 8x4, 8x5, 8x6, 10x6을 쓸 수 있고, 세로 화면에서는 가로와 세로가 바뀝니다.\n다른 크기로 둔 채 끄면 홈 화면이 스스로 6x4로 돌아갑니다.</string>
+    <string name="grid_warn">크기를 바꾸거나 6x4로 돌아가면 아이콘 위치가 바뀔 수 있습니다. 켜고 끌 때 홈 화면이 다시 시작됩니다.</string>
     <string name="korean_title">한국어 보완</string>
     <string name="korean_help">중국판에 남은 중국어·영어를 한국어로 바꾸고, 순정 검색과 위젯 모아보기도 함께 개선합니다.</string>
     <string name="korean_info">설정, 배터리, 알림, 홈 화면, OPPO 검색 등 여러 시스템·OPPO 앱에 적용됩니다. 영어로 된 앱 이름은 그대로 둡니다.\n순정 검색(OPPO 검색·AI 검색): 중국어 추천 검색어를 끄고 Google·Naver 검색, 인기 검색어, Play 앱 결과, 한국어 AI 검색을 함께 바꿉니다. 켜져 있는 동안 OPPO 검색과 AI 검색은 업데이트되지 않습니다.\n위젯 모아보기: Breeno 버튼을 숨기고 자주 쓴 앱을 위쪽에 보여 주며, 스캔 버튼에서 Google Lens를 엽니다.\n\n인터넷에서 받아 오는 글과 그림 속 글자는 대부분 바뀌지 않습니다.\n원본 파일은 고치지 않으며 끄면 원래대로 돌아갑니다.</string>

@@ -227,13 +227,12 @@ final class Dashboard {
             boolean[] chosen = new boolean[found.size()];
             List<Popup.Row> rows = new ArrayList<>();
             for (StockSettings.Row row : found) {
-                String warning = switch (row.keys().get(0)) {
+                chosen[rows.size()] = true;
+                rows.add(new Popup.Row(row.label(), switch (row.keys().get(0)) {
                     case "ota" -> "끄면 시스템이 업데이트될 수 있습니다.";
-                    case "grid" -> "6x4가 아니면 홈 화면 아이콘 위치가 바뀌고, 다시 켜도 돌아오지 않습니다.";
-                    default -> null;
-                };
-                chosen[rows.size()] = warning == null; // Not undone by switching it on again, so only when asked for.
-                rows.add(new Popup.Row(row.label(), warning == null ? row.detail() : warning));
+                    case "grid" -> "6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다."; // The launcher itself does, as it starts.
+                    default -> row.detail();
+                }));
             }
             popup(pause ? "모두 일시 정지할까요?" : "모두 끌까요?")
                     .note("순정 상태로 되돌립니다. Bluetooth 코덱, LHDC v3, Wi-Fi, 글꼴, 앱별 설정도 함께 해제됩니다.\n"
