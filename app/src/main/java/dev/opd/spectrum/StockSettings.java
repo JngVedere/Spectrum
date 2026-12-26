@@ -30,6 +30,7 @@ final class StockSettings {
     record Row(String label, String detail, List<String> keys) {}
 
     private final Map<String, Extra> extras = new LinkedHashMap<>();
+    private final Context context;
     private final RootControl root;
     private final UnaryOperator<String> name;
     /** What the pause turned off, by key. */
@@ -44,6 +45,7 @@ final class StockSettings {
             "dock 0", "dockset 0", "phone 1", "btphoneset on", "unlock 1", "wifiunlockset on");
 
     StockSettings(Context context, RootControl root) {
+        this.context = context;
         this.root = root;
         name = pkg -> ToolsPanel.label(context, pkg);
         paused = context.getSharedPreferences("paused", Context.MODE_PRIVATE);
@@ -120,7 +122,12 @@ final class StockSettings {
 
     /** Stock values for {@code chosen}; everything else as it is. */
     Map<String, String> off(Map<String, String> now, Predicate<String> chosen) {
-        return off(now, chosen, this::stock);
+        return off(now, key -> chosen.test(key) && !idle(key), this::stock);
+    }
+
+    /** Saved, but without effect while the accessibility service is off; the overview counts it as off too. */
+    boolean idle(String key) {
+        return (key.equals("steps") || key.equals("block")) && !VolumeKeys.enabled(context);
     }
 
     static Map<String, String> off(Map<String, String> now, Predicate<String> chosen, BinaryOperator<String> stock) {
@@ -143,7 +150,7 @@ final class StockSettings {
     Map<String, String> back(Map<String, String> now) {
         Map<String, String> saved = new TreeMap<>();
         paused.getAll().forEach((key, value) -> saved.put(key, String.valueOf(value)));
-        Map<String, String> target = back(now, off(now, key -> true), saved);
+        Map<String, String> target = back(now, off(now, key -> true, this::stock), saved);
         // One app switched on by hand since doesn't stand for the others.
         if (saved.containsKey("audio") && "1".equals(now.get("audio")) && audio.kept() > 0) target.put("audio", REST);
         return target;

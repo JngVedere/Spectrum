@@ -502,7 +502,7 @@ final class Dashboard {
                     toggle(values.get("ota")), R.id.systemTab, R.string.ota_title, change(on -> root.tool("otaset " + (on ? 1 : 0))));
         }
         if (LAB) others();
-        int paused = stock.remembered(this::on);
+        int paused = stock.remembered(key -> on(key) || stock.idle(key));
         stat("켜짐", "활성", "", activity.getColor(R.color.active));
         stat("꺼짐", "꺼짐", paused == 0 ? "" : " (일시 정지 " + paused + "개)", activity.getColor(R.color.inactive));
         stat("미확인", "미확인", "", activity.getColor(R.color.secondary_text));
