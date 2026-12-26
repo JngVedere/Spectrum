@@ -28,11 +28,14 @@ final class StockSettings {
     private final UnaryOperator<String> name;
     /** What the pause turned off, by key. */
     private final SharedPreferences paused;
+    /** Whether a system update did it. */
+    private final SharedPreferences update;
 
     StockSettings(Context context, RootControl root) {
         this.root = root;
         name = pkg -> ToolsPanel.label(context, pkg);
         paused = context.getSharedPreferences("paused", Context.MODE_PRIVATE);
+        update = context.getSharedPreferences("update_pause", Context.MODE_PRIVATE);
         AudioStore audio = new AudioStore(context, root);
         SharedPreferences volume = context.getSharedPreferences(VolumeKeys.PREFS, Context.MODE_PRIVATE);
         toggle("korean", "한국어 보완", "0", () -> lines("korean").contains("on"), on -> root.tool("koreanset " + (on ? 1 : 0)));
@@ -129,6 +132,33 @@ final class StockSettings {
 
     boolean paused() {
         return !paused.getAll().isEmpty();
+    }
+
+    boolean pausedByUpdate() {
+        return paused() && update.getBoolean("on", false);
+    }
+
+    void byUpdate(boolean on) {
+        update.edit().putBoolean("on", on).apply();
+    }
+
+    /** Pauses everything without asking, on top of what is paused already. Returns how many settings that changed. */
+    int pauseForUpdate(SettingsBackup.Root device) throws IOException, InterruptedException {
+        Map<String, String> now = read().values(), target = off(now, key -> true);
+        int count = count(now, target);
+        if (count == 0) return 0;
+        remember(back(now), target);
+        byUpdate(true);
+        apply(now, target, device);
+        settle();
+        return count;
+    }
+
+    /** Only what is still off and was on before. */
+    void settle() throws IOException, InterruptedException {
+        if (!paused()) return;
+        Map<String, String> after = read().values();
+        remember(back(after), after);
     }
 
     /** Saved before anything changes, so nothing is forgotten if the app ends halfway. With the same map twice it only forgets. */

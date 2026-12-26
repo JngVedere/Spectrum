@@ -48,7 +48,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 
 ## 후킹
 
-진입점은 `BtCodecs`(Bluetooth)와 `GoogleModuleEntry`(나머지)입니다. 빌드가 다르면 아무것도 후킹하지 않습니다. 대상은 `META-INF/xposed/scope.list`에 고정돼 있습니다.
+진입점은 `BtCodecs`(Bluetooth)와 `GoogleModuleEntry`(나머지)입니다. Android 17이 아니면 아무것도 후킹하지 않습니다. 대상은 `META-INF/xposed/scope.list`에 고정돼 있습니다.
 
 ### Vector 대상
 
@@ -70,6 +70,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 | `FilePickerHooks` | OPPO 내 파일로 강제 연결 방지 |
 | `WifiUnlockHooks` | 신뢰 Wi-Fi에 연결된 동안 잠금화면 건너뛰기. SystemUI에서도 동작. 판단은 `WifiUnlockPolicy` |
 | `GlobalHooks` | `cn.google.services` 기능을 숨김. OPPO 앱에는 그대로 답함. 앱이 시스템에 묻도록 ColorOS의 공유 기능 목록(`OplusFeaturesCache`)을 끔 |
+| `UpdateHooks` | 시스템 업데이트 설치가 끝나면(`ota.other.vbmeta_digest`가 채워지면) `SettingsProvider`의 `pause`로 모두 일시 정지. `com.oplus.ota`의 재시작 요청은 끝날 때까지 최대 2분 붙잡음. 종료가 시작된 뒤에는 커널이 시간을 재므로 그 전인 `PowerManagerService.reboot`에서 처리 |
 | `AppGuardHooks` | HeyTap 스토어가 Google 앱을 끄지 못하게 함 |
 | `RootHideHooks` | 전역 `루팅 숨기기`(`persist.spectrum.hideroot`)와 앱별 예외(`persist.spectrum.hide.<패키지>`, `1` 숨김 · `0` 보임 · 비어 있으면 `RootTraces.shouldHideFrom` 기본 규칙). 기본은 시스템 앱·시스템 UID, 루팅 도구(`RootTraces.tool`), OPPO 앱(패키지 접두사), Shizuku 권한을 요청하는 앱을 제외한 모든 앱에 루팅 도구 패키지(`AppsFilterBase`)와 USB 디버깅 설정(`SettingsProvider`)을 숨김. 자기 자신 조회는 항상 허용하며, 단일·다중 `SharedUserApi` 호출자도 구성원 전체 기준으로 처리 |
 | `ThemeStoreHooks.installGuard` | 테마 스토어, OPPO 검색, AI 검색의 업데이트 거부. 루트와 adb 설치는 허용 |

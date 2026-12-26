@@ -45,6 +45,7 @@ public final class GoogleModuleEntry extends XposedModule {
     }
     systemInstalled = true;
     run("restart guard", () -> AppGuardHooks.installBoot(cl));
+    run("system update", () -> UpdateHooks.install(cl));
     run("per-app refresh", () -> RefreshHooks.install(cl));
     run("background", () -> BackgroundHooks.install(cl));
     run("power double press", () -> AssistantHooks.installDoublePress(cl));

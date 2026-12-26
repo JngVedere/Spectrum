@@ -245,7 +245,10 @@ final class Dashboard {
                         for (int i = 0; i < chosen.length; i++) if (chosen[i]) keys.addAll(found.get(i).keys());
                         if (keys.isEmpty()) return;
                         Map<String, String> target = stock.off(values, keys::contains);
-                        changeAll(values, target, () -> stock.remember(values, pause ? target : values),
+                        changeAll(values, target, () -> {
+                            stock.byUpdate(false);
+                            stock.remember(values, pause ? target : values);
+                        },
                                 pause ? "일시 정지했습니다." : "모두 껐습니다.");
                     }).show();
         });
@@ -289,10 +292,7 @@ final class Dashboard {
         all(() -> {
             first.run();
             List<String> failed = stock.apply(now, target, ((MainActivity) activity).counting(root, stock.count(now, target)));
-            if (stock.paused()) {
-                Map<String, String> after = stock.read().values();
-                stock.remember(stock.back(after), after); // Only what is still off and was on before.
-            }
+            stock.settle();
             return Map.entry(failed, root.inspect());
         }, result -> {
             quiet = true;
@@ -447,6 +447,11 @@ final class Dashboard {
         stat("미확인", "미확인", activity.getColor(R.color.secondary_text));
         bulk.removeAllViews();
         if (now == null || !now.supported()) return;
+        if (stock.pausedByUpdate()) {
+            TextView why = new TextView(activity, null, 0, R.style.Copy);
+            why.setText(R.string.update_paused);
+            bulk.addView(why);
+        }
         LinearLayout buttons = Controls.row(bulk);
         boolean idle = working.isEmpty();
         (stock.paused() ? Controls.button(buttons, "다시 켜기", this::resumeAll)
