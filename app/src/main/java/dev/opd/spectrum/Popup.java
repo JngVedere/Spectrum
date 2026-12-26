@@ -29,7 +29,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
 
@@ -52,6 +54,7 @@ final class Popup {
     final View content;
     private final FrameLayout body;
     private final LinearLayout buttons;
+    private boolean appPicker;
 
     Popup(Activity activity, int icon, int color, CharSequence title) {
         this.activity = activity;
@@ -168,14 +171,76 @@ final class Popup {
         return this;
     }
 
+    /** Pick one app immediately, or edit the caller's selection until Apply when picked is null. */
+    Popup appPicker(List<Row> apps, Set<String> selected, Consumer<String> picked) {
+        appPicker = true;
+        boolean many = picked == null;
+        if (many) note(tr("선택한 앱 %s개", selected.size()));
+        int columns = activity.getResources().getBoolean(R.bool.wide) ? 2 : 1;
+        BaseAdapter cells = adapter(apps, many ? ListView.CHOICE_MODE_MULTIPLE : ListView.CHOICE_MODE_SINGLE);
+        // A row grows to fit its longer app name, including at large font scales.
+        ListView list = list(new BaseAdapter() {
+            @Override public int getCount() { return (apps.size() + columns - 1) / columns; }
+            @Override public Object getItem(int index) { return apps.get(index * columns); }
+            @Override public long getItemId(int index) { return index; }
+
+            @Override public View getView(int index, View old, ViewGroup parent) {
+                LinearLayout row = old == null ? new LinearLayout(activity) : (LinearLayout) old;
+                if (old == null) {
+                    row.setBaselineAligned(false);
+                    for (int i = 0; i < columns; i++) {
+                        LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(0, -1, 1);
+                        if (i > 0) cell.setMarginStart(size(R.dimen.space_s));
+                        View app = activity.getLayoutInflater().inflate(R.layout.popup_row, row, false);
+                        app.setMinimumHeight(size(R.dimen.size_row_tall));
+                        app.setFocusable(true);
+                        row.addView(app, cell);
+                    }
+                }
+                for (int i = 0; i < columns; i++) {
+                    int at = index * columns + i;
+                    View cell = row.getChildAt(i);
+                    if (at >= apps.size()) {
+                        cell.setVisibility(View.INVISIBLE); // Keep the column, not the recycled name's height.
+                        ((TextView) cell.findViewById(R.id.rowTitle)).setText(null);
+                        continue;
+                    }
+                    cell.setVisibility(View.VISIBLE);
+                    cells.getView(at, cell, row);
+                    String pkg = apps.get(at).app;
+                    cell.setActivated(selected.contains(pkg));
+                    cell.setOnClickListener(v -> {
+                        if (many) {
+                            boolean added = selected.add(pkg);
+                            if (!added) selected.remove(pkg);
+                            v.setActivated(added);
+                            note(tr("선택한 앱 %s개", selected.size()));
+                        } else {
+                            dialog.dismiss();
+                            picked.accept(pkg);
+                        }
+                    });
+                }
+                return row;
+            }
+        }, ListView.CHOICE_MODE_NONE);
+        list.setItemsCanFocus(true);
+        // Put the scroll thumb in the dialog's padding, clear of the selected cell's border.
+        int gutter = size(R.dimen.space_s) + list.getVerticalScrollbarWidth();
+        ((ViewGroup) content).setClipToPadding(false);
+        ((LinearLayout.LayoutParams) body.getLayoutParams()).setMarginEnd(-gutter);
+        list.setPaddingRelative(0, 0, gutter, 0);
+        list.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
+        return this;
+    }
+
     private ListView list(List<Row> rows, int mode) {
-        ListView list = new ListView(activity);
-        list.setDivider(new ColorDrawable(0));
-        list.setDividerHeight(size(R.dimen.space_s));
-        list.setSelector(new ColorDrawable(0));
-        list.setVerticalFadingEdgeEnabled(true);
+        return list(adapter(rows, mode), mode);
+    }
+
+    private BaseAdapter adapter(List<Row> rows, int mode) {
         Map<String, Drawable> icons = new HashMap<>();
-        list.setAdapter(new BaseAdapter() {
+        return new BaseAdapter() {
             @Override public int getCount() { return rows.size(); }
             @Override public Row getItem(int index) { return rows.get(index); }
             @Override public long getItemId(int index) { return index; }
@@ -226,7 +291,16 @@ final class Popup {
                 try { return pm.getApplicationIcon(pkg); }
                 catch (PackageManager.NameNotFoundException removed) { return pm.getDefaultActivityIcon(); }
             }
-        });
+        };
+    }
+
+    private ListView list(BaseAdapter adapter, int mode) {
+        ListView list = new ListView(activity);
+        list.setDivider(new ColorDrawable(0));
+        list.setDividerHeight(size(R.dimen.space_s));
+        list.setSelector(new ColorDrawable(0));
+        list.setVerticalFadingEdgeEnabled(true);
+        list.setAdapter(adapter);
         list.setChoiceMode(mode);
         body.addView(list, -1, -2);
         return list;
@@ -274,7 +348,9 @@ final class Popup {
 
     private void fit() {
         Rect screen = activity.getWindowManager().getCurrentWindowMetrics().getBounds();
-        int width = Math.min(size(R.dimen.popup_max_width), screen.width() - size(R.dimen.space_xxl)), tallest = screen.height() * 4 / 5;
+        int limit = size(appPicker ? R.dimen.app_picker_max_width : R.dimen.popup_max_width);
+        int width = Math.min(limit, screen.width() - 2 * size(R.dimen.space_l));
+        int tallest = screen.height() * (appPicker ? 9 : 8) / 10;
         content.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(tallest, View.MeasureSpec.AT_MOST));
         // A long list scrolls inside instead of filling the screen.
