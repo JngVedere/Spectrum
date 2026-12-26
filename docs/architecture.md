@@ -13,7 +13,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 
 - The **app** draws the screens and runs only fixed scripts as root. Nothing runs a command typed in by the user.
 - The **scripts** first check root and the build through `device.sh`, and read a value back after changing it.
-- The **hooks** are only in `codecLab`. They do not talk to the app directly but read system properties.
+- The **hooks** are in `app/src/codecLab` and run through Vector. They do not talk to the app directly but read system properties.
 
 ## App
 
@@ -27,6 +27,10 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `MissingTargets` | Asks about the Vector targets to add when a root command was refused |
 | `AudioPolicy`, `AudioStore` | Edits the low-latency policy, keeps the original and checks hashes |
 | `SettingsBackup` | Allowlist, validation and comparison for the settings file. Values are applied through each switch's `tools.sh` command, not `setprop` |
+| `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
+| `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
+| `SettingsPanel`, `Updates`, `OpenSource` | Settings tab: app update and licenses |
+| `Popup`, `Controls` | The shared popup, switches, buttons and capsules |
 | `Gpu` | Works out the supported clocks |
 | `NotificationCheck` | Reads and shows the notification settings of one app. Values the app cannot read are read with `app_process` |
 | `KoreanOverlay` | Runs through `app_process` and registers the translation overlays |
@@ -44,6 +48,7 @@ In `app/src/main/res/raw/`.
 | `control.sh` | Minimum GPU clock and IFPC |
 | `audio.sh` | Low-latency audio policy |
 | `overlay.sh` | Temporary bind mounts for the font and the LHDC list |
+| `update.sh` | Installs a new version of Spectrum after checking that Vector's compiler mount is safe |
 | `reboot.sh` | Soft reboot and its preparation script. If low-latency Wi-Fi (`debug.spectrum.wifi`) is on, requests it again once Android is back up |
 
 ## Hooks
@@ -53,7 +58,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 ### Vector targets
 
 - Only `system` is in scope by default and is added without asking. Every other target is added only when the user accepts it while turning on a feature that needs it.
-- The table in `google/HookTargets` says which command needs which target. If you hook another app or add a command to `RootControl.known`, update that table.
+- The table in `google/HookTargets` says which command needs which target. If you hook another app or add a command to `RootControl.known`, update that table and [`features.json`](compatibility.md#editing-the-lists).
 - `RootControl` passes the required targets as `need`. Before changing anything, `require` in `tools.sh` compares them with Vector's list, and refuses with `missing …` and exit code 38 if one is not there. The app then asks, adds the targets with `scopeadd` if the user accepts, and runs the same command again. The page inside the Settings app asks through the `consent` that `SettingsProvider` returns.
 - **Do not shorten `scope.list`.** With `staticScope=true`, Vector removes existing targets that are not in the list when the module is updated. The list is only the widest scope that can be added; it is not applied by itself when the module is turned on.
 

@@ -6,14 +6,14 @@
 
 - **Device**: a Chinese OPPO Pad Mini (OPD2515) on build `OPD2515_17.0.1.201(CN01)`. For other firmware, read [Compatibility](compatibility.md) first.
 - **Root**: root access through KernelSU. Spectrum does not root the device.
-- **Zygisk Next and Vector**: needed for the hooks. Vector has to support module API 102.
-- **APK**: the `codecLab` APK from [Releases](https://github.com/JngVedere/Spectrum/releases/latest), or one you [built yourself](building.md)
+- **Zygisk Next and Vector**: needed for the features marked with their names in the app. Vector has to support module API 102.
+- **APK**: from [Releases](https://github.com/JngVedere/Spectrum/releases/latest), or one you [built yourself](building.md)
 
 The versions that were checked are in [Tested environment](hardware.md).
 
 ## Steps
 
-1. **Install the APK.** If you were using the standard build, install over it with an APK signed with the same key.
+1. **Install the APK.** To replace a version you already have, the new APK needs the same signature.
 2. **Open Spectrum and allow root access.** If you denied it, allow it in KernelSU and tap **Check again (다시 확인)** on the overview.
 3. **Check the device on the overview.** It shows the model, build, root, Zygisk Next and Vector. "Installed (설치됨)" means the module's files are there, not that it has been loaded.
 4. **Turn on the Spectrum module in the Vector manager.** You do not have to pick the target apps yourself.
@@ -32,11 +32,12 @@ The versions that were checked are in [Tested environment](hardware.md).
 | Pen latency | Pen sensitivity at once; display timing and the performance boost need a soft reboot | At once |
 | Push notifications for closed apps, relaxed memory clean-up, keeping services on "Close all", root hiding, trusted Wi-Fi unlock | Soft reboot the first time, then at once | At once |
 | Screen-off "Hey Google" | Soft reboot if an app was added to Vector's scope, otherwise at once | At once |
-| Spectrum in Settings, Google services on the first Settings page | Close the Settings app completely and open it again | Same |
+| Spectrum in Settings | At once; the Settings app may close the first time | At once |
+| Google services on the first Settings page | At once | At once |
 | Left page of the home screen, layout, app search icon in the taskbar | The home screen restarts by itself | Same |
 | App widgets, theme store, Netflix HDR | The app in question is closed by itself | Same |
 | Blocking theme store updates | Soft reboot the first time, then at once | At once |
-| Korean text fixes | At once; the notification shade and quick settings need a soft reboot | Same |
+| Korean text fixes | At once, and the home screen restarts by itself; the notification shade and quick settings need a soft reboot | Same |
 | SSC and L2HC | **Restart Bluetooth (Bluetooth 다시 켜기)** | Same |
 | Calls and texts from your phone | Soft reboot the first time, then **Restart Bluetooth** | **Restart Bluetooth** |
 | System font | Soft reboot | Soft reboot |
