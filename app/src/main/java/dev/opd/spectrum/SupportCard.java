@@ -86,12 +86,12 @@ final class SupportCard {
                 .button("제보하기", () -> report(versions.toString())).primary("닫기", () -> {}).show();
     }
 
-    /** Opens GitHub's form; nothing is posted until the user does it there. */
+    /** Opens GitHub's form, in English like the repository; nothing is posted until the user does it there. */
     private void report(String versions) {
-        String body = "- 모델: " + Build.MODEL + "\n- 펌웨어: " + Build.DISPLAY + "\n- Android: " + Build.VERSION.RELEASE
-                + "\n- Spectrum: " + BuildConfig.VERSION_NAME + "\n\n### 잘 되는 기능\n\n\n### 안 되는 기능\n\n\n### 앱 버전\n\n" + versions;
+        String body = "- Model: " + Build.MODEL + "\n- Firmware: " + Build.DISPLAY + "\n- Android: " + Build.VERSION.RELEASE
+                + "\n- Spectrum: " + BuildConfig.VERSION_NAME + "\n\n### What works\n\n\n### What does not work\n\n\n### App versions\n\n" + versions;
         Uri form = Uri.parse("https://github.com/" + Updates.REPO + "/issues/new").buildUpon()
-                .appendQueryParameter("title", "[기기 제보] " + Build.MODEL + " / " + Build.DISPLAY).appendQueryParameter("body", body).build();
+                .appendQueryParameter("title", "[Device report] " + Build.MODEL + " / " + Build.DISPLAY).appendQueryParameter("body", body).build();
         try {
             activity.startActivity(new Intent(Intent.ACTION_VIEW, form));
         } catch (ActivityNotFoundException none) {
