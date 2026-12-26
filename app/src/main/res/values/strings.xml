@@ -126,9 +126,9 @@
     <string name="picker_help">OPPO 내 파일 대신 Android 기본 파일 선택기를 씁니다.</string>
     <string name="picker_info">ColorOS는 앱이 파일이나 폴더를 고를 때 OPPO 내 파일로 강제 연결합니다. 켜면 이 연결만 막습니다.\n클라우드 같은 다른 파일 앱의 항목도 고를 수 있습니다.</string>
     <string name="bt_phone_title">전화 문자 연동</string>
-    <string name="bt_phone_help">직접 고른 타사 Android 폰의 전화 수·발신, 연락처, 문자 수신을 순정 앱으로 연동합니다.</string>
-    <string name="bt_phone_info">고른 기기(최대 4대, MAC 해시만 저장)에 대해서만 Bluetooth HFP Client·PBAP Client·MAP Client 프로필을 엽니다. PC나 다른 기기에는 적용되지 않으며, 이어폰 연결(HFP AG)과 기존 OPPO iPhone 공유도 그대로 유지됩니다.\n문자 동기화 시 기존 로컬 대화를 지우지 않고 해당 원격 구독(sub_id) 항목만 정리합니다.\n스위치를 꺼도 고른 기기는 남습니다. 끄고 Bluetooth를 다시 켜면 순정 프로필 상태로 돌아갑니다. Bluetooth DB에 남은 기기별 정책은 재페어링 시 초기화됩니다.\n설정 백업 파일에는 기기 식별 해시를 저장하지 않습니다.</string>
-    <string name="bt_phone_warn">1단계: 근거리 Bluetooth 전용이며 문자 발신(답장)은 별도 단계입니다. RCS·대용량 MMS는 제한될 수 있습니다.</string>
+    <string name="bt_phone_help">직접 고른 Android 폰의 전화, 통화 기록, 문자를 순정 앱에서 씁니다.</string>
+    <string name="bt_phone_info">고른 기기(최대 4대, MAC 해시만 저장)에 대해서만 Bluetooth HFP Client·PBAP Client·MAP Client 프로필을 엽니다. 폰의 연락처는 복사하지 않으므로 이름은 태블릿 연락처에서 찾습니다.\nPC나 다른 기기에는 적용되지 않으며, 이어폰 연결(HFP AG)과 기존 OPPO iPhone 공유도 그대로 유지됩니다.\n문자 동기화 시 기존 로컬 대화를 지우지 않고 해당 원격 구독(sub_id) 항목만 정리합니다.\n스위치를 꺼도 고른 기기는 남습니다. 끄고 Bluetooth를 다시 켜면 순정 프로필 상태로 돌아갑니다. Bluetooth DB에 남은 기기별 정책은 재페어링 시 초기화됩니다.\n설정 백업 파일에는 기기 식별 해시를 저장하지 않습니다.</string>
+    <string name="bt_phone_warn">폰이 Bluetooth로 연결된 동안에만 동작합니다. 사진 보내기는 지원하지 않고, 받은 채팅(RCS)이나 큰 MMS는 빠질 수 있습니다.</string>
     <string name="earbuds_title">블루투스 기기 이미지 및 아이콘</string>
     <string name="earbuds_help">다른 회사 이어폰의 이미지와 아이콘을 고릅니다.</string>
     <string name="earbuds_info">OPPO는 다른 회사 이어폰을 모두 헤드폰으로 표시합니다.\n기기 이미지: 내 기기에서 기기를 길게 누르거나 Bluetooth 기기 설정에서 바꿉니다.\n기기 아이콘: Bluetooth 목록과 위젯의 기기 선택 목록에 쓰이며, Bluetooth 기기 설정에서 바꿉니다.</string>
