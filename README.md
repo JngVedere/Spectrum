@@ -4,6 +4,8 @@
 
 # Spectrum
 
+**Beyond Color, It is Spectrum.**
+
 Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For ColorOS 17 with root.
 
 [Download APK](https://github.com/JngVedere/Spectrum/releases/latest) · [Setup](docs/setup.md) · [Usage](docs/usage.md) · [Troubleshooting](docs/troubleshooting.md) · [Compatibility](docs/compatibility.md) · [Issues](https://github.com/JngVedere/Spectrum/issues)
