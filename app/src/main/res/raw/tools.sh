@@ -639,6 +639,7 @@ case "$1" in
         [ -n "$new" ] || vector scope rm dev.opd.spectrum "$netflix/0" >/dev/null
         am force-stop "$netflix" # The identity is set when Netflix starts.
         ;;
+    nfclear) [ "$(pm clear --user 0 "$netflix" 2>/dev/null)" = Success ] || exit 75 ;;
     panel)
         val=$(getprop persist.spectrum.widgets) || exit 49
         if [ "$val" = 1 ] && vector_target "$panel"; then echo on; else echo off; fi

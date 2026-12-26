@@ -163,7 +163,7 @@ final class SettingsRows {
                 device.value = shown.id();
                 device.summary = tr("기기를 고르면 Netflix HDR도 켜집니다.");
                 device.done = tr("이 기기로 켰습니다.") + done;
-                open("netflix_data", tr("Netflix 데이터 지우기"), tr("Spectrum에서 Netflix 앱 정보를 엽니다."), "display");
+                open("netflix_data", tr("Netflix 데이터 지우기"), tr("Spectrum의 화면 및 테마 탭에서 지웁니다."), "display");
                 group(text.apply(R.string.theme_title));
                 String[][] themes = {
                         {"english", tr("해외 스토어로 바꾸기"), tr("메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.")},

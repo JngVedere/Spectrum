@@ -479,7 +479,7 @@ Netflix에 표시할 기기	Device shown to Netflix
 기기를 고르면 Netflix HDR도 켜집니다.	Choosing a device also turns Netflix HDR on.
 이 기기로 켰습니다.	Turned on with this device.
 Netflix 데이터 지우기	Clear Netflix's data
-Spectrum에서 Netflix 앱 정보를 엽니다.	Opens Netflix's app info from Spectrum.
+Spectrum의 화면 및 테마 탭에서 지웁니다.	Clear it on Spectrum's Display tab.
 해외 스토어로 바꾸기	Use the overseas store
 메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.	Opens the global store with menus and content in English.
 중국 지역 제한 풀기	Lift the China region limit
@@ -550,7 +550,9 @@ Google Play 우선 연결	Prefer Google Play
 고른 글꼴 사용	Use the chosen font
 글꼴 파일 선택	Choose a font file
 기기 선택	Choose device
-Netflix 앱 정보 · 데이터 지우기	Netflix app info · clear data
+- Netflix에서 로그아웃됩니다.\n- 저장한 영상이 모두 지워집니다.	- You are signed out of Netflix.\n- All downloads are deleted.
+Netflix 데이터를 지웠습니다. Netflix를 열어 다시 로그인하세요.	Cleared Netflix's data. Open Netflix and sign in again.
+Netflix 데이터를 지우지 못했습니다. Netflix가 설치돼 있는지 확인하세요.	Could not clear Netflix's data. Check that Netflix is installed.
 해외 스토어로 바꾸기\n메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.	Use the overseas store\nOpens the global store with menus and content in English.
 중국 지역 제한 풀기\n중국 외 계정으로도 목록을 봅니다.	Lift the China region limit\nShows the lists with an account from outside China too.
 서명 없는 테마 적용 허용\n직접 만든 .theme 파일도 적용합니다.	Allow unsigned themes\nAlso applies .theme files you made yourself.

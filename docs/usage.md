@@ -195,7 +195,7 @@ Changes the device name to one with HDR support, inside Netflix only. Widevine a
 
 1. Choose a device under **Choose device (기기 선택)**. On this pad, HDR was confirmed with OnePlus 12.
 2. Turn on the switch.
-3. Tap **Netflix app info · clear data (Netflix 앱 정보 · 데이터 지우기)**, clear the data and sign in again.
+3. Tap **Clear Netflix's data (Netflix 데이터 지우기)**, confirm with **Clear (지우기)**, then open Netflix and sign in again.
 
 Netflix's servers decide whether you get HDR. Clearing the data also deletes downloads, and changing the device name may be against the terms of use.
 
