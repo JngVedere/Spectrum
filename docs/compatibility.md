@@ -50,7 +50,7 @@ Android 17이면 펌웨어 버전이 달라도 잠그지 않습니다. 켜 둔 �
 
 ### [`features.json`](../app/src/main/assets/features.json)
 
-기능마다 후킹하는 앱의 패키지 이름입니다. 이름은 카드 제목과 같아야 합니다. 후킹하는 앱을 `HookTargets`에 더하거나 빼면 여기도 고칩니다. 둘이 다르면 `SupportTest`가 실패합니다.
+기능마다 후킹하는 앱의 패키지 이름입니다. 이름은 카드 제목과 같아야 합니다. 후킹하는 앱을 `HookTargets`에 더하거나 빼면 여기도 고칩니다. 둘은 항상 같아야 합니다.
 
 ### [`apps.json`](../app/src/main/assets/apps.json)
 
