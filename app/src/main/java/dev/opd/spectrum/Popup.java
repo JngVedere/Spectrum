@@ -52,7 +52,7 @@ final class Popup {
     final Dialog dialog;
     private final Activity activity;
     final View content;
-    private final FrameLayout body;
+    private final LinearLayout body;
     private final LinearLayout buttons;
     private boolean appPicker;
 
@@ -83,8 +83,13 @@ final class Popup {
         return this;
     }
 
-    /** Sets the text, also while the popup is open. */
+    /** Sets the text, laid out by {@link Paragraphs}, also while the popup is open. A list after it goes below. */
     Popup message(CharSequence text) {
+        return text.length() == 0 ? this : text(Paragraphs.of(activity, text));
+    }
+
+    /** Text that keeps its own lines, such as a license. */
+    Popup text(CharSequence text) {
         TextView message = body.findViewById(android.R.id.message);
         if (message == null) {
             message = new TextView(activity, null, 0, R.style.Copy);
@@ -123,7 +128,7 @@ final class Popup {
 
     /** A tap picks a row and closes the popup. {@code checked} is the current one, or -1 for a plain list. */
     Popup pick(List<Row> rows, int checked, IntConsumer picked) {
-        ListView list = list(rows, checked < 0 ? ListView.CHOICE_MODE_NONE : ListView.CHOICE_MODE_SINGLE);
+        ListView list = list(rows, checked >= 0 ? ListView.CHOICE_MODE_SINGLE : ListView.CHOICE_MODE_NONE);
         if (checked >= 0) {
             list.setItemChecked(checked, true);
             list.setSelection(checked);
@@ -225,12 +230,6 @@ final class Popup {
             }
         }, ListView.CHOICE_MODE_NONE);
         list.setItemsCanFocus(true);
-        // Put the scroll thumb in the dialog's padding, clear of the selected cell's border.
-        int gutter = size(R.dimen.space_s) + list.getVerticalScrollbarWidth();
-        ((ViewGroup) content).setClipToPadding(false);
-        ((LinearLayout.LayoutParams) body.getLayoutParams()).setMarginEnd(-gutter);
-        list.setPaddingRelative(0, 0, gutter, 0);
-        list.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
         return this;
     }
 
@@ -302,7 +301,16 @@ final class Popup {
         list.setVerticalFadingEdgeEnabled(true);
         list.setAdapter(adapter);
         list.setChoiceMode(mode);
-        body.addView(list, -1, -2);
+        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, -2, 1); // It scrolls, a text above it stays.
+        if (body.getChildCount() > 0) place.topMargin = size(R.dimen.space_l);
+        // Put the scroll thumb in the dialog's padding, clear of the selected cell's border.
+        int gutter = size(R.dimen.space_s) + list.getVerticalScrollbarWidth();
+        ((ViewGroup) content).setClipToPadding(false);
+        ((ViewGroup) content).setClipChildren(false);
+        place.setMarginEnd(-gutter);
+        list.setPaddingRelative(0, 0, gutter, 0);
+        list.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
+        body.addView(list, place);
         return list;
     }
 

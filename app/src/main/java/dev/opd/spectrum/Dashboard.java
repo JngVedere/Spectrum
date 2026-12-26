@@ -27,7 +27,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 final class Dashboard {
     private static final int FLOOR = 1025;
@@ -267,7 +266,7 @@ final class Dashboard {
         all(stock::read, now -> {
             Map<String, String> values = now.values();
             List<StockSettings.Row> found = stock.rows(values, stock.off(values, key -> true));
-            String unread = now.unread().isEmpty() ? "" : tr("\n확인하지 못해 그대로 두는 항목: ") + String.join(", ", now.unread());
+            String unread = now.unread().isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", now.unread());
             if (found.isEmpty() && !pause && stock.paused()) { // Also the way out when something can't be turned back on.
                 popup(tr("일시 정지한 항목을 지울까요?")).message(tr("지금은 순정 상태입니다. 기억해 둔 %s개를 지우면 ‘다시 켜기’로 되돌릴 수 없습니다.", stock.remembered()) + unread)
                         .cancel().primary(tr("지우기"), () -> changeAll(values, values, () -> stock.remember(values, values), null)).show();
@@ -289,11 +288,11 @@ final class Dashboard {
                 }));
             }
             popup(pause ? tr("모두 일시 정지할까요?") : tr("모두 끌까요?"))
-                    .note(tr("순정 상태로 되돌립니다. Bluetooth 코덱, LHDC v3, Wi-Fi, 글꼴, 앱별 설정도 함께 해제됩니다.\n")
-                            + (pause ? tr("‘다시 켜기’를 누르면 지금 상태로 돌아옵니다.")
-                            : tr("다시 쓰려면 하나씩 켜야 합니다. 앱별 주사율, 백그라운드, 펜 설정은 지워집니다.")
-                            + (stock.paused() ? tr(" 일시 정지하며 기억해 둔 %s개도 지워져 ‘다시 켜기’를 쓸 수 없습니다.", stock.remembered()) : ""))
-                            + tr(" 체크를 푼 항목은 그대로 둡니다.") + unread)
+                    .message((pause ? tr("순정 상태로 되돌립니다. ‘다시 켜기’를 누르면 지금 상태로 돌아옵니다.")
+                            : tr("순정 상태로 되돌립니다. 다시 쓰려면 하나씩 켜야 합니다.")
+                            + tr("\n- 앱별 주사율, 백그라운드, 펜 설정은 지워집니다.")
+                            + (stock.paused() ? tr("\n- 일시 정지하며 기억해 둔 %s개도 지워져 ‘다시 켜기’를 쓸 수 없습니다.", stock.remembered()) : ""))
+                            + (pause ? tr("\n체크를 푼 항목은 그대로 둡니다.") : tr("\n- 체크를 푼 항목은 그대로 둡니다.")) + unread)
                     .choose(rows, chosen).cancel().primary(pause ? tr("일시 정지") : tr("모두 끄기"), () -> {
                         Set<String> keys = new HashSet<>();
                         for (int i = 0; i < chosen.length; i++) if (chosen[i]) keys.addAll(found.get(i).keys());
@@ -326,10 +325,10 @@ final class Dashboard {
             List<String> notes = new ArrayList<>();
             if (stock.updateWaits()) notes.add(tr("설치된 업데이트가 아직 적용되지 않았습니다. 지금 켜고 전원 메뉴로 재시작하면 켜진 채로 업데이트됩니다."));
             if (change.missing != null) notes.add(tr("Vector 대상에 다시 추가할 앱: ") + String.join(", ", change.missing.names(activity)));
-            if (!notes.isEmpty()) ask.note(String.join("\n", notes));
-            ask.message(found.isEmpty() ? tr("되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다.")
-                            : found.stream().map(row -> "• " + row.label() + ": " + row.detail()).collect(Collectors.joining("\n")))
-                    .cancel().primary(found.isEmpty() ? activity.getString(android.R.string.ok) : tr("다시 켜기"), () -> changeAll(change.now, change.target, () -> {
+            if (found.isEmpty()) notes.add(tr("되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다."));
+            if (!notes.isEmpty()) ask.message(String.join("\n", notes));
+            if (!found.isEmpty()) ask.show(found.stream().map(row -> new Popup.Row(row.label(), row.detail())).toList());
+            ask.cancel().primary(found.isEmpty() ? activity.getString(android.R.string.ok) : tr("다시 켜기"), () -> changeAll(change.now, change.target, () -> {
                         if (change.missing != null) root.addTargets(change.missing.targets);
                         stock.byUser();
                     }, found.isEmpty() ? null : tr("다시 켰습니다."))).show();
@@ -356,8 +355,8 @@ final class Dashboard {
             changed.accept(result.getValue());
             quiet = false;
             List<String> failed = result.getKey();
-            if (done != null) ((MainActivity) activity).askSoftReboot(done + (failed.isEmpty() ? "" : tr("\n\n바꾸지 못한 항목:\n• ") + String.join("\n• ", failed))
-                    + tr("\n\nBluetooth, 글꼴, 시스템 기능까지 모두 반영하려면 소프트 재부팅이 필요합니다.\n\n"));
+            if (done != null) ((MainActivity) activity).askSoftReboot(done + (failed.isEmpty() ? "" : tr("\n# 바꾸지 못한 항목\n- ") + String.join("\n- ", failed))
+                    + tr("\n# 소프트 재부팅\nBluetooth, 글꼴, 시스템 기능까지 모두 반영하려면 필요합니다.\n"));
         });
     }
 

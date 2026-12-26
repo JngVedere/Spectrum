@@ -93,7 +93,7 @@ final class SettingsPanel {
             return;
         }
         Popup popup = new Popup(activity, R.drawable.nav_settings, R.color.system_folder, project.name())
-                .note(tr(project.license())).message(OpenSource.reflow(text(project.file())));
+                .note(tr(project.license())).text(OpenSource.reflow(text(project.file())));
         if (project.url() != null) popup.button(tr("프로젝트 열기"), () -> browse(project.url()));
         popup.primary(tr("닫기"), () -> {}).show();
     }

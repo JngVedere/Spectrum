@@ -96,9 +96,10 @@ final class AppCheck {
                     : new Popup.Row(0, pkg, name, app.versionName + (known.isEmpty() ? "" : tr("\n확인된 버전 %s", known.get(0).name())),
                             false, tr("미검증"), R.color.warning));
         }
+        String notes = (missing == null ? tr("Zygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.\n") : "")
+                + (checked(feature) ? "" : tr("미검증 버전에서는 일부 기능이 동작하지 않을 수 있습니다."));
         return new Popup(activity, R.drawable.nav_apps, R.color.system_folder, tr("앱 호환 목록"))
-                .note(activity.getString(title) + (missing == null ? tr("\nZygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.") : "")
-                        + (checked(feature) ? "" : tr("\n미검증 버전에서는 일부 기능이 동작하지 않을 수 있습니다."))).show(rows).primary(tr("닫기"), () -> {});
+                .note(activity.getString(title)).message(notes).show(rows).primary(tr("닫기"), () -> {});
     }
 
     private Support.AppVersion checked(String pkg, PackageInfo app) {
