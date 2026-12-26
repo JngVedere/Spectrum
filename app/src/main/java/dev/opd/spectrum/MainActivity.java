@@ -36,6 +36,7 @@ public final class MainActivity extends Activity {
     /** The notice about missing modules shows once each time the app starts. */
     private static boolean warned;
     private TextView status, details, gpu;
+    private LinearLayout gpuReset;
     private Button check, pageCheck, restore, ifpc;
     private LinearLayout choose;
     private boolean supported;
@@ -74,6 +75,7 @@ public final class MainActivity extends Activity {
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
         gpu = findViewById(R.id.gpu);
+        gpuReset = findViewById(R.id.gpuReset);
         actions = findViewById(R.id.actions);
         choose = findViewById(R.id.choose);
         restore = findViewById(R.id.restore);
@@ -97,7 +99,7 @@ public final class MainActivity extends Activity {
         findViewById(R.id.softReboot).setOnClickListener(v -> askSoftReboot(""));
         check.setOnClickListener(v -> {
             readDrm();
-            refresh(null, null);
+            refresh(null, null, null);
         });
         if (savedInstanceState == null) openTab(getIntent());
         if (Updates.finished(this)) askSoftReboot(tr("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n"));
@@ -310,7 +312,10 @@ public final class MainActivity extends Activity {
         tools.setReady(false);
     }
 
-    private void refresh(RootControl.State previous, Integer target) {
+    private interface Step { void run() throws IOException, InterruptedException; }
+
+    /** Runs the change, if any, then reads everything back. {@code target} is the clock it sets, or null. */
+    private void refresh(RootControl.State previous, Integer target, Step change) {
         if (previous == null) {
             loading.refreshing(true);
             lockChanges();
@@ -321,8 +326,7 @@ public final class MainActivity extends Activity {
         details.setText(tr("권한 요청이 뜨면 루트 관리자에서 승인 여부를 선택하세요."));
         WORK.execute(() -> {
             try {
-                if (target != null) root.change(previous, target);
-                else if (previous != null) root.toggleIfpc(previous.gpu());
+                if (change != null) change.run();
                 RootControl.State state = root.inspect();
                 runOnUiThread(() -> show(state, target));
             } catch (IOException | InterruptedException e) {
@@ -402,7 +406,7 @@ public final class MainActivity extends Activity {
             ifpc.setOnClickListener(v -> {
                 Popup popup = new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(action));
                 if (enabled) popup.message(Controls.warn(this, "", R.string.ifpc_notice));
-                popup.cancel().primary(tr("적용"), () -> refresh(state, null)).show();
+                popup.cancel().primary(tr("적용"), () -> refresh(state, null, () -> root.toggleIfpc(current))).show();
             });
         }
         String result = target == null ? "" : current.floor() == target ? tr("변경 확인됨\n") : tr("변경한 값이 유지되지 않았습니다.\n");
@@ -420,6 +424,9 @@ public final class MainActivity extends Activity {
             });
             Controls.highlight(option, mhz == current.floor());
         }
+        gpuReset.removeAllViews();
+        Controls.toggle(gpuReset, tr("소프트 재부팅 시 복구\n시스템 자동으로 돌아갑니다. 끄면 완전히 재부팅할 때까지 그대로입니다."),
+                on -> refresh(state, null, () -> root.tool("gpureset " + (on ? 1 : 0)))).setChecked(current.reset());
         restore.setVisibility(current.floor() == state.original() ? View.GONE : View.VISIBLE);
         restore.setOnClickListener(v -> confirm(state, state.original()));
     }
@@ -432,6 +439,6 @@ public final class MainActivity extends Activity {
         new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(R.string.floor))
                 .note(label(state.gpu().floor()) + " → " + label(target))
                 .message(Controls.warn(this, "", R.string.notice))
-                .cancel().primary(tr("적용"), () -> refresh(state, target)).show();
+                .cancel().primary(tr("적용"), () -> refresh(state, target, () -> root.change(state, target))).show();
     }
 }

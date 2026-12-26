@@ -285,6 +285,7 @@ Briefly runs the rumble motors of a gamepad connected over USB as a test. The Ki
 - **Minimum clock (최소 클럭)**: automatic, 1025, 1150 or 1225 MHz, as far as the driver supports it.
 - **Power saving between frames, IFPC (프레임 간 절전)**: when off, the GPU does not rest between frames. The OS default is on, so the overview counts it as active when you turn it off.
 - **Restore the original value (원래 값으로 복원)**: goes back to the clock from before the first change since this boot.
+- **Reset at a soft reboot (소프트 재부팅 시 복구)**: a soft reboot takes the minimum clock back to automatic. Off by default, as a soft reboot otherwise keeps both settings. It works for soft reboots from Spectrum and KernelSU.
 
 This can increase heat and battery use. A full reboot undoes all of it, and it is not applied again.
 
