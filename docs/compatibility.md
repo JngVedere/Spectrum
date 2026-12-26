@@ -1,73 +1,73 @@
-# 기기와 앱 호환성
+# Device and app compatibility
 
 [← README](../README.md)
 
-개요의 모델 이름 옆 표시는 이 기기에서 Spectrum을 써도 되는지 알려 줍니다. 누르면 확인한 날짜와 연결되는 앱의 버전이 나옵니다.
+The mark beside the model name on the overview tells you whether Spectrum is known to work on your device. Tap it to see when it was checked and the versions of the apps Spectrum hooks into.
 
-| 표시 | 뜻 |
+| Mark | Meaning |
 |---|---|
-| **Verified** | 개발자나 기여자가 실기기로 직접 확인 |
-| **Tested** | 잘 된다는 제보가 세 건 이상 모임. 직접 확인하지는 않음 |
-| **Not tested** | 제보가 적거나 목록에 없음. 일부 기능의 동작이 불확실 |
+| **Verified** | The developer or a contributor checked it on a real device |
+| **Tested** | Three or more people reported that it works. Not checked directly |
+| **Not tested** | Few reports, or not in the list. Some features may not work |
 
-앱은 하루에 한 번 이 저장소의 목록을 통째로 내려받아 기기 안에서 비교합니다. 기기 정보는 보내지 않습니다. 인터넷이 없으면 마지막 목록이나 앱에 든 목록을 씁니다.
+Once a day the app downloads the whole list from this repository and compares it on the device. No device information is sent. Without internet it uses the last list it has, or the one that came with the app.
 
-## 기능별 앱 호환
+## App compatibility of each feature
 
-앱에 연결되는 기능은 제목 옆 `Vector` 뒤에 상태가 나옵니다. 누르면 앱마다 설치된 버전과 확인 여부가 보입니다.
+Features that hook into apps show a status after `Vector` beside their title. Tap it to see the installed version of each app and whether it was checked.
 
-| 표시 | 뜻 |
+| Mark | Meaning |
 |---|---|
-| **정상** | Zygisk Next와 Vector가 켜져 있고, 설치된 앱이 모두 확인된 버전 |
-| **검사 필요** | 두 모듈 중 하나라도 꺼져 있거나 없음, 확인되지 않은 앱 버전이 하나라도 있음, 필요한 앱이 설치되지 않음 |
+| **OK (정상)** | Zygisk Next and Vector are on, and every installed app has a checked version |
+| **Needs checking (검사 필요)** | One of the two modules is off or missing, an app has a version nobody checked, or the app the feature needs is not installed |
 
-모듈 상태와 앱 버전만 봅니다. 기능이 실제로 동작하는지 그 자리에서 시험하지는 않습니다. 설치되지 않은 앱은 다른 앱이 있으면 건너뜁니다.
+It only looks at the modules and app versions. It does not test whether the feature really works. An app that is not installed is skipped if there are others.
 
-## 확인되지 않은 펌웨어에서 쓰기
+## Using firmware that was not checked
 
-Android 17이면 펌웨어 버전이 달라도 잠그지 않습니다. 켜 둔 기능은 업데이트 후에도 그대로 적용됩니다.
+On Android 17, nothing is locked because of a different firmware version. Features you turned on stay on after an update.
 
 > [!WARNING]
-> 홈 화면이나 시스템 UI가 반복해서 종료되거나, 홈 화면 배치가 바뀌거나, 부팅이 반복될 수 있습니다. 임시 루트라면 루트가 풀릴 수 있습니다. 먼저 백업하고 기능을 하나씩 켜 보세요.
+> The home screen or SystemUI may keep crashing, your home screen layout may change, or the device may keep rebooting. If your root is temporary, you may lose it. Make a backup first and turn on features one at a time.
 
-- Android 17이 아니면 쓸 수 없습니다.
-- 연결할 곳을 찾지 못한 기능은 적용되지 않습니다. 이름은 같은데 동작이 바뀐 곳은 걸러 내지 못합니다.
-- 부팅이 반복되면 다음 시작부터 `system_server`에는 후킹하지 않습니다. 소프트 재부팅하면 다시 시도합니다.
-- 시스템 파일이 똑같아야 하는 기능은 파일이 다르면 계속 잠깁니다: SSC·L2HC 코덱, 앱별 주사율, 시스템 글꼴, LHDC v3 목록. 앱별 주사율은 전에 정한 값을 **자동**으로 되돌리는 것만 됩니다.
-- 목록 파일은 표시에만 씁니다. 파일을 고쳐도 기능이 잠기거나 풀리지 않습니다.
+- It does not work on anything other than Android 17.
+- A feature that cannot find its place in an app is not applied. Spectrum cannot notice a place that kept its name but now behaves differently.
+- If the device keeps rebooting, `system_server` is not hooked from the next start on. A soft reboot tries again.
+- Features that need the very same system file stay locked when the file is different: SSC and L2HC codecs, refresh rate per app, the system font and the LHDC v3 list. For refresh rates you can still set an earlier choice back to **Auto (자동)**.
+- The lists are only used for display. Editing them does not lock or unlock anything.
 
-## 제보하기
+## Reporting
 
-개요에서 표시를 누르고 **제보하기**를 고르면 모델, 펌웨어, 앱 버전이 채워진 GitHub 이슈 화면이 열립니다. 되는 기능과 안 되는 기능을 적어 올려 주세요.
+Tap the mark on the overview and choose **Report (제보하기)**. A GitHub issue opens with your model, firmware and app versions filled in. Add which features work and which do not, then post it.
 
-## 목록 고치기
+## Editing the lists
 
-파일을 고쳐 [`dev_0.x` 브랜치로 PR](building.md#브랜치와-pr)을 보내세요. `devices.json`과 `apps.json`은 `main`에 합쳐지면 앱을 업데이트하지 않아도 반영됩니다. `features.json`은 앱 업데이트에 함께 들어갑니다.
+Edit the files and send a [pull request to `dev_0.x`](building.md#branches-and-pull-requests). `devices.json` and `apps.json` take effect once they are merged into `main`, without an app update. `features.json` ships with app updates.
 
 ### [`devices.json`](../app/src/main/assets/devices.json)
 
-모델(`ro.product.model`)과 펌웨어(`ro.build.display.id`)마다 한 줄입니다. `status`는 `verified`, `tested`, `untested` 중 하나, `reports`는 제보 수입니다.
+One line per model (`ro.product.model`) and firmware (`ro.build.display.id`). `status` is `verified`, `tested` or `untested`, and `reports` is the number of reports.
 
 ### [`features.json`](../app/src/main/assets/features.json)
 
-기능마다 후킹하는 앱의 패키지 이름입니다. 이름은 카드 제목과 같아야 합니다. 후킹하는 앱을 `HookTargets`에 더하거나 빼면 여기도 고칩니다. 둘은 항상 같아야 합니다.
+The package names of the apps each feature hooks into. The name has to match the title of its card. If you add or remove a hooked app in `HookTargets`, change it here too. The two must always match.
 
 ### [`apps.json`](../app/src/main/assets/apps.json)
 
-후킹하는 앱의 버전마다 한 줄입니다. 가장 최근에 확인한 버전을 맨 위에 둡니다.
+One line per version of each hooked app. The version checked most recently comes first.
 
-| 항목 | 뜻 |
+| Field | Meaning |
 |---|---|
-| `code`, `name` | 버전 코드와 이름. 비교는 `code`로 합니다 |
-| `status`, `date` | 확인 상태와 날짜 |
-| `hook` | 연결할 곳을 찾는 방법 |
-| `classes` | 이 앱을 후킹하는 클래스 |
-| `pinned` | `hook`이 `pinned`일 때, 이 버전에서만 맞는 이름 |
+| `code`, `name` | Version code and name. `code` is what gets compared |
+| `status`, `date` | Whether it was checked, and when |
+| `hook` | How the place to hook is found |
+| `classes` | The classes that hook this app |
+| `pinned` | Names that only fit this version, when `hook` is `pinned` |
 
-`hook`의 값:
+Values of `hook`:
 
-- `name`: 앱 업데이트 후에도 잘 바뀌지 않는 클래스 이름
-- `scan`: 이름 대신 코드 구조를 보고 찾음
-- `pinned`: 난독화된 이름을 직접 적음. 앱이 업데이트되면 `pinned`의 이름을 새 버전에서 다시 찾아야 합니다
+- `name`: class names that rarely change when the app is updated
+- `scan`: found by the structure of the code instead of by name
+- `pinned`: obfuscated names written down directly. After an app update, the names in `pinned` have to be found again in the new version
 
-앱이 업데이트되어 후킹을 고쳤다면 예전 줄은 지우지 말고 새 버전 줄을 위에 추가하세요. 예전 버전을 더 지원하지 않으면 `status`를 `untested`로 바꿉니다.
+If you fixed a hook for a new app version, keep the old line and add one for the new version above it. If the old version is no longer supported, change its `status` to `untested`.

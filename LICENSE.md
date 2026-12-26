@@ -1,19 +1,19 @@
-# Spectrum 라이선스
+# Spectrum license
 
-Spectrum의 일반 빌드와 `codecLab` 빌드에는 **GNU General Public License 버전 3만** 적용됩니다 (`SPDX-License-Identifier: GPL-3.0-only`). 아래 영문 전문의 조건에 따라 Spectrum을 사용·수정·재배포할 수 있습니다. 관련 법률이 허용하는 범위에서 어떠한 보증도 제공하지 않습니다.
+Both the standard and the `codecLab` build of Spectrum are licensed under the **GNU General Public License, version 3 only** (`SPDX-License-Identifier: GPL-3.0-only`). You may use, modify and redistribute Spectrum under the terms of the full text below. It comes without any warranty, to the extent permitted by applicable law.
 
-APK를 배포할 때는 GPL 제6조에 따라 해당 빌드의 전체 대응 소스를 제공해야 합니다. 예를 들어, 릴리스 페이지에서 APK와 함께 해당 버전의 소스와 빌드에 필요한 스크립트를 추가 비용 없이 내려받을 수 있도록 제공할 수 있습니다.
+If you distribute an APK, section 6 of the GPL requires you to provide the complete corresponding source of that build. For example, you can offer the source of that version and the scripts needed to build it for download next to the APK on the release page, at no extra charge.
 
-## 주요 제3자 구성 요소
+## Main third-party components
 
-각 구성 요소의 원저작권과 별도 라이선스 고지는 그대로 유지됩니다.
+The original copyright and separate license notices of each component remain in place.
 
-- [Ember](https://github.com/wolfdate25/ember/tree/bb983e28f2f50dedee64d178bd042d1f09b97725) (`GPL-3.0-only`): 소프트 재부팅, Google 통합, 주사율, 테마 스토어 등 일부 코드를 Spectrum에 맞게 수정했습니다.
-- [Coogle](https://github.com/zopulus/coogle) (GPLv3) 및 [ColorCTS](https://github.com/yunyanyou/ColorCTS) ([MIT 고지](app/src/codecLab/assets/THIRD_PARTY_LICENSE_COLORCTS.txt)): Google 검색과 어시스턴트 제스처 관련 코드에 사용했습니다.
-- [Rumblebridge](https://github.com/Mokomis/rumblebridge) ([MIT 고지](app/src/main/assets/NOTICE-Rumblebridge.txt)): Kishi V3 Pro 진동 프레임 형식을 참조했습니다.
-- `codecLab`의 [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass)는 Apache-2.0을 따릅니다. Bluetooth 코덱 구성 요소의 출처와 수정 내역은 [빌드 스크립트](app/src/codecLab/cpp/CMakeLists.txt)에, 해당 라이선스와 고지는 APK의 `assets/licenses/`에 있습니다.
-- `app/src/codecLab/res/`의 `panel_*` 그림은 ColorOS 위젯 미리보기에 한국어를 덧그린 것입니다. 원본의 권리는 OPPO에 있으며 GPL이 적용되지 않습니다.
-- 전체 목록과 참고만 한 프로젝트는 앱의 **설정 → 오픈소스 라이선스**와 [OpenSource.java](app/src/main/java/dev/opd/spectrum/OpenSource.java)에 있습니다.
+- [Ember](https://github.com/wolfdate25/ember/tree/bb983e28f2f50dedee64d178bd042d1f09b97725) (`GPL-3.0-only`): parts of the code, such as soft reboot, Google integration, refresh rates and the theme store, were modified for Spectrum.
+- [Coogle](https://github.com/zopulus/coogle) (GPLv3) and [ColorCTS](https://github.com/yunyanyou/ColorCTS) ([MIT notice](app/src/codecLab/assets/THIRD_PARTY_LICENSE_COLORCTS.txt)): used in the code for Google search and the assistant gestures.
+- [Rumblebridge](https://github.com/Mokomis/rumblebridge) ([MIT notice](app/src/main/assets/NOTICE-Rumblebridge.txt)): reference for the rumble frame format of the Kishi V3 Pro.
+- [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) in `codecLab` is under Apache-2.0. The origin and changes of the Bluetooth codec components are in the [build script](app/src/codecLab/cpp/CMakeLists.txt), and their licenses and notices are in `assets/licenses/` inside the APK.
+- The `panel_*` pictures in `app/src/codecLab/res/` are ColorOS widget previews with Korean text drawn over them. OPPO holds the rights to the originals, and the GPL does not apply to them.
+- The full list, including projects that only served as a reference, is in the app under **Settings (설정) → Open source licenses (오픈소스 라이선스)** and in [OpenSource.java](app/src/main/java/dev/opd/spectrum/OpenSource.java).
 
 ## GNU General Public License v3.0
 

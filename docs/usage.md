@@ -1,340 +1,349 @@
-# 사용법
+# Usage
 
 [← README](../README.md)
 
-- 왼쪽 메뉴에서 탭을 고릅니다. 아이콘을 길게 누르면 이름이 나옵니다.
-- 제목 옆의 **i**를 누르면 자세한 설명이 나옵니다. 노란 글씨는 주의할 점입니다.
-- 탭 화면에서 제목 옆에 **Zygisk Next**와 **Vector** 표시가 있는 기능은 두 모듈이 모두 켜져 있어야 동작합니다`*`. 하나라도 없거나 꺼져 있으면 앱을 열 때 한 번 알립니다.
-- 대부분의 스위치는 누르는 즉시 저장됩니다. 다시 시작해야 하는 기능은 [설치](setup.md#언제-다시-시작해야-하나요)에 정리했습니다.
-- 켜려는 기능에 필요한 앱이 아직 Vector 대상이 아니면, 어떤 앱을 추가해야 하는지 먼저 묻습니다`*`. **수락**하면 앱을 추가하고 기능을 켜며, **취소**하면 아무것도 바뀌지 않습니다. 이미 모두 대상이면 묻지 않습니다. Netflix HDR, 위젯 모아보기의 앱 위젯, 기기 이미지는 끌 때 대상에서 빠지므로 다시 켤 때 또 묻습니다.
-- **소프트 재부팅**은 메뉴 맨 아래에 항상 있습니다.
-- ColorOS **설정 → 시스템 및 업데이트** 맨 위의 **Spectrum**에서도 대부분의 스위치를 바꿀 수 있습니다`*`([설정 앱에 Spectrum 표시](#설정-앱에-spectrum-표시)를 켰을 때). 앱 목록처럼 화면이 따로 필요한 기능은 Spectrum 앱이 열립니다.
+- Pick a tab in the menu on the left. Long-press an icon to see its name.
+- Tap the **i** beside a title for details. Yellow text is something to watch out for.
+- On the tabs, features marked **Zygisk Next** and **Vector** beside their title need both modules turned on`*`. If one is missing or off, Spectrum tells you once when you open the app.
+- Most switches are saved as soon as you tap them. Features that need a restart are listed in [Setup](setup.md#when-do-i-have-to-restart).
+- If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add`*`. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, app widgets in the widget page and device pictures take their app out of the scope when turned off, so they ask again next time.
+- **Soft reboot (소프트 재부팅)** is always at the bottom of the menu.
+- Most switches can also be changed under **Spectrum** at the top of ColorOS **Settings → System & updates (시스템 및 업데이트)**`*`, if [Spectrum in Settings](#spectrum-in-settings-설정-앱에-spectrum-표시) is on. Features that need their own screen, such as app lists, open the Spectrum app.
 
-`*`가 붙은 기능은 `codecLab` 빌드에만 있습니다.
+Features marked `*` are only in the `codecLab` build.
 
-[개요](#개요) · [글로벌화](#글로벌화) · [Google](#google) · [앱별 설정](#앱별-설정) · [기본 앱](#기본-앱) · [홈 화면](#홈-화면) · [화면 및 테마](#화면-및-테마) · [오디오](#오디오) · [버튼 및 입력](#버튼-및-입력) · [성능](#성능) · [시스템](#시스템) · [설정](#설정)
+[Overview](#overview-개요) · [Globalization](#globalization-글로벌화) · [Google](#google) · [Per-app settings](#per-app-settings-앱별-설정) · [Default apps](#default-apps-기본-앱) · [Home screen](#home-screen-홈-화면) · [Display and themes](#display-and-themes-화면-및-테마) · [Audio](#audio-오디오) · [Buttons and input](#buttons-and-input-버튼-및-입력) · [Performance](#performance-성능) · [System](#system-시스템) · [Settings](#settings-설정)
 
-## 개요
+## Overview (개요)
 
-기기, 빌드, 루트, 모듈 상태와 자주 쓰는 스위치를 한 화면에 모아 보여 줍니다. 루트 권한을 거부했다면 여기서 다시 요청하세요.
+Shows the device, build, root and module state together with the switches you use most. If you denied root access, ask for it again here.
 
-- **Verified · Tested · Not tested**: 이 기기와 펌웨어가 확인된 적이 있는지 보여 줍니다. 누르면 버전이 다른 앱이 나오고 제보할 수 있습니다. 뜻은 [호환성](compatibility.md)에 있습니다.
-- **활성 · 꺼짐 · 미확인**: 아래 카드뿐 아니라 Spectrum의 모든 기능을 셉니다. 카드는 자주 쓰는 것만 간략히 보여 줍니다. 앱별 설정은 종류마다 하나로 셉니다. 누르면 해당하는 항목이 메뉴별로 나옵니다. 항목을 누르면 그 설정으로 이동합니다.
-- **모두 일시 정지**: 순정 상태로 되돌리고 바꾼 항목을 기억합니다. **다시 켜기**를 누르면 원래대로 돌아옵니다. 그사이 직접 바꾼 항목은 건드리지 않습니다. 멈춘 동안 새로 켠 항목이 있으면 한 번 더 눌러 함께 멈출 수 있습니다. 멈춘 동안에는 개요의 **꺼짐** 옆에 일시 정지한 개수가 나옵니다.
-- **시스템 업데이트 때 자동 일시 정지**: 업데이트 설치가 끝나면 묻지 않고 모두 일시 정지합니다. 직접 설치하든 밤에 자동으로 설치되든 같습니다. 자세한 내용은 [업데이트](upgrading.md#시스템-업데이트-전에-할-일)에 있습니다.
-- **모두 끄기**: 기억하지 않고 순정 상태로 되돌립니다. 일시 정지하며 기억해 둔 항목도 지웁니다.
+- **Verified · Tested · Not tested**: whether this device and firmware were ever checked. Tap it to see apps with a different version and to send a report. [Compatibility](compatibility.md) explains the marks.
+- **On (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, and tap a feature to go to its setting.
+- **Pause all (모두 일시 정지)**: returns everything to stock and remembers what you had changed. **Resume (다시 켜기)** brings it back. Anything you changed by hand in between is left alone. If you turned on something new while paused, tap once more to pause it as well. While paused, the number of paused features is shown beside **Off (꺼짐)**.
+- **Automatic pause for system updates**: when an update has been installed, everything is paused without asking, whether you installed it yourself or it happened overnight. See [Updating](upgrading.md#before-a-system-update).
+- **Turn off all (모두 끄기)**: returns everything to stock without remembering it. It also forgets what a pause had remembered.
 
-두 버튼은 개요에 없는 항목까지 Spectrum이 바꾼 설정 전체를 되돌립니다. Bluetooth 코덱, LHDC v3, Wi-Fi, 글꼴, GPU, 앱별 주사율·백그라운드·펜·저지연 오디오도 포함합니다. 누르면 목록이 먼저 나오고, 체크를 푼 항목은 그대로 둡니다. 모두 반영하려면 소프트 재부팅하세요.
+Both buttons undo everything Spectrum changed, including what the overview does not show: Bluetooth codecs, LHDC v3, Wi-Fi, font, GPU, and refresh rate, background, pen and low-latency audio per app. You see the list first, and whatever you untick stays as it is. Soft reboot to apply all of it.
 
-- **태블릿 홈 화면 레이아웃**은 홈 화면을 6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다.
-- **시스템 업데이트 막기**도 꺼져서 시스템이 업데이트될 수 있습니다. 막아 두려면 체크를 푸세요.
-- 등록한 Wi-Fi와 폰, LHDC 목록, 글꼴 파일, 목소리는 **모두 끄기**를 눌러도 남아 있어 스위치로 다시 켤 수 있습니다.
-- Vector 모듈, 접근성 권한과 설치한 앱은 그대로입니다.
+- **Tablet home screen layout** puts the home screen back to 6x4 and turns off. Turning it on again does not bring back the size or the icon positions.
+- **Block system updates** is turned off too, so the system may update. Untick it to keep updates blocked.
+- Registered Wi-Fi networks and phones, the LHDC list, the font file and your voice are kept even after **Turn off all**, so you can turn them on again with their switches.
+- The Vector module, the accessibility permission and the apps you installed are not touched.
 
-Widevine 등급은 기기가 보고한 값입니다. 스트리밍 앱의 재생 화질을 보장하지 않습니다.
+The Widevine level is what the device reports. It does not guarantee the playback quality in streaming apps.
 
-## 글로벌화
+## Globalization (글로벌화)
 
-이 탭의 기능은 모두 `codecLab` 전용입니다.
+Everything on this tab is `codecLab` only.
 
-### 한국어 보완
+### Korean text fixes (한국어 보완)
 
-ColorOS와 OPPO 앱에 남은 중국어와 영어 문구 5,225개를 한국어로 표시합니다. 기기 언어가 한국어일 때만 보입니다. 영어 앱 이름은 그대로 두고, 인터넷에서 받아 오는 글과 그림 속 글자는 대부분 바뀌지 않습니다.
+Shows 5,225 Chinese and English texts left in ColorOS and OPPO apps in Korean. They only appear when the device language is Korean. English app names are left alone, and most text that comes from the internet or sits inside pictures does not change.
 
-켜면 다음도 함께 바뀝니다.
+Turning it on also changes the following.
 
-| 위치 | 바뀌는 것 |
+| Where | What changes |
 |---|---|
-| OPPO 검색 | 중국어 추천 검색어를 끄고 검색 엔진에 Google과 Naver를 추가 |
-| 앱 검색 결과 | 앱 마켓 대신 Google Play 결과 |
-| 인기 검색어 | Google 트렌드, 네이버 탭(시그널 실시간 검색어), Play 게임 순위, YouTube 급상승 검색어 |
-| 캘린더 검색 | Google 캘린더가 있으면 1년 안의 일정을 찾아 Google 캘린더로 열기 |
-| 검색 결과 탭 | Google, rednote, Baidu, bilibili를 각각 켜고 끄기. 검색 설정의 **검색 결과**에서 고릅니다. |
-| AI 검색 | 한국어에서도 켤 수 있음. 한국어로 답하도록 요청 |
-| 스캔 버튼 | OPPO 검색과 위젯 모아보기에서 Google Lens 열기 |
-| 위젯 모아보기 | 카드와 탭 이름을 한국어로 바꾸고, 중국 서비스 카드를 목록과 추천에서 빼고, Breeno 버튼을 숨기고, 프로필 버튼을 패널 설정으로 바꾸고, 자주 쓴 앱을 위쪽에 표시 |
-| 도움말 및 피드백 | 글로벌판 화면. 질문과 답변은 영어 |
+| OPPO search | Chinese suggestions are off, and Google and Naver are added as search engines |
+| App results | Google Play instead of the App Market |
+| Popular searches | Google Trends, a Naver tab (Signal's live ranking), Play game charts, trending on YouTube |
+| Calendar search | If Google Calendar is installed, finds events within a year and opens them there |
+| Result tabs | Turn Google, rednote, Baidu and bilibili on or off one by one, under **Search results (검색 결과)** in the search settings |
+| AI search | Can be turned on in Korean, and is asked to answer in Korean |
+| Scan button | Opens Google Lens from OPPO search and the widget page |
+| Widget page | Korean card and tab names, no Chinese service cards in the list or suggestions, no Breeno button, the profile button opens the panel settings, and your most used apps are at the top |
+| Help & feedback | The global edition. Questions and answers are in English |
 
-알아 둘 점:
+Good to know:
 
-- 앱 결과와 인기 검색어는 공개 웹 페이지에서 읽습니다. 앱을 찾을 때 검색어가 Google로 전송되고, 페이지 구조가 바뀌면 결과가 비거나 탭이 숨겨질 수 있습니다.
-- AI 검색 안내에 따르면 앱 데이터와 사진 속 글자의 일부가 OPPO 클라우드로 전송됩니다. 이전에 약관에 동의했고 AI 검색을 끈 적이 없다면 바로 켜질 수 있으니, 원하지 않으면 검색 설정에서 끄세요.
-- 도움말에서 피드백을 보내면 OPPO 글로벌 서버로 갑니다.
-- 켜져 있는 동안 OPPO 검색과 AI 검색 앱은 업데이트되지 않습니다.
+- App results and popular searches are read from public web pages. Your search text is sent to Google when you look for apps, and if a page changes its structure, results may be empty or the tab may disappear.
+- According to its own notice, AI search sends some app data and text found in photos to OPPO's cloud. If you agreed to the terms before and never turned AI search off, it may come on right away. Turn it off in the search settings if you do not want it.
+- Feedback sent from the help app goes to OPPO's global servers.
+- While this is on, the OPPO search and AI search apps are not updated.
 
 > [!WARNING]
-> 시스템 업데이트가 설치되면 자동으로 꺼집니다. 컴퓨터나 복구 모드로 업데이트할 때는 먼저 끄세요. [업데이트와 제거](upgrading.md)를 확인하세요.
+> This turns off by itself when a system update has been installed. If you update from a computer or recovery, turn it off first. See [Updating and uninstalling](upgrading.md).
 
-### 내수용 제한 해제
+### Lifting China limits (내수용 제한 해제)
 
-- **HeyTap 스토어에서 Google 앱 보호**: 스토어가 Google 핵심 앱을 끄거나 숨기지 못하게 합니다.
-- **앱에 글로벌판으로 알리기**: OPPO 앱을 뺀 앱에 중국용 Google 기기 표시를 숨깁니다. 모델과 빌드 정보는 바꾸지 않습니다. Breeno Memory도 Vector 대상에 추가해 [Gemini로 보내기](#breeno-memory에서-gemini로-보내기)를 씁니다. 켜면 [Quick Share](#quick-share)와 사진 앱의 **Google Lens** 버튼, 스마트 사이드바의 **화면 번역**도 쓸 수 있습니다. 화면 번역은 사이드바의 **전체** > **더 보기**에 있고, Circle to Search를 엽니다. 열린 화면에서 번역 버튼을 누르세요.
-- **설정 첫 화면에 Google 서비스 표시**: 켜면 설정 앱 첫 화면에 바로 나옵니다.
+- **Protect Google apps from the HeyTap store (HeyTap 스토어에서 Google 앱 보호)**: stops the store from disabling or hiding core Google apps.
+- **Tell apps this is a global device (앱에 글로벌판으로 알리기)**: hides the mark for Chinese Google devices from all apps except OPPO's. The model and build information stay the same. It also adds Breeno Memory to Vector's scope for [Send to Gemini](#send-to-gemini-from-breeno-memory). With it on, you also get [Quick Share](#quick-share), the **Google Lens** button in the Photos app and **screen translation (화면 번역)** in the smart sidebar. Screen translation is under **All (전체)** > **More (더 보기)** in the sidebar and opens Circle to Search; tap the translate button there.
+- **Google services on the first Settings page (설정 첫 화면에 Google 서비스 표시)**: appears on the first page of Settings as soon as you turn it on.
 
-기능이 "아직 동작하지 않음"으로 나오면 껐다가 다시 켜세요. 빠진 Vector 대상을 추가합니다.
+If a feature says "Not working yet (아직 동작하지 않음)", turn it off and on again. This adds the missing app to Vector's scope.
 
 ### Quick Share
 
-**앱에 글로벌판으로 알리기**를 켜고 소프트 재부팅하면 Google Play 서비스가 Quick Share를 스스로 켭니다. OPPO Share는 그대로 남습니다.
+Turn on **Tell apps this is a global device** and soft reboot, and Google Play services enables Quick Share by itself. OPPO Share stays available.
 
-- **보내기**: 공유 창에서 **Quick Share**를 고릅니다. 사진 앱의 공유 화면에는 전용 버튼이 따로 나옵니다.
-- **받기**: 설정의 Google 서비스에서 Quick Share를 열고 **나와 공유할 수 있는 대상**을 고릅니다. 기본은 아무에게도 보이지 않는 상태일 수 있습니다.
-- **타일**: 빠른 설정 편집에서 Quick Share를 추가합니다.
+- **Sending**: choose **Quick Share** in the share sheet. The share screen of the Photos app has its own button for it.
+- **Receiving**: open Quick Share under Google services in Settings and choose who can share with you. By default you may be visible to no one.
+- **Tile**: add Quick Share while editing the quick settings.
 
-### Breeno Memory에서 Gemini로 보내기
+### Send to Gemini from Breeno Memory
 
-기억의 공유 창에 **Gemini로 보내기**가 나옵니다. 글과 첫 번째 사진을 Gemini 입력창에 채우며, 전송은 직접 눌러야 합니다. 별도 스위치는 없으며, **앱에 글로벌판으로 알리기**를 켤 때 Breeno Memory도 Vector 대상에 추가합니다.
+The share sheet of a memory shows **Send to Gemini (Gemini로 보내기)**. It fills in the text and the first picture in Gemini; you send it yourself. It has no switch of its own: turning on **Tell apps this is a global device** also adds Breeno Memory to Vector's scope.
 
 ## Google
 
 ### Circle to Search`*`
 
-제스처 바를 길게 누르면 화면을 검색합니다. 슬라이더 세 개로 조절하고, 바꾸면 바로 적용됩니다.
+Long-press the gesture bar to search the screen. Three sliders adjust it, and changes apply at once.
 
-- **길게 누르는 시간**: 150~1000 ms, 기본 800 ms
-- **검색 실행 지연**: 0~500 ms
-- **터치 영역 넓히기**: 바 위로 0~16 dp, 양옆으로 그 다섯 배. 크게 하면 앱 아래쪽 버튼이나 키보드와 겹칠 수 있습니다.
+- **Hold time (길게 누르는 시간)**: 150–1000 ms, 800 ms by default
+- **Delay before searching (검색 실행 지연)**: 0–500 ms
+- **Larger touch area (터치 영역 넓히기)**: 0–16 dp above the bar and five times that to its sides. A large area may overlap buttons at the bottom of apps or the keyboard.
 
-### 어시스턴트 호출`*`
+### Opening the assistant (어시스턴트 호출)`*`
 
-- **하단 모서리 스와이프**: 화면 아래 모서리에서 안쪽으로 밉니다.
-- **"Hey Google" 음성**: Google 앱에 필요한 권한을 유지합니다. 화면이 켜져 있을 때 쓰며, Google 앱에서 Voice Match를 먼저 등록해야 합니다.
-- **화면 꺼짐 “Hey Google” 호출 · 등록**: 화면이 꺼져 있어도 "헤이 구글"로 어시스턴트를 엽니다. 먼저 **화면 꺼짐 “Hey Google” 등록**을 누르고 안내에 따라 "헤이 구글"을 네 번 말하세요. 등록이 끝나면 버튼이 **화면 꺼짐 “Hey Google” 호출 등록됨**으로 바뀌고 스위치가 켜집니다. 이후 **화면 꺼짐 “Hey Google” 호출** 스위치로 등록한 목소리를 지우지 않고 바로 켜고 끌 수 있습니다. 목소리를 다시 등록하면 기존 목소리가 바뀌며, 등록이 시작된 뒤 도중에 멈추면 기존 목소리도 지워질 수 있습니다. 완전히 지우려면 **등록한 목소리 지우기**를 누르세요. **전원 버튼 길게 누르기**나 **하단 모서리 스와이프** 중 하나가 켜져 있어야 합니다.
-- **전원 버튼 길게 누르기**: Breeno 대신 기본 어시스턴트를 엽니다.
+- **Swipe from a bottom corner (하단 모서리 스와이프)**: swipe inwards from a bottom corner of the screen.
+- **"Hey Google" by voice ("Hey Google" 음성)**: keeps the permissions the Google app needs. This is for when the screen is on, and Voice Match has to be set up in the Google app first.
+- **Screen-off "Hey Google" and its registration (화면 꺼짐 “Hey Google” 호출 · 등록)**: opens the assistant when you say "헤이 구글" even with the screen off.
+  - Tap **화면 꺼짐 “Hey Google” 등록** first and say "헤이 구글" four times as instructed. When it is done, the button changes to **화면 꺼짐 “Hey Google” 호출 등록됨** and the switch turns on.
+  - From then on, the **화면 꺼짐 “Hey Google” 호출** switch turns it on and off at once without deleting your voice.
+  - Registering again replaces the old voice. If you stop after registration has started, the old voice may be deleted as well.
+  - To remove it completely, tap **Delete registered voice (등록한 목소리 지우기)**.
+  - Either **Hold the power button** or **Swipe from a bottom corner** has to be on.
+- **Hold the power button (전원 버튼 길게 누르기)**: opens the default assistant instead of Breeno.
 
 ### Google · Gemini
 
-어시스턴트, Gemini, Lens, 자동 완성, 비밀번호, 백업 화면을 바로 엽니다. 값은 바꾸지 않습니다.
+Opens the screens for the assistant, Gemini, Lens, autofill, passwords and backup directly. It does not change any values.
 
-## 앱별 설정
+## Per-app settings (앱별 설정)
 
-앱마다 네 가지를 정합니다(**루팅 숨기기** 열은 **시스템** 탭의 **루팅 숨기기**가 켜져 있을 때만 표시됩니다). 검색하거나 **설정한 앱만** 골라 볼 수 있습니다.
+Four settings for each app. The **root hiding (루팅 숨기기)** column only shows while root hiding is on in the **System** tab. You can search, or show **only apps you have set (설정한 앱만)**.
 
-| 설정 | 동작 |
+| Setting | What it does |
 |---|---|
-| 주사율 | 자동, 60, 90, 120, 144 Hz 중 기기가 지원하는 값을 요청합니다. |
-| 저지연 | 앱이 AAudio·ULL 저지연 경로를 요청할 수 있게 합니다. |
-| 백그라운드`*` | ColorOS가 앱을 얼리거나 자동으로 종료하지 못하게 합니다. |
-| 루팅 숨기기`*` | 앱별로 루팅 도구와 USB 디버깅 숨김 여부를 기본 규칙과 다르게 정합니다. |
+| Refresh rate (주사율) | Asks for Auto, 60, 90, 120 or 144 Hz, as far as the device supports it |
+| Low latency (저지연) | Lets the app request the low-latency AAudio and ULL paths |
+| Background (백그라운드)`*` | Stops ColorOS from freezing or closing the app by itself |
+| Root hiding (루팅 숨기기)`*` | Hides or shows root tools and USB debugging for this app, against the default rule |
 
-- **주사율**: 재부팅 후에도 유지하려면 `codecLab`의 Vector 모듈이 필요합니다. 요청한 값과 게임의 실제 FPS는 다를 수 있습니다.
-- **저지연**: 바꿀 때마다 소리가 잠시 끊깁니다. 일부 경로(MMAP)는 재부팅한 뒤 반영됩니다. 제조사가 따로 정책을 정한 앱은 바꿀 수 없습니다.
-- **백그라운드**: 최근 앱에서 카드를 밀면 그대로 닫힙니다. 메모리가 바닥나면 커널이 종료할 수 있습니다.
-- **루팅 숨기기**: 처음에는 기본 규칙대로 표시됩니다. 홈 화면·시스템 앱·OPPO 앱·루팅 도구·Shizuku 앱에 숨기기를 켤 때는 먼저 경고를 보여 줍니다. 시스템 UID(`uid < 10000`)나 여러 앱이 UID를 공유하는 앱은 **불가**로 표시됩니다.
+- **Refresh rate**: keeping it after a reboot needs the `codecLab` Vector module. The requested rate and a game's real frame rate can differ.
+- **Low latency**: sound cuts out briefly on every change. Some paths (MMAP) only follow after a reboot. Apps with a policy of their own from the manufacturer cannot be changed.
+- **Background**: swiping the card away in recent apps still closes the app. The kernel may still close it when memory runs out.
+- **Root hiding**: starts with the default rule. You get a warning before hiding root from the home screen, system apps, OPPO apps, root tools or Shizuku apps. System UIDs (`uid < 10000`) and apps that share a UID show **Not possible (불가)**.
 
 > [!WARNING]
-> 저지연을 켠 채로 Spectrum을 지우거나 앱 데이터를 초기화하지 마세요. 원본 정책으로 되돌릴 백업이 사라집니다.
+> Do not uninstall Spectrum or clear its data while low latency is on. The backup needed to restore the original policy would be lost.
 
-## 기본 앱
+## Default apps (기본 앱)
 
-이 탭의 기능은 모두 `codecLab` 전용이고 기본은 꺼짐입니다.
+Everything on this tab is `codecLab` only and off by default.
 
-| 기능 | 동작 | 그대로 두는 것 |
+| Feature | What it does | What stays the same |
 |---|---|---|
-| Android 파일 선택기 | 앱이 파일이나 폴더를 고를 때 OPPO 내 파일 대신 Android 기본 선택기를 엽니다. | |
-| 웹 링크를 기본 브라우저로 열기 | OPPO 브라우저로만 열리던 웹 링크를 기본 브라우저로 엽니다. | OPPO 브라우저의 소설, 설정 같은 자체 화면 |
-| 앱 링크를 Google Play로 열기 | 앱 상세·검색 링크를 Google Play로 엽니다. | 열 앱이 정해진 링크, APK 설치 관리자 |
+| Android file picker (Android 파일 선택기) | Opens Android's own picker instead of OPPO's My Files when an app asks for a file or folder | |
+| Open web links in the default browser (웹 링크를 기본 브라우저로 열기) | Web links that were forced into the OPPO browser open in your default browser | The OPPO browser's own screens, such as novels and settings |
+| Open app links in Google Play (앱 링크를 Google Play로 열기) | Links to app pages and searches open in Google Play | Links meant for one specific app, the APK installer |
 
-## 홈 화면
+## Home screen (홈 화면)
 
-이 탭의 기능은 모두 `codecLab` 전용입니다.
+Everything on this tab is `codecLab` only.
 
-### 홈 화면 왼쪽 페이지
+### Left page of the home screen (홈 화면 왼쪽 페이지)
 
-| 선택 | 동작 |
+| Choice | What it does |
 |---|---|
-| 위젯 모아서 보기 | ColorOS 기본 페이지 |
-| Google Discover (실험적) | Google 앱의 추천 피드. Google 앱이 설치되고 켜져 있어야 합니다. |
-| 사용 안 함 | 왼쪽 페이지를 없앱니다. |
+| Widget page (위젯 모아서 보기) | The stock ColorOS page |
+| Google Discover (experimental) | The Google app's feed. The Google app has to be installed and enabled |
+| None (사용 안 함) | Removes the left page |
 
-ColorOS **홈 화면 설정**의 **홈 화면 왼쪽 패널**과 같은 설정이라 어느 쪽에서 바꿔도 함께 바뀝니다. 켜고 끄기는 바로 적용되고, 위젯 모아서 보기와 Google Discover 사이를 바꾸면 홈 화면이 다시 시작됩니다. 홈 화면 설정에서 바꿨다면 그 화면을 나갈 때 다시 시작됩니다.
+This is the same setting as **Left panel (홈 화면 왼쪽 패널)** in ColorOS's **home screen settings (홈 화면 설정)**, so a change in one place shows in the other. Turning the page on or off applies at once. Switching between the widget page and Google Discover restarts the home screen; if you switch in the home screen settings, it restarts when you leave that screen.
 
-다른 페이지를 골라도 위젯 모아보기에 추가한 위젯은 지워지지 않습니다.
+Choosing another page does not delete the widgets you added to the widget page.
 
-### 위젯 모아보기에 앱 위젯
+### App widgets in the widget page (위젯 모아보기에 앱 위젯)
 
-위젯 모아보기에 일반 앱 위젯을 추가합니다.
+Adds ordinary app widgets to the widget page.
 
-- **추가**: 패널의 **+** 목록에서 고릅니다. 홈 화면의 위젯 목록에도 바로 나옵니다.
-- **크기**: 추가한 위젯을 길게 눌러 2×1, 4×1, 2×2, 4×2, 4×4 중에서 고릅니다. OPPO 기본 카드는 OPPO가 만든 크기로만 바뀝니다. 추천에 뜬 위젯도 바로 바뀝니다.
-- **추천**: 패널 설정의 **권장 서비스**를 켜면 최근 7일 동안 많이 쓴 앱 3개의 위젯을 보여 줍니다.
-- **앱 정보**: 길게 누르면 나오던 중국어 **위젯 세부 정보** 대신 Android의 앱 정보 화면을 엽니다.
-- **숨김**: 사용 중지한 앱의 카드는 목록과 추천에서 빠집니다. 카드 번역과 중국 서비스 카드 숨기기는 **한국어 보완**에 들어 있습니다.
+- **Adding**: pick one from the panel's **+** list. They also appear in the home screen's widget list.
+- **Size**: long-press an added widget and choose 2×1, 4×1, 2×2, 4×2 or 4×4. Stock OPPO cards only offer the sizes OPPO made. Suggested widgets change at once, too.
+- **Suggestions**: with **Suggested services (권장 서비스)** on in the panel settings, it shows widgets of the three apps you used most in the last 7 days.
+- **App info**: a long press opens Android's app info screen instead of the Chinese **widget details (위젯 세부 정보)**.
+- **Hidden**: cards of disabled apps are left out of the list and suggestions. Translated cards and hiding Chinese service cards belong to [Korean text fixes](#korean-text-fixes-한국어-보완).
 
-추가할 때 설정 화면이 필요한 위젯은 나오지 않습니다. 새로 설치한 앱은 패널이 다시 시작된 뒤 나옵니다.
+Widgets that need a setup screen when added are not listed. Newly installed apps appear once the panel has restarted.
 
-### 태블릿 홈 화면 레이아웃
+### Tablet home screen layout (태블릿 홈 화면 레이아웃)
 
-켠 뒤 홈 화면을 길게 눌러 **레이아웃**에서 크기를 고릅니다. `6x4`, `6x5`, `7x5`, `8x4`, `8x5`, `8x6`, `10x6`을 쓸 수 있습니다.
+Turn it on, long-press the home screen and choose a size under **Layout (레이아웃)**: `6x4`, `6x5`, `7x5`, `8x4`, `8x5`, `8x6` or `10x6`.
 
 > [!WARNING]
-> 크기를 바꾸면 아이콘 자리가 바뀌고, 6x4로 되돌려도 예전 배치는 돌아오지 않습니다. 다른 크기로 둔 채 끄면 홈 화면이 스스로 6x4로 돌아갑니다.
+> Changing the size moves your icons, and going back to 6x4 does not restore the old arrangement. If you turn this off while using another size, the home screen returns to 6x4 by itself.
 
-### 작업 표시줄 앱 검색 아이콘
+### App search icon in the taskbar (작업 표시줄 앱 검색 아이콘)
 
-작업 표시줄 맨 왼쪽의 아이콘을 표시하거나 숨깁니다. ColorOS는 Circle to Search가 켜져 있으면 이 아이콘을 강제로 표시하지만, Spectrum은 정해 둔 상태를 유지합니다.
+Shows or hides the icon at the far left of the taskbar. ColorOS forces it on while Circle to Search is on; Spectrum keeps the state you chose.
 
-## 화면 및 테마
+## Display and themes (화면 및 테마)
 
-앱별 주사율은 [앱별 설정](#앱별-설정)에 있습니다.
+The refresh rate per app is under [Per-app settings](#per-app-settings-앱별-설정).
 
-### 시스템 글꼴
+### System font (시스템 글꼴)
 
-기본 글꼴(Roboto)을 고른 파일로 임시 교체합니다. 파일을 고르면 먼저 미리 보여 줍니다.
+Temporarily replaces the default font (Roboto) with a file you choose. You see a preview first.
 
-- 24 MB 이하의 TTF 또는 OTF 하나만 쓸 수 있고, 영문과 숫자가 있어야 합니다.
-- 한글 글꼴 파일은 따로 있어서 한글 모양은 그대로일 수 있습니다. 자체 글꼴을 쓰는 앱도 바뀌지 않습니다.
-- 다른 글꼴로 바꿀 때 먼저 끌 필요는 없습니다. 새 파일을 바로 고르세요.
-- 켜고 끈 뒤 소프트 재부팅해야 화면에 나옵니다. 꺼도 고른 파일은 남아 있습니다.
-- 완전 재부팅하면 꺼집니다. 스위치로 다시 켜세요.
+- One TTF or OTF file up to 24 MB. It has to contain Latin letters and digits.
+- Korean glyphs are in a separate font file, so Korean text may look the same as before. Apps with their own font do not change either.
+- To switch to another font you do not have to turn it off first. Just pick the new file.
+- Turning it on or off shows after a soft reboot. The chosen file is kept when you turn it off.
+- A full reboot turns it off. Turn it on again with the switch.
 
 ### Netflix HDR`*`
 
-Netflix 안에서만 기기 이름을 HDR 지원 기기로 바꿉니다. Widevine과 다른 앱은 바꾸지 않습니다.
+Changes the device name to one with HDR support, inside Netflix only. Widevine and other apps are not changed.
 
-1. **기기 선택**에서 기기를 고릅니다. 이 패드에서는 OnePlus 12로 HDR을 확인했습니다.
-2. 스위치를 켭니다.
-3. **Netflix 앱 정보 · 데이터 지우기**를 눌러 데이터를 지우고 다시 로그인합니다.
+1. Choose a device under **Choose device (기기 선택)**. On this pad, HDR was confirmed with OnePlus 12.
+2. Turn on the switch.
+3. Tap **Netflix app info · clear data (Netflix 앱 정보 · 데이터 지우기)**, clear the data and sign in again.
 
-HDR 제공 여부는 Netflix 서버가 정합니다. 데이터를 지우면 저장한 영상도 지워지며, 기기 이름을 바꾸는 것은 이용약관에 어긋날 수 있습니다.
+Netflix's servers decide whether you get HDR. Clearing the data also deletes downloads, and changing the device name may be against the terms of use.
 
-### 테마 스토어`*`
+### Theme store (테마 스토어)`*`
 
-| 스위치 | 동작 |
+| Switch | What it does |
 |---|---|
-| 해외 스토어로 바꾸기 | 메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어(한국 지역)를 엽니다. 휴대폰용 콘텐츠라 태블릿 전용 테마는 나오지 않습니다. 끄면 중국 스토어로 돌아갑니다. |
-| 중국 지역 제한 풀기 | 중국 외 계정으로도 목록을 봅니다. 서버의 지역 확인은 바뀌지 않습니다. |
-| 서명 없는 테마 적용 허용 | 직접 만든 `.theme` 파일을 적용합니다. 신뢰하는 파일만 쓰세요. |
-| 5분 체험 만료 막기 | 체험 중인 항목이 자동으로 해제되지 않습니다. 유료 항목에 쓰면 스토어 약관에 어긋날 수 있습니다. |
-| 테마 스토어 업데이트 막기 | 스토어가 업데이트되어 위 기능이 풀리는 일을 막습니다. |
+| Use the overseas store (해외 스토어로 바꾸기) | Opens the global store (Korea region) with menus and content in English. Its content is made for phones, so there are no tablet themes. Turning it off returns to the Chinese store |
+| Lift the China region limit (중국 지역 제한 풀기) | Shows the list to accounts from outside China. The server's own region check does not change |
+| Allow unsigned themes (서명 없는 테마 적용 허용) | Applies `.theme` files you made yourself. Only use files you trust |
+| Keep 5-minute trials (5분 체험 만료 막기) | Items on trial are not removed by themselves. Using this on paid items may be against the store's terms |
+| Block theme store updates (테마 스토어 업데이트 막기) | Keeps a store update from undoing the features above |
 
-모두 기본은 꺼짐이고, 바꾸면 테마 스토어가 종료됩니다.
+All are off by default, and changing one closes the theme store.
 
-## 오디오
+## Audio (오디오)
 
-### 앱별 저지연 오디오
+### Low-latency audio per app (앱별 저지연 오디오)
 
-**앱별 저지연 오디오**는 [앱별 설정](#앱별-설정) 탭에서 고른 앱에 적용합니다. 스위치를 끄면 원래 정책으로 돌아가고 고른 앱은 남습니다. 다시 켤 때 제조사가 정책을 따로 정한 앱은 건너뛰고 다음에 다시 시도합니다.
+Applies to the apps you chose on the [Per-app settings](#per-app-settings-앱별-설정) tab. Turning the switch off restores the original policy and keeps your choice of apps. When you turn it on again, apps with a policy of their own from the manufacturer are skipped and tried again next time.
 
-### 미디어 볼륨 키
+### Media volume keys (미디어 볼륨 키)
 
-**미디어 볼륨 키**는 음악을 재생할 때 볼륨 간격을 20, 50, 100, 160단계로 나누거나 올림 키를 막습니다. 접근성 설정에서 Spectrum을 켜야 동작합니다. 볼륨 키만 처리하며 화면 내용은 읽지 않습니다. 빠른 설정 편집에서 **볼륨 올림 차단** 타일을 추가할 수 있습니다.
+Splits the volume range into 20, 50, 100 or 160 steps while music plays, or blocks the volume up key. Spectrum has to be turned on in the accessibility settings. It handles only the volume keys and does not read the screen. You can add the **Block volume up (볼륨 올림 차단)** tile while editing the quick settings.
 
 ### SSC · L2HC
 
-시스템에 없는 코덱을 켜고, Bluetooth 코덱 목록에서 쓰는 자리를 정합니다.
+Turns on codecs the system does not have and decides which place they take in the Bluetooth codec list.
 
-| 코덱`*` | 대상 | 지원 |
+| Codec`*` | For | Supports |
 |---|---|---|
 | SSC | Galaxy Buds | 48 kHz, UHQ 96 kHz |
-| L2HC | Huawei 이어폰 | 48 kHz |
+| L2HC | Huawei earphones | 48 kHz |
 
-두 스위치는 Bluetooth가 Vector 대상일 때만 동작합니다. 새로 설치하면 꺼져 있고, 처음 켤 때 추가할지 묻습니다. 바꾼 뒤 **Bluetooth 다시 켜기**를 누르세요. 이어폰, 키보드, 펜이 잠시 끊깁니다.
+Both switches only work while Bluetooth is in Vector's scope. On a new install they are off, and Spectrum asks whether to add it when you first turn one on. After a change, tap **Restart Bluetooth (Bluetooth 다시 켜기)**. Earphones, keyboard and pen disconnect briefly.
 
-**SSC 위치**와 **L2HC 위치**`*`는 0~19번 자리의 순정 코덱, 오프로딩 여부, 기본값(SSC 15번, L2HC 14번)을 보여 줍니다. 비어 있는 8~15번만 고를 수 있습니다. 시스템은 자리 번호로 오프로딩을 정하므로, 오프로딩 코덱이 있는 자리에 넣으면 소리가 나지 않습니다. 다른 코덱이 쓰는 자리를 고르면 서로 바꿉니다.
+**SSC place (SSC 위치)** and **L2HC place (L2HC 위치)**`*` show the stock codec in each place from 0 to 19, whether it is offloaded, and the defaults (15 for SSC, 14 for L2HC). Only the empty places 8–15 can be chosen. The system decides about offloading by the place number, so a codec put in the place of an offloaded one makes no sound. Choosing a place the other codec uses swaps the two.
 
 > [!NOTE]
-> 개발자 옵션에서 L2HC를 96 kHz로 고르면 소리가 나지 않습니다. 48 kHz로 되돌리세요.
+> If you set L2HC to 96 kHz in the developer options, there is no sound. Set it back to 48 kHz.
 
-### LHDC v3 허용 목록
+### LHDC v3 allowlist (LHDC v3 허용 목록)
 
-LHDC v3로 연결할 이어폰을 페어링 목록이나 주소로 추가합니다. 페어링 목록에는 이어폰과 헤드폰만 먼저 보이고, 나머지는 목록 아래 **다른 기기 보기**를 누르면 나옵니다. 주소 앞 세 바이트로 구분하므로 앞부분이 같은 기기에 모두 적용됩니다. 바꾼 뒤 Bluetooth를 껐다 켜세요. 스위치를 꺼도 목록은 남습니다. 완전 재부팅하면 꺼지므로 스위치로 다시 켜세요.
+Adds earphones that should connect with LHDC v3, from the paired devices or by address. The list of paired devices shows only earphones and headphones at first; tap **Show other devices (다른 기기 보기)** below it for the rest. Devices are told apart by the first three bytes of the address, so an entry applies to every device that starts with the same bytes. Turn Bluetooth off and on after a change. The list is kept when you turn the switch off. A full reboot turns it off, so turn it on again with the switch.
 
-### 전화 문자 연동`*`
+### Calls and texts from your phone (전화 문자 연동)`*`
 
-직접 고른 Android 폰의 전화, 통화 기록, 문자를 Bluetooth로 순정 앱에 연결합니다. 전화를 걸고 받을 수 있고, 문자도 보내고 받을 수 있습니다. 폰의 연락처는 복사하지 않으므로 이름은 태블릿 연락처에서 찾습니다. 사진 보내기는 지원하지 않습니다.
+Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported.
 
-1. 폰을 Bluetooth로 페어링합니다.
-2. **원본 기기 선택**에서 그 폰을 고릅니다. 휴대폰·태블릿·노트북만 먼저 보이고, 나머지는 목록 아래 **다른 기기 보기**를 누르면 나옵니다. 최대 4대이며, 고르지 않은 기기는 연결하지 않습니다.
-3. **Bluetooth 다시 켜기**를 누르고 폰을 연결합니다.
+1. Pair the phone over Bluetooth.
+2. Choose the phone under **Choose source devices (원본 기기 선택)**. Only phones, tablets and laptops are shown at first; tap **Show other devices (다른 기기 보기)** below the list for the rest. Up to four devices; a device you did not choose is not connected.
+3. Tap **Restart Bluetooth (Bluetooth 다시 켜기)** and connect the phone.
 
-끄려면 스위치를 끄고 Bluetooth를 다시 켭니다. 고른 기기는 남습니다.
+To stop, turn off the switch and restart Bluetooth. The chosen devices are kept.
 
-### 블루투스 기기 이미지 및 아이콘`*`
+### Bluetooth device pictures and icons (블루투스 기기 이미지 및 아이콘)`*`
 
-OPPO는 다른 회사 이어폰을 모두 헤드폰으로 표시합니다. 켜면 기기마다 따로 고를 수 있습니다.
+OPPO shows earphones of other brands as headphones. With this on, you can choose for each device.
 
-- **기기 이미지**: 내 기기에서 카드를 길게 누르거나, Bluetooth 기기 설정에서 바꿉니다.
-- **기기 아이콘**: Bluetooth 목록과 위젯의 기기 선택 목록에 쓰입니다. Bluetooth 기기 설정에서 바꿉니다.
+- **Device picture**: long-press the card in My Devices, or change it in the Bluetooth device settings.
+- **Device icon**: used in the Bluetooth list and in the widget's device list. Change it in the Bluetooth device settings.
 
-## 버튼 및 입력
+## Buttons and input (버튼 및 입력)
 
-### 전원 버튼`*`
+### Power button (전원 버튼)`*`
 
-- **두 번 눌러 앱 열기**: 전원 버튼을 두 번 눌러 고른 앱을 엽니다. 켜 두면 한 번 눌러 화면을 끌 때 0.2초 늦게 꺼집니다.
-- **전원 메뉴에서 소프트 재부팅**: 전원 버튼을 길게 누르면 나오는 화면이 **소프트 재부팅**이 선택된 상태로 열려 바로 밀어 실행할 수 있습니다. 기본은 꺼짐이고, 처음 켜면 소프트 재부팅해야 합니다.
-  - 가운데 원을 누르면 일반 **재시작**으로 바뀌고, 한 번 더 누르면 돌아옵니다. 메뉴를 새로 열면 항상 **소프트 재부팅**부터 시작합니다.
-  - 소프트 재부팅에 실패하면 메뉴를 닫고 알려 줍니다. 임시 루트가 풀리지 않도록 완전 재시작으로 대신하지 않습니다.
-  - 부팅한 뒤 잠금을 한 번도 풀지 않았다면 소프트 재부팅은 동작하지 않습니다.
+- **Press twice to open an app (두 번 눌러 앱 열기)**: opens the app you chose. While it is on, a single press turns the screen off 0.2 seconds later.
+- **Soft reboot in the power menu (전원 메뉴에서 소프트 재부팅)**: the screen you get by holding the power button opens with **Soft reboot (소프트 재부팅)** selected, so you can slide right away. Off by default; the first time you turn it on, it needs a soft reboot.
+  - Tap the circle in the middle to switch to a normal **Restart (재시작)**, and tap again to switch back. The menu always opens with **Soft reboot**.
+  - If the soft reboot fails, the menu closes and tells you. It never falls back to a full restart, so that temporary root is not lost.
+  - Soft reboot does not work until you have unlocked the device once after booting.
 
-### 펜 저지연`*`
+### Pen latency (펜 저지연)`*`
 
-고른 앱에 OPPO 메모와 같은 펜 감도와 화면 타이밍을 적용합니다. 주사율이 자동인 앱은 120 Hz로 바꾸고, 목록에서 빼면 되돌립니다. OPPO 메모의 획 예측은 옮길 수 없습니다.
+Gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Apps with an automatic refresh rate are set to 120 Hz and restored when you take them off the list. The stroke prediction of OPPO Notes cannot be carried over.
 
-**필기 중 성능 높이기**는 펜이 닿는 동안 CPU와 GPU 성능을 올립니다. 배터리를 조금 더 씁니다.
+**More performance while writing (필기 중 성능 높이기)** raises CPU and GPU performance while the pen touches the screen. It uses a little more battery.
 
-### 컨트롤러 진동
+### Controller rumble (컨트롤러 진동)
 
-USB로 연결한 게임패드의 진동 모터를 잠깐 울려 시험합니다. USB HID 모드의 Kishi V3 Pro도 지원합니다. 게임의 진동을 중계하는 기능은 아닙니다.
+Briefly runs the rumble motors of a gamepad connected over USB as a test. The Kishi V3 Pro in USB HID mode is supported, too. It does not pass on rumble from games.
 
-## 성능
+## Performance (성능)
 
 ### GPU
 
-- **최소 클럭**: 시스템 자동, 1025, 1150, 1225 MHz 중 드라이버가 지원하는 값을 고릅니다.
-- **프레임 간 절전(IFPC)**: 끄면 프레임 사이에 GPU가 쉬지 않습니다. OS 기본값이 켜짐이라, 껐을 때 개요에서 활성으로 셉니다.
-- **원래 값으로 복원**: 이번 부팅에서 처음 바꾸기 전 클럭으로 되돌립니다.
+- **Minimum clock (최소 클럭)**: automatic, 1025, 1150 or 1225 MHz, as far as the driver supports it.
+- **Power saving between frames, IFPC (프레임 간 절전)**: when off, the GPU does not rest between frames. The OS default is on, so the overview counts it as active when you turn it off.
+- **Restore the original value (원래 값으로 복원)**: goes back to the clock from before the first change since this boot.
 
-발열과 배터리 소모가 늘 수 있습니다. 완전 재부팅하면 모두 풀리고 다시 적용하지 않습니다.
+This can increase heat and battery use. A full reboot undoes all of it, and it is not applied again.
 
-### 메모리 및 백그라운드`*`
+### Memory and background (메모리 및 백그라운드)`*`
 
-기기 전체에 적용되는 스위치 세 개입니다. 기본은 꺼짐입니다. 앱마다 따로 정하려면 [앱별 설정](#앱별-설정)의 **백그라운드**를 쓰세요.
+Three switches for the whole device, off by default. To decide app by app, use **Background** under [Per-app settings](#per-app-settings-앱별-설정).
 
-- **닫은 앱도 푸시 알림 받기**: 자동 시작이 꺼진 앱도 Google 푸시가 오면 깨우고, 최근 앱에서 카드를 밀어도 강제 종료하지 않습니다. 자동 시작 설정은 바뀌지 않으며, 설정에서 직접 강제 종료한 앱은 다시 열어야 알림을 받습니다.
-- **메모리 정리 완화**: 여유 메모리가 1.5 GB, 스왑이 2 GB 이상이면 자동 정리를 건너뜁니다.
-- **모두 닫기에서 서비스 유지**: 최근 앱의 "모두 닫기"가 앱은 닫고 메신저, VPN, 음악 같은 서비스는 남깁니다.
+- **Push notifications for closed apps (닫은 앱도 푸시 알림 받기)**: wakes apps for Google push messages even if their auto start is off, and swiping a card away in recent apps no longer force-stops the app. The auto start setting itself does not change. An app you force-stopped in Settings has to be opened again before it gets notifications.
+- **Relax memory clean-up (메모리 정리 완화)**: skips the automatic clean-up while at least 1.5 GB of memory and 2 GB of swap are free.
+- **Keep services on "Close all" (모두 닫기에서 서비스 유지)**: "Close all" in recent apps closes the apps but keeps services such as messengers, VPN and music.
 
-### Wi-Fi 저지연 모드
+### Low-latency Wi-Fi (Wi-Fi 저지연 모드)
 
-**저지연 모드 사용**은 기기 전체에 저지연 모드를 요청합니다. 배터리를 더 쓸 수 있습니다. 끄면 시스템이 알아서 정합니다. Spectrum에서 소프트 재부팅하면 다시 켜지고, 다른 방법으로 재시작하면 풀립니다. 드라이버, 국가 코드, 온도 제한은 바꾸지 않습니다.
+**Use low-latency mode (저지연 모드 사용)** requests the mode for the whole device. It may use more battery. When off, the system decides. It comes back on after a soft reboot from Spectrum, and is lost after any other kind of restart. The driver, country code and temperature limits are not changed.
 
-## 시스템
+## System (시스템)
 
-이 탭의 기능은 모두 `codecLab` 전용입니다.
+Everything on this tab is `codecLab` only.
 
-### 루팅 숨기기
+### Root hiding (루팅 숨기기)
 
-기본으로 루팅 도구 앱(KernelSU, Shark EN, Shizuku, Canta, Spectrum 등), OPPO·시스템 앱, Shizuku 권한을 요청하는 앱을 제외한 모든 앱에 루팅 도구 설치 여부와 USB 디버깅·개발자 옵션 상태를 숨깁니다. 켜져 있는 동안 **앱별 설정** 탭에서 앱마다 따로 켜거나 끌 수 있으며, 전체 스위치를 꺼도 앱별로 바꾼 선택은 유지됩니다(꺼져 있는 동안에는 어떤 앱에도 숨기지 않습니다). 처음 켜면 소프트 재부팅이 필요하고, 이후에는 바로 켜고 끌 수 있습니다(이미 열려 있는 앱은 완전히 닫았다가 다시 열어야 반영). 커널·파일 경로·무결성 검사 등 다른 방법으로 확인하는 것까지는 막지 못합니다.
+Hides installed root tools and the state of USB debugging and developer options from all apps, except root tools (KernelSU, Shark EN, Shizuku, Canta, Spectrum and others), OPPO and system apps, and apps that request the Shizuku permission.
 
-### 시스템 업데이트 막기
+- While it is on, you can turn it on or off for single apps on the [Per-app settings](#per-app-settings-앱별-설정) tab. Those choices are kept when you turn the main switch off, but nothing is hidden from any app while it is off.
+- The first time, it needs a soft reboot. After that it switches at once, but apps that are already open have to be closed completely and opened again.
+- It cannot stop checks that work in other ways, such as through the kernel, file paths or integrity checks.
 
-업데이트 앱을 사용 중지합니다. 재부팅해도 유지되고, 끄면 바로 돌아옵니다. **보안 업데이트도 받지 않습니다.** 앱 업데이트와, 설치를 마치고 재부팅만 남은 업데이트는 막지 못합니다.
+### Block system updates (시스템 업데이트 막기)
 
-### 설정 앱에 Spectrum 표시
+Disables the update app. This survives a reboot, and turning it off brings the app back at once. **You will not get security updates either.** It cannot stop app updates, or an update that is installed and only waiting for a reboot.
 
-설정 앱의 **시스템 및 업데이트** 맨 위에 Spectrum을 추가합니다. 대부분의 스위치를 설정 앱에서 바로 바꿀 수 있습니다. 끄면 항목이 사라집니다.
+### Spectrum in Settings (설정 앱에 Spectrum 표시)
 
-### 신뢰 Wi-Fi 잠금 해제
+Adds Spectrum at the top of **System & updates (시스템 및 업데이트)** in the Settings app, where you can change most switches directly. Turning it off removes the entry.
 
-등록한 Wi-Fi에 연결된 동안 잠금화면을 건너뜁니다. 재부팅 뒤 처음 한 번은 직접 잠금을 풀어야 하고, 연결이 끊기면 화면이 꺼져 있어도 바로 다시 잠깁니다. 최대 6개까지 등록할 수 있으며, 개방형과 WEP Wi-Fi는 등록할 수 없습니다. 스위치를 꺼도 목록은 남습니다. **목록 관리**에서 별명, Wi-Fi 이름, ID를 봅니다. Wi-Fi 이름은 연결했거나 주변에 있을 때만 보이고 저장하지 않습니다.
+### Trusted Wi-Fi unlock (신뢰 Wi-Fi 잠금 해제)
+
+Skips the lock screen while connected to a registered Wi-Fi network. After a reboot you have to unlock once yourself, and when the connection drops, the device locks again at once, even with the screen off. You can register up to 6 networks; open and WEP networks are not allowed. The list is kept when you turn the switch off. **Manage list (목록 관리)** shows the label, Wi-Fi name and ID. The Wi-Fi name is only shown while you are connected or the network is nearby, and it is never saved.
 
 > [!WARNING]
-> 그 Wi-Fi 안에서는 기기를 집어 든 누구나 열 수 있고, 은행 앱도 잠금이 풀린 상태로 봅니다.
+> Within that Wi-Fi network, anyone who picks up the device can open it, and banking apps see it as unlocked, too.
 
-### 설정 백업 · 복원
+### Settings backup (설정 백업 · 복원)
 
-Spectrum 설정을 JSON 파일로 저장하고 다시 가져옵니다. 가져올 때는 바뀔 항목을 먼저 보여 주고, **적용**을 눌러야 바꿉니다.
+Saves Spectrum's settings to a JSON file and loads them again. When loading, it first shows what would change, and changes it only when you tap **Apply (적용)**.
 
-- 앱별 설정(주사율, 펜 저지연, 백그라운드, 루팅 숨기기 예외)은 파일과 똑같아집니다. 파일에 없는 앱은 꺼지거나 기본 규칙으로 돌아가고, 설치되지 않은 앱은 건너뜁니다.
-- 모르는 항목이나 잘못된 값이 하나라도 있으면 파일 전체를 거부합니다.
-- **되돌리기**는 마지막으로 가져오기 직전의 설정으로 돌아갑니다.
-- 신뢰 Wi-Fi, 연동 원본 기기, 등록한 목소리, 한국어 보완, 작업 표시줄 앱 검색 아이콘, 시스템 업데이트 막기, 글꼴, LHDC 목록, 저지연 오디오, 볼륨 키, GPU, Wi-Fi 저지연 모드는 저장하지 않습니다.
-- 파일에는 설정한 앱의 패키지 이름이 들어갑니다.
+- Per-app settings (refresh rate, pen latency, background, root hiding exceptions) become exactly what the file says. Apps that are not in the file are turned off or go back to the default rule, and apps that are not installed are skipped.
+- A single unknown entry or invalid value makes Spectrum reject the whole file.
+- **Undo (되돌리기)** goes back to the settings from just before the last import.
+- Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi.
+- The file contains the package names of the apps you set.
 
-## 설정
+## Settings (설정)
 
-소프트 재부팅 버튼 아래에 있습니다.
+Below the soft reboot button.
 
-- **앱 업데이트**: 누를 때만 GitHub 릴리스를 확인합니다. 새 버전이 있으면 내려받아 루트로 설치하고 앱을 다시 엽니다. 서명이 다르거나 버전이 낮으면 설치하지 않습니다.
-- **오픈소스 라이선스**: 코드를 사용한 프로젝트와 참고한 프로젝트를 라이선스와 함께 보여 줍니다.
+- **App update (앱 업데이트)**: checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **Open source licenses (오픈소스 라이선스)**: lists the projects whose code is used or that served as a reference, with their licenses.

@@ -1,84 +1,84 @@
-# 빌드
+# Building
 
 [← README](../README.md)
 
-## 요구 사항
+## Requirements
 
-| 도구 | 일반 | `codecLab` |
+| Tool | Standard | `codecLab` |
 |---|---|---|
 | JDK 21 (`JAVA_HOME`) | ✓ | ✓ |
 | Android SDK Platform 37, Build Tools 37.0.0 (`ANDROID_HOME`) | ✓ | ✓ |
 | Android NDK r28c (`ANDROID_NDK_HOME`) | | ✓ |
 | CMake 3.22.1, Ninja (`PATH`) | | ✓ |
 
-`codecLab`을 처음 빌드하면 CMake가 코덱 소스 ZIP 두 개를 내려받아 SHA-256을 확인합니다. Gradle의 `--offline`은 이 다운로드를 막지 않습니다.
+The first `codecLab` build makes CMake download two ZIP files with the codec sources and check their SHA-256. Gradle's `--offline` does not stop this download.
 
-## 명령
+## Commands
 
-Windows에서는 `./gradlew` 대신 `gradlew.bat`을 씁니다.
+On Windows, use `gradlew.bat` instead of `./gradlew`.
 
 ```sh
-# 일반 → app/build/outputs/apk/debug/app-debug.apk
+# Standard → app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleDebug
 
-# Vector 모듈 포함 → app/build/outputs/apk/codecLab/app-codecLab.apk
+# With the Vector module → app/build/outputs/apk/codecLab/app-codecLab.apk
 ./gradlew :app:assembleCodecLab
 ```
 
-`codecLab`은 `debug` 설정을 이어받아 디버그 키로 서명됩니다. 다른 PC에서 빌드하면 서명이 달라 덮어 설치할 수 없습니다.
+`codecLab` inherits the `debug` settings and is signed with the debug key. An APK built on another computer has a different signature, so it cannot be installed over yours.
 
-## 검사
+## Checks
 
 ```sh
 ./gradlew :app:lintDebug :app:lintCodecLab
 ```
 
-후킹과 루트 설정은 실기기에서 확인해야 합니다.
+Hooks and root settings have to be checked on a real device.
 
-## 설치와 확인
+## Installing and checking
 
 ```sh
 adb install -r app/build/outputs/apk/codecLab/app-codecLab.apk
 ```
 
 > [!WARNING]
-> 소프트 재부팅한 뒤 Vector의 이전 컴파일러 연결이 남아 있으면 앱을 설치하다가 기기가 멈출 수 있습니다. Spectrum의 소프트 재부팅은 이 연결을 먼저 풉니다. 다른 방법으로 Android를 다시 시작했다면 [문제 해결](troubleshooting.md#앱-설치-중-기기가-멈춤)을 확인하세요.
+> If Vector's old compiler mount is still there after a soft reboot, installing an app can freeze the device. Spectrum's own soft reboot removes this mount first. If you restarted Android another way, see [Troubleshooting](troubleshooting.md#the-device-freezes-while-installing-an-app).
 
-후킹이 걸렸는지는 [Vector 로그](troubleshooting.md#vector-로그-보기)로 확인합니다.
+The [Vector log](troubleshooting.md#reading-the-vector-log) shows whether the hooks are in place.
 
-## 프로젝트 구조
+## Project layout
 
 ```text
 app/src/
 ├── main/
-│   ├── java/dev/opd/spectrum/         화면, 루트 실행, 순수 로직
-│   │   └── google/                    화면과 후킹이 함께 쓰는 설정·해석 코드
-│   └── res/raw/                       루트로 실행하는 스크립트, 번역 목록
+│   ├── java/dev/opd/spectrum/         screens, running root commands, plain logic
+│   │   └── google/                    settings and parsing shared by screens and hooks
+│   └── res/raw/                       scripts that run as root, translation list
 └── codecLab/
-    ├── java/dev/opd/spectrum/         Bluetooth 코덱 후킹(BtCodecs)
-    │   └── google/hook/               그 밖의 후킹
-    ├── cpp/                           SSC·L2HC 인코더와 Bluetooth 라이브러리
-    └── resources/META-INF/xposed/     Vector 진입점과 대상 목록
+    ├── java/dev/opd/spectrum/         Bluetooth codec hooks (BtCodecs)
+    │   └── google/hook/               all other hooks
+    ├── cpp/                           SSC and L2HC encoders and the Bluetooth library
+    └── resources/META-INF/xposed/     Vector entry points and scope list
 ```
 
-각 부분의 역할은 [구조](architecture.md)에 있습니다.
+[Architecture](architecture.md) explains what each part does.
 
-`res/raw/korean.txt`는 생성된 파일이므로 직접 고치지 마세요.
+`res/raw/korean.txt` is generated. Do not edit it by hand.
 
-## 릴리스
+## Releases
 
-앱 안의 업데이트는 `Updates.REPO`에 적은 GitHub 저장소의 최신 릴리스를 봅니다.
+The updater in the app looks at the latest release of the GitHub repository named in `Updates.REPO`.
 
-1. `app/build.gradle`의 `versionCode`와 `versionName`을 올립니다.
-2. 이전 버전과 같은 키로 `codecLab` APK를 빌드합니다. 키가 다르면 Android가 설치를 거부합니다.
-3. 태그를 `v0.4.0`처럼 붙이고 APK를 하나만 올립니다. 릴리스 설명은 앱에 그대로 보입니다.
-4. 대응 소스도 함께 제공합니다([LICENSE.md](../LICENSE.md)).
+1. Raise `versionCode` and `versionName` in `app/build.gradle`.
+2. Build the `codecLab` APK with the same key as the previous version. Android refuses the install if the key is different.
+3. Tag it like `v0.4.0` and attach exactly one APK. The app shows the release notes as they are.
+4. Provide the matching source as well ([LICENSE.md](../LICENSE.md)).
 
-## 브랜치와 PR
+## Branches and pull requests
 
-| 브랜치 | 용도 |
+| Branch | Purpose |
 |---|---|
-| `main` | 배포한 버전. 앱의 업데이트 확인과 호환성 목록이 여기를 봅니다 |
-| `dev_0.x` | 다음 버전 개발. **모든 PR은 여기로** 보냅니다. 규칙은 [기여하기](../CONTRIBUTING.md) |
+| `main` | Released versions. The app's updater and compatibility lists look here |
+| `dev_0.x` | Work on the next version. **All pull requests go here.** The rules are in [Contributing](../CONTRIBUTING.md) |
 
-`dev_0.x`에 모인 변경을 실기기에서 확인한 뒤 `main`에 합치고 릴리스를 만듭니다.
+Once the changes on `dev_0.x` have been checked on a real device, they are merged into `main` and released.
