@@ -84,10 +84,9 @@ final class Dashboard {
     private interface Change { void set(boolean on) throws IOException, InterruptedException; }
 
     /** A feature as last read. */
-    private record Option(String name, String section, String badge, int tab, int tool) {}
+    private record Option(String name, String badge, int tab, int tool, boolean reversed) {}
 
     private final List<Option> options = new ArrayList<>();
-    private String section = "";
     private final StockSettings stock;
 
     Dashboard(Activity activity, Executor worker, RootControl root, Consumer<RootControl.State> changed, Consumer<Boolean> onLoading) {
@@ -241,7 +240,20 @@ final class Dashboard {
 
     private void list(String badge, String label) {
         List<Option> found = with(badge);
-        popup(label + " " + found.size() + "개").pick(found.stream().map(option -> new Popup.Row(option.name, option.section)).toList(), -1, index -> open(found.get(index).tab, found.get(index).tool))
+        List<Popup.Row> rows = new ArrayList<>();
+        List<Option> shown = new ArrayList<>(); // Null for a heading, which can't be picked.
+        int page = 0;
+        for (Option option : found) {
+            if (option.tab != page) {
+                page = option.tab;
+                rows.add(Popup.Row.heading(tabs.findViewById(page).getContentDescription() + " "
+                        + found.stream().filter(other -> other.tab == option.tab).count()));
+                shown.add(null);
+            }
+            rows.add(new Popup.Row(option.name, option.reversed ? help(R.string.default_on) : null));
+            shown.add(option);
+        }
+        popup(label + " " + found.size() + "개").pick(rows, -1, index -> open(shown.get(index).tab, shown.get(index).tool))
                 .button("닫기", () -> {}).show();
     }
 
@@ -526,14 +538,13 @@ final class Dashboard {
         }
         for (Map.Entry<String, int[]> other : OTHERS.entrySet()) {
             String key = other.getKey();
-            int tab = other.getValue()[0];
             String badge = switch (key) {
                 case "wakeword", "dock", "audio" -> toggle(values.get(key));
                 case "phone" -> kept(values.get("btphone"));
                 case "unlock" -> kept(values.get("wifiunlock"));
                 default -> saved == null ? "미확인" : SettingsBackup.on(saved, key) ? "켜짐" : "꺼짐";
             };
-            option(stock.title(key), tabs.findViewById(tab).getContentDescription().toString(), badge, tab, other.getValue()[1], stock.reversed(key));
+            option(stock.title(key), badge, other.getValue()[0], other.getValue()[1], stock.reversed(key));
         }
         // In the order of the pages.
         options.sort(Comparator.comparingInt((Option option) -> tabs.indexOfChild(tabs.findViewById(option.tab))).thenComparing(Option::name));
@@ -544,9 +555,9 @@ final class Dashboard {
     }
 
     /** ColorOS has a {@code reversed} one on, so off is what Spectrum changes. */
-    private void option(String name, String section, String badge, int tab, int tool, boolean reversed) {
-        options.add(new Option(name, section + (reversed ? " · " + help(R.string.default_on) : ""),
-                !reversed ? badge : badge.equals("켜짐") ? "꺼짐" : badge.equals("꺼짐") ? "켜짐" : badge, tab, tool));
+    private void option(String name, String badge, int tab, int tool, boolean reversed) {
+        options.add(new Option(name,
+                !reversed ? badge : badge.equals("켜짐") ? "꺼짐" : badge.equals("꺼짐") ? "켜짐" : badge, tab, tool, reversed));
     }
 
     private static String toggle(String report) {
@@ -604,7 +615,6 @@ final class Dashboard {
 
     private void section(String title, int icon, int color, int tab) {
         row = null;
-        section = title;
         LinearLayout header = new LinearLayout(activity);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(4), dp(16), 0, 0);
@@ -635,7 +645,7 @@ final class Dashboard {
     private void card(String name, String detail, String badge, int tab, int tool, BiConsumer<Switch, Boolean> toggle) {
         boolean on = badge.equals("켜짐"), disabled = badge.equals("꺼짐"), reversed = tool == R.string.ifpc_on;
         // The assistant is a default app the user picks, no feature of Spectrum.
-        if (tool != R.string.google_assist_title) option(name, section, badge, tab, tool, reversed);
+        if (tool != R.string.google_assist_title) option(name, badge, tab, tool, reversed);
         if (row == null || row.getChildCount() == columns) {
             row = new LinearLayout(activity);
             row.setWeightSum(columns);
