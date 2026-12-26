@@ -552,7 +552,11 @@ final class Dashboard {
     }
 
     private void card(String name, String detail, String badge, int tab, int tool, BiConsumer<Switch, Boolean> toggle) {
-        options.add(new Option(name, section, badge, tab, tool));
+        // ColorOS has this one on, so off is what Spectrum changes.
+        boolean on = badge.equals("켜짐"), disabled = badge.equals("꺼짐"), reversed = tool == R.string.ifpc_on;
+        // The assistant is a default app the user picks, no feature of Spectrum.
+        if (tool != R.string.google_assist_title) options.add(new Option(name, section + (reversed ? " · " + help(R.string.default_on) : ""),
+                !reversed ? badge : on ? "꺼짐" : disabled ? "켜짐" : badge, tab, tool));
         if (row == null || row.getChildCount() == columns) {
             row = new LinearLayout(activity);
             row.setWeightSum(columns);
@@ -571,12 +575,13 @@ final class Dashboard {
         ((TextView) card.findViewById(R.id.cardSummary)).setText(Controls.warn(activity, detail, ToolsPanel.caution(tool)));
         TextView pill = card.findViewById(R.id.cardBadge);
         pill.setText(badge);
-        boolean on = badge.equals("켜짐"), disabled = badge.equals("꺼짐");
+        boolean active = reversed ? disabled : on, inactive = !reversed && disabled;
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(dp(16));
-        bg.setColor(on ? 0x99003f36 : disabled ? 0x99492534 : 0x55122335);
+        bg.setColor(active ? 0x99003f36 : inactive ? 0x99492534 : 0x55122335);
         pill.setBackground(bg);
-        pill.setTextColor(activity.getColor(on ? R.color.active : disabled ? R.color.inactive : R.color.primary_text));
+        pill.setTextColor(activity.getColor(active ? R.color.active : inactive ? R.color.inactive : R.color.primary_text));
+        if (reversed) ((TextView) card.findViewById(R.id.cardDefault)).setText(R.string.default_on);
         Button open = card.findViewById(R.id.cardOpen);
         if (tab == R.id.appsTab) open.setText(R.string.audio_apps);
         if (tab == 0) open.setVisibility(View.GONE);

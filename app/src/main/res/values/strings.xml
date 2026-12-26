@@ -187,8 +187,9 @@
     <string name="ifpc_off">프레임 간 절전(IFPC) 끄기</string>
     <string name="ifpc_warn">끄면 발열과 배터리 소모가 늘 수 있습니다.</string>
     <string name="ifpc_notice">프레임 사이에 GPU가 쉬지 않아 전력 소모와 발열이 늘 수 있습니다. 최소 클럭은 바뀌지 않습니다.</string>
-    <string name="ifpc_enabled">프레임 간 절전이 켜져 있습니다.</string>
-    <string name="ifpc_disabled">프레임 간 절전이 꺼져 있습니다.</string>
+    <string name="default_on">OS 기본값: 켜짐</string>
+    <string name="ifpc_enabled">프레임 간 절전이 켜져 있습니다. (OS 기본값: 켜짐)</string>
+    <string name="ifpc_disabled">프레임 간 절전이 꺼져 있습니다. (OS 기본값: 켜짐)</string>
     <string name="audio_title">앱별 저지연 오디오</string>
     <string name="audio_apps">대상 앱 선택</string>
     <string name="audio_help">고른 앱의 소리 지연을 줄입니다.</string>
