@@ -262,6 +262,15 @@ final class StockSettings {
     }
 
     List<String> apply(Map<String, String> now, Map<String, String> target, SettingsBackup.Root device) throws IOException, InterruptedException {
+        root.many(true);
+        try {
+            return applyAll(now, target, device);
+        } finally {
+            root.many(false);
+        }
+    }
+
+    private List<String> applyAll(Map<String, String> now, Map<String, String> target, SettingsBackup.Root device) throws IOException, InterruptedException {
         List<String> failed = new ArrayList<>(SettingsBackup.apply(now, target, Set.of(), name, device).failed());
         for (Map.Entry<String, Extra> entry : extras.entrySet()) {
             String value = target.get(entry.getKey());

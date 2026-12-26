@@ -1639,8 +1639,13 @@ final class ToolsPanel {
         run(() -> {
             if (change.missing != null) root.addTargets(change.missing.targets); // Without them nothing is imported.
             if (keep) Files.write(undoFile(), SettingsBackup.write(change.now, Build.DISPLAY).getBytes(StandardCharsets.UTF_8));
-            return SettingsBackup.apply(change.now, change.target, change.skipped, pkg -> label(activity, pkg),
-                    activity.counting(root, SettingsBackup.changes(change.now, change.target).size()));
+            root.many(true);
+            try {
+                return SettingsBackup.apply(change.now, change.target, change.skipped, pkg -> label(activity, pkg),
+                        activity.counting(root, SettingsBackup.changes(change.now, change.target).size()));
+            } finally {
+                root.many(false);
+            }
         }, result -> {
             message(result.done() + "개를 바꿨습니다. 소프트 재부팅하면 모두 반영됩니다."
                     + (result.failed().isEmpty() ? "" : "\n바꾸지 못함:\n" + String.join("\n", result.failed())) + skipped(result.skipped()));

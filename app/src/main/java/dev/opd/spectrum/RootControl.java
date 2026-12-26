@@ -45,6 +45,9 @@ final class RootControl {
         };
     }
 
+    private boolean many;
+    /** Vector's list while {@link #many} changes run; null if it has to be read again. */
+    private String list;
     private static final ExecutorService READS = Executors.newFixedThreadPool(4);
 
     /**
@@ -166,8 +169,29 @@ final class RootControl {
 
     String tool(String action) throws IOException, InterruptedException {
         if (!known(action)) throw new IOException("지원하지 않는 작업입니다.");
+        return perform(action);
+    }
+
+    private String perform(String action) throws IOException, InterruptedException {
         byte[] input = action.equals("koreanset 1") ? script(R.raw.korean).getBytes(StandardCharsets.UTF_8) : null;
-        return new String(execute(needs(HookTargets.of(action)) + "set -- " + action + "\n", R.raw.tools, input), StandardCharsets.UTF_8).trim();
+        Set<String> targets = HookTargets.of(action);
+        String given = many && !targets.isEmpty() ? given() : "";
+        if (action.endsWith(" 0")) list = null; // Switching off can take a target out.
+        return new String(execute(given + needs(targets) + "set -- " + action + "\n", R.raw.tools, input), StandardCharsets.UTF_8).trim();
+    }
+
+    /** From now on Vector's list is read once for the changes that follow, not for each. Only on the one worker. */
+    void many(boolean on) {
+        many = on;
+        list = null;
+    }
+
+    private String given() throws IOException, InterruptedException {
+        if (list == null) {
+            list = new String(execute("set -- scopelist\n", R.raw.tools, null), StandardCharsets.UTF_8).trim();
+            if (!list.matches("[\\w\\s.-]+")) list = "";
+        }
+        return list.isEmpty() ? "" : "given_list='" + list + "'\n";
     }
 
     /** What tools.sh compares with Vector's list before it does anything. The debug build has no hooks. */
@@ -195,9 +219,7 @@ final class RootControl {
 
     String saveGoogle(String key, int value) throws IOException, InterruptedException {
         GoogleSettings.check(key, value);
-        String name = key.substring(GoogleSettings.PREFIX.length());
-        String action = "gset " + name + " " + value;
-        execute(needs(HookTargets.of(action)) + "set -- " + action + "\n", R.raw.tools, null);
+        perform("gset " + key.substring(GoogleSettings.PREFIX.length()) + " " + value); // Reads the saved value back.
         String result = tool("google services");
         if (!String.valueOf(value).equals(GoogleSettings.parseGetprop(result).get(key))) {
             throw new IOException("Google 설정을 다시 읽은 값이 다릅니다. 새로고침하세요.");
@@ -205,11 +227,12 @@ final class RootControl {
         return result;
     }
 
-    /** An action of SettingsBackup. */
+    /** An action of SettingsBackup, which compares what was saved once all are done. */
     String setting(String action) throws IOException, InterruptedException {
         if (!action.startsWith("gset ")) return tool(action);
         String[] part = action.split(" ");
-        return saveGoogle(GoogleSettings.PREFIX + part[1], Integer.parseInt(part[2]));
+        GoogleSettings.check(GoogleSettings.PREFIX + part[1], Integer.parseInt(part[2]));
+        return perform(action);
     }
 
     String overlay(String action, byte[] font) throws IOException, InterruptedException {

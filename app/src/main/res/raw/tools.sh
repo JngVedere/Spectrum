@@ -94,12 +94,14 @@ panel=com.coloros.assistantscreen
 devices=com.heytap.mydevices
 voice=com.oplus.ovoicemanager.wakeup
 wireless=com.oplus.wirelesssettings # Also a target of the codec hooks, so it is never removed.
+# Vector's list, asked for once per action at most: "require" keeps it, and the app gives it along during many changes.
+listed() { if [ -n "$known_list" ]; then printf '%s\n' "$known_list"; else vector scope ls dev.opd.spectrum; fi; }
 vector_target() {
     if [ "$overview" = 1 ]; then
         [ -n "$scope_list" ] || exit 38
         printf '%s\n' "$scope_list" | grep -q "^$1 "
     else
-        vector scope ls dev.opd.spectrum | grep -q "^$1 "
+        listed | grep -q "^$1 "
     fi
 }
 # Vector says it is no target. No answer isn't a no.
@@ -110,8 +112,9 @@ untargeted() {
 # Refuses an action before it changes anything while an installed app from $need (HookTargets.java) is no target;
 # the user has to agree to those first. Only "system", the basic target, is added without asking.
 require() {
-    list=$(vector scope ls dev.opd.spectrum) || list=
+    list=$(listed) || list=
     answered "$list" || return 0 # Setters that can't do without a target still check it themselves.
+    known_list=$list
     base=; missing=
     for target in $need; do
         if printf '%s\n' "$list" | grep -q "^$target "; then continue; fi
@@ -565,6 +568,7 @@ case "$1" in
         fi
         ;;
     scopecheck) ;; # Only for require.
+    scopelist) vector scope ls dev.opd.spectrum || : ;; # No answer: each change asks for itself.
     scopeadd)
         # The user agreed to these. Vector reports success even when it saved nothing, so they are read back.
         shift
@@ -750,6 +754,7 @@ esac
 }
 
 overview=0
+known_list=${given_list-}
 if [ "$1" = dashboard ]; then
     # One scope and current system_server log snapshot per refresh, for the named actions. Never batch writes.
     scope_list=$(vector scope ls dev.opd.spectrum) || scope_list=
