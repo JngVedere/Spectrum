@@ -20,10 +20,8 @@ android {
     packaging.jniLibs.keepDebugSymbols += ['**/libspectrum_codecs.so', '**/libspectrum_bt.so']
     buildFeatures { buildConfig = true }
     buildTypes {
-        codecLab {
-            initWith debug
-            versionNameSuffix '-codec-lab'
-        }
+        codecLab { initWith debug }
+        debug { versionNameSuffix '-debug' } // After the copy above: the full build shows the plain version.
     }
     sourceSets.codecLab {
         jniLibs.srcDir 'build/codecs/jniLibs'
