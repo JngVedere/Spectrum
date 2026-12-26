@@ -38,9 +38,9 @@ final class AppsPanel extends BaseAdapter {
     private final AudioStore store;
     private final EditText search;
     private final Switch custom;
-    private final TextView status, count, audioStatus;
+    private final TextView status, count;
     private final View hideHeader;
-    private final Button reload, audioApps;
+    private final Button reload;
     private final List<App> visible = new ArrayList<>();
     private List<App> installed = List.of();
     private Map<String, Integer> rates;
@@ -59,15 +59,12 @@ final class AppsPanel extends BaseAdapter {
     /** The policy the next audio change starts from; set on the worker, so a waiting change sees the one before it. */
     private volatile AudioStore.State savedAudio;
 
-    AppsPanel(Activity activity, Executor worker, RootControl root, Runnable openApps, Consumer<Boolean> onLoading) {
+    AppsPanel(Activity activity, Executor worker, RootControl root, Consumer<Boolean> onLoading) {
         this.activity = activity;
         this.worker = worker;
         this.root = root;
         this.onLoading = onLoading;
         store = new AudioStore(activity, root);
-        audioStatus = activity.findViewById(R.id.audioStatus);
-        audioApps = activity.findViewById(R.id.audioApps);
-        audioApps.setOnClickListener(v -> openApps.run());
         status = activity.findViewById(R.id.appStatus);
         count = activity.findViewById(R.id.appCount);
         reload = activity.findViewById(R.id.reloadApps);
@@ -115,8 +112,6 @@ final class AppsPanel extends BaseAdapter {
 
     void setReady(boolean value) {
         ready = value;
-        audioStatus.setText(value ? Controls.warn(activity, "", R.string.audio_ready) : activity.getString(R.string.audio_disabled));
-        audioApps.setEnabled(value);
         reload();
     }
 

@@ -119,6 +119,11 @@ final class GoogleControls {
         return true;
     }
 
+    /** SystemUI only lets the screen-off wake word open the assistant with one of these on. */
+    boolean opensAssistant() {
+        return values.isEmpty() || values.get(GoogleSettings.POWER_KEY) == 1 || values.get(GoogleSettings.CORNER_ASSIST) == 1;
+    }
+
     /** The switch of a setting, or null for a slider. */
     Switch control(String key) {
         return toggles.get(key);

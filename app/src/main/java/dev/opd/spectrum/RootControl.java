@@ -2,6 +2,7 @@ package dev.opd.spectrum;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import dev.opd.spectrum.google.GoogleSettings;
 import dev.opd.spectrum.google.HookTargets;
 
@@ -12,11 +13,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 final class RootControl {
@@ -39,7 +45,20 @@ final class RootControl {
         };
     }
 
-    State inspect() throws IOException, InterruptedException {
+    private boolean many;
+    /** Vector's list while {@link #many} changes run; null if it has to be read again. */
+    private String list;
+    private static final ExecutorService READS = Executors.newFixedThreadPool(4);
+
+    /**
+     * Runs them side by side and waits for all. Only for reads that don't depend on each other: called on the one worker,
+     * so that no change runs meanwhile.
+     */
+    static <T> List<Future<T>> together(Collection<Callable<T>> reads) throws InterruptedException {
+        return READS.invokeAll(reads);
+    }
+
+    synchronized State inspect() throws IOException, InterruptedException {
         String output = run("set --\n");
         if (!hooked) try {
             execute("set -- hook\n", R.raw.reboot, null);
@@ -53,7 +72,7 @@ final class RootControl {
                 + "\nZygisk Next  ·  " + module(fields[2]) + "\nVector  ·  " + module(fields[3]);
         String note = "GPU 주파수 정보를 확인하지 못해 변경을 잠갔습니다.";
         if (fields.length == 5) {
-            if (fields[4].equals("unsupported")) note = "OPD2515 중국판 17.0.1.201에서만 변경할 수 있습니다.";
+            if (fields[4].equals("unsupported")) note = "Android 17에서만 쓸 수 있습니다.";
             else if (fields[4].startsWith("GPU ")) {
                 try {
                     Gpu gpu = Gpu.parse(fields[4]);
@@ -102,7 +121,7 @@ final class RootControl {
         return execute("set -- " + operation + "\n", R.raw.audio, xml);
     }
 
-    /** The named reads in one root call, or the overview's. Failed ones are missing. */
+    /** The named reads in one root call. Failed ones are missing. */
     Map<String, String> dashboard(String... actions) throws IOException, InterruptedException {
         return parseDashboard(new String(execute("set -- dashboard " + String.join(" ", actions) + "\n", R.raw.tools, null), StandardCharsets.UTF_8));
     }
@@ -131,6 +150,8 @@ final class RootControl {
                         || value.lines().allMatch(line -> line.matches("(on|pen|keep) .+|ready( .+)?|boost|stale|Pen ready"));
                 case "codecs" -> value.contains("saved ssc ") && value.contains("saved l2hc ");
                 case "wakeword" -> value.equals("off") || value.equals("off\nlearned") || value.equals("on\nlearned");
+                case "saved" -> value.endsWith("\nend");
+                case "wifiunlock" -> value.matches("saved=([0-9a-f]{12}(,[0-9a-f]{12})*)?(\n[a-z]+=[a-z]*)*");
                 case "panel", "ota", "dock", "earbuds", "entry" -> value.equals("on") || value.equals("off");
                 default -> throw new IOException("알 수 없는 개요 항목입니다.");
             };
@@ -143,13 +164,34 @@ final class RootControl {
     static boolean known(String action) {
         return HookTargets.adds(action) || action.matches("saved|codecs|btset (ssc|l2hc) [01]|btslots (8|9|1[0-5]),(8|9|1[0-5])|btphone|btphoneset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,3})|btrestart|rates|google( services)?|wifi (status|enabled|disabled)|guardretry|rate [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-4] [0-4]"
                 + "|pen|penboost [01]|penset( [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*|theme|themeset (english|region|local|trial|update) [01]"
-                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|wifiunlock( probe)?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|netflix|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
+                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|netflix|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
     }
 
     String tool(String action) throws IOException, InterruptedException {
         if (!known(action)) throw new IOException("지원하지 않는 작업입니다.");
+        return perform(action);
+    }
+
+    private String perform(String action) throws IOException, InterruptedException {
         byte[] input = action.equals("koreanset 1") ? script(R.raw.korean).getBytes(StandardCharsets.UTF_8) : null;
-        return new String(execute(needs(HookTargets.of(action)) + "set -- " + action + "\n", R.raw.tools, input), StandardCharsets.UTF_8).trim();
+        Set<String> targets = HookTargets.of(action);
+        String given = many && !targets.isEmpty() ? given() : "";
+        if (action.endsWith(" 0")) list = null; // Switching off can take a target out.
+        return new String(execute(given + needs(targets) + "set -- " + action + "\n", R.raw.tools, input), StandardCharsets.UTF_8).trim();
+    }
+
+    /** From now on Vector's list is read once for the changes that follow, not for each. Only on the one worker. */
+    void many(boolean on) {
+        many = on;
+        list = null;
+    }
+
+    private String given() throws IOException, InterruptedException {
+        if (list == null) {
+            list = new String(execute("set -- scopelist\n", R.raw.tools, null), StandardCharsets.UTF_8).trim();
+            if (!list.matches("[\\w\\s.-]+")) list = "";
+        }
+        return list.isEmpty() ? "" : "given_list='" + list + "'\n";
     }
 
     /** What tools.sh compares with Vector's list before it does anything. The debug build has no hooks. */
@@ -177,14 +219,20 @@ final class RootControl {
 
     String saveGoogle(String key, int value) throws IOException, InterruptedException {
         GoogleSettings.check(key, value);
-        String name = key.substring(GoogleSettings.PREFIX.length());
-        String action = "gset " + name + " " + value;
-        execute(needs(HookTargets.of(action)) + "set -- " + action + "\n", R.raw.tools, null);
+        perform("gset " + key.substring(GoogleSettings.PREFIX.length()) + " " + value); // Reads the saved value back.
         String result = tool("google services");
         if (!String.valueOf(value).equals(GoogleSettings.parseGetprop(result).get(key))) {
             throw new IOException("Google 설정을 다시 읽은 값이 다릅니다. 새로고침하세요.");
         }
         return result;
+    }
+
+    /** An action of SettingsBackup, which compares what was saved once all are done. */
+    String setting(String action) throws IOException, InterruptedException {
+        if (!action.startsWith("gset ")) return tool(action);
+        String[] part = action.split(" ");
+        GoogleSettings.check(GoogleSettings.PREFIX + part[1], Integer.parseInt(part[2]));
+        return perform(action);
     }
 
     String overlay(String action, byte[] font) throws IOException, InterruptedException {
@@ -194,13 +242,15 @@ final class RootControl {
             } catch (NoSuchAlgorithmException impossible) {
                 throw new AssertionError(impossible);
             }
-        } else if (font != null || !action.matches("(font|lhdc) (status|restore)|lhdc apply [a-f0-9]{2}(:[a-f0-9]{2}){2}(,[a-f0-9]{2}(:[a-f0-9]{2}){2}){0,31}")) {
+        } else if (font != null || !action.matches("(font|lhdc) (status|on|off)|lhdc apply [a-f0-9]{2}(:[a-f0-9]{2}){2}(,[a-f0-9]{2}(:[a-f0-9]{2}){2}){0,31}")) {
             throw new IOException("파일 또는 주소 형식이 맞지 않습니다.");
         }
         String result = new String(execute("set -- " + action + "\n", R.raw.overlay, font), StandardCharsets.UTF_8).trim();
         boolean active = result.equals("active") || result.startsWith("active\nAddressBlacklist=");
-        if (!(active || result.equals("stock")) || (action.contains(" apply ") && !active)
-                || (action.endsWith(" restore") && active)) throw new IOException("임시 파일 상태를 확인하지 못했습니다.");
+        // "off" is a file or list that is kept but not in use.
+        boolean off = result.equals("stock") || result.equals("off") || result.startsWith("off\nAddressBlacklist=");
+        if (!(active || off) || ((action.contains(" apply ") || action.endsWith(" on")) && !active)
+                || (action.endsWith(" off") && active)) throw new IOException("임시 파일 상태를 확인하지 못했습니다.");
         return result;
     }
 
@@ -244,7 +294,7 @@ final class RootControl {
                 if (!missing.isEmpty()) throw new MissingTargets(args.substring(args.indexOf("set -- ") + 7).trim(), missing);
             }
             throw new IOException(switch (code) {
-                case 11 -> "OPD2515 중국판 17.0.1.201에서만 지원합니다.";
+                case 11 -> "Android 17에서만 쓸 수 있습니다.";
                 case 12 -> "GPU 상태가 지원 조건과 다릅니다.";
                 case 13 -> "부팅 세션 또는 GPU 설정이 변경되었습니다. 다시 확인하세요.";
                 case 14 -> "변경이 반영되지 않아 이전 값으로 복구했습니다.";
@@ -260,7 +310,7 @@ final class RootControl {
                 case 32 -> "요청한 주사율을 확인하지 못했습니다. 설정을 다시 조회하세요.";
                 case 33 -> "Wi-Fi 서비스에서 저지연 모드 변경을 확인할 수 없습니다.";
                 case 34 -> "원본 파일 또는 장착 조건이 맞지 않아 적용하지 않았습니다.";
-                case 35 -> "이미 적용된 설정이 있습니다. 기존 도구에서 먼저 복원하세요.";
+                case 35 -> "이미 적용된 설정이 있습니다. 적용한 도구에서 먼저 끄세요.";
                 case 36 -> "파일 복원 상태를 확인할 수 없습니다. 완전 재부팅 시 임시 적용이 해제됩니다.";
                 case 10 -> "루트 권한을 확인하지 못했습니다. 권한 관리자에서 Spectrum을 확인하세요.";
                 case 37 -> "Google 설정을 저장하지 못했습니다. Google 메뉴를 다시 열어 상태를 확인하세요.";
@@ -278,9 +328,9 @@ final class RootControl {
                 case 50 -> "블루투스 기기 이미지 및 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.";
                 case 51 -> "펜 설정을 저장하지 못했습니다. 새로고침 후 다시 시도하세요.";
                 case 52 -> "테마 스토어 설정을 저장하지 못했습니다. 테마 스토어가 설치돼 있는지 확인하세요.";
-                case 54 -> "독 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.";
+                case 54 -> "작업 표시줄 앱 검색 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.";
                 case 55 -> "파일 선택기 설정을 저장하지 못했습니다. 다시 시도하세요.";
-                case 56 -> "태블릿 레이아웃 설정을 저장하지 못했습니다. 다시 시도하세요.";
+                case 56 -> "태블릿 홈 화면 레이아웃 설정을 저장하지 못했습니다. 다시 시도하세요.";
                 case 58 -> "한국어 보완 설정을 저장하지 못했습니다. 다시 시도하세요.";
                 case 59 -> "시스템 업데이트 설정을 바꾸지 못했습니다. 다시 시도하세요.";
                 case 60 -> "기본 브라우저 설정을 저장하지 못했습니다. 다시 시도하세요.";
@@ -295,6 +345,7 @@ final class RootControl {
                 case 71 -> "전원 메뉴 설정을 저장하지 못했습니다. 다시 시도하세요.";
                 case 72 -> "루팅 숨기기 설정을 저장하지 못했습니다. 다시 시도하세요.";
                 case 73 -> "먼저 목소리를 등록하세요.";
+                case 74 -> "저장된 글꼴이나 주소가 없습니다. 먼저 고르세요.";
                 case 48 -> "전원 버튼 설정을 저장하거나 읽지 못했습니다. 다시 시도하세요.";
                 default -> "명령 실행 실패 (코드 " + code + "). 루트 승인과 서비스 상태를 확인하세요.";
             });

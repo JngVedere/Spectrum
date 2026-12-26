@@ -2,6 +2,7 @@
 // Structure adapted from ColorCTS ModuleMain (MIT, see THIRD_PARTY_LICENSE_COLORCTS.txt).
 package dev.opd.spectrum.google.hook;
 
+import dev.opd.spectrum.Firmware;
 import dev.opd.spectrum.PhoneLinkPolicy;
 import dev.opd.spectrum.RootTraces;
 import dev.opd.spectrum.google.GoogleSettings;
@@ -31,14 +32,20 @@ public final class GoogleModuleEntry extends XposedModule {
   }
 
   private synchronized void installSystem(ClassLoader cl) {
-    if (systemInstalled || cl == null || !firmware()) return;
+    if (systemInstalled || cl == null || !Firmware.supported()) return;
     try {
       cl.loadClass("com.android.server.SystemServer");
     } catch (Throwable notServicesLoader) {
       return;
     }
+    // Spectrum's soft reboot starts the count again, so the next one tries the hooks once more.
+    if (!Firmware.verified() && Firmware.looping(HookEnv.property("sys.system_server.start_count"))) {
+      HookEnv.info("unverified firmware keeps restarting; no hooks in system");
+      return;
+    }
     systemInstalled = true;
     run("restart guard", () -> AppGuardHooks.installBoot(cl));
+    run("system update", () -> UpdateHooks.install(cl));
     run("per-app refresh", () -> RefreshHooks.install(cl));
     run("background", () -> BackgroundHooks.install(cl));
     run("power double press", () -> AssistantHooks.installDoublePress(cl));
@@ -86,7 +93,7 @@ public final class GoogleModuleEntry extends XposedModule {
         run("debugging hiding", () -> RootHideHooks.installSettings(param.getClassLoader()));
       return;
     }
-    if (!param.isFirstPackage() || !firmware()) return;
+    if (!param.isFirstPackage() || !Firmware.supported()) return;
     if (param.getPackageName().equals("com.android.settings")) {
       run("Google services row", () -> GlobalHooks.installSettings(param.getClassLoader()));
       run("Google services search", () -> GlobalHooks.installSettingsSearch(param.getClassLoader()));
@@ -251,9 +258,5 @@ public final class GoogleModuleEntry extends XposedModule {
     } catch (Throwable t) {
       HookEnv.error(label + " hooks failed", t);
     }
-  }
-
-  private static boolean firmware() {
-    return "OPD2515_17.0.1.201(CN01)".equals(android.os.Build.DISPLAY);
   }
 }

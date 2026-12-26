@@ -39,16 +39,16 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 
 | 파일 | 역할 |
 |---|---|
-| `device.sh` | 루트, 모델, SDK, 빌드 확인. 다른 스크립트보다 먼저 실행 |
+| `device.sh` | 루트와 SDK 확인. 다른 스크립트보다 먼저 실행 |
 | `tools.sh` | 대부분의 조회와 설정 |
 | `control.sh` | GPU 최소 클럭과 IFPC |
 | `audio.sh` | 저지연 오디오 정책 |
 | `overlay.sh` | 글꼴과 LHDC 목록의 임시 bind mount |
-| `reboot.sh` | 소프트 재부팅과 준비 스크립트 |
+| `reboot.sh` | 소프트 재부팅과 준비 스크립트. 켜 둔 Wi-Fi 저지연 모드(`debug.spectrum.wifi`)는 Android가 다시 뜬 뒤 다시 요청 |
 
 ## 후킹
 
-진입점은 `BtCodecs`(Bluetooth)와 `GoogleModuleEntry`(나머지)입니다. 빌드가 다르면 아무것도 후킹하지 않습니다. 대상은 `META-INF/xposed/scope.list`에 고정돼 있습니다.
+진입점은 `BtCodecs`(Bluetooth)와 `GoogleModuleEntry`(나머지)입니다. Android 17이 아니면 아무것도 후킹하지 않습니다. 대상은 `META-INF/xposed/scope.list`에 고정돼 있습니다.
 
 ### Vector 대상
 
@@ -70,6 +70,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 | `FilePickerHooks` | OPPO 내 파일로 강제 연결 방지 |
 | `WifiUnlockHooks` | 신뢰 Wi-Fi에 연결된 동안 잠금화면 건너뛰기. SystemUI에서도 동작. 판단은 `WifiUnlockPolicy` |
 | `GlobalHooks` | `cn.google.services` 기능을 숨김. OPPO 앱에는 그대로 답함. 앱이 시스템에 묻도록 ColorOS의 공유 기능 목록(`OplusFeaturesCache`)을 끔 |
+| `UpdateHooks` | 시스템 업데이트 설치가 끝나면(`ota.other.vbmeta_digest`가 채워지면) `SettingsProvider`의 `pause`로 모두 일시 정지. 다 끈 업데이트의 값은 기억해 두고 다시 멈추지 않음. `com.oplus.ota`의 재시작 요청은 끝날 때까지 최대 2분 붙잡음. 종료가 시작된 뒤에는 커널이 시간을 재므로 그 전인 `PowerManagerService.reboot`에서 처리 |
 | `AppGuardHooks` | HeyTap 스토어가 Google 앱을 끄지 못하게 함 |
 | `RootHideHooks` | 전역 `루팅 숨기기`(`persist.spectrum.hideroot`)와 앱별 예외(`persist.spectrum.hide.<패키지>`, `1` 숨김 · `0` 보임 · 비어 있으면 `RootTraces.shouldHideFrom` 기본 규칙). 기본은 시스템 앱·시스템 UID, 루팅 도구(`RootTraces.tool`), OPPO 앱(패키지 접두사), Shizuku 권한을 요청하는 앱을 제외한 모든 앱에 루팅 도구 패키지(`AppsFilterBase`)와 USB 디버깅 설정(`SettingsProvider`)을 숨김. 자기 자신 조회는 항상 허용하며, 단일·다중 `SharedUserApi` 호출자도 구성원 전체 기준으로 처리 |
 | `ThemeStoreHooks.installGuard` | 테마 스토어, OPPO 검색, AI 검색의 업데이트 거부. 루트와 adb 설치는 허용 |
@@ -105,25 +106,25 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 - `HookEnv.hook`은 후킹 코드에서 예외가 나면 원래 동작으로 돌아갑니다. 호출을 막는 것이 목적인 곳만 `HookEnv.hookBlocking`을 씁니다.
 - 한 기능의 설치가 실패해도 다른 기능은 계속 설치합니다.
 - SystemUI가 2분 안에 세 번 비정상 종료되면 다음 시작부터 SystemUI에는 후킹하지 않습니다(`CrashGuard`). 횟수는 Android의 종료 기록(`ApplicationExitInfo`)에서 충돌, 네이티브 충돌, 응답 없음, 시작 실패만 셉니다. 강제 종료, `kill -9`, 소프트 재부팅은 세지 않습니다. 개요에서 다시 켜거나 Spectrum을 새로 설치하면 풀립니다. 확인 자체가 실패하면 평소처럼 후킹합니다.
-- 런처는 레이아웃 후킹이 빠지면 아이콘이 재배치되므로 이 보호에서 뺐습니다. `system_server`에도 이 보호가 없습니다. 시작할 때 종료 기록을 읽을 수 없고, 소프트 재부팅과 충돌을 확실히 구분할 수 없으며, 후킹을 빼면 재시작·업데이트 보호도 함께 빠지기 때문입니다.
+- 런처는 레이아웃 후킹이 빠지면 아이콘이 재배치되므로 이 보호에서 뺐습니다. `system_server`에도 이 보호가 없습니다(확인되지 않은 펌웨어는 예외: 재시작 횟수가 3을 넘으면 후킹하지 않음). 시작할 때 종료 기록을 읽을 수 없고, 소프트 재부팅과 충돌을 확실히 구분할 수 없으며, 후킹을 빼면 재시작·업데이트 보호도 함께 빠지기 때문입니다.
 - 테마 스토어처럼 이름이 바뀌는 메서드는 조건에 맞는 것이 정확히 하나일 때만 후킹합니다.
 
 ## 설정과 파일
 
-시스템 속성은 재부팅해도 남습니다. 값이 비어 있으면 꺼짐이고, `.bt.*`만 비어 있을 때 켜짐입니다.
+시스템 속성은 재부팅해도 남습니다. 값이 비어 있으면 꺼짐이고, `bt.ssc`와 `bt.l2hc`만 비어 있을 때 켜짐입니다(Bluetooth가 Vector 대상일 때).
 
 | 속성 `persist.spectrum.` | 기능 |
 |---|---|
 | `rr.<패키지>` | 앱별 주사율 (1~4) |
-| `keep.<패키지>`, `bg.relax`, `bg.services` | 백그라운드 |
+| `keep.<패키지>`, `bg.push`, `bg.relax`, `bg.services` | 백그라운드 |
 | `hideroot`, `hide.<패키지>` | 루팅 숨기기. `hide.*`는 기본 규칙과 다르게 정한 앱만 저장 (`1` 숨김, `0` 보임) |
 | `pen.<패키지>`, `penboost` | 펜. `2`는 주사율도 Spectrum이 바꿨다는 뜻 |
-| `google.cts`, `google.hold`, `google.delay` | Circle to Search |
+| `google.cts`, `google.hold`, `google.delay`, `google.area` | Circle to Search |
 | `google.cornerassist`, `google.hotword`, `google.powerkey` | 어시스턴트 호출 |
-| `google.guard`, `google.global`, `google.homepage` | Google 통합 |
+| `google.guard`, `google.global`, `google.homepage` | 내수용 제한 해제 |
 | `google.wakeup` | 전원 버튼 설정의 원래 값 |
 | `wakeword` | 화면 꺼짐 "Hey Google" (`1` 등록·켬, `0` 등록·끔, 빈 값 미등록). 설정 파일에 넣지 않음 |
-| `bt.ssc`, `bt.l2hc` | 코덱 |
+| `bt.ssc`, `bt.l2hc`, `bt.slots` | 코덱과 위치 |
 | `bt.phone` | 연동을 허용한 폰의 주소 해시. 설정 파일에 넣지 않음 |
 | `netflix` | 표시할 기기 |
 | `widgets`, `grid` | 홈 화면 |
@@ -133,6 +134,8 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 | `power.double`, `power.app` | 전원 버튼 두 번 누르기 |
 | `power.menu` | 전원 메뉴에서 소프트 재부팅 |
 | `searchbox` | 한국어 보완의 후킹 부분 |
+| `entry` | 설정 앱에 Spectrum 표시 |
+| `wifi.unlock` | 신뢰 Wi-Fi의 해시. 설정 파일에 넣지 않음 |
 
 왼쪽 페이지만 `Settings.Secure`에 있습니다(`LeftPage`). 순정 스위치 `disable_assistant_screen`이 켜고 끄기, `spectrum_left_page`(`google`, `stock`)가 종류입니다. 예전 속성 `leftpage`는 새 값이 없을 때만 읽습니다. 설정 파일의 형식은 그대로입니다.
 
@@ -144,7 +147,7 @@ Vector ──> system_server · SystemUI · 런처 · Bluetooth · OPPO 앱 · G
 | `/data/adb/emulated-soft-reboot.d/spectrum.sh` | KernelSU 소프트 재부팅 준비 스크립트 |
 | `android:spectrum.ko.<패키지>` | 한국어 보완 overlay |
 | `/data/oplus/os/effecttouch/sys_touch_scene_config.xml` | 펜 앱 목록. `SPECTRUM_PEN` 표시 사이만 사용 |
-| ColorOS 설정 `enable_launcher_tools_allapps_entry` | 독 아이콘 |
+| ColorOS 설정 `enable_launcher_tools_allapps_entry` | 작업 표시줄 앱 검색 아이콘 |
 
 ## 중요 고려 사항
 

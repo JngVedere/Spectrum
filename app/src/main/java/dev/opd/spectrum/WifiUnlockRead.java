@@ -6,11 +6,18 @@ import android.net.NetworkCapabilities;
 import android.net.wifi.WifiInfo;
 import android.os.IBinder;
 import dev.opd.spectrum.google.WifiUnlockPolicy;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Reads the currently connected Wi-Fi via system Binder services and prints only its hashed token
- * and security type. Never prints raw SSIDs or BSSIDs. Run as root by tools.sh.
+ * and security type. Given the registered tokens, prints the names of those it can see instead, for the app to show
+ * and not save. Never prints other SSIDs or any BSSID. Run as root by tools.sh.
  */
 public final class WifiUnlockRead {
     private WifiUnlockRead() {}
@@ -23,7 +30,15 @@ public final class WifiUnlockRead {
         }
         try {
             WifiInfo info = currentWifiInfo();
-            if (info == null) {
+            if (args.length == 1) {
+                Map<String, String> names = new LinkedHashMap<>();
+                List<String> tokens = WifiUnlockPolicy.parseTokens(args[0]);
+                if (info != null) WifiUnlockPolicy.name(names, tokens, info.getSSID(), info.getBSSID());
+                // The system's last scan, from "cmd wifi list-scan-results".
+                new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8)).lines()
+                        .forEach(line -> WifiUnlockPolicy.nameScanned(names, tokens, line));
+                names.forEach((token, name) -> System.out.println("name " + token + " " + name));
+            } else if (info == null) {
                 System.out.println("reason disconnected");
             } else {
                 String ssid = info.getSSID();

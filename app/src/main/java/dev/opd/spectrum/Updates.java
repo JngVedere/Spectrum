@@ -130,7 +130,7 @@ final class Updates {
         app.getSharedPreferences("update", Context.MODE_PRIVATE).edit().clear().commit();
     }
 
-    private static long installedAt(Context app) {
+    static long installedAt(Context app) {
         try {
             return app.getPackageManager().getPackageInfo(app.getPackageName(), 0).lastUpdateTime;
         } catch (PackageManager.NameNotFoundException impossible) {
@@ -138,7 +138,7 @@ final class Updates {
         }
     }
 
-    private static HttpURLConnection open(String url) throws IOException {
+    static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(15_000);
         connection.setReadTimeout(30_000);

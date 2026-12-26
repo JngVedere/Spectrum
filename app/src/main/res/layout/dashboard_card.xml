@@ -7,7 +7,7 @@
     <TextView android:id="@+id/cardSummary" style="@style/Copy" android:textSize="14sp" android:lineBreakWordStyle="phrase" android:layout_height="0dp" android:layout_weight="1" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="6dp">
         <Button android:id="@+id/cardOpen" style="?android:attr/borderlessButtonStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="48dp" android:paddingHorizontal="4dp" android:text="@string/details" />
-        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <TextView android:id="@+id/cardDefault" style="@style/Copy" android:layout_width="0dp" android:layout_weight="1" android:layout_marginTop="0dp" android:layout_marginEnd="8dp" android:gravity="end" android:textSize="12sp" />
         <Switch android:id="@+id/cardSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

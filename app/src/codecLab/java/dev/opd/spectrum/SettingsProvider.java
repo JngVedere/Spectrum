@@ -30,6 +30,17 @@ public final class SettingsProvider extends ContentProvider {
         return switch (method) {
             case "page" -> page.equals("home") ? page(page, Map.of()) : work(() -> read(root, page));
             case "set" -> work(() -> set(root, page, SettingsRows.check(page, arg, value), value, extras.getStringArray("accept")));
+            case "pause" -> work(() -> { // For UpdateHooks.
+                Bundle result = new Bundle();
+                try {
+                    StockSettings.Paused paused = new StockSettings(getContext(), root).pauseForUpdate(arg, root::setting);
+                    result.putInt("count", paused.count());
+                    if (!paused.failed().isEmpty()) result.putString("error", String.join(", ", paused.failed()));
+                } catch (IOException failed) {
+                    result.putString("error", failed.getMessage());
+                }
+                return result;
+            });
             case "reboot" -> work(() -> {
                 Bundle result = new Bundle();
                 try {

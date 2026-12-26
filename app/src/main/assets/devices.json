@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "devices": [
+    {"model": "OPD2515", "name": "OPPO Pad Mini (CN)", "firmware": "OPD2515_17.0.1.201(CN01)", "status": "verified", "date": "2026-12-26", "reports": 0}
+  ]
+}

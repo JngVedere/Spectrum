@@ -38,6 +38,10 @@ final class Popup {
     record Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off) {
         Row(int symbol, String app, CharSequence title, CharSequence detail) { this(symbol, app, title, detail, false); }
         Row(CharSequence title, CharSequence detail) { this(0, null, title, detail); }
+
+        /** Names the rows below it. */
+        static Row heading(CharSequence title) { return new Row(-1, null, title, null, true); }
+        boolean heading() { return symbol == -1; }
     }
 
     final Dialog dialog;
@@ -169,7 +173,19 @@ final class Popup {
             @Override public boolean areAllItemsEnabled() { return false; }
             @Override public boolean isEnabled(int index) { return !getItem(index).off; }
 
+            @Override public int getViewTypeCount() { return 2; }
+            @Override public int getItemViewType(int index) { return getItem(index).heading() ? 1 : 0; }
+
             @Override public View getView(int index, View old, ViewGroup parent) {
+                if (getItem(index).heading()) {
+                    TextView heading = old != null ? (TextView) old : new TextView(activity);
+                    heading.setText(getItem(index).title);
+                    heading.setTextSize(14);
+                    heading.setTextColor(activity.getColor(R.color.secondary_text));
+                    heading.setPaddingRelative(dp(4), index == 0 ? 0 : dp(12), 0, 0);
+                    heading.setAccessibilityHeading(true);
+                    return heading;
+                }
                 PopupRow view = (PopupRow) (old != null ? old : activity.getLayoutInflater().inflate(R.layout.popup_row, parent, false));
                 Row row = getItem(index);
                 view.choice = mode != ListView.CHOICE_MODE_NONE;
