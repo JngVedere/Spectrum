@@ -3,6 +3,7 @@ package dev.opd.spectrum;
 import static dev.opd.spectrum.Lang.tr;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Insets;
 import android.media.MediaDrm;
@@ -23,11 +24,13 @@ import android.widget.Toast;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
+import java.util.stream.Stream;
 
 public final class MainActivity extends Activity {
     // Serialize checks and confirmed writes even across activity recreation.
@@ -37,7 +40,7 @@ public final class MainActivity extends Activity {
     private static boolean warned;
     private TextView status, details, gpu;
     private LinearLayout gpuReset;
-    private Button check, pageCheck, restore, ifpc;
+    private Button check, pageCheck, kernelsu, restore, ifpc;
     private LinearLayout choose;
     private boolean supported;
     /** Back from the background with nothing picked, so what is on the screen may be old. */
@@ -83,6 +86,7 @@ public final class MainActivity extends Activity {
         restore = findViewById(R.id.restore);
         check = findViewById(R.id.check);
         pageCheck = findViewById(R.id.pageCheck);
+        kernelsu = findViewById(R.id.kernelsu);
         pageCheck.setOnClickListener(v -> check.performClick());
         ifpc = findViewById(R.id.ifpc);
         ifpcStatus = findViewById(R.id.ifpcStatus);
@@ -350,6 +354,7 @@ public final class MainActivity extends Activity {
                     loading.refreshing(false);
                     status.setText(change == null ? tr("루트 확인 실패") : tr("변경 결과 확인 필요"));
                     details.setText(e.getMessage());
+                    offerKernelSu();
                     gpu.setText(change == null ? getString(R.string.unavailable)
                             : status.getText() + "\n" + details.getText());
                     check.setText(R.string.again);
@@ -360,6 +365,22 @@ public final class MainActivity extends Activity {
                 });
             }
         });
+    }
+
+    /** Where root is allowed, or where to get it. Coming back checks again. */
+    private void offerKernelSu() {
+        Intent manager = Stream.of("me.weishu.kernelsu", "com.rifsxd.ksunext", "com.sukisu.ultra")
+                .map(getPackageManager()::getLaunchIntentForPackage).filter(Objects::nonNull).findFirst().orElse(null);
+        kernelsu.setText(manager != null ? tr("KernelSU 열기") : tr("KernelSU 받기"));
+        kernelsu.setOnClickListener(v -> {
+            if (manager == null) SettingsPanel.browse(this, "https://github.com/tiann/KernelSU");
+            else try {
+                startActivity(manager);
+            } catch (ActivityNotFoundException removed) {
+                offerKernelSu();
+            }
+        });
+        kernelsu.setVisibility(View.VISIBLE);
     }
 
     /** A GPU change holds only its own card. */
@@ -383,6 +404,7 @@ public final class MainActivity extends Activity {
         }
         WallpaperBackdrop.refreshIfChanged(this, screen);
         status.setText(tr("루트 권한 승인됨"));
+        kernelsu.setVisibility(View.GONE);
         details.setText(state.supported() ? state.modules().replace("\n", "   /   ") : state.note());
         dashboard.update(state);
         tools.versions.modules(state.missing());
