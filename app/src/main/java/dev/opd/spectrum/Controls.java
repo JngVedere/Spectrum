@@ -107,8 +107,32 @@ final class Controls {
         return all.append("⚠\uFE0E " + c.getString(caution), new ForegroundColorSpan(c.getColor(R.color.warning)), 0);
     }
 
-    /** Puts a small (i) right after the title; tapping it shows the details in a bubble. */
-    static void info(TextView title, int details) {
+    /** A coloured text on a rounded, faint fill of the same colour. */
+    static void pill(TextView view, int color) {
+        view.setTextColor(color);
+        GradientDrawable shape = new GradientDrawable();
+        shape.setCornerRadius(dp(view, 16));
+        shape.setColor(color & 0xFFFFFF | 0x2E000000);
+        view.setBackground(shape);
+    }
+
+    /** Capsules after the title and its (i), naming the modules the option needs. */
+    static void modules(LinearLayout row, String... names) {
+        for (String name : names) {
+            TextView view = new TextView(row.getContext());
+            view.setText(name);
+            view.setTextSize(12);
+            view.setSingleLine();
+            view.setPadding(dp(row, 10), dp(row, 3), dp(row, 10), dp(row, 3));
+            pill(view, row.getContext().getColor(R.color.accent));
+            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-2, -2);
+            place.setMarginEnd(dp(row, 6));
+            row.addView(view, place);
+        }
+    }
+
+    /** Puts a small (i) right after the title; tapping it shows the details in a bubble. Returns the title's row. */
+    static LinearLayout info(TextView title, int details) {
         Context c = title.getContext();
         int color = c.getColor(R.color.secondary_text);
         TextView mark = new TextView(c);
@@ -140,6 +164,7 @@ final class Controls {
         FrameLayout slot = new FrameLayout(c);
         slot.addView(row, -2, -2);
         parent.addView(slot, index, place);
+        return row;
     }
 
     /** Stays until the next tap anywhere, which still reaches what it hits. */

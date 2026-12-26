@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.widget.TextView;
@@ -43,16 +42,11 @@ final class SupportCard {
         }
         TextView badge = activity.findViewById(R.id.supportBadge);
         badge.setText(device.level().label);
-        int color = activity.getColor(switch (device.level()) {
+        Controls.pill(badge, activity.getColor(switch (device.level()) {
             case VERIFIED -> R.color.active;
             case TESTED -> R.color.accent;
             case UNTESTED -> R.color.warning;
-        });
-        badge.setTextColor(color);
-        GradientDrawable pill = new GradientDrawable();
-        pill.setCornerRadius(16 * activity.getResources().getDisplayMetrics().density);
-        pill.setColor(color & 0xFFFFFF | 0x2E000000);
-        badge.setBackground(pill);
+        }));
     }
 
     private void explain() {

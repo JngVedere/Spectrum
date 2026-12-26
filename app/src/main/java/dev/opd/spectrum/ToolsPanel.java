@@ -279,13 +279,21 @@ final class ToolsPanel {
         setReady(false);
     }
 
+    /** The cards with an option that has a row in HookTargets. Vector itself runs on Zygisk Next, so they need both. */
+    private static final Set<Integer> HOOKED = Set.of(R.string.korean_title, R.string.cts_title, R.string.assist_title, R.string.integrations,
+            R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
+            R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.netflix_title, R.string.theme_title, R.string.codecs,
+            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.pen_title, R.string.background_title,
+            R.string.hide_root_title, R.string.entry_title, R.string.wifi_unlock_title);
+
     private LinearLayout card(int pageId, int label, int help) {
         LinearLayout page = activity.findViewById(pageId);
         LinearLayout card = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.tool_row, page, false);
         card.setTag(label);
         TextView title = card.findViewById(R.id.toolTitle);
         title.setText(label);
-        Controls.info(title, details(label));
+        LinearLayout row = Controls.info(title, details(label));
+        if (HOOKED.contains(label)) Controls.modules(row, "Zygisk Next", "Vector");
         TextView line = card.findViewById(R.id.toolHelp);
         if (help == 0) line.setVisibility(TextView.GONE);
         else line.setText(Controls.warn(activity, activity.getString(help), caution(label)));

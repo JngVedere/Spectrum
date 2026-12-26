@@ -31,6 +31,8 @@ public final class MainActivity extends Activity {
     // Serialize checks and confirmed writes even across activity recreation.
     static final ExecutorService WORK = Executors.newSingleThreadExecutor();
     private RootControl root;
+    /** The notice about missing modules shows once each time the app starts. */
+    private static boolean warned;
     private TextView status, details, gpu;
     private Button check, pageCheck, restore, ifpc;
     private LinearLayout choose;
@@ -359,6 +361,11 @@ public final class MainActivity extends Activity {
         status.setText("루트 권한 승인됨");
         details.setText(state.supported() ? state.modules().replace("\n", "   /   ") : state.note());
         dashboard.update(state);
+        if (!state.hooks() && !warned && BuildConfig.BUILD_TYPE.equals("codecLab")) {
+            warned = true;
+            new Popup(this, R.drawable.nav_home, R.color.system_folder, getString(R.string.modules_title))
+                    .note(state.modules()).message(getString(R.string.modules_missing)).primary("확인", () -> {}).show();
+        }
         check.setText(R.string.again);
         check.setEnabled(true);
         supported = state.supported();
