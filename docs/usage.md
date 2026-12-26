@@ -272,7 +272,7 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 
 Gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Apps with an automatic refresh rate are set to 120 Hz and restored when you take them off the list. The stroke prediction of OPPO Notes cannot be carried over.
 
-**More performance while writing (필기 중 성능 높이기)** raises CPU and GPU performance while the pen touches the screen. It uses a little more battery.
+**CPU/GPU boost during pen input (UAH) (펜 입력 중 CPU/GPU 부스트 (UAH))** asks ColorOS's own boost service, UAH, for the same CPU and GPU boost that its notes app gets, while the pen touches the screen in an app you chose. It ends when you lift the pen and uses a little more battery.
 
 ### Controller rumble (컨트롤러 진동)
 
