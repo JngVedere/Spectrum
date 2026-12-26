@@ -133,8 +133,9 @@ public final class GoogleModuleEntry extends XposedModule {
       return;
     }
     if (param.getPackageName().equals(PanelWidgetHooks.PANEL)) {
-      if ("1".equals(HookEnv.property("persist.spectrum.widgets"))) run("panel widgets", () -> PanelWidgetHooks.install(param.getClassLoader()));
-      if ("1".equals(HookEnv.property(SearchHooks.BOX))) {
+      boolean widgets = "1".equals(HookEnv.property("persist.spectrum.widgets")), korean = "1".equals(HookEnv.property(SearchHooks.BOX));
+      if (widgets || korean) run("panel cards", () -> PanelWidgetHooks.install(param.getClassLoader(), widgets, korean));
+      if (korean) {
         run("panel Google Lens button", () -> LensHooks.installPanel(param.getClassLoader()));
         run("panel quick services", PanelWidgetHooks::installServices);
         run("panel recent apps", () -> PanelWidgetHooks.installRecent(param.getClassLoader()));

@@ -72,11 +72,13 @@ import java.util.stream.Collectors;
 /**
  * Lets ColorOS's assistant panel (left of the home screen) hold any Android widget. The panel already
  * draws widgets, but only those in the card list it gets from another OPPO app, so this extends that list
- * and answers the panel's questions about the extra widgets. It also hides the Chinese services in that list and
- * puts Korean on what is left.
+ * and answers the panel's questions about the extra widgets. The Korean switch hides the Chinese services in that
+ * list and puts Korean on what is left, with or without the extra widgets.
  */
 final class PanelWidgetHooks {
   private PanelWidgetHooks() {}
+
+  private static boolean addsWidgets, inKorean; // The two switches, set once when the panel starts.
 
   static final String PANEL = "com.coloros.assistantscreen";
   private static final String CARD_SERVICE = "com.oplus.pantanal.ums"; // Supplies cards for services without an app.
@@ -181,7 +183,9 @@ final class PanelWidgetHooks {
     HookEnv.info("Panel quick services ready");
   }
 
-  static void install(ClassLoader cl) throws Exception {
+  static void install(ClassLoader cl, boolean widgets, boolean korean) throws Exception {
+    addsWidgets = widgets;
+    inKorean = korean;
     // shortcut: this name is from panel 17.0.54; on another version the hook fails to load and nothing changes.
     Method load = cl.loadClass("Nq.g").getDeclaredMethod("a", List.class);
     load.setAccessible(true);
@@ -208,6 +212,19 @@ final class PanelWidgetHooks {
           return result;
         });
     Callable<?> recommendAgain = recommend(cl, home, listed, added);
+    if (widgets) installWidgets(cl, again, listed, added, recommendAgain);
+    if (korean) installKorean(cl);
+    installOrder(cl);
+    HookEnv.info("Panel cards ready: widgets " + widgets + ", Korean " + korean);
+  }
+
+  private static void installWidgets(
+      ClassLoader cl,
+      AtomicReference<Callable<?>> again,
+      AtomicReference<List<Object>> listed,
+      AtomicReference<Object> added,
+      Callable<?> recommendAgain)
+      throws Exception {
     // While the recommended area is on screen, the panel puts off changes unless they come for one of a few reasons.
     AtomicLong resized = new AtomicLong();
     HookEnv.hook(
@@ -330,6 +347,10 @@ final class PanelWidgetHooks {
           }
           return result;
         });
+    holdUpdates(cl);
+  }
+
+  private static void installKorean(ClassLoader cl) throws Exception {
     // The tabs above the list; their names come from OPPO's server.
     HookEnv.hook(
         cl.loadClass("Jn.p").getDeclaredConstructor(int.class, String.class, int.class, List.class, boolean.class),
@@ -355,6 +376,9 @@ final class PanelWidgetHooks {
           args[3] = more((int) args[0], (List<?>) args[3], service::newInstance);
           return chain.proceed(args);
         });
+  }
+
+  private static void installOrder(ClassLoader cl) throws Exception {
     // Outside China the panel sorts every alphabet (here it keeps only one group of all that start in Hangul), and its
     // home screen list shows apps that only have ordinary widgets instead of one "home screen widgets" row. The check
     // for that changes more than this, so it says yes only inside these methods.
@@ -384,8 +408,6 @@ final class PanelWidgetHooks {
     // The page of one app asks another method, whose answer the panel would keep if it changed while the list loads.
     HookEnv.hook(
         cl.loadClass("b3.b").getDeclaredMethod("i"), chain -> widgets.equals(abroad.get()) ? true : chain.proceed());
-    holdUpdates(cl);
-    HookEnv.info("Panel widgets ready");
   }
 
   /** The panel resizes a widget by itself when its size in the list changes. */
@@ -563,8 +585,13 @@ final class PanelWidgetHooks {
   private static boolean isUseful(Object card) throws ReflectiveOperationException {
     return (int) get(card, "type") != BANNER
         && !(PANEL.equals(get(card, "packageName")) && (int) get(card, "category") == MINI_APP)
-        && PanelNames.korean((String) get(card, "name")) != null
+        && !isChinese(card)
         && !isPaused((String) get(card, "packageName"));
+  }
+
+  /** Never while the Korean switch is off, which leaves the Chinese cards in place. */
+  private static boolean isChinese(Object card) throws ReflectiveOperationException {
+    return inKorean && PanelNames.korean((String) get(card, "name")) == null;
   }
 
   /** Null when the app is not on the pad. */
@@ -604,7 +631,7 @@ final class PanelWidgetHooks {
     for (Object card : cards)
       if ((int) get(card, "type") >= FIRST_TYPE) {
         String pkg = (String) get(card, "packageName");
-        if (PanelNames.korean((String) get(card, "name")) == null || !isInstalled(pkg) || isPaused(pkg)) continue;
+        if (isChinese(card) || !isInstalled(pkg) || isPaused(pkg)) continue;
         widgets.putIfAbsent(pkg, card);
         if (types.contains(get(card, "type")) || refused.contains("\"b\":" + get(card, "type") + ",")) placed.add(pkg);
       }
@@ -957,7 +984,7 @@ final class PanelWidgetHooks {
       boolean hide =
           isPaused((String) get(card, "packageName"))
               || PANEL.equals(get(card, "packageName")) && paused.contains(get(card, "groupId"));
-      card = korean(card);
+      card = inKorean ? korean(card) : copy(card);
       if (hide) set(card, "reservedFlag", (int) get(card, "reservedFlag") | HIDDEN);
       // OPPO leaves this empty, and then the home screen list has one row for an app's cards and one for its widgets.
       Object pkg = get(card, "packageName");
@@ -965,7 +992,7 @@ final class PanelWidgetHooks {
       all.add(card);
       if (((int) get(card, "reservedFlag") & HIDDEN) != HIDDEN) known.add(pkg);
     }
-    if (cards.isEmpty() || context == null) return all;
+    if (!addsWidgets || cards.isEmpty() || context == null) return all;
     PackageManager packages = context.getPackageManager();
     Map<File, Supplier<Drawable>> pictures = new HashMap<>();
     for (AppWidgetProviderInfo info : widgets(null)) {
