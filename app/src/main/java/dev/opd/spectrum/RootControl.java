@@ -13,11 +13,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 final class RootControl {
@@ -40,7 +45,17 @@ final class RootControl {
         };
     }
 
-    State inspect() throws IOException, InterruptedException {
+    private static final ExecutorService READS = Executors.newFixedThreadPool(4);
+
+    /**
+     * Runs them side by side and waits for all. Only for reads that don't depend on each other: called on the one worker,
+     * so that no change runs meanwhile.
+     */
+    static <T> List<Future<T>> together(Collection<Callable<T>> reads) throws InterruptedException {
+        return READS.invokeAll(reads);
+    }
+
+    synchronized State inspect() throws IOException, InterruptedException {
         String output = run("set --\n");
         if (!hooked) try {
             execute("set -- hook\n", R.raw.reboot, null);

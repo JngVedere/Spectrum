@@ -8,6 +8,9 @@ import dev.opd.spectrum.google.HookTargets;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 import java.util.function.BinaryOperator;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -96,11 +99,15 @@ final class StockSettings {
     Now read() throws IOException, InterruptedException {
         Map<String, String> values = new TreeMap<>(SettingsBackup.read(root.tool("saved")));
         List<String> unread = new ArrayList<>();
+        List<Callable<String>> reads = new ArrayList<>();
+        extras.values().forEach(extra -> reads.add(extra.read::get));
+        Iterator<Future<String>> results = RootControl.together(reads).iterator();
         for (Map.Entry<String, Extra> extra : extras.entrySet()) {
             try {
-                values.put(extra.getKey(), extra.getValue().read.get());
-            } catch (IOException e) {
-                unread.add(extra.getValue().label + ": " + e.getMessage());
+                values.put(extra.getKey(), results.next().get());
+            } catch (ExecutionException e) {
+                if (!(e.getCause() instanceof IOException)) throw new IllegalStateException(e.getCause());
+                unread.add(extra.getValue().label + ": " + e.getCause().getMessage());
             }
         }
         return new Now(values, unread);

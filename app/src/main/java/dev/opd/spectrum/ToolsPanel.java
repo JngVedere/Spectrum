@@ -65,6 +65,10 @@ final class ToolsPanel {
     /** Page reads on the way; they hold every card and show the centred mark. */
     private int reading;
     private boolean queued;
+    /** Collects the reads of a page while it opens. */
+    private List<Callable<Void>> together;
+    /** Runs once the page is read. */
+    private Runnable last;
     /** What the open tab still has to read, one card at a time. */
     private final Deque<Runnable> next = new ArrayDeque<>();
     private boolean ready;
@@ -388,7 +392,7 @@ final class ToolsPanel {
             if (tab == R.id.performanceTab) next.add(() -> background(null, null, null));
             if (tab == R.id.systemTab) next.addAll(List.of(() -> hideRoot(null), () -> ota(null), () -> entry(null), () -> wifiUnlock(null, () -> {})));
         }
-        if (picked != null) next.add(picked);
+        last = picked;
         picked = null;
         readNext();
         syncLoading();
@@ -439,9 +443,28 @@ final class ToolsPanel {
     }
 
     private void readNext() {
+        if (reading > 0) return;
+        queued = true;
+        List<Callable<Void>> reads = together = new ArrayList<>();
+        try {
+            while (!next.isEmpty()) next.poll().run();
+        } finally {
+            together = null;
+            if (!reads.isEmpty()) worker.execute(() -> {
+                try {
+                    RootControl.together(reads);
+                } catch (InterruptedException stopped) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            queued = false;
+        }
+        if (reading > 0 || last == null) return;
+        Runnable task = last;
+        last = null;
         queued = true;
         try {
-            while (reading == 0 && !next.isEmpty()) next.poll().run();
+            task.run(); // May be a change, so it waits for the reads.
         } finally {
             queued = false;
         }
@@ -459,6 +482,7 @@ final class ToolsPanel {
         working.forEach(place -> Controls.loading(mark(place), false));
         working.clear();
         next.clear();
+        last = null;
         background = null;
         doubleStatus = "";
         powerMenuStatus = "";
@@ -555,7 +579,7 @@ final class ToolsPanel {
                 syncLoading();
             }
         });
-        worker.execute(() -> {
+        Runnable job = () -> {
             try {
                 T result = task.call();
                 finish.accept(() -> done.accept(result));
@@ -565,7 +589,9 @@ final class ToolsPanel {
                 String reason = failure instanceof IOException ? failure.getMessage() : null;
                 finish.accept(() -> message(reason == null ? "작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요." : reason));
             }
-        });
+        };
+        if (together == null) worker.execute(job);
+        else together.add(() -> { job.run(); return null; });
     }
 
     /** For a dialog's button: another card's change may have ended while the dialog was open. */

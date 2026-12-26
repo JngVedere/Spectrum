@@ -15,6 +15,7 @@ import dev.opd.spectrum.google.GoogleSettings;
 import dev.opd.spectrum.google.NetflixPresets;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -143,9 +144,10 @@ final class Dashboard {
         pending = true;
         syncLoading();
         worker.execute(() -> {
-            Map<String, String> read = new HashMap<>();
-            for (String key : READS) {
-                if (generation != request || activity.isDestroyed()) return;
+            if (generation != request || activity.isDestroyed()) return;
+            Map<String, String> read = Collections.synchronizedMap(new HashMap<>());
+            List<Callable<Void>> reads = new ArrayList<>();
+            for (String key : READS) reads.add(() -> {
                 try {
                     switch (key) {
                         case "dashboard" -> read.putAll(root.dashboard(REPORTS));
@@ -154,11 +156,14 @@ final class Dashboard {
                         default -> read.put(key, root.tool(key));
                     }
                 } catch (IOException unavailable) {
-                    // A missing result stays unknown, not off. Still check independent sources.
-                } catch (InterruptedException stopped) {
-                    Thread.currentThread().interrupt();
-                    break;
+                    // A missing result stays unknown, not off.
                 }
+                return null;
+            });
+            try {
+                RootControl.together(reads);
+            } catch (InterruptedException stopped) {
+                Thread.currentThread().interrupt();
             }
             activity.runOnUiThread(() -> {
                 if (generation != request || activity.isDestroyed()) return;

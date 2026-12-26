@@ -541,8 +541,11 @@ case "$1" in
             for key in autofill_service credential_service_primary credential_service; do
                 echo "$key=$(settings --user 0 get secure "$key" 2>/dev/null)"
             done
-            echo "backup=$(bmgr --user 0 enabled 2>/dev/null)"
-            echo "transport=$(bmgr --user 0 list transports 2>/dev/null | awk '$1=="*" {print $2; exit}')"
+            # What bmgr says, without the second it takes to start each time.
+            dumpsys backup 2>/dev/null | awk '
+                /^Backup Manager is (enabled|disabled) / && !state { state=1; print "backup=Backup Manager currently " $4 }
+                /^Available transports:/ { list=1 }
+                list && $1=="*" { list=0; print "transport=" $2 }'
         fi
         for key in cts cornerassist hotword powerkey guard global homepage hold delay area; do
             value=$(getprop persist.spectrum.google.$key) || exit 37
