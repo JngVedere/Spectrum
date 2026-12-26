@@ -34,8 +34,9 @@ import java.util.function.IntConsumer;
 /** The app's one popup, in the look of its cards: icon and title, then text, a list or a view, then the buttons. */
 final class Popup {
     /** {@code symbol} is one of the app's icons and {@code app} a package whose icon is shown; 0 and null show none. */
-    /** A row that is {@code off} shows but can't be picked. */
-    record Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off) {
+    /** A row that is {@code off} shows but can't be picked. {@code state} is a capsule at its end, or null. */
+    record Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off, String state, int tint) {
+        Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off) { this(symbol, app, title, detail, off, null, 0); }
         Row(int symbol, String app, CharSequence title, CharSequence detail) { this(symbol, app, title, detail, false); }
         Row(CharSequence title, CharSequence detail) { this(0, null, title, detail); }
 
@@ -129,6 +130,12 @@ final class Popup {
         return this;
     }
 
+    /** Rows that only inform. */
+    Popup show(List<Row> rows) {
+        list(rows, ListView.CHOICE_MODE_NONE);
+        return this;
+    }
+
     /** Several rows can be on; {@code on} follows the taps. */
     Popup choose(List<Row> rows, boolean[] on) {
         return choose(rows, on, 0);
@@ -200,6 +207,10 @@ final class Popup {
                 TextView detail = view.findViewById(R.id.rowDetail);
                 detail.setText(row.detail);
                 detail.setVisibility(row.detail == null ? View.GONE : View.VISIBLE);
+                TextView state = view.findViewById(R.id.rowState);
+                state.setText(row.state);
+                state.setVisibility(row.state == null ? View.GONE : View.VISIBLE);
+                if (row.state != null) Controls.pill(state, activity.getColor(row.tint));
                 mark.setVisibility(view.choice ? View.VISIBLE : View.GONE);
                 mark.setImageResource(view.many ? R.drawable.popup_check : R.drawable.popup_radio);
                 view.setEnabled(!row.off);

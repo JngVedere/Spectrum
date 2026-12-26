@@ -5,5 +5,7 @@
         <TextView android:id="@+id/rowTitle" style="@style/Copy" android:layout_marginTop="0dp" android:textColor="@color/primary_text" android:textSize="@dimen/text_item" />
         <TextView android:id="@+id/rowDetail" style="@style/Copy" android:layout_marginTop="@dimen/space_xxs"  />
     </LinearLayout>
+    <TextView android:id="@+id/rowState" style="@style/Copy.Tag" android:layout_width="wrap_content" android:layout_marginTop="0dp" android:layout_marginStart="@dimen/space_m"
+        android:paddingHorizontal="@dimen/space_s" android:paddingVertical="@dimen/space_xs" android:singleLine="true" android:visibility="gone" />
     <ImageView android:id="@+id/rowMark" android:layout_width="@dimen/size_icon" android:layout_height="@dimen/size_icon" android:layout_marginStart="@dimen/space_m" android:importantForAccessibility="no" />
 </dev.opd.spectrum.PopupRow>

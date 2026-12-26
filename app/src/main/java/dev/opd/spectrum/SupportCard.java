@@ -18,14 +18,16 @@ final class SupportCard {
     private Support.Device device = new Support.Device(Support.Level.UNTESTED, "", 0);
     private Map<String, List<Support.AppVersion>> apps = Map.of();
 
-    SupportCard(MainActivity activity) {
+    SupportCard(MainActivity activity, Runnable onNewList) {
         this.activity = activity;
         activity.findViewById(R.id.support).setOnClickListener(v -> explain());
         show();
         new Thread(() -> {
             try {
                 if (Support.refresh(activity.getApplicationContext())) activity.runOnUiThread(() -> {
-                    if (!activity.isDestroyed()) show();
+                    if (activity.isDestroyed()) return;
+                    show();
+                    onNewList.run();
                 });
             } catch (IOException | RuntimeException offline) {
                 // The copy that is there stays; the next start tries again.

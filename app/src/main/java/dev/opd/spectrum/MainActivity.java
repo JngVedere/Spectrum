@@ -68,7 +68,7 @@ public final class MainActivity extends Activity {
         device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE));
         ((TextView) findViewById(R.id.firmware)).setText(Build.DISPLAY);
         root = new RootControl(this);
-        new SupportCard(this);
+        new SupportCard(this, () -> tools.versions.update());
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
         gpu = findViewById(R.id.gpu);
@@ -328,6 +328,7 @@ public final class MainActivity extends Activity {
                     if (isDestroyed()) return;
                     gpuWorking(false);
                     lockChanges(); // Don't reuse the old GPU state.
+                    tools.versions.modules(null);
                     loading.refreshing(false);
                     status.setText(previous == null ? "루트 확인 실패" : "변경 결과 확인 필요");
                     details.setText(e.getMessage());
@@ -366,7 +367,8 @@ public final class MainActivity extends Activity {
         status.setText("루트 권한 승인됨");
         details.setText(state.supported() ? state.modules().replace("\n", "   /   ") : state.note());
         dashboard.update(state);
-        if (!state.hooks() && !warned && BuildConfig.BUILD_TYPE.equals("codecLab")) {
+        tools.versions.modules(state.missing());
+        if (!state.missing().isEmpty() && !warned && BuildConfig.BUILD_TYPE.equals("codecLab")) {
             warned = true;
             new Popup(this, R.drawable.nav_home, R.color.system_folder, getString(R.string.modules_title))
                     .note(state.modules()).message(getString(R.string.modules_missing)).primary("확인", () -> {}).show();

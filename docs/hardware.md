@@ -2,7 +2,7 @@
 
 [← README](../README.md)
 
-2026-12-26 기준입니다. 앱 버전의 전체 목록은 [`apps.json`](../app/src/main/assets/apps.json)에 있습니다.
+2026-12-26 기준입니다. 앱 버전의 전체 목록은 [`apps.json`](../app/src/main/assets/apps.json), 기능별 앱은 [`features.json`](../app/src/main/assets/features.json)에 있습니다.
 
 ## 기기
 

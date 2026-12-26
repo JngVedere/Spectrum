@@ -50,6 +50,7 @@ final class ToolsPanel {
     private final Executor worker;
     private final RootControl root;
     private final Map<Integer, LinearLayout> cards = new HashMap<>();
+    final AppCheck versions;
     private final Map<String, Switch> codecs = new LinkedHashMap<>();
     private final Map<String, Button> slots = new LinkedHashMap<>();
     private String codecReport = "";
@@ -99,6 +100,7 @@ final class ToolsPanel {
         this.onBackground = onBackground;
         this.onLoading = onLoading;
         audioStore = new AudioStore(activity, root);
+        versions = new AppCheck(activity);
         boolean lab = BuildConfig.BUILD_TYPE.equals("codecLab");
         // 2. 글로벌화 & 3. Google
         if (lab) {
@@ -294,11 +296,9 @@ final class ToolsPanel {
         title.setText(label);
         LinearLayout row = Controls.info(title, details(label));
         if (HOOKED.contains(label)) {
-            if (!activity.getResources().getBoolean(R.bool.wide)) { // Beside it, a long title would be squeezed.
-                row = new LinearLayout(activity);
-                card.addView(row, 1);
-            }
+            row = Controls.beside(row);
             Controls.modules(row, "Zygisk Next", "Vector");
+            versions.add(row, activity.getString(label));
         }
         TextView line = card.findViewById(R.id.toolHelp);
         if (help == 0) line.setVisibility(TextView.GONE);
@@ -383,6 +383,7 @@ final class ToolsPanel {
 
     void open(int tab) {
         selectedTab = tab;
+        versions.update();
         if (!ready || reading > 0) {
             syncLoading();
             return;

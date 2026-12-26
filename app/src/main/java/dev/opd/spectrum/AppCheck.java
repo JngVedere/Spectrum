@@ -1,0 +1,103 @@
+package dev.opd.spectrum;
+
+import android.app.Activity;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import dev.opd.spectrum.google.HookTargets;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** The capsule beside a hooked option: whether both modules run and all its apps have a version from apps.json. It is only shown and locks nothing. */
+final class AppCheck {
+    private final Activity activity;
+    private final Map<String, TextView> capsules = new LinkedHashMap<>();
+    private Map<String, List<String>> features = Map.of();
+    private Map<String, List<Support.AppVersion>> versions = Map.of();
+    private Map<String, String> missing = Map.of();
+
+    AppCheck(Activity activity) {
+        this.activity = activity;
+        try {
+            features = Support.features(Support.read(activity, Support.FEATURES));
+        } catch (IOException unreadable) {
+            // No capsules, then.
+        }
+    }
+
+    /** None for an option that only depends on the firmware. */
+    void add(LinearLayout row, String feature) {
+        if (features.containsKey(feature)) capsules.put(feature, Controls.capsule(row, () -> popup(feature).show()));
+    }
+
+    /** The ones that are off or not installed, or null if nobody could tell. */
+    void modules(Map<String, String> missing) {
+        this.missing = missing;
+        update();
+    }
+
+    /** Apps and the downloaded list change while Spectrum is open. */
+    void update() {
+        try {
+            versions = Support.apps(Support.read(activity, Support.APPS));
+        } catch (IOException unreadable) {
+            // Nothing checked is the safe answer.
+        }
+        capsules.forEach((feature, capsule) -> {
+            boolean works = missing != null && missing.isEmpty() && checked(feature);
+            capsule.setText(works ? "정상" : "검사 필요");
+            Controls.pill(capsule, activity.getColor(works ? R.color.active : R.color.warning));
+        });
+    }
+
+    /** An app that is not installed has nothing to check, unless there is no other. */
+    private boolean checked(String feature) {
+        boolean found = false;
+        for (String pkg : features.get(feature)) {
+            PackageInfo app = installed(pkg);
+            if (app == null) continue;
+            if (checked(pkg, app) == null) return false;
+            found = true;
+        }
+        return found;
+    }
+
+    Popup popup(String feature) {
+        update();
+        List<Popup.Row> rows = new ArrayList<>();
+        if (missing != null) missing.forEach((name, state) ->
+                rows.add(new Popup.Row(R.drawable.nav_links, null, name, "이 기능에 필요한 모듈", false, state, R.color.warning)));
+        for (String pkg : features.get(feature)) {
+            String name = HookTargets.ALL.getOrDefault(pkg, pkg);
+            PackageInfo app = installed(pkg);
+            if (app == null) {
+                rows.add(new Popup.Row(0, pkg, name, "설치되지 않음"));
+                continue;
+            }
+            Support.AppVersion checked = checked(pkg, app);
+            List<Support.AppVersion> known = versions.getOrDefault(pkg, List.of());
+            rows.add(checked != null ? new Popup.Row(0, pkg, name, checked.name(), false, "호환됨", R.color.active)
+                    : new Popup.Row(0, pkg, name, app.versionName + (known.isEmpty() ? "" : "\n확인된 버전 " + known.get(0).name()),
+                            false, "미검증", R.color.warning));
+        }
+        return new Popup(activity, R.drawable.nav_apps, R.color.system_folder, "앱 호환 목록")
+                .note(feature + (missing == null ? "\nZygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다." : "")
+                        + (checked(feature) ? "" : "\n미검증 버전에서는 일부 기능이 동작하지 않을 수 있습니다.")).show(rows).primary("닫기", () -> {});
+    }
+
+    private Support.AppVersion checked(String pkg, PackageInfo app) {
+        return Support.checked(versions.getOrDefault(pkg, List.of()), app.getLongVersionCode());
+    }
+
+    private PackageInfo installed(String pkg) {
+        try {
+            return activity.getPackageManager().getPackageInfo(pkg, 0);
+        } catch (PackageManager.NameNotFoundException absent) {
+            return null;
+        }
+    }
+}

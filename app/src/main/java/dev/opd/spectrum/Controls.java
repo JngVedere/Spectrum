@@ -124,17 +124,33 @@ final class Controls {
     /** Capsules after the title and its (i), naming the modules the option needs. */
     static void modules(LinearLayout row, String... names) {
         for (String name : names) {
-            TextView view = new TextView(row.getContext());
+            TextView view = capsule(row);
             view.setText(name);
-            textSize(view, R.dimen.text_label);
-            view.setSingleLine();
-            int side = size(row, R.dimen.space_s), edge = size(row, R.dimen.space_xs);
-            view.setPadding(side, edge, side, edge);
             pill(view, row.getContext().getColor(R.color.accent));
             LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-2, -2);
             place.setMarginEnd(size(row, R.dimen.space_xs));
             row.addView(view, place);
         }
+    }
+
+    /** One more capsule that opens something; its text and colour come later. The area to tap is larger than what shows. */
+    static TextView capsule(LinearLayout row, Runnable open) {
+        TextView view = capsule(row);
+        FrameLayout hit = new FrameLayout(row.getContext());
+        hit.setMinimumWidth(size(row, R.dimen.size_touch));
+        hit.addView(view, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL)); // Next to the capsule before it.
+        hit.setOnClickListener(v -> open.run());
+        row.addView(hit, -2, size(row, R.dimen.size_touch));
+        return view;
+    }
+
+    private static TextView capsule(LinearLayout row) {
+        TextView view = new TextView(row.getContext());
+        textSize(view, R.dimen.text_label);
+        view.setSingleLine();
+        int side = size(row, R.dimen.space_s), edge = size(row, R.dimen.space_xs);
+        view.setPadding(side, edge, side, edge);
+        return view;
     }
 
     /** Puts a small (i) right after the title; tapping it shows the details in a bubble. Returns the title's row. */
@@ -170,6 +186,34 @@ final class Controls {
         slot.addView(row, -2, -2);
         parent.addView(slot, index, place);
         return row;
+    }
+
+    /** A row for capsules after the title's row from {@link #info}, or under it where both don't fit: a long title would be squeezed. */
+    static LinearLayout beside(LinearLayout title) {
+        Context c = title.getContext();
+        View slot = (View) title.getParent();
+        ViewGroup parent = (ViewGroup) slot.getParent();
+        int index = parent.indexOfChild(slot);
+        ViewGroup.LayoutParams place = slot.getLayoutParams();
+        parent.removeView(slot);
+        LinearLayout capsules = new LinearLayout(c);
+        capsules.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout both = new LinearLayout(c) {
+            @Override protected void onMeasure(int width, int height) {
+                int any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+                slot.measure(any, any);
+                capsules.measure(any, any);
+                boolean fits = slot.getMeasuredWidth() + capsules.getMeasuredWidth() <= MeasureSpec.getSize(width);
+                setOrientation(fits ? HORIZONTAL : VERTICAL);
+                setGravity(fits ? Gravity.CENTER_VERTICAL : Gravity.START);
+                super.onMeasure(width, height);
+            }
+        };
+        both.setBaselineAligned(false);
+        both.addView(slot, -2, -2);
+        both.addView(capsules, -2, -2);
+        parent.addView(both, index, place);
+        return capsules;
     }
 
     /** Stays until the next tap anywhere, which still reaches what it hits. */
