@@ -633,6 +633,10 @@ case "$1" in
         # Written in place, so SystemUI still owns it.
         [ ! -L "$guard" ] && echo "retry $(date +%s)000" > "$guard" && grep -q '^retry ' "$guard" || exit 69
         ;;
+    uninstall)
+        # Later and on its own, because Android waits for the app's own thread (RemovalHooks.java) and ends the app.
+        (sleep 1; pm uninstall dev.opd.spectrum) >/dev/null 2>&1 &
+        ;;
     netflix)
         # On only when Vector also loads Spectrum into Netflix.
         val=$(getprop persist.spectrum.netflix) || exit 46

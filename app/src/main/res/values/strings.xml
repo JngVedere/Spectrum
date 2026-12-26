@@ -182,6 +182,8 @@
     <string name="language_system">System default</string>
     <string name="update_title">App update</string>
     <string name="update_version">Current version %1$s</string>
+    <string name="uninstall_title">Uninstall Spectrum</string>
+    <string name="uninstall_help">Returns everything Spectrum changed to stock, then uninstalls it.</string>
     <string name="open_source_title">Open source licenses</string>
     <string name="open_source_help">Tap one to open its license text or project page.</string>
     <string name="open_source_used">Projects whose code is used</string>

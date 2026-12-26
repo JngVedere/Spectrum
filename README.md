@@ -62,7 +62,7 @@ Without Vector and Zygisk Next, these still work: system font, low-latency audio
 [Setup](docs/setup.md) has the detailed steps.
 
 > [!WARNING]
-> Spectrum pauses its features by itself when a system update has been installed, but this does not work in every case. Before you uninstall Spectrum, some features have to be turned off by hand. See [Updating and uninstalling](docs/upgrading.md).
+> Spectrum pauses its features by itself when a system update has been installed, but this does not work in every case. To uninstall Spectrum, use **Turn off and uninstall** on its Settings tab. See [Updating and uninstalling](docs/upgrading.md).
 
 ## Building
 

@@ -26,7 +26,7 @@ final class SettingsPanel {
     private final TextView title, status;
     private final Button check;
 
-    SettingsPanel(MainActivity activity, Executor worker) {
+    SettingsPanel(MainActivity activity, Executor worker, Runnable uninstall) {
         this.activity = activity;
         this.worker = worker;
         language();
@@ -34,6 +34,8 @@ final class SettingsPanel {
         title = update.findViewById(R.id.toolTitle);
         status = update.findViewById(R.id.toolStatus);
         check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), tr("업데이트 확인"), this::check);
+        View remove = card(R.string.uninstall_title, activity.getString(R.string.uninstall_help));
+        Controls.button(Controls.row(remove.findViewById(R.id.toolControls)), tr("모두 끄고 삭제"), uninstall);
         LinearLayout list = card(R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
         row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", "https://github.com/" + Updates.REPO, "licenses/GPL-3.0.txt"));
         heading(list, R.string.open_source_used);
