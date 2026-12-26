@@ -11,14 +11,14 @@
 - **Soft reboot (소프트 재부팅)** is always at the bottom of the menu.
 - Most switches can also be changed under **Spectrum** at the top of ColorOS **Settings → System & updates (시스템 및 업데이트)**, if [Spectrum in Settings](#spectrum-in-settings-설정-앱에-spectrum-표시) is on. Features that need their own screen, such as app lists, open the Spectrum app.
 
-[Overview](#overview-개요) · [Globalization](#globalization-글로벌화) · [Google](#google) · [Per-app settings](#per-app-settings-앱별-설정) · [Default apps](#default-apps-기본-앱) · [Home screen](#home-screen-홈-화면) · [Display and themes](#display-and-themes-화면-및-테마) · [Audio](#audio-오디오) · [Buttons and input](#buttons-and-input-버튼-및-입력) · [Performance](#performance-성능) · [System](#system-시스템) · [Settings](#settings-설정)
+[Overview](#overview-개요) · [Globalization](#globalization-글로벌화) · [Google](#google) · [Apps](#apps-앱별-설정) · [Default apps](#default-apps-기본-앱) · [Home screen](#home-screen-홈-화면) · [Display](#display-화면-및-테마) · [Audio](#audio-오디오) · [Input](#input-버튼-및-입력) · [Performance](#performance-성능) · [System](#system-시스템) · [Settings](#settings-설정)
 
 ## Overview (개요)
 
 Shows the device, build, root and module state together with the switches you use most. If you denied root access, ask for it again here.
 
 - **Verified · Tested · Not tested**: whether this device and firmware were ever checked. Tap it to see apps with a different version and to send a report. [Compatibility](compatibility.md) explains the marks.
-- **On (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, and tap a feature to go to its setting.
+- **Active (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, and tap a feature to go to its setting.
 - **Pause all (모두 일시 정지)**: returns everything to stock and remembers what you had changed. **Resume (다시 켜기)** brings it back. Anything you changed by hand in between is left alone. If you turned on something new while paused, tap once more to pause it as well. While paused, the number of paused features is shown beside **Off (꺼짐)**.
 - **Automatic pause for system updates**: when an update has been installed, everything is paused without asking, whether you installed it yourself or it happened overnight. See [Updating](upgrading.md#before-a-system-update).
 - **Turn off all (모두 끄기)**: returns everything to stock without remembering it. It also forgets what a pause had remembered.
@@ -95,7 +95,7 @@ Long-press the gesture bar to search the screen. Three sliders adjust it, and ch
 
 ### Opening the assistant (어시스턴트 호출)
 
-- **Swipe from a bottom corner (하단 모서리 스와이프)**: swipe inwards from a bottom corner of the screen.
+- **Bottom corner swipe (하단 모서리 스와이프)**: swipe inwards from a bottom corner of the screen.
 - **"Hey Google" by voice ("Hey Google" 음성)**: keeps the permissions the Google app needs. This is for when the screen is on, and Voice Match has to be set up in the Google app first.
 - **Screen-off "Hey Google" and its registration (화면 꺼짐 “Hey Google” 호출 · 등록)**: opens the assistant when you say "헤이 구글" even with the screen off.
   - Tap **화면 꺼짐 “Hey Google” 등록** first and say "헤이 구글" four times as instructed. When it is done, the button changes to **화면 꺼짐 “Hey Google” 호출 등록됨** and the switch turns on.
@@ -109,21 +109,21 @@ Long-press the gesture bar to search the screen. Three sliders adjust it, and ch
 
 Opens the screens for the assistant, Gemini, Lens, autofill, passwords and backup directly. It does not change any values.
 
-## Per-app settings (앱별 설정)
+## Apps (앱별 설정)
 
-Four settings for each app. The **root hiding (루팅 숨기기)** column only shows while root hiding is on in the **System** tab. You can search, or show **only apps you have set (설정한 앱만)**.
+Four settings for each app. The **root hiding (루팅 숨기기)** column only shows while root hiding is on in the **System** tab. You can search, or show **Changed apps only (설정한 앱만)**.
 
 | Setting | What it does |
 |---|---|
 | Refresh rate (주사율) | Asks for Auto, 60, 90, 120 or 144 Hz, as far as the device supports it |
 | Low latency (저지연) | Lets the app request the low-latency AAudio and ULL paths |
-| Background (백그라운드) | Stops ColorOS from freezing or closing the app by itself |
+| Keep alive (백그라운드) | Stops ColorOS from freezing or closing the app by itself |
 | Root hiding (루팅 숨기기) | Hides or shows root tools and USB debugging for this app, against the default rule |
 
 - **Refresh rate**: keeping it after a reboot needs Vector. The requested rate and a game's real frame rate can differ.
 - **Low latency**: sound cuts out briefly on every change. Some paths (MMAP) only follow after a reboot. Apps with a policy of their own from the manufacturer cannot be changed.
 - **Background**: swiping the card away in recent apps still closes the app. The kernel may still close it when memory runs out.
-- **Root hiding**: starts with the default rule. You get a warning before hiding root from the home screen, system apps, OPPO apps, root tools or Shizuku apps. System UIDs (`uid < 10000`) and apps that share a UID show **Not possible (불가)**.
+- **Root hiding**: starts with the default rule. You get a warning before hiding root from the home screen, system apps, OPPO apps, root tools or Shizuku apps. System UIDs (`uid < 10000`) and apps that share a UID show **N/A (불가)**.
 
 > [!WARNING]
 > Do not uninstall Spectrum or clear its data while low latency is on. The backup needed to restore the original policy would be lost.
@@ -175,9 +175,9 @@ Turn it on, long-press the home screen and choose a size under **Layout (레이�
 
 Shows or hides the icon at the far left of the taskbar. ColorOS forces it on while Circle to Search is on; Spectrum keeps the state you chose.
 
-## Display and themes (화면 및 테마)
+## Display (화면 및 테마)
 
-The refresh rate per app is under [Per-app settings](#per-app-settings-앱별-설정).
+The refresh rate per app is under [Apps](#apps-앱별-설정).
 
 ### System font (시스템 글꼴)
 
@@ -215,7 +215,7 @@ All are off by default, and changing one closes the theme store.
 
 ### Low-latency audio per app (앱별 저지연 오디오)
 
-Applies to the apps you chose on the [Per-app settings](#per-app-settings-앱별-설정) tab. Turning the switch off restores the original policy and keeps your choice of apps. When you turn it on again, apps with a policy of their own from the manufacturer are skipped and tried again next time.
+Applies to the apps you chose on the [Apps](#apps-앱별-설정) tab. Turning the switch off restores the original policy and keeps your choice of apps. When you turn it on again, apps with a policy of their own from the manufacturer are skipped and tried again next time.
 
 ### Media volume keys (미디어 볼륨 키)
 
@@ -258,7 +258,7 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 - **Device picture**: long-press the card in My Devices, or change it in the Bluetooth device settings.
 - **Device icon**: used in the Bluetooth list and in the widget's device list. Change it in the Bluetooth device settings.
 
-## Buttons and input (버튼 및 입력)
+## Input (버튼 및 입력)
 
 ### Power button (전원 버튼)
 
@@ -290,7 +290,7 @@ This can increase heat and battery use. A full reboot undoes all of it, and it i
 
 ### Memory and background (메모리 및 백그라운드)
 
-Three switches for the whole device, off by default. To decide app by app, use **Background** under [Per-app settings](#per-app-settings-앱별-설정).
+Three switches for the whole device, off by default. To decide app by app, use **Keep alive** under [Apps](#apps-앱별-설정).
 
 - **Push notifications for closed apps (닫은 앱도 푸시 알림 받기)**: wakes apps for Google push messages even if their auto start is off, and swiping a card away in recent apps no longer force-stops the app. The auto start setting itself does not change. An app you force-stopped in Settings has to be opened again before it gets notifications.
 - **Relax memory clean-up (메모리 정리 완화)**: skips the automatic clean-up while at least 1.5 GB of memory and 2 GB of swap are free.
@@ -306,7 +306,7 @@ Three switches for the whole device, off by default. To decide app by app, use *
 
 Hides installed root tools and the state of USB debugging and developer options from all apps, except root tools (KernelSU, Shark EN, Shizuku, Canta, Spectrum and others), OPPO and system apps, and apps that request the Shizuku permission.
 
-- While it is on, you can turn it on or off for single apps on the [Per-app settings](#per-app-settings-앱별-설정) tab. Those choices are kept when you turn the main switch off, but nothing is hidden from any app while it is off.
+- While it is on, you can turn it on or off for single apps on the [Apps](#apps-앱별-설정) tab. Those choices are kept when you turn the main switch off, but nothing is hidden from any app while it is off.
 - The first time, it needs a soft reboot. After that it switches at once, but apps that are already open have to be closed completely and opened again.
 - It cannot stop checks that work in other ways, such as through the kernel, file paths or integrity checks.
 
@@ -339,5 +339,6 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 
 Below the soft reboot button.
 
+- **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
 - **App update (앱 업데이트)**: checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
 - **Open source licenses (오픈소스 라이선스)**: lists the projects whose code is used or that served as a reference, with their licenses.

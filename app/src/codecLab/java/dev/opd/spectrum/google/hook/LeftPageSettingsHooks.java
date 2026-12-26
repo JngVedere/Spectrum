@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google.hook;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
@@ -28,7 +30,7 @@ final class LeftPageSettingsHooks {
 
   private static final String LIST = "assistant_screen_type", STOCK_SWITCH = "key_assistant_screen_switch";
   private static final List<String> VALUES = List.of("stock", "google", "none");
-  private static final String[] LABELS = {"위젯 모아서 보기", "Google Discover", "사용 안 함"};
+  private static String[] labels() { return new String[] {tr("위젯 모아서 보기"), "Google Discover", tr("사용 안 함")}; }
 
   /** DiscoverHooks has checked the launcher's version and the user. */
   static void install(ClassLoader cl) throws ReflectiveOperationException {
@@ -64,7 +66,7 @@ final class LeftPageSettingsHooks {
         Toast.makeText(activity, problem, Toast.LENGTH_LONG).show();
       } catch (Throwable t) {
         HookEnv.error("Left page choice", t);
-        if (activity != null) Toast.makeText(activity, "바꾸지 못했습니다.", Toast.LENGTH_LONG).show();
+        if (activity != null) Toast.makeText(activity, tr("바꾸지 못했습니다."), Toast.LENGTH_LONG).show();
       }
       return false;
     });
@@ -83,13 +85,13 @@ final class LeftPageSettingsHooks {
       try {
         Context activity = (Context) context.invoke(self);
         var resolver = activity.getContentResolver();
-        String now = LABELS[VALUES.indexOf(LeftPage.shown(Settings.Secure.getString(resolver, LeftPage.SWITCH), DiscoverHooks.choice(activity)))];
+        String now = labels()[VALUES.indexOf(LeftPage.shown(Settings.Secure.getString(resolver, LeftPage.SWITCH), DiscoverHooks.choice(activity)))];
         ArrayList<Object> popup = new ArrayList<>();
-        for (String text : LABELS) popup.add(item.newInstance(text, false, true));
+        for (String text : labels()) popup.add(item.newInstance(text, false, true));
         persistent.invoke(preference, false); // Settings.Secure is the only copy.
-        title.invoke(preference, "홈 화면 왼쪽 패널");
-        entries.invoke(preference, (Object) LABELS);
-        values.invoke(preference, (Object) LABELS);
+        title.invoke(preference, tr("홈 화면 왼쪽 패널"));
+        entries.invoke(preference, (Object) labels());
+        values.invoke(preference, (Object) labels());
         items.invoke(preference, popup);
         select.invoke(preference, now);
         label.invoke(preference, now);
@@ -108,16 +110,16 @@ final class LeftPageSettingsHooks {
 
   /** Saves the choice, or returns why it could not. */
   private static String choose(Context context, String text) {
-    int index = List.of(LABELS).indexOf(text);
-    if (index < 0) return "바꾸지 못했습니다.";
+    int index = List.of(labels()).indexOf(text);
+    if (index < 0) return tr("바꾸지 못했습니다.");
     String value = VALUES.get(index);
     if (value.equals("google") && DiscoverHooks.overlay(context) == null)
-      return "Google 앱이 없거나 꺼져 있어 Google Discover를 쓸 수 없습니다.";
+      return tr("Google 앱이 없거나 꺼져 있어 Google Discover를 쓸 수 없습니다.");
     var resolver = context.getContentResolver();
     boolean off = value.equals("none");
     // The choice first, as in tools.sh: the launcher acts on the switch at once. Off keeps the choice for later.
     if (!off && !Settings.Secure.putString(resolver, LeftPage.CHOICE, value)
-        || !Settings.Secure.putInt(resolver, LeftPage.SWITCH, off ? 1 : 0)) return "바꾸지 못했습니다.";
+        || !Settings.Secure.putInt(resolver, LeftPage.SWITCH, off ? 1 : 0)) return tr("바꾸지 못했습니다.");
     return null;
   }
 
@@ -151,7 +153,7 @@ final class LeftPageSettingsHooks {
     void choice(Activity page) {
       wanted = !DiscoverHooks.choice(page).equals(DiscoverHooks.started);
       if (!wanted) return;
-      Toast.makeText(page, "이 화면을 나가면 홈 화면이 다시 시작됩니다.", Toast.LENGTH_LONG).show();
+      Toast.makeText(page, tr("이 화면을 나가면 홈 화면이 다시 시작됩니다."), Toast.LENGTH_LONG).show();
       if (watching) return;
       watching = true;
       pages.add(page);

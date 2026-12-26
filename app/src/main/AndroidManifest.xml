@@ -41,6 +41,7 @@
         android:dataExtractionRules="@xml/backup"
         android:icon="@drawable/spectrum"
         android:label="@string/brand"
+        android:localeConfig="@xml/locales"
         android:theme="@style/Spectrum">
         <service android:name=".VolumeTile" android:exported="true"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"

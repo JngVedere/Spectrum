@@ -1,5 +1,7 @@
 package dev.opd.spectrum.google;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.util.*;
 
 /**
@@ -90,7 +92,7 @@ public final class HookTargets {
     }
 
     public static String question(String option, List<String> names, boolean reboot) {
-        return "‘" + option + "’ 옵션을 켜려면 다음 앱을 Vector 대상에 추가해야 합니다.\n\n• " + String.join("\n• ", names)
-                + (reboot ? "\n\n동작하려면 소프트 재부팅이 필요합니다." : "");
+        return tr("‘%s’ 옵션을 켜려면 다음 앱을 Vector 대상에 추가해야 합니다.\n\n• ", option) + String.join("\n• ", names)
+                + (reboot ? tr("\n\n동작하려면 소프트 재부팅이 필요합니다.") : "");
     }
 }

@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import dev.opd.spectrum.google.GoogleSettings;
 import dev.opd.spectrum.google.HookTargets;
 import dev.opd.spectrum.google.NetflixPresets;
@@ -124,7 +126,7 @@ final class SettingsBackup {
 
     static String title(String feature) {
         Item item = ITEMS.get(feature);
-        return item != null ? item.label : "앱별 " + kindLabel(feature);
+        return item != null ? tr(item.label) : tr("앱별 %s", kindLabel(feature));
     }
 
     /** Whether Spectrum changes it, on this device or for any app. */
@@ -146,9 +148,9 @@ final class SettingsBackup {
         Map<String, List<String>> kinds = new TreeMap<>();
         for (String key : changes(now, target)) {
             if (app(key) != null) kinds.computeIfAbsent(kind(key), kind -> new ArrayList<>()).add(key);
-            else rows.add(new StockSettings.Row(ITEMS.get(key).label, shown(key, now.get(key), name) + " → " + shown(key, target.get(key), name), List.of(key)));
+            else rows.add(new StockSettings.Row(tr(ITEMS.get(key).label), shown(key, now.get(key), name) + " → " + shown(key, target.get(key), name), List.of(key)));
         }
-        kinds.forEach((kind, keys) -> rows.add(new StockSettings.Row("앱별 " + kindLabel(kind) + " " + keys.size() + "개",
+        kinds.forEach((kind, keys) -> rows.add(new StockSettings.Row(tr("앱별 %s %s개", kindLabel(kind), keys.size()),
                 keys.stream().map(key -> name.apply(app(key))).collect(Collectors.joining(", ")), keys)));
         return rows;
     }
@@ -156,7 +158,7 @@ final class SettingsBackup {
     /** Every switch, on or off, and each app's own settings, from the root report. A value nothing would accept is left out. */
     static Map<String, String> read(String report) throws IOException {
         String[] lines = report.split("\n");
-        if (!lines[lines.length - 1].equals("end")) throw new IOException("저장된 설정을 모두 읽지 못했습니다. 다시 시도하세요.");
+        if (!lines[lines.length - 1].equals("end")) throw new IOException(tr("저장된 설정을 모두 읽지 못했습니다. 다시 시도하세요."));
         Map<String, String> raw = new HashMap<>(), values = new TreeMap<>();
         for (String line : lines) {
             int middle = line.indexOf("]: [");
@@ -192,7 +194,7 @@ final class SettingsBackup {
             return new JSONObject().put("format", FORMAT).put("version", VERSION).put("build", build)
                     .put("settings", new JSONObject(values)).toString(2);
         } catch (JSONException e) {
-            throw new IOException("설정 파일을 만들지 못했습니다.", e);
+            throw new IOException(tr("설정 파일을 만들지 못했습니다."), e);
         }
     }
 
@@ -200,22 +202,22 @@ final class SettingsBackup {
     static Map<String, String> parse(String text) throws IOException {
         try {
             JSONObject file = new JSONObject(text);
-            if (!FORMAT.equals(file.opt("format"))) throw new IOException("Spectrum 설정 파일이 아닙니다.");
+            if (!FORMAT.equals(file.opt("format"))) throw new IOException(tr("Spectrum 설정 파일이 아닙니다."));
             if (!Integer.valueOf(VERSION).equals(file.opt("version")))
-                throw new IOException("이 버전의 Spectrum에서 읽을 수 없는 설정 파일입니다.");
+                throw new IOException(tr("이 버전의 Spectrum에서 읽을 수 없는 설정 파일입니다."));
             JSONObject settings = file.getJSONObject("settings");
             Map<String, String> values = new TreeMap<>();
             for (Iterator<String> keys = settings.keys(); keys.hasNext(); ) {
                 String key = keys.next();
                 if (RETIRED.contains(key) && settings.get(key) instanceof String) continue;
                 if (!(settings.get(key) instanceof String value) || !valid(key, value))
-                    throw new IOException("허용되지 않는 항목이 있어 아무것도 바꾸지 않았습니다: " + key.substring(0, Math.min(60, key.length())));
+                    throw new IOException(tr("허용되지 않는 항목이 있어 아무것도 바꾸지 않았습니다: ") + key.substring(0, Math.min(60, key.length())));
                 values.put(key, value);
             }
             settle(values);
             return values;
         } catch (JSONException | StackOverflowError e) { // Deeply nested brackets overflow the parser.
-            throw new IOException("설정 파일을 읽을 수 없습니다. 파일이 손상됐을 수 있습니다.", e);
+            throw new IOException(tr("설정 파일을 읽을 수 없습니다. 파일이 손상됐을 수 있습니다."), e);
         }
     }
 
@@ -267,7 +269,7 @@ final class SettingsBackup {
 
     /** The name of the switch a root action belongs to, or null if it isn't in the settings file. */
     static String option(String action) {
-        for (Item item : ITEMS.values()) if (action.startsWith(item.command + " ")) return item.label;
+        for (Item item : ITEMS.values()) if (action.startsWith(item.command + " ")) return tr(item.label);
         return null;
     }
 
@@ -277,34 +279,34 @@ final class SettingsBackup {
 
     private static String label(String key, UnaryOperator<String> name) {
         String app = app(key);
-        if (app == null) return ITEMS.get(key).label;
+        if (app == null) return tr(ITEMS.get(key).label);
         return name.apply(app) + " · " + kindLabel(kind(key));
     }
 
     private static String kindLabel(String kind) {
         return switch (kind) {
-            case "rr" -> "주사율";
-            case "pen" -> "펜 저지연";
-            case "hide" -> "루팅 숨기기";
-            default -> "백그라운드 유지";
+            case "rr" -> tr("주사율");
+            case "pen" -> tr("펜 저지연");
+            case "hide" -> tr("루팅 숨기기");
+            default -> tr("백그라운드 유지");
         };
     }
 
     private static String shown(String key, String value, UnaryOperator<String> name) {
-        if (value == null) return app(key) == null ? "없음" : key.startsWith("rr.") ? "자동" : key.startsWith("hide.") ? "기본" : "끔";
+        if (value == null) return app(key) == null ? tr("없음") : key.startsWith("rr.") ? tr("자동") : key.startsWith("hide.") ? tr("기본") : tr("끔");
         if (key.startsWith("rr.")) return DeviceOptions.HZ.get(Integer.parseInt(value)) + " Hz";
         return switch (key) {
-            case "google.hold" -> value.equals("0") ? "기본" : value + " ms";
+            case "google.hold" -> value.equals("0") ? tr("기본") : value + " ms";
             case "google.delay" -> value + " ms";
-            case "google.area" -> value.equals("0") ? "기본" : value + " dp";
+            case "google.area" -> value.equals("0") ? tr("기본") : value + " dp";
             case "power.app" -> name.apply(value);
             case "leftpage" -> switch (value) {
                 case "google" -> "Google Discover";
-                case "none" -> "사용 안 함";
-                default -> "위젯 모아서 보기";
+                case "none" -> tr("사용 안 함");
+                default -> tr("위젯 모아서 보기");
             };
-            case "netflix" -> value.equals("0") ? "끔" : NetflixPresets.orDefault(value).label();
-            default -> value.equals("0") ? "끔" : value.equals("2") ? "켬 (120 Hz 포함)" : "켬";
+            case "netflix" -> value.equals("0") ? tr("끔") : NetflixPresets.orDefault(value).label();
+            default -> value.equals("0") ? tr("끔") : value.equals("2") ? tr("켬 (120 Hz 포함)") : tr("켬");
         };
     }
 
@@ -346,8 +348,8 @@ final class SettingsBackup {
         Map<String, String> after = read(root.tool("saved"));
         List<String> failed = new ArrayList<>();
         for (String key : changes) if (!Objects.equals(after.get(key), target.get(key)))
-            failed.add(label(key, name) + ": " + errors.getOrDefault(key, "저장된 값이 다릅니다."));
-            else if (errors.containsKey(key)) failed.add(label(key, name) + ": 저장했지만 확인이 필요합니다. " + errors.get(key));
+            failed.add(label(key, name) + ": " + errors.getOrDefault(key, tr("저장된 값이 다릅니다.")));
+            else if (errors.containsKey(key)) failed.add(label(key, name) + ": " + tr("저장했지만 확인이 필요합니다.") + " " + errors.get(key));
         return new Result(changes.size() - failed.size(), failed, skipped);
     }
 

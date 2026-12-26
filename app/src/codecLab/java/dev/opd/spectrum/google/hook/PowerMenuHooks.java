@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google.hook;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -44,7 +46,7 @@ final class PowerMenuHooks {
   private PowerMenuHooks() {}
 
   static final String KEY = "persist.spectrum.power.menu";
-  private static final String SOFT = "소프트 재부팅";
+  private static String soft() { return tr("소프트 재부팅"); }
   private static final ComponentName SETTINGS_PROVIDER = new ComponentName("dev.opd.spectrum", "dev.opd.spectrum.SettingsProvider");
 
   // Only used on the main thread except ready, which gates every hook until install() finishes.
@@ -111,7 +113,7 @@ final class PowerMenuHooks {
         new Thread(PowerMenuHooks::softReboot, "spectrum-reboot").start();
       } catch (Throwable t) {
         HookEnv.error("soft reboot start failed", t);
-        showFailure(HookEnv.application(), "Spectrum을 부르지 못했습니다.");
+        showFailure(HookEnv.application(), tr("Spectrum을 부르지 못했습니다."));
       }
       return null;
     });
@@ -128,8 +130,8 @@ final class PowerMenuHooks {
         return result;
       }
       try {
-        label.set(view, SOFT);
-        access.set(view, CircleTap.Menu.accessLabel(stockAccess, stockLabel, SOFT));
+        label.set(view, soft());
+        access.set(view, CircleTap.Menu.accessLabel(stockAccess, stockLabel, soft()));
         MENU.open(view, true, stockLabel, stockAccess);
         view.postDelayed(() -> new Thread(PowerMenuHooks::wake, "spectrum-wake").start(), OPENED_MS);
       } catch (Throwable t) {
@@ -160,7 +162,7 @@ final class PowerMenuHooks {
       if (savedTextAlpha > 0f) {
         boolean showSoft = CircleTap.Menu.showSoft(isSoft, flipping, progress);
         float fade = flipping ? Math.abs(2f * progress - 1f) : 1f;
-        CharSequence shown = showSoft ? SOFT : (MENU.stockLabel() != null ? MENU.stockLabel() : (String) label.get(view));
+        CharSequence shown = showSoft ? soft() : (MENU.stockLabel() != null ? MENU.stockLabel() : (String) label.get(view));
         int vw = viewWidth.getInt(view);
         if (shown != null && vw > 0 && fade > 0f) {
           TextPaint basePaint = (TextPaint) textPaint.get(view);
@@ -213,12 +215,12 @@ final class PowerMenuHooks {
       if (TAP.ends(e.getActionMasked(), x, y, resting, slop)) {
         boolean nextSoft = !MENU.isSoft();
         String stockLabel = MENU.stockLabel(), stockAccess = MENU.stockAccess();
-        label.set(view, nextSoft ? SOFT : stockLabel);
-        access.set(view, nextSoft ? CircleTap.Menu.accessLabel(stockAccess, stockLabel, SOFT) : stockAccess);
+        label.set(view, nextSoft ? soft() : stockLabel);
+        access.set(view, nextSoft ? CircleTap.Menu.accessLabel(stockAccess, stockLabel, soft()) : stockAccess);
         MENU.setSoft(view, nextSoft); // After the label: it must never promise a soft reboot that is not chosen, or the other way round.
         startFlip(view);
         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-        view.announceForAccessibility(nextSoft ? SOFT : stockLabel);
+        view.announceForAccessibility(nextSoft ? soft() : stockLabel);
       }
       return chain.proceed();
     });
@@ -268,10 +270,10 @@ final class PowerMenuHooks {
     Context context = HookEnv.application();
     try {
       Bundle result = context.getContentResolver().call(PROVIDER, "reboot", null, null);
-      error = result == null ? "Spectrum이 응답하지 않습니다." : result.getString("error");
+      error = result == null ? tr("Spectrum이 응답하지 않습니다.") : result.getString("error");
     } catch (Throwable t) {
       HookEnv.error("soft reboot failed", t);
-      error = "Spectrum을 부르지 못했습니다.";
+      error = tr("Spectrum을 부르지 못했습니다.");
     }
     if (error == null) return;
     showFailure(context, error);
@@ -279,7 +281,7 @@ final class PowerMenuHooks {
 
   private static void showFailure(Context context, String error) {
     if (context == null) return;
-    String message = "소프트 재부팅하지 못했습니다. " + error;
+    String message = tr("소프트 재부팅하지 못했습니다. ") + error;
     new Handler(Looper.getMainLooper()).post(() -> {
       context.sendBroadcast(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS).setPackage(context.getPackageName())); // Closes the menu.
       Toast.makeText(context, message, Toast.LENGTH_LONG).show();

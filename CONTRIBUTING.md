@@ -7,7 +7,7 @@
 1. **Always target the `dev_0.x` branch.** Branch off from it and open the pull request against it. Pull requests to `main` are not accepted.
 2. **One pull request holds one feature.** As with the single responsibility principle in object-oriented design, a pull request should have one reason to change. If you cannot describe it in one sentence without "and", split it. A bug fix or a refactoring counts as one, too.
 3. **Do not touch files that have nothing to do with that feature.** Send typos, formatting and renames you come across separately. Strings, documents and compatibility lists the feature needs belong in the same pull request.
-4. **Write in English.** This covers titles, descriptions, commit messages and documents, except `README.ko.md`, the Korean copy of the README: change both together. Text shown in the app stays Korean.
+4. **Write in English.** This covers titles, descriptions, commit messages and documents, except `README.ko.md`, the Korean copy of the README: change both together. Text shown in the app needs both Korean and English; [Architecture](docs/architecture.md#languages) explains where it goes.
 
 If another pull request has to go in first, put its number at the top of the description.
 

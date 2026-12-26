@@ -22,7 +22,7 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 > **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`** 에서만 직접 확인했습니다. [다른 펌웨어](docs/compatibility.md)에서도 쓸 수 있지만, 일부 기능이 동작하지 않거나 시스템이 불안정해질 수 있습니다.
 
 > [!NOTE]
-> 아래에서 연결되는 문서는 영어이며, 앱에 보이는 한국어 이름을 괄호 안에 적었습니다.
+> 앱은 한국어와 영어를 지원합니다. 아래에서 연결되는 문서는 영어이며, 앱에 보이는 한국어 이름을 괄호 안에 적었습니다.
 
 ## 기능
 
@@ -30,15 +30,15 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 |---|---|
 | [글로벌화](docs/usage.md#globalization-글로벌화) | 한국어 보완, 앱에 글로벌판으로 알리기, Google 앱 보호 |
 | [Google](docs/usage.md#google) | Circle to Search, 어시스턴트 호출, Google·Gemini 바로가기 |
-| [앱별 설정](docs/usage.md#per-app-settings-앱별-설정) | 앱별 주사율, 저지연 오디오, 백그라운드 유지, 루팅 숨기기 |
+| [앱별 설정](docs/usage.md#apps-앱별-설정) | 앱별 주사율, 저지연 오디오, 백그라운드 유지, 루팅 숨기기 |
 | [기본 앱](docs/usage.md#default-apps-기본-앱) | Android 파일 선택기, 기본 브라우저, Google Play로 링크 열기 |
 | [홈 화면](docs/usage.md#home-screen-홈-화면) | 왼쪽 페이지 선택, 일반 앱 위젯, 10x6까지 레이아웃, 앱 검색 아이콘 |
-| [화면 및 테마](docs/usage.md#display-and-themes-화면-및-테마) | 시스템 글꼴, Netflix HDR, 테마 스토어 |
+| [화면 및 테마](docs/usage.md#display-화면-및-테마) | 시스템 글꼴, Netflix HDR, 테마 스토어 |
 | [오디오](docs/usage.md#audio-오디오) | 볼륨 키, SSC·L2HC 코덱, LHDC v3 허용 목록, 전화 문자 연동, 기기 이미지와 아이콘 |
-| [버튼 및 입력](docs/usage.md#buttons-and-input-버튼-및-입력) | 전원 버튼, 펜 저지연, 컨트롤러 진동 시험 |
+| [버튼 및 입력](docs/usage.md#input-버튼-및-입력) | 전원 버튼, 펜 저지연, 컨트롤러 진동 시험 |
 | [성능](docs/usage.md#performance-성능) | GPU 최소 클럭, 백그라운드 유지, Wi-Fi 저지연 |
 | [시스템](docs/usage.md#system-시스템) | 루팅 숨기기, 시스템 업데이트 막기, 설정 앱에 표시, 신뢰 Wi-Fi 잠금 해제, 설정 백업 |
-| [설정](docs/usage.md#settings-설정) | 앱 업데이트, 오픈소스 라이선스 |
+| [설정](docs/usage.md#settings-설정) | 언어, 앱 업데이트, 오픈소스 라이선스 |
 
 ## 요구 사항
 

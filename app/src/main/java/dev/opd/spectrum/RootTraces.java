@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -69,12 +71,12 @@ public final class RootTraces {
     /** Warning shown before turning hiding ON for sensitive apps, or null when no warning is needed. */
     public static String warning(String pkg, boolean system, boolean home, boolean shizuku, boolean self) {
         StringBuilder message = new StringBuilder();
-        if (home) addLine(message, "루팅 도구 아이콘이 홈 화면에서 사라질 수 있습니다.");
-        else if (system) addLine(message, "이 시스템 앱의 일부 기능이 제대로 동작하지 않을 수 있습니다.");
-        else if (oppo(pkg)) addLine(message, "이 OPPO 앱의 일부 기능이 제대로 동작하지 않을 수 있습니다.");
-        if (tool(pkg)) addLine(message, "루팅 도구끼리 서로 찾지 못해 제대로 동작하지 않을 수 있습니다."
-                + (self ? "\nSpectrum의 앱 목록에서도 다른 루팅 도구가 보이지 않게 됩니다. 이 스위치는 그대로 끌 수 있습니다." : ""));
-        if (shizuku) addLine(message, "이 앱에서 Shizuku를 쓸 수 없게 됩니다.");
+        if (home) addLine(message, tr("루팅 도구 아이콘이 홈 화면에서 사라질 수 있습니다."));
+        else if (system) addLine(message, tr("이 시스템 앱의 일부 기능이 제대로 동작하지 않을 수 있습니다."));
+        else if (oppo(pkg)) addLine(message, tr("이 OPPO 앱의 일부 기능이 제대로 동작하지 않을 수 있습니다."));
+        if (tool(pkg)) addLine(message, tr("루팅 도구끼리 서로 찾지 못해 제대로 동작하지 않을 수 있습니다.")
+                + (self ? tr("\nSpectrum의 앱 목록에서도 다른 루팅 도구가 보이지 않게 됩니다. 이 스위치는 그대로 끌 수 있습니다.") : ""));
+        if (shizuku) addLine(message, tr("이 앱에서 Shizuku를 쓸 수 없게 됩니다."));
         return message.length() == 0 ? null : message.toString();
     }
 

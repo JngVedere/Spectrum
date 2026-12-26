@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.pm.PackageManager;
@@ -148,7 +150,7 @@ final class Popup {
         ListView list = list(visible, ListView.CHOICE_MODE_MULTIPLE);
         if (shown < rows.size()) {
             LinearLayout footer = new LinearLayout(activity);
-            Button expand = Controls.button(footer, "다른 기기 " + (rows.size() - shown) + "개 보기", () -> {
+            Button expand = Controls.button(footer, tr("다른 기기 %s개 보기", rows.size() - shown), () -> {
                 visible.addAll(rows.subList(shown, rows.size()));
                 list.removeFooterView(footer);
                 fit();

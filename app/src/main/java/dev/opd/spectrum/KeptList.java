@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 
@@ -30,7 +32,7 @@ enum KeptList {
     }
 
     void keep(Context context, String entries) throws IOException {
-        if (!prefs(context).edit().putString(action, entries).commit()) throw new IOException("목록을 저장하지 못했습니다. 바뀐 것은 없습니다.");
+        if (!prefs(context).edit().putString(action, entries).commit()) throw new IOException(tr("목록을 저장하지 못했습니다. 바뀐 것은 없습니다."));
     }
 
     /** Puts these entries to use; without any the list is empty for good. */
@@ -41,7 +43,7 @@ enum KeptList {
 
     void set(Context context, RootControl root, boolean on) throws IOException, InterruptedException {
         String entries = on ? kept(context) : used(root.tool(action));
-        if (on && entries.isEmpty()) throw new IOException("저장된 목록이 없습니다. 먼저 추가하세요.");
+        if (on && entries.isEmpty()) throw new IOException(tr("저장된 목록이 없습니다. 먼저 추가하세요."));
         if (!on && RootControl.known(action + "set " + entries)) keep(context, entries); // A damaged list isn't worth keeping.
         root.tool(action + "set " + (on ? entries : "clear"));
     }

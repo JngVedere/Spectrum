@@ -1,8 +1,12 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
+import android.app.LocaleManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.LocaleList;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -25,16 +29,32 @@ final class SettingsPanel {
     SettingsPanel(MainActivity activity, Executor worker) {
         this.activity = activity;
         this.worker = worker;
+        language();
         View update = card(R.string.update_title, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME));
         title = update.findViewById(R.id.toolTitle);
         status = update.findViewById(R.id.toolStatus);
-        check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), "업데이트 확인", this::check);
+        check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), tr("업데이트 확인"), this::check);
         LinearLayout list = card(R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
-        row(list, new OpenSource("Spectrum", "이 앱", "GPL-3.0", null, "licenses/GPL-3.0.txt"));
+        row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", null, "licenses/GPL-3.0.txt"));
         heading(list, R.string.open_source_used);
         for (OpenSource project : OpenSource.USED) if (text(project.file()) != null) row(list, project);
         heading(list, R.string.open_source_read);
         for (OpenSource project : OpenSource.READ) row(list, project);
+    }
+
+    /** Android keeps the choice and makes the page again in that language. */
+    private void language() {
+        LinearLayout row = Controls.row(card(R.string.language_title, activity.getString(R.string.language_help)).findViewById(R.id.toolControls));
+        language(row, activity.getString(R.string.language_system), "");
+        language(row, "한국어", "ko"); // In their own language, for whoever can't read the current one.
+        language(row, "English", "en");
+    }
+
+    private void language(LinearLayout row, String name, String tag) {
+        LocaleManager manager = activity.getSystemService(LocaleManager.class);
+        LocaleList now = manager.getApplicationLocales();
+        Controls.highlight(Controls.button(row, name, () -> manager.setApplicationLocales(LocaleList.forLanguageTags(tag))),
+                tag.equals(now.isEmpty() ? "" : now.get(0).getLanguage()));
     }
 
     private View card(int label, String help) {
@@ -61,7 +81,7 @@ final class SettingsPanel {
         row.findViewById(R.id.rowIcon).setVisibility(View.GONE);
         row.findViewById(R.id.rowMark).setVisibility(View.GONE);
         ((TextView) row.findViewById(R.id.rowTitle)).setText(project.name());
-        ((TextView) row.findViewById(R.id.rowDetail)).setText(project.license() + "  ·  " + project.use());
+        ((TextView) row.findViewById(R.id.rowDetail)).setText(tr(project.license()) + "  ·  " + tr(project.use()));
         row.setOnClickListener(v -> open(project));
         ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = size(R.dimen.space_s);
         list.addView(row);
@@ -73,9 +93,9 @@ final class SettingsPanel {
             return;
         }
         Popup popup = new Popup(activity, R.drawable.nav_settings, R.color.system_folder, project.name())
-                .note(project.license()).message(OpenSource.reflow(text(project.file())));
-        if (project.url() != null) popup.button("프로젝트 열기", () -> browse(project.url()));
-        popup.primary("닫기", () -> {}).show();
+                .note(tr(project.license())).message(OpenSource.reflow(text(project.file())));
+        if (project.url() != null) popup.button(tr("프로젝트 열기"), () -> browse(project.url()));
+        popup.primary(tr("닫기"), () -> {}).show();
     }
 
     private void browse(String url) {
@@ -109,7 +129,7 @@ final class SettingsPanel {
         } catch (IOException | InterruptedException failure) {
             message = failure instanceof java.net.UnknownHostException || failure instanceof java.net.SocketException
                     || failure instanceof java.net.SocketTimeoutException || failure.getMessage() == null
-                    ? "인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 시도하세요." : failure.getMessage();
+                    ? tr("인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 시도하세요.") : failure.getMessage();
         }
         String wrong = message;
         if (wrong != null) ui(() -> {
@@ -125,16 +145,16 @@ final class SettingsPanel {
             ui(() -> {
                 busy(false);
                 if (Updates.newer(release.version(), BuildConfig.VERSION_NAME)) offer(release);
-                else say("최신 버전입니다.");
+                else say(tr("최신 버전입니다."));
             });
         });
     }
 
     private void offer(Updates.Release release) {
         new Popup(activity, R.drawable.nav_settings, R.color.system_folder, "Spectrum " + release.version())
-                .note("현재 " + BuildConfig.VERSION_NAME)
-                .message(release.notes().isEmpty() ? "새 버전이 있습니다." : release.notes())
-                .cancel().primary("설치", () -> install(release)).show();
+                .note(tr("현재 %s", BuildConfig.VERSION_NAME))
+                .message(release.notes().isEmpty() ? tr("새 버전이 있습니다.") : release.notes())
+                .cancel().primary(tr("설치"), () -> install(release)).show();
     }
 
     private void install(Updates.Release release) {
@@ -143,13 +163,13 @@ final class SettingsPanel {
             File apk = Updates.download(activity.getApplicationContext(), release, percent -> {
                 if (percent / 10 == shown[0]) return; // The status is read aloud, so not every step.
                 shown[0] = percent / 10;
-                ui(() -> say("내려받는 중 " + percent + "%"));
+                ui(() -> say(tr("내려받는 중 %s%%", percent)));
             });
             if (activity.isDestroyed()) {
                 apk.delete();
                 return;
             }
-            ui(() -> say("설치하는 중입니다. 끝나면 앱이 다시 열립니다."));
+            ui(() -> say(tr("설치하는 중입니다. 끝나면 앱이 다시 열립니다.")));
             // In turn with the root changes: the app ends with the install.
             worker.execute(() -> attempt(() -> Updates.install(activity.getApplicationContext(), apk)));
         });

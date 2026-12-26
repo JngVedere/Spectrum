@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
@@ -79,12 +81,12 @@ public final class VolumeKeys extends AccessibilityService {
         LinearLayout row = Controls.row(box);
         for (int steps : new int[]{0, 20, 50, 100, 160}) {
             if (steps > max) continue;
-            choices.put(steps, Controls.button(row, steps == 0 ? "시스템 기본 간격" : steps + "단계",
+            choices.put(steps, Controls.button(row, steps == 0 ? tr("시스템 기본 간격") : tr("%s단계", steps),
                     () -> prefs.edit().putInt("steps", steps).apply()));
         }
-        Switch block = Controls.toggle(box, "미디어 재생 중 볼륨 올림 키 차단",
+        Switch block = Controls.toggle(box, tr("미디어 재생 중 볼륨 올림 키 차단"),
                 on -> prefs.edit().putBoolean("block", on).apply());
-        Controls.button(Controls.row(box), "접근성 설정에서 서비스 켜기 / 끄기",
+        Controls.button(Controls.row(box), tr("접근성 설정에서 서비스 켜기 / 끄기"),
                 () -> activity.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         // The quick settings tile writes the same preferences.
         SharedPreferences.OnSharedPreferenceChangeListener render = (p, key) -> {
