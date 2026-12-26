@@ -18,7 +18,7 @@ mkdir -p "${hook%/*}" && cat > "$hook.tmp" <<'EOF' && chmod 755 "$hook.tmp" && m
 # Written by Spectrum; safe to delete. Adapted from Ember (GPL-3.0-only).
 # Vector's dex2oat wrapper would still cover the real compiler, so its next daemon would run the wrapper
 # from the wrapper: the next app install then eats all memory until the kernel panics (JingMatrix/Vector#1039).
-for bin in dex2oat32 dex2oatd32 dex2oat64 dex2oatd64; do
+grep -qs zygisk_vector/bin/ /proc/1/mountinfo "/proc/$$/mountinfo" && for bin in dex2oat32 dex2oatd32 dex2oat64 dex2oatd64; do
     target=/apex/com.android.art/bin/$bin
     for pid in 1 $$; do
         tries=0
@@ -36,7 +36,8 @@ setprop persist.sys.boot_monitor.mode normal
 setprop sys.bootprotector.bootabnormal false
 setprop sys.system_server.start_count 0
 stop boot_monitor_service
-sleep 0.2
+i=0 # init ignores the start while the old process is still ending.
+while [ "$(getprop init.svc.boot_monitor_service)" != stopped ] && [ $i -lt 10 ]; do sleep 0.02; i=$((i + 1)); done
 start boot_monitor_service
 # A leftover Vector daemon would crash the new one. Last, because system_server dies with it.
 for pid in $(pidof vectord 2>/dev/null); do kill -9 "$pid"; done
@@ -47,9 +48,8 @@ EOF
 sh "$hook" unmount || exit 45
 # Detached, so it outlives the app and this root shell. No single quotes inside.
 setsid sh -c '
-sleep 0.3
+[ "$1" = 1 ] || exec /data/adb/ksud soft-reboot # Runs the file above itself, before it stops Android.
 sh /data/adb/emulated-soft-reboot.d/spectrum.sh
-[ "$1" = 1 ] || exec /data/adb/ksud soft-reboot
 busybox=/data/adb/ksu/bin/busybox
 export ASH_STANDALONE=1 PATH=/data/adb/ksu/bin:/system/bin:/vendor/bin:$PATH
 /data/adb/ksu/bin/resetprop sys.boot_completed 0 || setprop sys.boot_completed 0
