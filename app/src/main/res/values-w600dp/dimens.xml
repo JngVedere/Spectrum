@@ -1,8 +1,12 @@
 <resources>
+    <dimen name="page_margin">24dp</dimen>
     <dimen name="app_rate_width">96dp</dimen>
     <dimen name="app_toggle_width">88dp</dimen>
-    <dimen name="app_page_padding">16dp</dimen>
+    <dimen name="app_page_padding">24dp</dimen>
     <dimen name="app_row_padding">8dp</dimen>
-    <dimen name="app_icon_gap">10dp</dimen>
-    <dimen name="app_header_text">13sp</dimen>
+    <dimen name="app_text">16sp</dimen>
+    <dimen name="app_icon">40dp</dimen>
+    <dimen name="app_icon_gap">12dp</dimen>
+    <bool name="wide">true</bool>
+    <integer name="card_columns">2</integer>
 </resources>

@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Trusted Wi-Fi unlock rules shared by system_server/SystemUI hooks, the root probe, UI and JVM tests.
@@ -146,6 +148,30 @@ public final class WifiUnlockPolicy {
     List<String> next = new ArrayList<>(existing.size());
     for (String t : existing) if (!t.equals(token)) next.add(t);
     return String.join(",", next);
+  }
+
+  private static final Pattern SCANNED = Pattern.compile("\\s*(\\S+)\\s+\\d+\\s+\\S+\\s+\\S+\\s+(\\S.*?)\\s+(?:\\[[^\\[\\]\\s]+\\])+\\s*");
+
+  /** Puts the network's name under its token if it is one of {@code tokens}, whichever security type it was saved with. */
+  public static void name(Map<String, String> names, List<String> tokens, String ssid, String bssid) {
+    for (int type = SEC_PSK; type <= SEC_DPP; type++) {
+      String token = token(ssid, bssid, type);
+      if (token != null && tokens.contains(token)) names.put(token, normalizeSsid(ssid));
+    }
+  }
+
+  /** The same for one line of "cmd wifi list-scan-results". */
+  public static void nameScanned(Map<String, String> names, List<String> tokens, String line) {
+    Matcher m = SCANNED.matcher(line);
+    if (m.matches()) name(names, tokens, m.group(2), m.group(1));
+  }
+
+  /** Token to network name, from the "name" lines of WifiUnlockRead. */
+  public static Map<String, String> parseNames(String report) {
+    Map<String, String> names = new HashMap<>();
+    for (String line : report.split("\n"))
+      if (line.matches("name [0-9a-f]{12} .+")) names.put(line.substring(5, 17), line.substring(18));
+    return names;
   }
 
   /** Parses the end-terminated report from WifiUnlockRead.main(). */

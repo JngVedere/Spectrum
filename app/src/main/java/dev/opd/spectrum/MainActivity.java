@@ -19,6 +19,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -28,6 +31,8 @@ public final class MainActivity extends Activity {
     // Serialize checks and confirmed writes even across activity recreation.
     static final ExecutorService WORK = Executors.newSingleThreadExecutor();
     private RootControl root;
+    /** The notice about missing modules shows once each time the app starts. */
+    private static boolean warned;
     private TextView status, details, gpu;
     private Button check, pageCheck, restore, ifpc;
     private LinearLayout choose;
@@ -47,8 +52,12 @@ public final class MainActivity extends Activity {
         screen = findViewById(R.id.screen);
         WallpaperBackdrop.attach(this, screen);
         View loadingView = findViewById(R.id.loading);
+        TextView loadingText = findViewById(R.id.loadingText);
         loading = new LoadingState(R.id.homeTab, R.id.appsTab,
-                show -> loadingView.setVisibility(show ? View.VISIBLE : View.GONE));
+                show -> {
+                    loadingView.setVisibility(show ? View.VISIBLE : View.GONE);
+                    if (!show) loadingText.setText(R.string.loading);
+                });
         setupNavigation(screen);
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -56,8 +65,10 @@ public final class MainActivity extends Activity {
             return insets;
         });
         TextView device = findViewById(R.id.device);
-        device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE, Build.DISPLAY));
+        device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE));
+        ((TextView) findViewById(R.id.firmware)).setText(Build.DISPLAY);
         root = new RootControl(this);
+        new SupportCard(this, () -> tools.versions.update());
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
         gpu = findViewById(R.id.gpu);
@@ -72,12 +83,10 @@ public final class MainActivity extends Activity {
         Controls.info(findViewById(R.id.floorTitle), R.string.gpu_info);
         findViewById(R.id.gpuCard).setTag(R.string.floor);
         ((TextView) findViewById(R.id.gpuNotice)).setText(Controls.warn(this, "", R.string.notice));
-        Controls.info(findViewById(R.id.audioTitle), R.string.audio_info);
-        findViewById(R.id.audioCard).setTag(R.string.audio_title);
         Controls.info(findViewById(R.id.appsTitle), R.string.apps_info);
         RadioGroup tabs = findViewById(R.id.tabs);
         Runnable openApps = () -> tabs.check(R.id.appsTab);
-        apps = new AppsPanel(this, WORK, root, openApps, loading::apps);
+        apps = new AppsPanel(this, WORK, root, loading::apps);
         tools = new ToolsPanel(this, WORK, root, openApps, apps::syncBackground, loading::tools);
         apps.onBackground(tools::syncBackground);
         tools.onHideRoot(apps::syncHideRoot);
@@ -141,6 +150,22 @@ public final class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    /** Shows which of the {@code total} settings is being changed in the loading mark. */
+    SettingsBackup.Root counting(RootControl root, int total) {
+        Set<String> started = new HashSet<>(); // Some take more than one action.
+        return new SettingsBackup.Root() {
+            @Override public String tool(String action) throws IOException, InterruptedException {
+                return root.setting(action);
+            }
+
+            @Override public void changing(List<String> keys) {
+                started.addAll(keys);
+                String text = getString(R.string.loading_count, Math.min(started.size(), total), total);
+                runOnUiThread(() -> ((TextView) findViewById(R.id.loadingText)).setText(text));
+            }
+        };
+    }
+
     void askSoftReboot(String reason) {
         new Popup(this, R.drawable.nav_reboot, R.color.system_folder, getString(R.string.soft_reboot_ask))
                 .message(reason + getString(R.string.soft_reboot_notice))
@@ -179,15 +204,14 @@ public final class MainActivity extends Activity {
         RadioGroup tabs = findViewById(R.id.tabs);
         if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab})
             tabs.removeView(findViewById(empty));
-        if (getResources().getConfiguration().screenWidthDp >= 600) {
-            float density = getResources().getDisplayMetrics().density;
+        if (getResources().getBoolean(R.bool.wide)) {
             screen.setOrientation(LinearLayout.HORIZONTAL);
             screen.bringChildToFront(content);
             content.setLayoutParams(new LinearLayout.LayoutParams(0, -1, 1));
             NavigationRail rail = findViewById(R.id.rail);
             rail.setupVertical(findViewById(R.id.navigation), tabs, findViewById(R.id.softReboot), findViewById(R.id.settingsTab));
             content.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
-                int inset = Math.max(0, (r - l - Math.round(880 * density)) / 2);
+                int inset = Math.max(0, (r - l - getResources().getDimensionPixelSize(R.dimen.content_max_width)) / 2);
                 v.setPadding(inset, 0, inset, 0);
             });
         } else {
@@ -198,9 +222,15 @@ public final class MainActivity extends Activity {
             strip.setFillViewport(true);
             navigation.addView(strip);
             strip.addView(tabs, -2, -2);
-            int width = Math.round(84 * getResources().getDisplayMetrics().density);
+            int width = getResources().getDimensionPixelSize(R.dimen.nav_item_width);
             for (int i = 0; i < tabs.getChildCount(); i++) {
                 tabs.getChildAt(i).setLayoutParams(new RadioGroup.LayoutParams(width, -2));
+            }
+            for (int id : new int[]{R.id.softReboot, R.id.settingsTab}) { // Leaves the tabs most of the bar.
+                TextView fixed = findViewById(id);
+                fixed.setContentDescription(fixed.getText());
+                NavigationRail.iconOnly(fixed);
+                fixed.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
             }
         }
         int[][] pages = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
@@ -298,6 +328,7 @@ public final class MainActivity extends Activity {
                     if (isDestroyed()) return;
                     gpuWorking(false);
                     lockChanges(); // Don't reuse the old GPU state.
+                    tools.versions.modules(null);
                     loading.refreshing(false);
                     status.setText(previous == null ? "루트 확인 실패" : "변경 결과 확인 필요");
                     details.setText(e.getMessage());
@@ -336,6 +367,12 @@ public final class MainActivity extends Activity {
         status.setText("루트 권한 승인됨");
         details.setText(state.supported() ? state.modules().replace("\n", "   /   ") : state.note());
         dashboard.update(state);
+        tools.versions.modules(state.missing());
+        if (!state.missing().isEmpty() && !warned && BuildConfig.BUILD_TYPE.equals("codecLab")) {
+            warned = true;
+            new Popup(this, R.drawable.nav_home, R.color.system_folder, getString(R.string.modules_title))
+                    .note(state.modules()).message(getString(R.string.modules_missing)).primary("확인", () -> {}).show();
+        }
         check.setText(R.string.again);
         check.setEnabled(true);
         supported = state.supported();

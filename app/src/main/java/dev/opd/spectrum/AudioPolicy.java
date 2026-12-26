@@ -8,7 +8,10 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -85,6 +88,15 @@ final class AudioPolicy {
 
     boolean sameApps(AudioPolicy other) {
         return direct.equals(other.direct) && raw.equals(other.raw) && reserved.equals(other.reserved);
+    }
+
+    /** The apps with another entry than in the original, and whether they are allowed now. */
+    Map<String, Boolean> changes(AudioPolicy original) {
+        Map<String, Boolean> changes = new TreeMap<>();
+        for (AudioPolicy side : new AudioPolicy[]{this, original})
+            for (Set<String> list : List.of(side.direct, side.raw))
+                for (String app : list) if (level(app) != original.level(app)) changes.put(app, level(app) == 2);
+        return changes;
     }
 
     AudioPolicy with(String name, boolean on) throws IOException {

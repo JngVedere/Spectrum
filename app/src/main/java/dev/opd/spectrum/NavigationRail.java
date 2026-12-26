@@ -19,7 +19,7 @@ public final class NavigationRail extends ScrollView {
 
     public NavigationRail(Context context, AttributeSet attrs) {
         super(context, attrs);
-        size = Math.round(48 * getResources().getDisplayMetrics().density);
+        size = getResources().getDimensionPixelSize(R.dimen.size_touch);
     }
 
     /** Stands the bar upright: the tabs scroll, the buttons below them stay in place. */
@@ -41,9 +41,18 @@ public final class NavigationRail extends ScrollView {
         showLabels(false);
     }
 
+    /** Centres the icon that was above the text. */
+    static void iconOnly(TextView item) {
+        var icon = item.getCompoundDrawables()[1];
+        item.setCompoundDrawables(null, null, null, null);
+        item.setText(null);
+        item.setForegroundGravity(Gravity.CENTER);
+        item.setForeground(icon);
+    }
+
     private void showLabels(boolean show) {
         labels = show;
-        bar.getLayoutParams().width = show ? Math.round(100 * getResources().getDisplayMetrics().density)
+        bar.getLayoutParams().width = show ? getResources().getDimensionPixelSize(R.dimen.nav_label_width)
                 : size + tabs.getPaddingLeft() + tabs.getPaddingRight();
         for (TextView item : items) {
             if (show) {
@@ -52,13 +61,7 @@ public final class NavigationRail extends ScrollView {
                 icon.setBounds(0, 0, icon.getIntrinsicWidth(), icon.getIntrinsicHeight()); // The foreground had centered it.
                 item.setCompoundDrawables(null, icon, null, null);
                 item.setText(item.getContentDescription());
-            } else {
-                var icon = item.getCompoundDrawables()[1];
-                item.setCompoundDrawables(null, null, null, null);
-                item.setText(null);
-                item.setForegroundGravity(Gravity.CENTER);
-                item.setForeground(icon);
-            }
+            } else iconOnly(item);
             LinearLayout.LayoutParams place = (LinearLayout.LayoutParams) item.getLayoutParams();
             place.width = -1;
             place.height = show ? -2 : size;

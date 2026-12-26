@@ -16,8 +16,13 @@ rule() {
 }
 # OPD2515_17.0.1.201 IOplusScreenMode.requestGameRefreshRate(String,int).
 set_rate() {
-    [ "$(sha256sum /system/framework/oplus-framework.jar | cut -d' ' -f1)" = 823ce79962ef81ba2599fa48be97322e2f917a0c36a3735f85874cbdb685546a ] || return 30
     key=persist.spectrum.rr.$1
+    if [ "$(sha256sum /system/framework/oplus-framework.jar | cut -d' ' -f1)" != 823ce79962ef81ba2599fa48be97322e2f917a0c36a3735f85874cbdb685546a ]; then
+        # The hook still follows a rate from before a system update, so that can be taken back on any build.
+        [ "$2" = 0 ] || return 30
+        setprop "$key" '' && [ -z "$(getprop "$key")" ] || return 32
+        return 0
+    fi
     old=$(getprop "$key")
     new=$2; [ "$new" = 0 ] && new=
     setprop "$key" "$new" && [ "$(getprop "$key")" = "$new" ] || return 32
@@ -89,12 +94,14 @@ panel=com.coloros.assistantscreen
 devices=com.heytap.mydevices
 voice=com.oplus.ovoicemanager.wakeup
 wireless=com.oplus.wirelesssettings # Also a target of the codec hooks, so it is never removed.
+# Vector's list, asked for once per action at most: "require" keeps it, and the app gives it along during many changes.
+listed() { if [ -n "$known_list" ]; then printf '%s\n' "$known_list"; else vector scope ls dev.opd.spectrum; fi; }
 vector_target() {
     if [ "$overview" = 1 ]; then
         [ -n "$scope_list" ] || exit 38
         printf '%s\n' "$scope_list" | grep -q "^$1 "
     else
-        vector scope ls dev.opd.spectrum | grep -q "^$1 "
+        listed | grep -q "^$1 "
     fi
 }
 # Vector says it is no target. No answer isn't a no.
@@ -105,8 +112,9 @@ untargeted() {
 # Refuses an action before it changes anything while an installed app from $need (HookTargets.java) is no target;
 # the user has to agree to those first. Only "system", the basic target, is added without asking.
 require() {
-    list=$(vector scope ls dev.opd.spectrum) || list=
+    list=$(listed) || list=
     answered "$list" || return 0 # Setters that can't do without a target still check it themselves.
+    known_list=$list
     base=; missing=
     for target in $need; do
         if printf '%s\n' "$list" | grep -q "^$target "; then continue; fi
@@ -209,7 +217,16 @@ case "$1" in
                 pm grant com.android.contacts android.permission.BLUETOOTH_CONNECT >/dev/null 2>&1 || :
                 ;;
         esac
+        old=$(getprop persist.spectrum.bt.phone)
         setprop persist.spectrum.bt.phone "$new" && [ "$(getprop persist.spectrum.bt.phone)" = "$new" ] || exit 70
+        # These get or lose their hooks when they start. The call screen is only ended while nothing uses it.
+        case "$old:$new" in
+            :|?*:?*) ;;
+            *)
+                am force-stop com.android.mms
+                am force-stop com.android.contacts
+                am kill com.android.incallui ;;
+        esac
         ;;
     btrestart)
         # The codecs register when the Bluetooth process starts, so it has to be a new one.
@@ -415,7 +432,8 @@ case "$1" in
         if [ "$2" = 1 ] && [ -z "$failed" ]; then new=1; fi
         setprop persist.spectrum.searchbox "$new" || failed=1
         # These keep running with the old text.
-        for app in com.android.settings com.android.launcher "$panel" "$finder" "$aisearch" "$manual" com.oppo.quicksearchbox; do am force-stop "$app"; done
+        am kill com.android.settings # Not while it is on screen: its own Spectrum page reopens what is open.
+        for app in com.android.launcher "$panel" "$finder" "$aisearch" "$manual" com.oppo.quicksearchbox; do am force-stop "$app"; done
         [ -z "$failed" ] || exit 58
         ;;
     ota)
@@ -427,7 +445,7 @@ case "$1" in
         case "$2" in 0) pm default-state --user 0 "$updater" ;; 1) pm disable-user --user 0 "$updater" ;; *) exit 59 ;; esac >/dev/null 2>&1 || exit 59
         now=0; pm list packages -d | grep -qx "package:$updater" && now=1
         [ "$now" = "$2" ] || exit 59
-        am force-stop com.android.settings # It lists the update entry when it starts.
+        am kill com.android.settings # Lists the update entry when it starts; on screen, its Spectrum page reopens what is open.
         ;;
     entry)
         if [ "$(getprop persist.spectrum.entry)" = 1 ] && vector_target com.android.settings; then echo on; else echo off; fi
@@ -451,9 +469,12 @@ case "$1" in
         logged system_server | grep -q '^Wifi unlock ready$' && echo system=ready || :
         logged com.android.systemui | grep -q '^Wifi unlock SystemUI ready$' && echo systemui=ready || :
         guards
-        if [ "${2-}" = probe ]; then
+        if [ -n "${2-}" ]; then
             apk=$(pm path dev.opd.spectrum | sed -n '1s/^package://p')
-            CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.WifiUnlockRead 2>/dev/null || printf 'reason unavailable\nend\n'
+            case "$2" in
+                probe) CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.WifiUnlockRead 2>/dev/null || printf 'reason unavailable\nend\n' ;;
+                names) cmd wifi list-scan-results 2>/dev/null | CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.WifiUnlockRead "$3" 2>/dev/null || : ;;
+            esac
         fi
         ;;
     wifiunlockset)
@@ -517,6 +538,8 @@ case "$1" in
             cmd wifi help 2>&1 | grep -q 'force-low-latency-mode' || exit 33
             reply=$(cmd wifi force-low-latency-mode "$2" 2>&1) || exit 33
             [ -z "$reply" ] || exit 33
+            # Lost with every restart of Android; reboot.sh asks for it again. Gone after a full reboot.
+            if [ "$2" = enabled ]; then setprop debug.spectrum.wifi 1; else setprop debug.spectrum.wifi ''; fi
         fi
         dumpsys wifi 2>/dev/null | awk '/^Dump of WifiLockManager/ {seen=1} seen && /^Current operation mode: [0-9]+$/ {print $4; exit}'
         ;;
@@ -531,8 +554,11 @@ case "$1" in
             for key in autofill_service credential_service_primary credential_service; do
                 echo "$key=$(settings --user 0 get secure "$key" 2>/dev/null)"
             done
-            echo "backup=$(bmgr --user 0 enabled 2>/dev/null)"
-            echo "transport=$(bmgr --user 0 list transports 2>/dev/null | awk '$1=="*" {print $2; exit}')"
+            # What bmgr says, without the second it takes to start each time.
+            dumpsys backup 2>/dev/null | awk '
+                /^Backup Manager is (enabled|disabled) / && !state { state=1; print "backup=Backup Manager currently " $4 }
+                /^Available transports:/ { list=1 }
+                list && $1=="*" { list=0; print "transport=" $2 }'
         fi
         for key in cts cornerassist hotword powerkey guard global homepage hold delay area; do
             value=$(getprop persist.spectrum.google.$key) || exit 37
@@ -552,6 +578,7 @@ case "$1" in
         fi
         ;;
     scopecheck) ;; # Only for require.
+    scopelist) vector scope ls dev.opd.spectrum || : ;; # No answer: each change asks for itself.
     scopeadd)
         # The user agreed to these. Vector reports success even when it saved nothing, so they are read back.
         shift
@@ -580,7 +607,7 @@ case "$1" in
         esac
         setprop "persist.spectrum.google.$2" "$3" || exit 37
         [ "$(getprop persist.spectrum.google.$2)" = "$3" ] || exit 37
-        case "$2" in powerkey) wakeup "$3" ;; cts) opaque "$3" ;; esac
+        case "$2" in powerkey) wakeup "$3" ;; cts) opaque "$3" ;; homepage) am kill com.android.settings ;; esac
         ;;
     guardretry)
         [ "$(guards)" = paused=systemui ] || exit 0
@@ -737,14 +764,14 @@ esac
 }
 
 overview=0
+known_list=${given_list-}
 if [ "$1" = dashboard ]; then
-    # One scope and current system_server log snapshot per refresh, for the named actions or the overview. Never batch writes.
+    # One scope and current system_server log snapshot per refresh, for the named actions. Never batch writes.
     scope_list=$(vector scope ls dev.opd.spectrum) || scope_list=
     answered "$scope_list" || scope_list=
     system_ready=$(logged system_server | grep -E '( ready|^ready in system: [a-z ]*)$' || :)
     overview=1
     shift
-    [ $# -gt 0 ] || set -- google netflix panel double browser market korean ota
     for action; do
         # Each action gets a subshell: its exit must not discard other cards. Values may span lines.
         report=$(tool "$action" '') || continue

@@ -3,8 +3,13 @@
     <color name="canvas">#243E50</color>
     <color name="surface">#2B3448</color>
     <color name="popup_glass">#C7232C40</color>
-    <color name="popup_fill">#1CFFFFFF</color>
-    <color name="raised">#33132739</color>
+    <color name="raised">#1CFFFFFF</color>
+    <color name="card_start">#7026384C</color>
+    <color name="card_end">#7817283B</color>
+    <color name="selection">#590867CB</color>
+    <color name="selection_rim">#66D7F5FF</color>
+    <color name="tab_selected">#B20A5592</color>
+    <color name="text_shadow">#80000000</color>
     <color name="rim">#3AFFFFFF</color>
     <color name="divider">#28FFFFFF</color>
     <color name="primary_text">#FFFFFF</color>
@@ -25,4 +30,16 @@
     <color name="system_folder">#64748B</color>
     <color name="google_folder">#259559</color>
     <color name="global_folder">#1675EB</color>
+    <color name="switch_on">#006CC5</color>
+    <color name="switch_off">#405365</color>
+    <color name="switch_on_disabled">#87BADA</color>
+    <color name="switch_off_disabled">#CDD6DD</color>
+    <!-- The backdrop until the wallpaper is read -->
+    <color name="mist_top">#34566B</color>
+    <color name="mist_middle">#365667</color>
+    <color name="mist_bottom">#263240</color>
+    <color name="mist_dark">#141A22</color>
+    <color name="mist_dark_end">#00141A22</color>
+    <color name="mist_glow">#17435A</color>
+    <color name="mist_glow_end">#0017435A</color>
 </resources>

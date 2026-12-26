@@ -7,7 +7,26 @@
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <queries>
         <package android:name="com.google.android.apps.bard" />
+        <package android:name="com.android.bluetooth" />
+        <package android:name="com.android.incallui" />
+        <package android:name="com.android.contacts" />
+        <package android:name="com.android.mms" />
+        <package android:name="com.android.settings" />
+        <package android:name="com.oplus.wirelesssettings" />
+        <package android:name="com.android.systemui" />
+        <package android:name="com.android.launcher" />
         <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.netflix.mediaclient" />
+        <package android:name="com.coloros.assistantscreen" />
+        <package android:name="com.heytap.mydevices" />
+        <package android:name="com.heytap.themestore" />
+        <package android:name="com.heytap.quicksearchbox" />
+        <package android:name="com.oplus.dmp" />
+        <package android:name="com.oplus.ovoicemanager.wakeup" />
+        <package android:name="com.oplus.aimemory" />
+        <package android:name="com.coloros.operationManual" />
+        <package android:name="com.coloros.gallery3d" />
+        <package android:name="com.coloros.smartsidebar" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "features": {
+    "한국어 보완": [
+      "com.heytap.quicksearchbox",
+      "com.oplus.dmp",
+      "com.coloros.assistantscreen",
+      "com.coloros.operationManual",
+      "com.google.android.googlequicksearchbox"
+    ],
+    "내수용 제한 해제": [
+      "com.android.settings",
+      "com.google.android.googlequicksearchbox",
+      "com.coloros.gallery3d",
+      "com.coloros.smartsidebar",
+      "com.oplus.aimemory"
+    ],
+    "Circle to Search": [
+      "com.android.systemui",
+      "com.android.launcher",
+      "com.google.android.googlequicksearchbox"
+    ],
+    "어시스턴트 호출": [
+      "com.android.systemui",
+      "com.android.launcher",
+      "com.oplus.ovoicemanager.wakeup"
+    ],
+    "홈 화면 왼쪽 페이지": ["com.android.launcher"],
+    "위젯 모아보기에 앱 위젯": ["com.coloros.assistantscreen"],
+    "태블릿 홈 화면 레이아웃": ["com.android.launcher"],
+    "작업 표시줄 앱 검색 아이콘": ["com.android.launcher"],
+    "Netflix HDR": ["com.netflix.mediaclient"],
+    "테마 스토어": ["com.heytap.themestore"],
+    "Bluetooth 코덱 · SSC / L2HC": [
+      "com.android.bluetooth",
+      "com.android.settings",
+      "com.oplus.wirelesssettings"
+    ],
+    "전화 문자 연동": [
+      "com.android.bluetooth",
+      "com.android.systemui",
+      "com.android.incallui",
+      "com.android.contacts",
+      "com.android.mms"
+    ],
+    "블루투스 기기 이미지 및 아이콘": [
+      "com.heytap.mydevices",
+      "com.oplus.wirelesssettings"
+    ],
+    "전원 버튼": ["com.android.systemui"],
+    "설정 앱에 Spectrum 표시": ["com.android.settings"],
+    "신뢰 Wi-Fi 잠금 해제": ["com.android.systemui"]
+  }
+}

@@ -1,8 +1,52 @@
+<!-- Design tokens. DESIGN.md says when to use which; DesignTokensTest keeps other sizes out of layouts and code. -->
 <resources>
-    <dimen name="app_rate_width">56dp</dimen>
-    <dimen name="app_toggle_width">54dp</dimen>
+    <!-- Spacing: Material's 4 dp steps -->
+    <dimen name="space_xxs">2dp</dimen>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">8dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_xxl">32dp</dimen>
+    <dimen name="page_margin">16dp</dimen>
+
+    <!-- Type -->
+    <dimen name="text_headline">28sp</dimen>
+    <dimen name="text_title">22sp</dimen>
+    <dimen name="text_item">16sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_label">12sp</dimen>
+
+    <!-- Corners: full is half the height, however tall -->
+    <dimen name="corner_inner">16dp</dimen>
+    <dimen name="corner_card">28dp</dimen>
+    <dimen name="corner_full">100dp</dimen>
+
+    <!-- Components -->
+    <dimen name="size_touch">48dp</dimen>
+    <dimen name="size_row">56dp</dimen>
+    <dimen name="size_row_tall">72dp</dimen>
+    <dimen name="size_icon_box">40dp</dimen>
+    <dimen name="size_icon">24dp</dimen>
+    <dimen name="size_mark">20dp</dimen>
+    <dimen name="stroke">1dp</dimen>
+    <dimen name="stroke_focus">2dp</dimen>
+    <dimen name="elevation">8dp</dimen>
+    <dimen name="nav_item_width">80dp</dimen>
+    <dimen name="nav_label_width">96dp</dimen>
+    <dimen name="content_max_width">880dp</dimen>
+    <dimen name="popup_max_width">480dp</dimen>
+
+    <!-- The app list -->
+    <dimen name="app_rate_width">52dp</dimen>
+    <dimen name="app_toggle_width">60dp</dimen>
     <dimen name="app_page_padding">8dp</dimen>
     <dimen name="app_row_padding">4dp</dimen>
+    <dimen name="app_text">14sp</dimen>
+    <dimen name="app_icon">24dp</dimen>
     <dimen name="app_icon_gap">8dp</dimen>
-    <dimen name="app_header_text">12sp</dimen>
+
+    <!-- Window widths: values-w600dp and values-w1200dp change these -->
+    <bool name="wide">false</bool>
+    <integer name="card_columns">1</integer>
 </resources>

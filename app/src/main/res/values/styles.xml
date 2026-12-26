@@ -20,8 +20,8 @@
     <style name="GlassSwitch" parent="android:style/Widget.Material.Light.CompoundButton.Switch">
         <item name="android:track">@drawable/switch_track</item>
         <item name="android:thumb">@drawable/switch_thumb</item>
-        <item name="android:switchMinWidth">48dp</item>
-        <item name="android:minWidth">48dp</item>
+        <item name="android:switchMinWidth">@dimen/size_touch</item>
+        <item name="android:minWidth">@dimen/size_touch</item>
         <item name="android:splitTrack">false</item>
         <item name="android:textColor">@color/row_ink</item>
     </style>
@@ -31,39 +31,48 @@
         <item name="android:orientation">vertical</item>
     </style>
     <style name="Card" parent="Page">
-        <item name="android:padding">16dp</item>
+        <item name="android:paddingHorizontal">@dimen/space_l</item> <!-- android:padding would win over a layout's own paddingTop. -->
+        <item name="android:paddingTop">@dimen/space_l</item>
+        <item name="android:paddingBottom">@dimen/space_l</item>
         <item name="android:background">@drawable/card</item>
-        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginTop">@dimen/space_s</item>
     </style>
     <style name="Copy">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginTop">@dimen/space_xs</item>
         <item name="android:textColor">@color/secondary_text</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:lineSpacingExtra">3dp</item>
-        <item name="android:shadowColor">#80000000</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:lineBreakWordStyle">phrase</item>
+        <item name="android:lineSpacingExtra">@dimen/space_xxs</item>
+        <item name="android:shadowColor">@color/text_shadow</item>
         <item name="android:shadowRadius">3</item>
         <item name="android:shadowDy">1</item>
     </style>
     <style name="Copy.Title">
         <item name="android:textColor">@color/primary_text</item>
-        <item name="android:textSize">20sp</item>
+        <item name="android:textSize">@dimen/text_title</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:accessibilityHeading">true</item>
     </style>
+    <style name="Copy.Title.Item">
+        <item name="android:layout_marginTop">0dp</item>
+        <item name="android:textSize">@dimen/text_item</item>
+    </style>
     <style name="Copy.Title.Page">
-        <item name="android:textSize">26sp</item>
+        <item name="android:textSize">@dimen/text_headline</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginTop">0dp</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
+        <item name="android:gravity">center_vertical</item>
         <item name="android:letterSpacing">-0.025</item>
     </style>
     <style name="Action" parent="android:style/Widget.Material.Button">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">50dp</item>
-        <item name="android:layout_marginTop">16dp</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
+        <item name="android:layout_marginTop">@dimen/space_l</item>
+        <item name="android:textSize">@dimen/text_body</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/action_ink</item>
@@ -73,8 +82,8 @@
     <style name="Refresh" parent="android:style/Widget.Material.Light.Button.Borderless">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
+        <item name="android:paddingHorizontal">@dimen/space_l</item>
         <item name="android:background">@drawable/drawer_glass</item>
         <item name="android:textColor">@color/row_ink</item>
         <item name="android:stateListAnimator">@null</item>
@@ -82,7 +91,7 @@
     <style name="Copy.Tag">
         <item name="android:layout_marginTop">0dp</item>
         <item name="android:textColor">@color/secondary_text</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">@dimen/text_label</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
     <style name="Tab" parent="android:style/Widget.Material.Light.CompoundButton.RadioButton">
@@ -91,13 +100,13 @@
         <item name="android:layout_weight">1</item>
         <item name="android:button">@null</item>
         <item name="android:gravity">center</item>
-        <item name="android:minHeight">54dp</item>
-        <item name="android:paddingVertical">3dp</item>
+        <item name="android:minHeight">@dimen/size_row</item>
+        <item name="android:paddingVertical">@dimen/space_xxs</item>
         <item name="android:lineBreakWordStyle">phrase</item>
-        <item name="android:drawablePadding">4dp</item>
+        <item name="android:drawablePadding">@dimen/space_xs</item>
         <item name="android:drawableTint">@color/tab_ink</item>
         <item name="android:textColor">@color/tab_ink</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">@dimen/text_label</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:background">@drawable/tab</item>
     </style>

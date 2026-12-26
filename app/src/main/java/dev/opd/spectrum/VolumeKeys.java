@@ -72,7 +72,7 @@ public final class VolumeKeys extends AccessibilityService {
         SharedPreferences prefs = activity.getSharedPreferences(PREFS, MODE_PRIVATE);
         AudioManager audio = activity.getSystemService(AudioManager.class);
         int max = audio.getStreamMaxVolume(STREAM_MUSIC) - audio.getStreamMinVolume(STREAM_MUSIC);
-        TextView help = new TextView(activity);
+        TextView help = new TextView(activity, null, 0, R.style.Copy);
         help.setText(R.string.key_disclosure);
         box.addView(help);
         Map<Integer, Button> choices = new HashMap<>();

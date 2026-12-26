@@ -16,6 +16,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.concurrent.TimeUnit;
 import java.util.function.IntConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -25,6 +26,7 @@ final class Updates {
     /** "owner/name" of the repository with the releases. */
     static final String REPO = "JngVedere/Spectrum";
     private static final int LIMIT = 100 * 1024 * 1024;
+    private static final String APK = "update";
 
     record Release(String version, String notes, String apk) {}
 
@@ -74,7 +76,9 @@ final class Updates {
     }
 
     static File download(Context app, Release release, IntConsumer percent) throws IOException {
-        File apk = new File(app.getCacheDir(), "update.apk");
+        // One file each: a second download must not change the one that is being installed.
+        File apk = File.createTempFile(APK, null, app.getCacheDir());
+        boolean complete = false;
         HttpURLConnection connection = open(release.apk());
         try (InputStream in = connection.getInputStream(); OutputStream out = Files.newOutputStream(apk.toPath())) {
             long size = connection.getContentLengthLong(), done = 0;
@@ -85,7 +89,9 @@ final class Updates {
                 if (size > 0) percent.accept((int) (done * 100 / size));
             }
             if (size > 0 && done != size) throw new IOException("다운로드가 끊겼습니다. 다시 시도하세요.");
+            complete = true;
         } finally {
+            if (!complete) apk.delete();
             connection.disconnect();
         }
         return apk;
@@ -100,15 +106,25 @@ final class Updates {
             script = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
         }
         app.getSharedPreferences("update", Context.MODE_PRIVATE).edit().putLong("from", installedAt(app)).commit();
-        Process process;
+        File output = File.createTempFile("result", null, app.getCacheDir());
+        String result;
+        int code;
         try {
-            process = new ProcessBuilder("su", "-c", "set -- " + apk.length() + "\n" + script)
-                    .redirectInput(apk).redirectErrorStream(true).start();
-        } catch (IOException unavailable) {
-            throw new IOException("su를 실행할 수 없습니다. 루트 환경을 확인하세요.", unavailable);
+            Process process;
+            try {
+                process = new ProcessBuilder("su", "-c", "set -- " + apk.length() + "\n" + script)
+                        .redirectInput(apk).redirectErrorStream(true).redirectOutput(output).start();
+            } catch (IOException unavailable) {
+                throw new IOException("su를 실행할 수 없습니다. 루트 환경을 확인하세요.", unavailable);
+            }
+            // Left running when late: stopping it could cut an install short.
+            if (!process.waitFor(3, TimeUnit.MINUTES)) throw new IOException("설치가 아직 끝나지 않았습니다. 잠시 뒤 앱 버전을 확인하세요.");
+            result = new String(Files.readAllBytes(output.toPath()), StandardCharsets.UTF_8);
+            code = process.exitValue();
+        } finally {
+            output.delete();
+            apk.delete();
         }
-        String result = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        int code = process.waitFor();
         if (code == 0) return;
         throw new IOException(code == 10 ? "루트 권한을 확인하지 못했습니다. 권한 관리자에서 Spectrum을 확인하세요."
                 : code == 45 ? "지금 앱을 설치하면 기기가 멈출 수 있어 취소했습니다. 전체 재부팅한 뒤 다시 시도하세요."
@@ -121,7 +137,8 @@ final class Updates {
     static boolean finished(Context app) {
         long from = app.getSharedPreferences("update", Context.MODE_PRIVATE).getLong("from", 0);
         if (from == 0 || from == installedAt(app)) return false;
-        new File(app.getCacheDir(), "update.apk").delete();
+        File[] left = app.getCacheDir().listFiles((dir, name) -> name.startsWith(APK));
+        if (left != null) for (File apk : left) apk.delete();
         return true;
     }
 
@@ -130,7 +147,7 @@ final class Updates {
         app.getSharedPreferences("update", Context.MODE_PRIVATE).edit().clear().commit();
     }
 
-    private static long installedAt(Context app) {
+    static long installedAt(Context app) {
         try {
             return app.getPackageManager().getPackageInfo(app.getPackageName(), 0).lastUpdateTime;
         } catch (PackageManager.NameNotFoundException impossible) {
@@ -138,7 +155,7 @@ final class Updates {
         }
     }
 
-    private static HttpURLConnection open(String url) throws IOException {
+    static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(15_000);
         connection.setReadTimeout(30_000);

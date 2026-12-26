@@ -57,7 +57,7 @@ final class GoogleControls {
         SeekBar bar = new SeekBar(activity);
         bar.setMin(min / step);
         bar.setMax(max / step);
-        bar.setMinHeight(Math.round(48 * activity.getResources().getDisplayMetrics().density));
+        bar.setMinHeight(Controls.size(box, R.dimen.size_touch));
         IntConsumer describe = progress -> {
             caption.setText(title + ": " + label(key, progress * step));
             bar.setStateDescription(label(key, progress * step));
@@ -117,6 +117,11 @@ final class GoogleControls {
         });
         sliders.forEach((key, show) -> show.accept(values.get(key)));
         return true;
+    }
+
+    /** SystemUI only lets the screen-off wake word open the assistant with one of these on. */
+    boolean opensAssistant() {
+        return values.isEmpty() || values.get(GoogleSettings.POWER_KEY) == 1 || values.get(GoogleSettings.CORNER_ASSIST) == 1;
     }
 
     /** The switch of a setting, or null for a slider. */

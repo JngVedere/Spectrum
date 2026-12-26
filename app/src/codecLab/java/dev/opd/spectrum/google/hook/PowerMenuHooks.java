@@ -5,6 +5,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.ComponentName;
+import android.content.ContentProviderClient;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -55,10 +56,12 @@ final class PowerMenuHooks {
   private static final Paint FLIP_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
   private static final TextPaint TEXT_PAINT = new TextPaint(Paint.ANTI_ALIAS_FLAG);
   private static final PathInterpolator FLIP_EASE = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
+  private static final long OPENED_MS = 600; // The menu's opening animation takes 400.
+  private static final Uri PROVIDER = Uri.parse("content://dev.opd.spectrum.settings");
   private static float flip;
   private static ValueAnimator flipAnim;
 
-  /** ColorOS blocks SystemUI (non-system uid) from waking Spectrum's provider unless allowed here. */
+  /** ColorOS lets neither SystemUI nor system_server (UpdateHooks) wake Spectrum's provider unless allowed here. */
   static void installSystem(ClassLoader cl) throws ReflectiveOperationException {
     Class<?> startup = cl.loadClass("com.android.server.am.OplusAppStartupManager");
     Class<?> process = cl.loadClass("com.android.server.am.ProcessRecord");
@@ -68,14 +71,14 @@ final class PowerMenuHooks {
     if (prevent.getReturnType() != boolean.class || component == null || component.getReturnType() != ComponentName.class)
       throw new NoSuchMethodException("power menu provider");
     HookEnv.hook(prevent, chain -> {
-      if ("1".equals(HookEnv.property(KEY))
-          && "com.android.systemui".equals(chain.getArg(3))
+      Object caller = chain.getArg(3);
+      if (("android".equals(caller) || "com.android.systemui".equals(caller) && "1".equals(HookEnv.property(KEY)))
           && chain.getArg(1) != null
           && SETTINGS_PROVIDER.equals(component.invoke(chain.getArg(1))))
         return false;
       return chain.proceed();
     });
-    HookEnv.info("Power menu provider ready");
+    HookEnv.info("Spectrum provider ready");
   }
 
   static void install(ClassLoader cl) throws ReflectiveOperationException {
@@ -128,6 +131,7 @@ final class PowerMenuHooks {
         label.set(view, SOFT);
         access.set(view, CircleTap.Menu.accessLabel(stockAccess, stockLabel, SOFT));
         MENU.open(view, true, stockLabel, stockAccess);
+        view.postDelayed(() -> new Thread(PowerMenuHooks::wake, "spectrum-wake").start(), OPENED_MS);
       } catch (Throwable t) {
         try { label.set(view, stockLabel); } catch (Throwable ignored) {}
         try { access.set(view, stockAccess); } catch (Throwable ignored) {}
@@ -249,12 +253,21 @@ final class PowerMenuHooks {
     anim.start();
   }
 
+  /** Starts Spectrum's process ahead of the slide, after which the menu stands still until Android stops. */
+  private static void wake() {
+    try (ContentProviderClient app = HookEnv.application().getContentResolver().acquireUnstableContentProviderClient(PROVIDER)) {
+      if (app == null) HookEnv.info("Spectrum did not start ahead");
+    } catch (Throwable t) { // The reboot starts it as well.
+      HookEnv.error("waking Spectrum failed", t);
+    }
+  }
+
   /** Never falls back to a full restart: that would end a temporary root. */
   private static void softReboot() {
     String error;
     Context context = HookEnv.application();
     try {
-      Bundle result = context.getContentResolver().call(Uri.parse("content://dev.opd.spectrum.settings"), "reboot", null, null);
+      Bundle result = context.getContentResolver().call(PROVIDER, "reboot", null, null);
       error = result == null ? "Spectrum이 응답하지 않습니다." : result.getString("error");
     } catch (Throwable t) {
       HookEnv.error("soft reboot failed", t);
