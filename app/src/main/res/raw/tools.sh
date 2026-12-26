@@ -456,9 +456,12 @@ case "$1" in
         logged system_server | grep -q '^Wifi unlock ready$' && echo system=ready || :
         logged com.android.systemui | grep -q '^Wifi unlock SystemUI ready$' && echo systemui=ready || :
         guards
-        if [ "${2-}" = probe ]; then
+        if [ -n "${2-}" ]; then
             apk=$(pm path dev.opd.spectrum | sed -n '1s/^package://p')
-            CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.WifiUnlockRead 2>/dev/null || printf 'reason unavailable\nend\n'
+            case "$2" in
+                probe) CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.WifiUnlockRead 2>/dev/null || printf 'reason unavailable\nend\n' ;;
+                names) cmd wifi list-scan-results 2>/dev/null | CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.WifiUnlockRead "$3" 2>/dev/null || : ;;
+            esac
         fi
         ;;
     wifiunlockset)

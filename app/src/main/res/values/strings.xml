@@ -155,7 +155,7 @@
     <string name="wifi_unlock_title">신뢰 Wi-Fi 잠금 해제</string>
     <string name="wifi_unlock_help">등록한 보안 Wi-Fi에 연결된 동안 잠금화면을 건너뜁니다. 처음 한 번 잠금을 푼 뒤부터 유지됩니다.</string>
     <string name="wifi_unlock_warn">이 Wi-Fi 안에서는 기기를 집어 든 누구나 열 수 있고, 은행 앱 등도 잠금 해제 상태로 봅니다. 화면 꺼짐 “헤이 구글”도 잠금화면 없이 열립니다.</string>
-    <string name="wifi_unlock_info">SSID·BSSID·보안 방식을 묶은 해시만 저장하며(최대 6개), 개방형·WEP·위치 가림 상태의 Wi-Fi는 등록하거나 신뢰하지 않습니다.\n재부팅 직후, 잠금 모드(Lockdown), 72시간 강인증, 이미 잠긴 상태에서 Wi-Fi만 연결된 경우에는 잠금을 풀지 않습니다.\n신뢰 Wi-Fi 연결 중에는 4시간 신뢰 만료를 연장하고, 연결이 끊기면 화면이 꺼져 있어도 즉시 다시 잠급니다.\n끄거나 목록에서 지우면 즉시 원래대로 돌아갑니다. 꺼도 목록은 남습니다.</string>
+    <string name="wifi_unlock_info">SSID·BSSID·보안 방식을 묶은 해시와 직접 적은 별명만 저장하며(최대 6개), 개방형·WEP·위치 가림 상태의 Wi-Fi는 등록하거나 신뢰하지 않습니다.\n재부팅 직후, 잠금 모드(Lockdown), 72시간 강인증, 이미 잠긴 상태에서 Wi-Fi만 연결된 경우에는 잠금을 풀지 않습니다.\n신뢰 Wi-Fi 연결 중에는 4시간 신뢰 만료를 연장하고, 연결이 끊기면 화면이 꺼져 있어도 즉시 다시 잠급니다.\n끄거나 목록에서 지우면 즉시 원래대로 돌아갑니다. 꺼도 목록은 남습니다.</string>
     <string name="pad_title">컨트롤러 진동</string>
     <string name="device">%1$s  ·  Android %2$s</string>
     <string name="initial">루트 환경 확인</string>

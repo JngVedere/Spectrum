@@ -604,7 +604,7 @@ final class ToolsPanel {
     }
 
     private static String codecTitle(String key) {
-        return key.equals("ssc") ? "SSC 갤럭시 버즈 활성화" : "L2HC 활성화";
+        return key.equals("ssc") ? "SSC 활성화" : "L2HC 활성화";
     }
 
     private String slotTitle(String key) {
@@ -1492,9 +1492,22 @@ final class ToolsPanel {
             message("등록된 Wi-Fi가 없습니다.");
             return;
         }
+        run(() -> root.tool("wifiunlock names " + String.join(",", wifiUnlockTokens)), report -> {
+            renderWifiUnlock(report);
+            showWifiUnlock(WifiUnlockPolicy.parseNames(report));
+        });
+    }
+
+    /** {@code names} has the network names that could be read now; they are shown and never saved. */
+    private void showWifiUnlock(Map<String, String> names) {
         List<Popup.Row> rows = new ArrayList<>();
-        for (int i = 0; i < wifiUnlockTokens.size(); i++) rows.add(new Popup.Row(wifiUnlockName(wifiUnlockTokens.get(i), i), null));
-        new Popup(activity, R.drawable.nav_system, R.color.system_folder, "등록된 Wi-Fi").note("누르면 목록에서 삭제합니다.")
+        for (int i = 0; i < wifiUnlockTokens.size(); i++) {
+            String token = wifiUnlockTokens.get(i), name = names.get(token), label = wifiUnlockNames().getString(token, "");
+            rows.add(new Popup.Row(label.isEmpty() ? "Wi-Fi " + (i + 1) + " (별명 없음)" : label,
+                    "이름: " + (name == null ? "지금 주변에 없어 확인 불가" : name) + "  ·  ID: " + token.substring(0, 4)));
+        }
+        new Popup(activity, R.drawable.nav_system, R.color.system_folder, "등록된 Wi-Fi")
+                .note("누르면 목록에서 삭제합니다. Wi-Fi 이름은 보여 주기만 하고 저장하지 않습니다.")
                 .pick(rows, -1, i -> {
                     String removed = wifiUnlockTokens.get(i);
                     String nextCsv = WifiUnlockPolicy.removeToken(String.join(",", wifiUnlockTokens), removed);

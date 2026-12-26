@@ -179,7 +179,7 @@ final class SettingsRows {
             case "audio" -> {
                 title = text.apply(R.string.sound);
                 group("Bluetooth 코덱");
-                String[][] codecs = {{"ssc", "SSC 갤럭시 버즈 활성화", "Galaxy Buds용 고음질 코덱"}, {"l2hc", "L2HC 활성화", "Huawei 이어폰용 고음질 코덱"}};
+                String[][] codecs = {{"ssc", "SSC 활성화", "Galaxy Buds용 고음질 코덱"}, {"l2hc", "L2HC 활성화", "Huawei 이어폰용 고음질 코덱"}};
                 for (String[] item : codecs) {
                     Row codec = part(item[0], item[1], item[2], "codecs", "saved " + item[0] + " 1", "btset " + item[0]);
                     if (codec.enabled) {
