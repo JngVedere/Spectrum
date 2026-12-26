@@ -1,0 +1,103 @@
+package dev.opd.spectrum;
+
+import java.io.IOException;
+import java.util.*;
+
+final class DeviceOptions {
+    private DeviceOptions() {}
+
+    static final List<Integer> HZ = List.of(0, 90, 60, 120, 144);
+
+    /** The session requests, overridden by the saved rules on the following lines. */
+    static Map<String, Integer> rates(String report) throws IOException {
+        String[] lines = report.split("\n");
+        String line = lines[0].trim();
+        String prefix = "mOifaceRequestedRates={";
+        if (!line.startsWith(prefix) || !line.endsWith("}")) throw new IOException("주사율 정책 형식을 확인할 수 없습니다.");
+        String body = line.substring(prefix.length(), line.length() - 1);
+        Map<String, Integer> result = new HashMap<>();
+        if (!body.isBlank()) for (String item : body.split(",", -1)) {
+            String[] pair = item.trim().split("=", -1);
+            if (pair.length != 2 || !AudioPolicy.validPackage(pair[0]) || !pair[1].matches("[0-9]{1,2}")
+                    || result.put(pair[0], Integer.parseInt(pair[1])) != null) {
+                throw new IOException("앱별 주사율 값을 확인할 수 없습니다.");
+            }
+        }
+        for (int i = 1; i < lines.length; i++) {
+            String[] pair = lines[i].trim().split("=", -1);
+            if (pair.length != 2 || !AudioPolicy.validPackage(pair[0]) || !pair[1].matches("[1-4]")) {
+                throw new IOException("앱별 주사율 값을 확인할 수 없습니다.");
+            }
+            result.put(pair[0], Integer.parseInt(pair[1]));
+        }
+        return result;
+    }
+
+    /** What the background switches still need before they do anything, or "". */
+    static String backgroundState(Set<String> report) {
+        long ready = java.util.stream.Stream.of("services", "athena", "push", "stop").filter(part -> report.contains("ready " + part)).count();
+        if (ready == 4) return "";
+        return ready > 0 ? "백그라운드 기능이 일부만 연결됐습니다. 소프트 재부팅해도 같으면 Vector 로그를 확인하세요."
+                : "백그라운드 기능은 Vector에서 모듈을 켜고 소프트 재부팅하면 동작합니다.";
+    }
+
+    static boolean matchesApp(String label, String pkg, String query, boolean onlyCustom, boolean custom) {
+        if (onlyCustom && !custom) return false;
+        String q = query.trim().toLowerCase(Locale.ROOT);
+        return label.toLowerCase(Locale.ROOT).contains(q) || pkg.toLowerCase(Locale.ROOT).contains(q);
+    }
+
+    static int volume(int current, int min, int max, int steps, boolean up) {
+        int range = max - min;
+        if (range <= 0 || steps <= 0 || steps > range || current < min || current > max) return current;
+        int position = Math.round((current - min) * (float) steps / range);
+        int target = Math.max(0, Math.min(steps, position + (up ? 1 : -1)));
+        return min + Math.round(target * (float) range / steps);
+    }
+
+    /** Earphones or headphones by the Bluetooth class; speakers, cars and hands-free kits are not. */
+    static boolean earphones(int deviceClass) {
+        int type = deviceClass & 0x1FFC;
+        return type == 0x404 || type == 0x418; // Wearable headset; headphones.
+    }
+
+    static String prefixes(String input) {
+        Set<String> values = new TreeSet<>();
+        for (String value : input.trim().toLowerCase(Locale.ROOT).split("[,\\s]+")) {
+            if (!value.matches("[a-f0-9]{2}(:[a-f0-9]{2}){2}") || value.equals("00:00:00") || value.equals("ff:ff:ff")) {
+                throw new IllegalArgumentException("주소 앞 3바이트만 입력하세요. 예: 40:ed:98");
+            }
+            values.add(value);
+        }
+        if (values.size() > 32) throw new IllegalArgumentException("최대 32개까지 가능합니다.");
+        return String.join(",", values);
+    }
+
+    static boolean codecOn(String key, String report) {
+        return report.lines().anyMatch(("saved " + key + " 1")::equals);
+    }
+
+    /** What restarting Bluetooth will change for SSC or L2HC, or "" when it already runs as saved. */
+    static String codecState(String key, String report) {
+        boolean on = codecOn(key, report);
+        int slot = CodecSlots.saved(report)[key.equals("ssc") ? 0 : 1], running = -1;
+        List<String> loaded = List.of(report.lines().filter(line -> line.startsWith("loaded")).findFirst().orElse("").split(" "));
+        int at = loaded.indexOf(key.toUpperCase(Locale.ROOT));
+        if (at >= 0) running = Integer.parseInt(loaded.get(at + 1));
+        if (on ? running == slot : running < 0) return "";
+        return "Bluetooth를 다시 켜면 " + (!on ? "꺼집니다." : running < 0 ? "켜집니다." : slot + "번으로 옮깁니다.");
+    }
+
+    static String lhdc(String report) {
+        boolean disconnected = report.lines().anyMatch("devices 0"::equals);
+        Set<String> found = new HashSet<>();
+        for (String line : report.split("\n")) {
+            String[] fields = line.trim().split(" ", 2);
+            if (fields.length == 2 && fields[1].toUpperCase(Locale.ROOT).startsWith("LHDC")) found.add(fields[0]);
+        }
+        return "LHDC  ·  " + (!disconnected && found.contains("current") ? "사용 중"
+                : !disconnected && found.contains("pair") ? "연결 기기에서 선택 가능"
+                : found.contains("local") ? "시스템 목록에 있음"
+                : disconnected ? "이어폰을 연결하면 확인" : "지원 미확인");
+    }
+}

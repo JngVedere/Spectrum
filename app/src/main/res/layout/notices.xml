@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Page" android:orientation="vertical" android:paddingBottom="4dp">
+    <TextView android:id="@+id/noticeTitle" style="@style/Copy.Title" android:layout_marginTop="0dp" android:text="@string/notice_title" />
+    <TextView style="@style/Copy" android:text="@string/notice_late" android:accessibilityHeading="true" android:textStyle="bold" />
+    <TextView android:id="@+id/noticeDelivery" style="@style/Copy" />
+    <TextView style="@style/Copy" android:layout_marginTop="16dp" android:text="@string/notice_hidden" android:accessibilityHeading="true" android:textStyle="bold" />
+    <TextView android:id="@+id/noticeDisplay" style="@style/Copy" />
+    <TextView android:id="@+id/noticeLimit" style="@style/Copy" android:layout_marginTop="16dp" android:textSize="13sp" />
+</LinearLayout>

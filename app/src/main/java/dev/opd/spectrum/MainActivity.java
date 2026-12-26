@@ -1,0 +1,394 @@
+package dev.opd.spectrum;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Insets;
+import android.media.MediaDrm;
+import android.media.UnsupportedSchemeException;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.widget.Button;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.IOException;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.IntConsumer;
+
+public final class MainActivity extends Activity {
+    // Serialize checks and confirmed writes even across activity recreation.
+    static final ExecutorService WORK = Executors.newSingleThreadExecutor();
+    private RootControl root;
+    private TextView status, details, gpu;
+    private Button check, pageCheck, restore, ifpc;
+    private LinearLayout choose;
+    private boolean supported;
+    private TextView ifpcStatus;
+    private AppsPanel apps;
+    private ToolsPanel tools;
+    private Dashboard dashboard;
+    private LoadingState loading;
+    private View actions;
+    private LinearLayout screen;
+
+    @Override protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT < 35) getWindow().setDecorFitsSystemWindows(false);
+        setContentView(R.layout.main);
+        screen = findViewById(R.id.screen);
+        WallpaperBackdrop.attach(this, screen);
+        View loadingView = findViewById(R.id.loading);
+        loading = new LoadingState(R.id.homeTab, R.id.appsTab,
+                show -> loadingView.setVisibility(show ? View.VISIBLE : View.GONE));
+        setupNavigation(screen);
+        screen.setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+        TextView device = findViewById(R.id.device);
+        device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE, Build.DISPLAY));
+        root = new RootControl(this);
+        status = findViewById(R.id.status);
+        details = findViewById(R.id.details);
+        gpu = findViewById(R.id.gpu);
+        actions = findViewById(R.id.actions);
+        choose = findViewById(R.id.choose);
+        restore = findViewById(R.id.restore);
+        check = findViewById(R.id.check);
+        pageCheck = findViewById(R.id.pageCheck);
+        pageCheck.setOnClickListener(v -> check.performClick());
+        ifpc = findViewById(R.id.ifpc);
+        ifpcStatus = findViewById(R.id.ifpcStatus);
+        Controls.info(findViewById(R.id.floorTitle), R.string.gpu_info);
+        findViewById(R.id.gpuCard).setTag(R.string.floor);
+        ((TextView) findViewById(R.id.gpuNotice)).setText(Controls.warn(this, "", R.string.notice));
+        Controls.info(findViewById(R.id.audioTitle), R.string.audio_info);
+        findViewById(R.id.audioCard).setTag(R.string.audio_title);
+        Controls.info(findViewById(R.id.appsTitle), R.string.apps_info);
+        RadioGroup tabs = findViewById(R.id.tabs);
+        Runnable openApps = () -> tabs.check(R.id.appsTab);
+        apps = new AppsPanel(this, WORK, root, openApps, loading::apps);
+        tools = new ToolsPanel(this, WORK, root, openApps, apps::syncBackground, loading::tools);
+        apps.onBackground(tools::syncBackground);
+        tools.onHideRoot(apps::syncHideRoot);
+        new SettingsPanel(this, WORK);
+        dashboard = new Dashboard(this, WORK, root, state -> show(state, null), loading::dashboard);
+        findViewById(R.id.softReboot).setOnClickListener(v -> askSoftReboot(""));
+        check.setOnClickListener(v -> {
+            readDrm();
+            refresh(null, null);
+        });
+        if (savedInstanceState == null) openTab(getIntent());
+        if (Updates.finished(this)) askSoftReboot("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n");
+        check.performClick(); // KernelSU keeps an earlier approval, so opening the app is enough.
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openTab(intent);
+    }
+
+    /** The Settings page names the tab that holds what it can't show itself. */
+    private void openTab(Intent intent) {
+        String name = intent.getStringExtra("tab");
+        int tab = name == null ? 0 : tab(name);
+        RadioGroup tabs = findViewById(R.id.tabs);
+        if (tab != 0 && tabs.findViewById(tab) != null) tabs.check(tab);
+    }
+
+    static int tab(String name) {
+        return switch (name) {
+            case "home" -> R.id.homeTab;
+            case "global" -> R.id.globalTab;
+            case "google" -> R.id.googleTab;
+            case "apps" -> R.id.appsTab;
+            case "links" -> R.id.linksTab;
+            case "launcher" -> R.id.launcherTab;
+            case "display" -> R.id.displayTab;
+            case "audio" -> R.id.audioTab;
+            case "input" -> R.id.inputTab;
+            case "performance" -> R.id.performanceTab;
+            case "system" -> R.id.systemTab;
+            default -> 0;
+        };
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        WallpaperBackdrop.refreshIfChanged(this, screen);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (findViewById(R.id.homePage).getVisibility() == View.VISIBLE) dashboard.onReturn();
+        else if (findViewById(R.id.googlePage).getVisibility() == View.VISIBLE) tools.open(R.id.googleTab);
+        else if (findViewById(R.id.globalPage).getVisibility() == View.VISIBLE) tools.open(R.id.globalTab);
+        else if (findViewById(R.id.launcherPage).getVisibility() == View.VISIBLE) tools.open(R.id.launcherTab); // The launcher's settings change it too.
+    }
+
+    @Override protected void onDestroy() {
+        tools.close();
+        super.onDestroy();
+    }
+
+    void askSoftReboot(String reason) {
+        new Popup(this, R.drawable.nav_reboot, R.color.system_folder, getString(R.string.soft_reboot_ask))
+                .message(reason + getString(R.string.soft_reboot_notice))
+                .button(getString(reason.isEmpty() ? android.R.string.cancel : R.string.later), () -> {})
+                .primary(getString(R.string.soft_reboot), this::softReboot).show();
+    }
+
+    private void softReboot() {
+        WORK.execute(() -> {
+            String message = "소프트 재부팅을 시작합니다…";
+            try {
+                root.softReboot();
+            } catch (IOException | InterruptedException e) {
+                message = String.valueOf(e.getMessage());
+            }
+            String result = message;
+            runOnUiThread(() -> Toast.makeText(this, result, Toast.LENGTH_LONG).show());
+        });
+    }
+
+    private void readDrm() {
+        TextView drm = findViewById(R.id.drm);
+        WORK.execute(() -> {
+            String level = widevine();
+            runOnUiThread(() -> drm.setText(level));
+        });
+    }
+
+    private void setupNavigation(LinearLayout screen) {
+        View content = findViewById(R.id.pages);
+        ScrollView scroll = findViewById(R.id.content);
+        RadioGroup tabs = findViewById(R.id.tabs);
+        if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab})
+            tabs.removeView(findViewById(empty));
+        if (getResources().getConfiguration().screenWidthDp >= 600) {
+            float density = getResources().getDisplayMetrics().density;
+            screen.setOrientation(LinearLayout.HORIZONTAL);
+            screen.bringChildToFront(content);
+            content.setLayoutParams(new LinearLayout.LayoutParams(0, -1, 1));
+            NavigationRail rail = findViewById(R.id.rail);
+            rail.setupVertical(findViewById(R.id.navigation), tabs, findViewById(R.id.softReboot), findViewById(R.id.settingsTab));
+            content.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+                int inset = Math.max(0, (r - l - Math.round(880 * density)) / 2);
+                v.setPadding(inset, 0, inset, 0);
+            });
+        } else {
+            ScrollView navigation = findViewById(R.id.rail);
+            navigation.removeView(tabs);
+            HorizontalScrollView strip = new HorizontalScrollView(this);
+            strip.setHorizontalScrollBarEnabled(false);
+            strip.setFillViewport(true);
+            navigation.addView(strip);
+            strip.addView(tabs, -2, -2);
+            int width = Math.round(84 * getResources().getDisplayMetrics().density);
+            for (int i = 0; i < tabs.getChildCount(); i++) {
+                tabs.getChildAt(i).setLayoutParams(new RadioGroup.LayoutParams(width, -2));
+            }
+        }
+        int[][] pages = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
+                {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
+                {R.id.displayTab, R.id.displayPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
+                {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
+                {R.id.settingsTab, R.id.settingsPage}};
+        RadioButton settings = findViewById(R.id.settingsTab); // Below the scrolling tabs, so outside their group.
+        IntConsumer show = checked -> {
+            for (int[] page : pages) findViewById(page[1]).setVisibility(page[0] == checked ? View.VISIBLE : View.GONE);
+            View tab = tabs.findViewById(checked);
+            if (tab != null) tab.requestRectangleOnScreen(new android.graphics.Rect(0, 0, tab.getWidth(), tab.getHeight()));
+            scroll.setVisibility(checked == R.id.appsTab ? View.GONE : View.VISIBLE);
+            pageCheck.setVisibility(checked == R.id.homeTab || checked == R.id.appsTab || checked == R.id.settingsTab || supported ? View.GONE : View.VISIBLE);
+            if (checked != R.id.appsTab) {
+                getWindow().getInsetsController().hide(WindowInsets.Type.ime());
+                scroll.scrollTo(0, 0);
+            }
+            loading.batch(() -> {
+                loading.tab(checked);
+                tools.open(checked);
+                if (checked == R.id.homeTab) dashboard.onReturn();
+                else dashboard.onLeave();
+                if (checked == R.id.appsTab) apps.open();
+            });
+        };
+        tabs.setOnCheckedChangeListener((group, checked) -> {
+            RadioButton tab = group.findViewById(checked);
+            if (tab == null || !tab.isChecked()) return; // clearCheck reports the old tab once more.
+            settings.setChecked(false);
+            show.accept(checked);
+        });
+        settings.setOnCheckedChangeListener((button, on) -> {
+            if (!on) return;
+            tabs.clearCheck();
+            show.accept(R.id.settingsTab);
+        });
+    }
+
+    void reloadApps() {
+        apps.reload();
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        if (requestCode == ToolsPanel.FONT_REQUEST) tools.preview(data.getData());
+        if (requestCode == ToolsPanel.LENS_REQUEST) tools.searchImage(data.getData());
+        if (requestCode == ToolsPanel.SAVE_REQUEST) tools.saveSettings(data.getData());
+        if (requestCode == ToolsPanel.LOAD_REQUEST) tools.loadSettings(data.getData());
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        tools.permissionAnswered(requestCode);
+    }
+
+    static String widevine() {
+        UUID scheme = UUID.fromString("edef8ba9-79d6-4ace-a3c8-27dcd51d21ed");
+        try (MediaDrm drm = new MediaDrm(scheme)) {
+            String level = drm.getPropertyString("securityLevel");
+            return level.isBlank() ? "확인 불가" : level;
+        } catch (UnsupportedSchemeException | RuntimeException unavailable) {
+            return "확인 불가";
+        }
+    }
+
+    private void lockChanges() {
+        supported = false;
+        actions.setVisibility(View.GONE);
+        ifpc.setVisibility(View.GONE);
+        ifpcStatus.setVisibility(View.GONE);
+        dashboard.update(null);
+        apps.setReady(false);
+        tools.setReady(false);
+    }
+
+    private void refresh(RootControl.State previous, Integer target) {
+        if (previous == null) {
+            loading.refreshing(true);
+            lockChanges();
+        } else gpuWorking(true);
+        check.setEnabled(false);
+        pageCheck.setEnabled(false);
+        status.setText(previous == null ? "루트 확인 중…" : "GPU 설정 변경 중…");
+        details.setText("권한 요청이 뜨면 루트 관리자에서 승인 여부를 선택하세요.");
+        WORK.execute(() -> {
+            try {
+                if (target != null) root.change(previous, target);
+                else if (previous != null) root.toggleIfpc(previous.gpu());
+                RootControl.State state = root.inspect();
+                runOnUiThread(() -> show(state, target));
+            } catch (IOException | InterruptedException e) {
+                runOnUiThread(() -> {
+                    if (isDestroyed()) return;
+                    gpuWorking(false);
+                    lockChanges(); // Don't reuse the old GPU state.
+                    loading.refreshing(false);
+                    status.setText(previous == null ? "루트 확인 실패" : "변경 결과 확인 필요");
+                    details.setText(e.getMessage());
+                    gpu.setText(previous == null ? getString(R.string.unavailable)
+                            : status.getText() + "\n" + details.getText());
+                    check.setText(R.string.again);
+                    check.setEnabled(true);
+                    pageCheck.setEnabled(true);
+                    pageCheck.setText(R.string.again);
+                    if (!findViewById(R.id.homePage).isShown()) pageCheck.setVisibility(View.VISIBLE);
+                });
+            }
+        });
+    }
+
+    /** A GPU change holds only its own card. */
+    private void gpuWorking(boolean on) {
+        Controls.loading(findViewById(R.id.floorTitle), on);
+        Controls.enable(actions, !on);
+        ifpc.setEnabled(!on);
+    }
+
+    private void show(RootControl.State state, Integer target) {
+        if (isDestroyed()) return;
+        gpuWorking(false);
+        if (state == null) { // The dashboard could not verify a change. Don't reuse the old GPU or root state.
+            lockChanges();
+            loading.refreshing(false);
+            status.setText("변경 결과 확인 필요");
+            details.setText("루트와 기기 상태를 다시 확인하세요.");
+            gpu.setText(R.string.unavailable);
+            if (!findViewById(R.id.homePage).isShown()) pageCheck.setVisibility(View.VISIBLE);
+            return;
+        }
+        WallpaperBackdrop.refreshIfChanged(this, screen);
+        status.setText("루트 권한 승인됨");
+        details.setText(state.supported() ? state.modules().replace("\n", "   /   ") : state.note());
+        dashboard.update(state);
+        check.setText(R.string.again);
+        check.setEnabled(true);
+        supported = state.supported();
+        pageCheck.setEnabled(true);
+        pageCheck.setText(R.string.again);
+        if (supported) pageCheck.setVisibility(View.GONE);
+        apps.setReady(state.supported());
+        tools.setReady(state.supported());
+        loading.refreshing(false);
+        actions.setVisibility(View.GONE);
+        ifpc.setVisibility(View.GONE);
+        ifpcStatus.setVisibility(View.GONE);
+        Gpu current = state.gpu();
+        if (current == null) {
+            gpu.setText(state.note());
+            return;
+        }
+        if (current.ifpc() >= 0) {
+            boolean enabled = current.ifpc() == 1;
+            ifpcStatus.setText(enabled ? R.string.ifpc_enabled : R.string.ifpc_disabled);
+            ifpcStatus.setVisibility(View.VISIBLE);
+            int action = enabled ? R.string.ifpc_off : R.string.ifpc_on;
+            ifpc.setText(action);
+            ifpc.setVisibility(View.VISIBLE);
+            ifpc.setOnClickListener(v -> {
+                Popup popup = new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(action));
+                if (enabled) popup.message(Controls.warn(this, "", R.string.ifpc_notice));
+                popup.cancel().primary("적용", () -> refresh(state, null)).show();
+            });
+        }
+        String result = target == null ? "" : current.floor() == target ? "변경 확인됨\n" : "변경한 값이 유지되지 않았습니다.\n";
+        gpu.setText(getString(R.string.gpu_values, result, label(current.floor()), label(state.original())));
+        boolean noPresets = current.choices().size() == 1 && current.floor() == Gpu.AUTO;
+        if (noPresets) gpu.append(getString(R.string.no_presets));
+        if (noPresets && current.floor() == state.original()) return;
+        actions.setVisibility(View.VISIBLE);
+        choose.setVisibility(noPresets ? View.GONE : View.VISIBLE);
+        choose.removeAllViews();
+        LinearLayout row = Controls.row(choose);
+        for (int mhz : current.choices()) {
+            Button option = Controls.button(row, label(mhz), () -> {
+                if (mhz != current.floor()) confirm(state, mhz);
+            });
+            Controls.highlight(option, mhz == current.floor());
+        }
+        restore.setVisibility(current.floor() == state.original() ? View.GONE : View.VISIBLE);
+        restore.setOnClickListener(v -> confirm(state, state.original()));
+    }
+
+    static String label(int mhz) {
+        return mhz == Gpu.AUTO ? "시스템 자동" : mhz + " MHz";
+    }
+
+    private void confirm(RootControl.State state, int target) {
+        new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(R.string.floor))
+                .note(label(state.gpu().floor()) + " → " + label(target))
+                .message(Controls.warn(this, "", R.string.notice))
+                .cancel().primary("적용", () -> refresh(state, target)).show();
+    }
+}

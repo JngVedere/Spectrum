@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <instrumentation android:name=".CodecProbe" android:targetPackage="${applicationId}" />
+    <application>
+        <!-- For the page SettingsPageHooks draws in the Settings app. The provider checks the caller's uid as well. -->
+        <provider android:name=".SettingsProvider" android:authorities="dev.opd.spectrum.settings" android:exported="true"
+            android:permission="android.permission.MANAGE_USERS" />
+    </application>
+</manifest>

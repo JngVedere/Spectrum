@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Page">
+    <TextView android:id="@+id/fieldHelp" style="@style/Copy" android:layout_marginTop="0dp" android:layout_marginBottom="12dp" android:lineBreakWordStyle="phrase" />
+    <EditText android:id="@+id/field" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingHorizontal="18dp"
+        android:background="@drawable/popup_field" android:textColor="@color/primary_text" android:textColorHint="@color/disabled" android:textSize="16sp" android:singleLine="true" />
+    <TextView android:id="@+id/fieldError" style="@style/Copy" android:textColor="@color/warning" android:textSize="14sp" android:accessibilityLiveRegion="polite" android:visibility="gone" />
+</LinearLayout>

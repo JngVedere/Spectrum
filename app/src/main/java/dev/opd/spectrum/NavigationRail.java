@@ -1,0 +1,69 @@
+package dev.opd.spectrum;
+
+import android.content.Context;
+import android.util.AttributeSet;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.RadioGroup;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
+
+public final class NavigationRail extends ScrollView {
+    private final int size;
+    private LinearLayout bar;
+    private RadioGroup tabs;
+    private final List<TextView> items = new ArrayList<>();
+    private boolean labels;
+
+    public NavigationRail(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        size = Math.round(48 * getResources().getDisplayMetrics().density);
+    }
+
+    /** Stands the bar upright: the tabs scroll, the buttons below them stay in place. */
+    void setupVertical(LinearLayout outer, RadioGroup group, TextView... fixed) {
+        bar = outer;
+        tabs = group;
+        bar.setOrientation(LinearLayout.VERTICAL);
+        setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1));
+        tabs.setOrientation(RadioGroup.VERTICAL);
+        for (int i = 0; i < tabs.getChildCount(); i++) items.add((TextView) tabs.getChildAt(i));
+        items.addAll(List.of(fixed));
+        for (TextView item : items) {
+            item.setContentDescription(item.getText());
+            item.setOnLongClickListener(v -> {
+                showLabels(!labels);
+                return true;
+            });
+        }
+        showLabels(false);
+    }
+
+    private void showLabels(boolean show) {
+        labels = show;
+        bar.getLayoutParams().width = show ? Math.round(100 * getResources().getDisplayMetrics().density)
+                : size + tabs.getPaddingLeft() + tabs.getPaddingRight();
+        for (TextView item : items) {
+            if (show) {
+                var icon = item.getForeground();
+                item.setForeground(null);
+                icon.setBounds(0, 0, icon.getIntrinsicWidth(), icon.getIntrinsicHeight()); // The foreground had centered it.
+                item.setCompoundDrawables(null, icon, null, null);
+                item.setText(item.getContentDescription());
+            } else {
+                var icon = item.getCompoundDrawables()[1];
+                item.setCompoundDrawables(null, null, null, null);
+                item.setText(null);
+                item.setForegroundGravity(Gravity.CENTER);
+                item.setForeground(icon);
+            }
+            LinearLayout.LayoutParams place = (LinearLayout.LayoutParams) item.getLayoutParams();
+            place.width = -1;
+            place.height = show ? -2 : size;
+            place.weight = 0;
+        }
+        bar.requestLayout();
+    }
+}

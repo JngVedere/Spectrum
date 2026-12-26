@@ -1,0 +1,28 @@
+<resources>
+    <color name="drawer_wash">#661C2634</color>
+    <color name="canvas">#243E50</color>
+    <color name="surface">#2B3448</color>
+    <color name="popup_glass">#C7232C40</color>
+    <color name="popup_fill">#1CFFFFFF</color>
+    <color name="raised">#33132739</color>
+    <color name="rim">#3AFFFFFF</color>
+    <color name="divider">#28FFFFFF</color>
+    <color name="primary_text">#FFFFFF</color>
+    <color name="secondary_text">#F0F8FF</color>
+    <color name="accent">#D7F5FF</color>
+    <color name="action_blue">#0867CB</color>
+    <color name="warning">#FFC36D</color>
+    <color name="active">#A4FFE1</color>
+    <color name="inactive">#FFE0E4</color>
+    <color name="disabled">#A6FFFFFF</color>
+    <color name="ripple">#38FFFFFF</color>
+    <color name="gpu_folder">#E55E27</color>
+    <color name="input_folder">#009B86</color>
+    <color name="display_folder">#138EBE</color>
+    <color name="audio_folder">#DE426A</color>
+    <color name="launcher_folder">#7A5AE0</color>
+    <color name="links_folder">#B8860B</color>
+    <color name="system_folder">#64748B</color>
+    <color name="google_folder">#259559</color>
+    <color name="global_folder">#1675EB</color>
+</resources>

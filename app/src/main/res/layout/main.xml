@@ -1,0 +1,125 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen" android:orientation="vertical" android:background="@drawable/drawer_mist"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <FrameLayout android:id="@+id/pages" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1">
+    <include layout="@layout/apps" />
+    <ScrollView android:id="@+id/content" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:clipToPadding="false">
+        <LinearLayout style="@style/Page" android:layout_gravity="center_horizontal"
+            android:paddingHorizontal="16dp" android:paddingTop="10dp" android:paddingBottom="32dp">
+            <LinearLayout android:id="@+id/homePage" style="@style/Page">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView style="@style/Copy.Title.Page" android:layout_width="0dp" android:layout_weight="1" android:text="@string/overview" />
+                    <Button android:id="@+id/check" style="@style/Refresh" android:text="@string/check" />
+                </LinearLayout>
+                <LinearLayout style="@style/Card">
+                    <TextView android:id="@+id/device" style="@style/Copy.Title" android:layout_marginTop="0dp"
+                        android:textSize="17sp" android:drawableEnd="@drawable/spectrum"
+                        android:drawablePadding="12dp" android:gravity="center_vertical" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical">
+                        <TextView style="@style/Copy.Tag" android:layout_width="wrap_content" android:text="@string/widevine" />
+                        <TextView android:id="@+id/drm" style="@style/Copy.Title" android:layout_marginStart="12dp" android:layout_marginTop="0dp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <TextView android:id="@+id/status" style="@style/Copy.Title" android:textSize="15sp" android:text="@string/initial" android:layout_marginTop="16dp" android:accessibilityLiveRegion="polite" />
+                <TextView android:id="@+id/details" style="@style/Copy" android:textSize="13sp" android:text="@string/explain" />
+                <LinearLayout android:id="@+id/summary" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:baselineAligned="false" />
+                <LinearLayout android:id="@+id/sections" style="@style/Page" android:orientation="vertical" />
+            </LinearLayout>
+            <Button android:id="@+id/pageCheck" style="@style/Action" android:text="@string/check" android:visibility="gone" />
+            <LinearLayout android:id="@+id/globalPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/global" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/googlePage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/google" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/linksPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/links" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/launcherPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/launcher" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/displayPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/display" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/audioPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/sound" />
+                <LinearLayout android:id="@+id/audioCard" style="@style/Card">
+                    <TextView style="@style/Copy.Tag" android:text="@string/audio_tag" />
+                    <TextView android:id="@+id/audioTitle" style="@style/Copy.Title" android:text="@string/audio_title" />
+                    <TextView style="@style/Copy" android:text="@string/audio_help" />
+                    <TextView android:id="@+id/audioStatus" style="@style/Copy" android:accessibilityLiveRegion="polite" />
+                    <Button android:id="@+id/audioApps" style="@style/Action" android:text="@string/audio_apps" android:enabled="false" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/inputPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/input" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/performancePage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/performance" />
+                <LinearLayout android:id="@+id/gpuCard" style="@style/Card">
+                    <TextView style="@style/Copy.Tag" android:text="@string/gpu" />
+                    <TextView android:id="@+id/floorTitle" style="@style/Copy.Title" android:text="@string/floor" />
+                    <TextView android:id="@+id/gpu" style="@style/Copy" android:text="@string/unavailable"
+                        android:accessibilityLiveRegion="polite" />
+                    <LinearLayout android:id="@+id/actions" style="@style/Page" android:visibility="gone">
+                        <TextView android:id="@+id/gpuNotice" style="@style/Copy" />
+                        <TextView style="@style/Copy" android:text="@string/choose" />
+                        <LinearLayout android:id="@+id/choose" style="@style/Page" android:orientation="vertical" />
+                        <Button android:id="@+id/restore" style="?android:attr/borderlessButtonStyle"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:minHeight="48dp" android:text="@string/restore" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/ifpcStatus" style="@style/Copy" android:visibility="gone" />
+                    <Button android:id="@+id/ifpc" style="@style/Action" android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/systemPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/system" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/settingsPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/settings" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:id="@+id/loading" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingHorizontal="20dp" android:paddingVertical="12dp" android:background="@drawable/dialog"
+        android:elevation="8dp" android:clickable="false" android:focusable="false" android:visibility="gone"
+        android:contentDescription="@string/loading" android:accessibilityLiveRegion="polite">
+        <ProgressBar style="?android:attr/progressBarStyleSmall" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:indeterminate="true"
+            android:indeterminateTint="@color/accent" android:importantForAccessibility="no" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="10dp" android:textColor="@color/primary_text" android:textSize="15sp"
+            android:fontFamily="sans-serif-medium" android:text="@string/loading"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+    </FrameLayout>
+    <LinearLayout android:id="@+id/navigation" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_margin="10dp" android:background="@drawable/card" android:clipToOutline="true"
+        android:divider="@drawable/nav_divider" android:showDividers="middle" android:dividerPadding="12dp">
+    <dev.opd.spectrum.NavigationRail android:id="@+id/rail" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:scrollbars="none">
+        <RadioGroup android:id="@+id/tabs" android:orientation="horizontal" android:padding="6dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:checkedButton="@id/homeTab">
+            <RadioButton android:id="@+id/homeTab" style="@style/Tab" android:text="@string/overview" android:drawableTop="@drawable/nav_home" />
+            <RadioButton android:id="@+id/globalTab" style="@style/Tab" android:text="@string/global" android:drawableTop="@drawable/nav_global" />
+            <RadioButton android:id="@+id/googleTab" style="@style/Tab" android:text="@string/google" android:drawableTop="@drawable/nav_google" />
+            <RadioButton android:id="@+id/appsTab" style="@style/Tab" android:text="@string/apps_title" android:drawableTop="@drawable/nav_apps" />
+            <RadioButton android:id="@+id/linksTab" style="@style/Tab" android:text="@string/links" android:drawableTop="@drawable/nav_links" />
+            <RadioButton android:id="@+id/launcherTab" style="@style/Tab" android:text="@string/launcher" android:drawableTop="@drawable/nav_launcher" />
+            <RadioButton android:id="@+id/displayTab" style="@style/Tab" android:text="@string/display" android:drawableTop="@drawable/nav_display" />
+            <RadioButton android:id="@+id/audioTab" style="@style/Tab" android:text="@string/sound" android:drawableTop="@drawable/nav_audio" />
+            <RadioButton android:id="@+id/inputTab" style="@style/Tab" android:text="@string/input" android:drawableTop="@drawable/nav_controller" />
+            <RadioButton android:id="@+id/performanceTab" style="@style/Tab" android:text="@string/performance" android:drawableTop="@drawable/nav_gpu" />
+            <RadioButton android:id="@+id/systemTab" style="@style/Tab" android:text="@string/system" android:drawableTop="@drawable/nav_system" />
+        </RadioGroup>
+    </dev.opd.spectrum.NavigationRail>
+    <Button android:id="@+id/softReboot" style="@style/Tab" android:layout_width="84dp" android:layout_weight="0" android:layout_margin="6dp"
+        android:text="@string/soft_reboot" android:drawableTop="@drawable/nav_reboot" />
+    <RadioButton android:id="@+id/settingsTab" style="@style/Tab" android:layout_width="84dp" android:layout_weight="0" android:layout_margin="6dp"
+        android:text="@string/settings" android:drawableTop="@drawable/nav_settings" />
+    </LinearLayout>
+</LinearLayout>

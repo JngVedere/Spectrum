@@ -1,0 +1,5 @@
+<!-- Same size and inset as the search app's scan icon. Found by name from LensHooks. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="32dp" android:height="32dp" android:viewportWidth="32" android:viewportHeight="32">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M25,14.5V11.5A4.5,4.5 0 0 0 20.5,7H11.5A4.5,4.5 0 0 0 7,11.5V20.5A4.5,4.5 0 0 0 11.5,25H14.5" />
+    <path android:fillColor="#FFFFFF" android:pathData="M12,16a4,4 0 1 0 8,0a4,4 0 1 0 -8,0M21.3,23.3a2,2 0 1 0 4,0a2,2 0 1 0 -4,0" />
+</vector>

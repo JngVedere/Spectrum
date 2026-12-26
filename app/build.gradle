@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application' version '9.4.1'
+}
+
+android {
+    namespace = 'dev.opd.spectrum'
+    enableKotlin = false
+    compileSdk = 37
+    buildToolsVersion = '37.0.0'
+
+    defaultConfig {
+        applicationId = 'dev.opd.spectrum'
+        minSdk = 34
+        targetSdk = 37
+        versionCode = 4
+        versionName = '0.4.0'
+    }
+
+    // The lab library is already stripped by the NDK linker.
+    packaging.jniLibs.keepDebugSymbols += ['**/libspectrum_codecs.so', '**/libspectrum_bt.so']
+    buildFeatures { buildConfig = true }
+    buildTypes {
+        codecLab {
+            initWith debug
+            versionNameSuffix '-codec-lab'
+        }
+    }
+    sourceSets.codecLab {
+        jniLibs.srcDir 'build/codecs/jniLibs'
+        assets.srcDir 'build/codecs/assets'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+def configureCodecs = tasks.register('configureCodecs', Exec) {
+    workingDir projectDir
+    doFirst {
+        def ndk = providers.environmentVariable('ANDROID_NDK_HOME').getOrNull()
+        if (!ndk) throw new GradleException('Set ANDROID_NDK_HOME to Android NDK r28c.')
+        commandLine 'cmake', '-S', 'src/codecLab/cpp', '-B', 'build/codecs', '-G', 'Ninja',
+                "-DCMAKE_TOOLCHAIN_FILE=${ndk}/build/cmake/android.toolchain.cmake",
+                '-DANDROID_ABI=arm64-v8a', '-DANDROID_PLATFORM=android-34', '-DCMAKE_BUILD_TYPE=Release'
+    }
+}
+
+def buildCodecs = tasks.register('buildCodecs', Exec) {
+    dependsOn configureCodecs
+    commandLine 'cmake', '--build', 'build/codecs'
+}
+
+tasks.matching { it.name == 'preCodecLabBuild' }.configureEach { dependsOn buildCodecs }
+
+dependencies {
+    // Provided by Vector at runtime; only the codecLab Bluetooth module uses it.
+    codecLabCompileOnly 'io.github.libxposed:api:102.0.0'
+    codecLabImplementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+}

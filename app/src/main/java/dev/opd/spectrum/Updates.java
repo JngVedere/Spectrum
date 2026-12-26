@@ -1,0 +1,144 @@
+package dev.opd.spectrum;
+
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.function.IntConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Finds, downloads and installs a newer Spectrum from its GitHub releases. Only runs when the user asks. */
+final class Updates {
+    /** "owner/name" of the repository with the releases. */
+    static final String REPO = "JngVedere/Spectrum";
+    private static final int LIMIT = 100 * 1024 * 1024;
+
+    record Release(String version, String notes, String apk) {}
+
+    private Updates() {}
+
+    static Release latest() throws IOException {
+        HttpURLConnection connection = open("https://api.github.com/repos/" + REPO + "/releases/latest");
+        try {
+            int code = connection.getResponseCode();
+            if (code == 404) throw new IOException("아직 배포된 버전이 없습니다.");
+            if (code != 200) throw new IOException("업데이트를 확인하지 못했습니다 (HTTP " + code + "). 잠시 뒤 다시 시도하세요.");
+            try (InputStream in = connection.getInputStream()) {
+                return parse(new String(in.readNBytes(1 << 20), StandardCharsets.UTF_8));
+            }
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    static Release parse(String json) throws IOException {
+        try {
+            JSONObject release = new JSONObject(json);
+            JSONArray files = release.getJSONArray("assets");
+            for (int i = 0; i < files.length(); i++) {
+                String url = files.getJSONObject(i).getString("browser_download_url");
+                if (url.startsWith("https://github.com/") && url.endsWith(".apk"))
+                    return new Release(release.getString("tag_name").replaceFirst("^v", ""), release.optString("body").trim(), url);
+            }
+        } catch (JSONException broken) {
+            throw new IOException("업데이트 정보를 읽지 못했습니다.", broken);
+        }
+        throw new IOException("최신 버전에 설치 파일이 없습니다.");
+    }
+
+    /** Compares the leading numbers only: 0.10.0 is newer than 0.9.1, and "-codec-lab" does not count. */
+    static boolean newer(String offered, String installed) {
+        int[] a = numbers(offered), b = numbers(installed);
+        for (int i = 0; i < a.length; i++) if (a[i] != b[i]) return a[i] > b[i];
+        return false;
+    }
+
+    private static int[] numbers(String version) {
+        int[] parts = new int[4];
+        Matcher m = Pattern.compile("^(\\d{1,8})(?:\\.(\\d{1,8}))?(?:\\.(\\d{1,8}))?(?:\\.(\\d{1,8}))?").matcher(version);
+        if (m.find()) for (int i = 0; i < 4; i++) if (m.group(i + 1) != null) parts[i] = Integer.parseInt(m.group(i + 1));
+        return parts;
+    }
+
+    static File download(Context app, Release release, IntConsumer percent) throws IOException {
+        File apk = new File(app.getCacheDir(), "update.apk");
+        HttpURLConnection connection = open(release.apk());
+        try (InputStream in = connection.getInputStream(); OutputStream out = Files.newOutputStream(apk.toPath())) {
+            long size = connection.getContentLengthLong(), done = 0;
+            byte[] buffer = new byte[1 << 16];
+            for (int n; (n = in.read(buffer)) > 0; ) {
+                out.write(buffer, 0, n);
+                if ((done += n) > LIMIT) throw new IOException("설치 파일이 너무 큽니다.");
+                if (size > 0) percent.accept((int) (done * 100 / size));
+            }
+            if (size > 0 && done != size) throw new IOException("다운로드가 끊겼습니다. 다시 시도하세요.");
+        } finally {
+            connection.disconnect();
+        }
+        return apk;
+    }
+
+    /** Ends this process when it works. Android checks that the signature is the installed one's. */
+    static void install(Context app, File apk) throws IOException, InterruptedException {
+        PackageInfo info = app.getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
+        if (info == null || !app.getPackageName().equals(info.packageName)) throw new IOException("Spectrum 설치 파일이 아닙니다.");
+        String script;
+        try (InputStream in = app.getResources().openRawResource(R.raw.update)) {
+            script = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        }
+        app.getSharedPreferences("update", Context.MODE_PRIVATE).edit().putLong("from", installedAt(app)).commit();
+        Process process;
+        try {
+            process = new ProcessBuilder("su", "-c", "set -- " + apk.length() + "\n" + script)
+                    .redirectInput(apk).redirectErrorStream(true).start();
+        } catch (IOException unavailable) {
+            throw new IOException("su를 실행할 수 없습니다. 루트 환경을 확인하세요.", unavailable);
+        }
+        String result = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        int code = process.waitFor();
+        if (code == 0) return;
+        throw new IOException(code == 10 ? "루트 권한을 확인하지 못했습니다. 권한 관리자에서 Spectrum을 확인하세요."
+                : code == 45 ? "지금 앱을 설치하면 기기가 멈출 수 있어 취소했습니다. 전체 재부팅한 뒤 다시 시도하세요."
+                : result.contains("UPDATE_INCOMPATIBLE") ? "서명이 달라 설치할 수 없습니다."
+                : result.contains("VERSION_DOWNGRADE") ? "설치된 버전보다 낮은 버전입니다."
+                : "설치하지 못했습니다. " + result.trim());
+    }
+
+    /** True once, in the first start after an update from here. */
+    static boolean finished(Context app) {
+        var saved = app.getSharedPreferences("update", Context.MODE_PRIVATE);
+        long from = saved.getLong("from", 0);
+        if (from == 0 || from == installedAt(app)) return false;
+        saved.edit().clear().apply();
+        new File(app.getCacheDir(), "update.apk").delete();
+        return true;
+    }
+
+    private static long installedAt(Context app) {
+        try {
+            return app.getPackageManager().getPackageInfo(app.getPackageName(), 0).lastUpdateTime;
+        } catch (PackageManager.NameNotFoundException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
+
+    private static HttpURLConnection open(String url) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+        connection.setConnectTimeout(15_000);
+        connection.setReadTimeout(30_000);
+        return connection;
+    }
+}

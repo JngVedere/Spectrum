@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/app_row_padding" android:gravity="center_vertical" android:minHeight="72dp">
+    <ImageView android:id="@+id/appIcon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginEnd="@dimen/app_icon_gap" android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/appName" style="@style/Page" android:background="?android:attr/selectableItemBackground" android:layout_width="0dp" android:layout_weight="1" android:paddingVertical="8dp">
+        <TextView android:id="@+id/appLabel" style="@style/Copy.Title" android:textSize="15sp" android:layout_marginTop="0dp" android:maxLines="2" android:ellipsize="end" android:accessibilityHeading="false" />
+        <TextView android:id="@+id/appPackage" style="@style/Copy" android:layout_marginTop="2dp" android:textSize="12sp" android:maxLines="1" android:ellipsize="middle" />
+    </LinearLayout>
+    <Button android:id="@+id/appRate" style="?android:attr/borderlessButtonStyle" android:layout_width="@dimen/app_rate_width" android:layout_height="wrap_content" android:minHeight="48dp" android:paddingHorizontal="2dp" android:textSize="14sp" android:textAllCaps="false" />
+    <LinearLayout android:layout_width="@dimen/app_toggle_width" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+        <Switch android:id="@+id/appAudio" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" />
+        <TextView android:id="@+id/appAudioState" style="@style/Copy" android:layout_width="wrap_content" android:layout_marginTop="0dp" android:gravity="center" android:textSize="12sp" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/appKeepBox" android:layout_width="@dimen/app_toggle_width" android:layout_height="wrap_content">
+        <Switch android:id="@+id/appKeep" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:minHeight="48dp" />
+    </FrameLayout>
+    <FrameLayout android:id="@+id/appHideBox" android:layout_width="@dimen/app_toggle_width" android:layout_height="wrap_content" android:visibility="gone">
+        <Switch android:id="@+id/appHide" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:minHeight="48dp" />
+        <TextView android:id="@+id/appHideState" style="@style/Copy" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:minHeight="48dp" android:textColor="@color/disabled" android:textSize="12sp" android:text="불가" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

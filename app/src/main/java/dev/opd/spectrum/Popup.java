@@ -1,0 +1,268 @@
+package dev.opd.spectrum;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.pm.PackageManager;
+import android.graphics.Rect;
+import android.graphics.RenderEffect;
+import android.graphics.Shader;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.BaseAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import java.util.function.IntConsumer;
+
+/** The app's one popup, in the look of its cards: icon and title, then text, a list or a view, then the buttons. */
+final class Popup {
+    /** {@code symbol} is one of the app's icons and {@code app} a package whose icon is shown; 0 and null show none. */
+    /** A row that is {@code off} shows but can't be picked. */
+    record Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off) {
+        Row(int symbol, String app, CharSequence title, CharSequence detail) { this(symbol, app, title, detail, false); }
+        Row(CharSequence title, CharSequence detail) { this(0, null, title, detail); }
+    }
+
+    final Dialog dialog;
+    private final Activity activity;
+    private final View content;
+    private final FrameLayout body;
+    private final LinearLayout buttons;
+
+    Popup(Activity activity, int icon, int color, CharSequence title) {
+        this.activity = activity;
+        View screen = activity.findViewById(R.id.screen);
+        dialog = new Dialog(activity, R.style.SpectrumDialog) {
+            // ColorOS says it blurs behind windows but does not, so the app blurs its own screen.
+            @Override protected void onStart() { super.onStart(); blur(screen, 1); }
+            @Override protected void onStop() { super.onStop(); blur(screen, -1); }
+        };
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setTitle(title); // Read aloud when the popup opens.
+        content = activity.getLayoutInflater().inflate(R.layout.popup, new FrameLayout(activity), false);
+        ImageView image = content.findViewById(R.id.popupIcon);
+        image.setImageResource(icon);
+        image.setBackgroundTintList(activity.getColorStateList(color));
+        ((TextView) content.findViewById(R.id.popupTitle)).setText(title);
+        body = content.findViewById(R.id.popupBody);
+        buttons = content.findViewById(R.id.popupButtons);
+    }
+
+    /** A second line under the title. */
+    Popup note(CharSequence text) {
+        TextView note = content.findViewById(R.id.popupNote);
+        note.setText(text);
+        note.setVisibility(View.VISIBLE);
+        return this;
+    }
+
+    /** Sets the text, also while the popup is open. */
+    Popup message(CharSequence text) {
+        TextView message = body.findViewById(android.R.id.message);
+        if (message == null) {
+            message = new TextView(activity, null, 0, R.style.Copy);
+            message.setId(android.R.id.message);
+            message.setLineBreakWordStyle(android.graphics.text.LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE);
+            message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            view(message);
+        }
+        message.setText(text);
+        return this;
+    }
+
+    Popup view(View view) {
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(view, -1, -2);
+        body.addView(scroll, -1, -2);
+        return this;
+    }
+
+    /** One line to type in. {@code apply} returns what is wrong with the text, or null to close. */
+    Popup field(CharSequence help, String hint, String text, String label, Function<String, String> apply) {
+        View box = activity.getLayoutInflater().inflate(R.layout.popup_field, body, false);
+        ((TextView) box.findViewById(R.id.fieldHelp)).setText(help);
+        EditText field = box.findViewById(R.id.field);
+        field.setHint(hint);
+        field.setText(text);
+        TextView error = box.findViewById(R.id.fieldError);
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        return view(box).cancel().button(label, true, () -> {
+            String wrong = apply.apply(field.getText().toString());
+            error.setText(wrong);
+            error.setVisibility(wrong == null ? View.GONE : View.VISIBLE);
+            return wrong == null;
+        });
+    }
+
+    /** A tap picks a row and closes the popup. {@code checked} is the current one, or -1 for a plain list. */
+    Popup pick(List<Row> rows, int checked, IntConsumer picked) {
+        ListView list = list(rows, checked < 0 ? ListView.CHOICE_MODE_NONE : ListView.CHOICE_MODE_SINGLE);
+        if (checked >= 0) {
+            list.setItemChecked(checked, true);
+            list.setSelection(checked);
+        }
+        list.setOnItemClickListener((parent, row, index, id) -> {
+            dialog.dismiss();
+            picked.accept(index);
+        });
+        return this;
+    }
+
+    /** Several rows can be on; {@code on} follows the taps. */
+    Popup choose(List<Row> rows, boolean[] on) {
+        return choose(rows, on, 0);
+    }
+
+    /** Only the first {@code likely} devices at first, the others after a tap below them. With 0 all of them show. */
+    Popup choose(List<Row> rows, boolean[] on, int likely) {
+        int shown = likely == 0 ? rows.size() : likely;
+        List<Row> visible = new ArrayList<>(rows.subList(0, shown));
+        ListView list = list(visible, ListView.CHOICE_MODE_MULTIPLE);
+        if (shown < rows.size()) {
+            LinearLayout footer = new LinearLayout(activity);
+            Button expand = Controls.button(footer, "다른 기기 " + (rows.size() - shown) + "개 보기", () -> {
+                visible.addAll(rows.subList(shown, rows.size()));
+                list.removeFooterView(footer);
+                fit();
+            });
+            Controls.fill(expand, android.R.color.transparent);
+            expand.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.expand, 0);
+            expand.setCompoundDrawablePadding(dp(6));
+            ((LinearLayout.LayoutParams) expand.getLayoutParams()).width = LinearLayout.LayoutParams.WRAP_CONTENT;
+            ((LinearLayout.LayoutParams) expand.getLayoutParams()).weight = 0;
+            footer.setGravity(Gravity.CENTER);
+            list.addFooterView(footer, null, false);
+        }
+        for (int i = 0; i < on.length; i++) list.setItemChecked(i, on[i]);
+        list.setOnItemClickListener((parent, row, index, id) -> on[index] = list.isItemChecked(index));
+        return this;
+    }
+
+    private ListView list(List<Row> rows, int mode) {
+        ListView list = new ListView(activity);
+        list.setDivider(new ColorDrawable(0));
+        list.setDividerHeight(dp(8));
+        list.setSelector(new ColorDrawable(0));
+        list.setVerticalFadingEdgeEnabled(true);
+        Map<String, Drawable> icons = new HashMap<>();
+        list.setAdapter(new BaseAdapter() {
+            @Override public int getCount() { return rows.size(); }
+            @Override public Row getItem(int index) { return rows.get(index); }
+            @Override public long getItemId(int index) { return index; }
+            @Override public boolean areAllItemsEnabled() { return false; }
+            @Override public boolean isEnabled(int index) { return !getItem(index).off; }
+
+            @Override public View getView(int index, View old, ViewGroup parent) {
+                PopupRow view = (PopupRow) (old != null ? old : activity.getLayoutInflater().inflate(R.layout.popup_row, parent, false));
+                Row row = getItem(index);
+                view.choice = mode != ListView.CHOICE_MODE_NONE;
+                view.many = mode == ListView.CHOICE_MODE_MULTIPLE;
+                ImageView icon = view.findViewById(R.id.rowIcon), mark = view.findViewById(R.id.rowMark);
+                icon.setVisibility(row.symbol == 0 && row.app == null ? View.GONE : View.VISIBLE);
+                int inset = row.app == null ? dp(6) : 0; // An app's icon has its own margin.
+                icon.setPadding(inset, inset, inset, inset);
+                if (row.app != null) icon.setImageDrawable(icons.computeIfAbsent(row.app, this::icon));
+                else if (row.symbol != 0) icon.setImageResource(row.symbol);
+                ((TextView) view.findViewById(R.id.rowTitle)).setText(row.title);
+                TextView detail = view.findViewById(R.id.rowDetail);
+                detail.setText(row.detail);
+                detail.setVisibility(row.detail == null ? View.GONE : View.VISIBLE);
+                mark.setVisibility(view.choice ? View.VISIBLE : View.GONE);
+                mark.setImageResource(view.many ? R.drawable.popup_check : R.drawable.popup_radio);
+                view.setEnabled(!row.off);
+                view.setAlpha(row.off ? 0.5f : 1);
+                if (row.off) mark.setVisibility(View.INVISIBLE);
+                return view;
+            }
+
+            private Drawable icon(String pkg) {
+                PackageManager pm = activity.getPackageManager();
+                try { return pm.getApplicationIcon(pkg); }
+                catch (PackageManager.NameNotFoundException removed) { return pm.getDefaultActivityIcon(); }
+            }
+        });
+        list.setChoiceMode(mode);
+        body.addView(list, -1, -2);
+        return list;
+    }
+
+    Popup cancel() {
+        return button(activity.getString(android.R.string.cancel), () -> {});
+    }
+
+    /** Closes the popup, then runs. The most likely answer comes last, as {@link #primary}. */
+    Popup button(CharSequence label, Runnable action) {
+        return button(label, false, () -> run(action));
+    }
+
+    Popup primary(CharSequence label, Runnable action) {
+        return button(label, true, () -> run(action));
+    }
+
+    /** Closed first: the action may open the next popup. */
+    private boolean run(Runnable action) {
+        dialog.dismiss();
+        action.run();
+        return false;
+    }
+
+    private Popup button(CharSequence label, boolean primary, BooleanSupplier done) {
+        Button button = Controls.button(buttons, label.toString(), () -> { if (done.getAsBoolean()) dialog.dismiss(); });
+        ((LinearLayout.LayoutParams) button.getLayoutParams()).setMargins(buttons.getChildCount() > 1 ? dp(8) : 0, 0, 0, 0);
+        Controls.fill(button, primary ? R.color.action_blue : R.color.popup_fill);
+        return this;
+    }
+
+    /** Back or a tap outside. */
+    Popup onCancel(Runnable action) {
+        dialog.setOnCancelListener(d -> action.run());
+        return this;
+    }
+
+    Popup show() {
+        dialog.setContentView(content);
+        dialog.getWindow().setDimAmount(0.32f);
+        fit();
+        dialog.show();
+        return this;
+    }
+
+    private void fit() {
+        Rect screen = activity.getWindowManager().getCurrentWindowMetrics().getBounds();
+        int width = Math.min(dp(480), screen.width() - dp(32)), tallest = screen.height() * 4 / 5;
+        content.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(tallest, View.MeasureSpec.AT_MOST));
+        // A long list scrolls inside instead of filling the screen.
+        dialog.getWindow().setLayout(width, content.getMeasuredHeight() < tallest ? WindowManager.LayoutParams.WRAP_CONTENT : tallest);
+    }
+
+    /** Popups can overlap, so the screen stays blurred until the last one closes. */
+    private static void blur(View screen, int change) {
+        int open = (screen.getTag(R.id.popupBody) instanceof Integer count ? count : 0) + change;
+        screen.setTag(R.id.popupBody, open);
+        screen.jumpDrawablesToCurrentState(); // The tapped button's ripple would leave a square in the blur.
+        float radius = 18 * screen.getResources().getDisplayMetrics().density;
+        screen.setRenderEffect(open > 0 ? RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP) : null);
+    }
+
+    private int dp(int n) {
+        return Math.round(n * activity.getResources().getDisplayMetrics().density);
+    }
+}

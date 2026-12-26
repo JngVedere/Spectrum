@@ -1,0 +1,1596 @@
+package dev.opd.spectrum;
+
+import android.Manifest;
+import android.app.Dialog;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothClass;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
+import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
+import android.net.wifi.WifiManager;
+import android.net.wifi.ScanResult;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.*;
+import dev.opd.spectrum.google.GoogleSettings;
+import dev.opd.spectrum.google.HookTargets;
+import dev.opd.spectrum.google.NetflixPresets;
+import dev.opd.spectrum.google.PlayLinks;
+import dev.opd.spectrum.google.WifiUnlockPolicy;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.Collator;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executor;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+final class ToolsPanel {
+    static final int FONT_REQUEST = 21, BT_REQUEST = 22, LENS_REQUEST = 23, SAVE_REQUEST = 24, LOAD_REQUEST = 25, PHONE_REQUEST = 26;
+    private static final String GOOGLE = "com.google.android.googlequicksearchbox";
+    private static final String FIND_HUB = "com.google.android.apps.adm";
+    private final MainActivity activity;
+    private final Executor worker;
+    private final RootControl root;
+    private final Map<Integer, LinearLayout> cards = new HashMap<>();
+    private final Map<String, Switch> codecs = new LinkedHashMap<>();
+    private final Map<String, Button> slots = new LinkedHashMap<>();
+    private String codecReport = "";
+    private final Map<String, Switch> cleanup = new LinkedHashMap<>();
+    private final Consumer<Set<String>> onBackground;
+    private Consumer<List<String>> onHideRoot;
+    private final BiConsumer<Integer, Boolean> onLoading;
+    private int current, selectedTab = R.id.homeTab, generation;
+    /** The switch being tapped: only it waits for its change. Anything else holds its whole card. */
+    private Switch tapped;
+    /** Switches and cards with a change on the way. Changes still run one after another. */
+    private final List<View> working = new ArrayList<>();
+    /** Page reads on the way; they hold every card and show the centred mark. */
+    private int reading;
+    private boolean queued;
+    /** What the open tab still has to read, one card at a time. */
+    private final Deque<Runnable> next = new ArrayDeque<>();
+    private boolean ready;
+    private GoogleControls integrations;
+    private Switch netflix, panel, grid, korean, ota, entry, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord;
+    private Button wakeWordLearn, wakeWordForget;
+    private boolean wakeWordKnown, wakeWordLearned;
+    private final Map<String, Switch> themes = new LinkedHashMap<>();
+    private final Map<String, Button> leftPages = new LinkedHashMap<>();
+    private Set<String> pens = Set.of();
+    private Set<String> background;
+    private List<String> wifiUnlockTokens = List.of();
+    private List<String> btPhoneTokens = List.of();
+    private String doubleStatus = "", powerMenuStatus = "";
+    private Popup lesson;
+    private Runnable picked;
+
+    ToolsPanel(MainActivity activity, Executor worker, RootControl root, Runnable openApps,
+            Consumer<Set<String>> onBackground, BiConsumer<Integer, Boolean> onLoading) {
+        this.activity = activity;
+        this.worker = worker;
+        this.root = root;
+        this.onBackground = onBackground;
+        this.onLoading = onLoading;
+        boolean lab = BuildConfig.BUILD_TYPE.equals("codecLab");
+        // 2. 글로벌화 & 3. Google
+        if (lab) {
+            korean = toggle(card(R.id.globalPage, R.string.korean_title, R.string.korean_help), "미번역 중국어 모두 번역",
+                    on -> korean("koreanset " + (on ? 1 : 0)));
+            LinearLayout cts = card(R.id.googlePage, R.string.cts_title, R.string.cts_help),
+                    assist = card(R.id.googlePage, R.string.assist_title, R.string.assist_help),
+                    box = card(R.id.globalPage, R.string.integrations, R.string.integrations_help);
+            integrations = new GoogleControls(activity, cts, assist, box, this::saveGoogle);
+            wakeWord = toggle(assist, "화면 꺼짐 “Hey Google” 호출", on -> {
+                if (on && !wakeWordLearned) {
+                    message(R.string.assist_title, "먼저 목소리를 등록하세요.");
+                    return;
+                }
+                wakeWord("wakewordset " + (on ? "enable" : "disable"));
+            });
+            LinearLayout word = Controls.row(assist);
+            wakeWordLearn = Controls.button(word, "화면 꺼짐 “Hey Google” 등록", () -> {
+                if (!free(R.string.assist_title)) return;
+                current = R.string.assist_title;
+                if (wakeWordLearned) confirmRelearnWakeWord();
+                else learnWakeWord();
+            });
+            wakeWordForget = Controls.button(word, "등록한 목소리 지우기", () -> {
+                if (!free(R.string.assist_title) || !wakeWordLearned) return;
+                wakeWord("wakewordset forget");
+            });
+            action(Controls.row(box), R.string.integrations, "설정 새로고침", () -> google(R.string.integrations, false));
+        }
+        LinearLayout assistRow = Controls.row(card(R.id.googlePage, R.string.google_assist_title, R.string.google_assist_help));
+        action(assistRow, R.string.google_assist_title, "기본 어시스턴트 설정", () -> launch(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
+        action(assistRow, R.string.google_assist_title, "Google 어시스턴트", () -> launch(new Intent(Intent.ACTION_ASSIST).setPackage(GOOGLE)));
+        action(assistRow, R.string.google_assist_title, "Gemini", () -> launch(activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard")));
+        LinearLayout searchRow = Controls.row(card(R.id.googlePage, R.string.google_search_title, R.string.google_search_help));
+        action(searchRow, R.string.google_search_title, "Google Lens", () -> launch(new Intent(Intent.ACTION_VIEW, Uri.parse("google://lens")).setPackage(GOOGLE)));
+        action(searchRow, R.string.google_search_title, "핸즈프리 음성 검색", () -> launch(new Intent(Intent.ACTION_VOICE_COMMAND).setPackage(GOOGLE)));
+        action(searchRow, R.string.google_search_title, "이미지로 검색", this::pickImage);
+        LinearLayout servicesCard = card(R.id.googlePage, R.string.google_services_title, R.string.google_services_help);
+        LinearLayout servicesRow = Controls.row(servicesCard);
+        Uri gms = Uri.fromParts("package", GoogleSettings.GMS, null);
+        action(servicesRow, R.string.google_services_title, "자동 완성 설정", () -> launch(new Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, gms).setPackage("com.android.settings")));
+        action(servicesRow, R.string.google_services_title, "비밀번호·패스키 설정", () -> launch(new Intent(Settings.ACTION_CREDENTIAL_PROVIDER, gms).setPackage("com.android.settings")));
+        action(servicesRow, R.string.google_services_title, "Google 백업 설정", this::backupSettings);
+        servicesRow = Controls.row(servicesCard);
+        action(servicesRow, R.string.google_services_title, "이 태블릿 찾기 설정", () -> launch(
+                new Intent("com.google.android.gms.settings.FIND_MY_DEVICE_SETTINGS").setPackage(GoogleSettings.GMS),
+                new Intent("com.google.android.gms.settings.ADM_SETTINGS").setPackage(GoogleSettings.GMS)));
+        action(servicesRow, R.string.google_services_title, "Find Hub 앱", () -> launch(
+                activity.getPackageManager().getLaunchIntentForPackage(FIND_HUB),
+                new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + FIND_HUB)).setPackage(PlayLinks.PLAY)));
+        // 5. 기본 앱 & 6. 홈 화면
+        if (lab) {
+            picker = toggle(card(R.id.linksPage, R.string.picker_title, R.string.picker_help), "OPPO 파일 강제 연결 막기",
+                    on -> picker("pickerset " + (on ? 1 : 0)));
+            browser = toggle(card(R.id.linksPage, R.string.browser_title, R.string.browser_help), "OPPO 브라우저 강제 연결 막기",
+                    on -> browser("browserset " + (on ? 1 : 0)));
+            market = toggle(card(R.id.linksPage, R.string.market_title, R.string.market_help), "Google Play 우선 연결",
+                    on -> market("marketset " + (on ? 1 : 0)));
+            LinearLayout left = Controls.row(card(R.id.launcherPage, R.string.left_page_title, R.string.left_page_help));
+            for (String[] option : new String[][] {{"stock", "위젯 모아서 보기"}, {"google", "Google Discover"}, {"none", "사용 안 함"}}) {
+                String page = option[0];
+                leftPages.put(page, Controls.button(left, option[1], () -> {
+                    if (!leftPages.get(page).isSelected()) leftPage(page);
+                }));
+            }
+            panel = toggle(card(R.id.launcherPage, R.string.panel_title, R.string.panel_help), "앱 위젯 추가 허용",
+                    on -> panel("panelset " + (on ? 1 : 0)));
+            grid = toggle(card(R.id.launcherPage, R.string.grid_title, R.string.grid_help), "레이아웃 제한 풀기 (6x4 ~ 10x6)",
+                    on -> grid("gridset " + (on ? 1 : 0)));
+            dock = toggle(card(R.id.launcherPage, R.string.dock_title, R.string.dock_help), "앱 검색 아이콘 표시",
+                    on -> dock("dockset " + (on ? 1 : 0)));
+        }
+        // 7. 화면 및 테마
+        LinearLayout rates = card(R.id.displayPage, R.string.display_rates, R.string.rates_help);
+        action(rates, R.string.display_rates, "앱별 주사율 설정", openApps);
+        LinearLayout font = Controls.row(card(R.id.displayPage, R.string.font_title, R.string.font_help));
+        action(font, R.string.font_title, "글꼴 파일 선택", this::font);
+        action(font, R.string.font_title, "기본 글꼴 복원", () -> restore("font", "기본 글꼴 복원"));
+        if (lab) {
+            LinearLayout box = card(R.id.displayPage, R.string.netflix_title, R.string.netflix_help);
+            netflix = toggle(box, netflixLabel(savedNetflix(activity)), on -> netflix("nfset " + (on ? savedNetflix(activity) : "0")));
+            LinearLayout nfRow = Controls.row(box);
+            action(nfRow, R.string.netflix_title, "기기 선택", this::chooseNetflixDevice);
+            action(nfRow, R.string.netflix_title, "Netflix 앱 정보 · 데이터 지우기", () -> launch(new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:com.netflix.mediaclient"))));
+            LinearLayout theme = card(R.id.displayPage, R.string.theme_title, R.string.theme_help);
+            for (String[] row : new String[][] {
+                    {"english", "해외 스토어로 바꾸기\n메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다."},
+                    {"region", "중국 지역 제한 풀기\n중국 외 계정으로도 목록을 봅니다."},
+                    {"local", "서명 없는 테마 적용 허용\n직접 만든 .theme 파일도 적용합니다."},
+                    {"trial", "5분 체험 만료 막기\n체험 중인 테마·글꼴·배경을 계속 씁니다."},
+                    {"update", "테마 스토어 업데이트 막기\n스토어 앱이 스스로 업데이트하지 못하게 합니다."}})
+                themes.put(row[0], toggle(theme, row[1], on -> theme("themeset " + row[0] + (on ? " 1" : " 0"))));
+        }
+        // 8. 오디오 (기존 오디오 + Bluetooth 전체)
+        VolumeKeys.configure(activity, card(R.id.audioPage, R.string.key_title, R.string.keys_help));
+        LinearLayout codecBox = card(R.id.audioPage, R.string.codecs, 0);
+        if (lab) for (String key : List.of("ssc", "l2hc"))
+            codecs.put(key, toggle(codecBox, codecTitle(key), on -> bluetooth("btset " + key + (on ? " 1" : " 0"))));
+        LinearLayout codec = Controls.row(codecBox);
+        if (lab) {
+            for (String key : codecs.keySet()) slots.put(key, action(codec, R.string.codecs, slotTitle(key), () -> pickSlot(key)));
+            codec = Controls.row(codecBox);
+            action(codec, R.string.codecs, "Bluetooth 다시 켜기", this::confirmRestart);
+        }
+        action(codec, R.string.codecs, "개발자 옵션", () -> launch(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
+        LinearLayout lhdc = Controls.row(card(R.id.audioPage, R.string.lhdc, R.string.lhdc_help));
+        action(lhdc, R.string.lhdc, "페어링 목록에서 추가", this::requestDevices);
+        action(lhdc, R.string.lhdc, "주소 직접 입력", () -> prefixDialog(""));
+        action(lhdc, R.string.lhdc, "허용 목록 복원", () -> restore("lhdc", "LHDC v3 허용 목록 복원"));
+        if (lab) {
+            LinearLayout phoneRow = Controls.row(card(R.id.audioPage, R.string.bt_phone_title, R.string.bt_phone_help));
+            action(phoneRow, R.string.bt_phone_title, "원본 기기 선택", this::requestPhoneLinkDevices);
+            action(phoneRow, R.string.bt_phone_title, "모두 끄기", () -> btPhone("btphoneset clear"));
+            action(phoneRow, R.string.bt_phone_title, "Bluetooth 다시 켜기", this::confirmRestart);
+            earbuds = toggle(card(R.id.audioPage, R.string.earbuds_title, R.string.earbuds_help), "기기 이미지 및 아이콘 변경",
+                    on -> earbuds("earbudsset " + (on ? 1 : 0)));
+        }
+        // 9. 버튼 및 입력
+        if (lab) {
+            LinearLayout powerBox = card(R.id.inputPage, R.string.power_title, R.string.power_help);
+            power = toggle(powerBox, "두 번 눌러 앱 열기", on -> power("doubleset " + (on ? 1 : 0)));
+            action(Controls.row(powerBox), R.string.power_title, "앱 선택", this::choosePowerApp);
+            powerMenu = toggle(powerBox, powerMenuLabel(false), on -> powerMenu("powermenuset " + (on ? 1 : 0)));
+            LinearLayout penBox = card(R.id.inputPage, R.string.pen_title, R.string.pen_help);
+            boost = toggle(penBox, "필기 중 성능 높이기\n배터리를 조금 더 씁니다.", on -> pen("penboost " + (on ? 1 : 0)));
+            action(Controls.row(penBox), R.string.pen_title, "앱 선택", this::choosePenApps);
+        }
+        LinearLayout pad = card(R.id.inputPage, R.string.pad_title, R.string.pad_help);
+        action(pad, R.string.pad_title, "진동 테스트", () -> PadRumble.test(activity, this));
+        // 10. 성능 (GPU + 전역 백그라운드 + Wi-Fi 저지연)
+        if (lab) {
+            LinearLayout bg = card(R.id.performancePage, R.string.background_title, R.string.background_help);
+            SettingsRows.BACKGROUND.forEach((key, label) -> {
+                CharSequence text = activity.getText(label);
+                cleanup.put(key, toggle(bg, text, on -> {
+                    if (background != null) background(key, on, text.toString().split("\n")[0]);
+                }));
+            });
+        }
+        LinearLayout wifi = Controls.row(card(R.id.performancePage, R.string.wifi_title, R.string.wifi_help));
+        action(wifi, R.string.wifi_title, "저지연 요청", () -> confirmWifi(true));
+        action(wifi, R.string.wifi_title, "강제 설정 해제", () -> confirmWifi(false));
+        action(wifi, R.string.wifi_title, "새로고침", () -> wifi("status"));
+        // 11. 시스템
+        if (lab) {
+            hideRoot = toggle(card(R.id.systemPage, R.string.hide_root_title, R.string.hide_root_help),
+                    "루팅 숨기기 사용", on -> hideRoot("hiderootset " + (on ? 1 : 0)));
+            ota = toggle(card(R.id.systemPage, R.string.ota_title, R.string.ota_help), "시스템 업데이트 끄기",
+                    on -> ota("otaset " + (on ? 1 : 0)));
+            entry = toggle(card(R.id.systemPage, R.string.entry_title, R.string.entry_help), "시스템 및 업데이트에 Spectrum 표시",
+                    on -> entry("entryset " + (on ? 1 : 0)));
+            LinearLayout wifiUnlockBox = Controls.row(card(R.id.systemPage, R.string.wifi_unlock_title, R.string.wifi_unlock_help));
+            action(wifiUnlockBox, R.string.wifi_unlock_title, "현재 Wi-Fi 추가", this::addCurrentWifiUnlock);
+            action(wifiUnlockBox, R.string.wifi_unlock_title, "목록 관리", this::manageWifiUnlock);
+            action(wifiUnlockBox, R.string.wifi_unlock_title, "모두 끄기", this::clearWifiUnlock);
+            LinearLayout backup = Controls.row(card(R.id.systemPage, R.string.backup_title, R.string.backup_help));
+            action(backup, R.string.backup_title, "파일로 저장", () -> pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
+                    .putExtra(Intent.EXTRA_TITLE, "spectrum-settings-" + LocalDate.now() + ".json"), SAVE_REQUEST));
+            action(backup, R.string.backup_title, "파일에서 가져오기",
+                    () -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), LOAD_REQUEST));
+            action(backup, R.string.backup_title, "되돌리기", this::undoSettings);
+        }
+        setReady(false);
+    }
+
+    private LinearLayout card(int pageId, int label, int help) {
+        LinearLayout page = activity.findViewById(pageId);
+        LinearLayout card = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.tool_row, page, false);
+        card.setTag(label);
+        TextView title = card.findViewById(R.id.toolTitle);
+        title.setText(label);
+        Controls.info(title, details(label));
+        TextView line = card.findViewById(R.id.toolHelp);
+        if (help == 0) line.setVisibility(TextView.GONE);
+        else line.setText(Controls.warn(activity, activity.getString(help), caution(label)));
+        cards.put(label, card);
+        page.addView(card);
+        return card.findViewById(R.id.toolControls);
+    }
+
+    /** What the (i) beside a card's title shows, here and on the dashboard. */
+    static int details(int label) {
+        if (label == R.string.wifi_title) return R.string.wifi_info;
+        if (label == R.string.pad_title) return R.string.pad_info;
+        if (label == R.string.display_rates) return R.string.rates_info;
+        if (label == R.string.font_title) return R.string.font_info;
+        if (label == R.string.netflix_title) return R.string.netflix_info;
+        if (label == R.string.left_page_title) return R.string.left_page_info;
+        if (label == R.string.panel_title) return R.string.panel_info;
+        if (label == R.string.grid_title) return R.string.grid_info;
+        if (label == R.string.korean_title) return R.string.korean_info;
+        if (label == R.string.ota_title) return R.string.ota_info;
+        if (label == R.string.hide_root_title) return R.string.hide_root_info;
+        if (label == R.string.entry_title) return R.string.entry_info;
+        if (label == R.string.wifi_unlock_title) return R.string.wifi_unlock_info;
+        if (label == R.string.backup_title) return R.string.backup_info;
+        if (label == R.string.pen_title) return R.string.pen_info;
+        if (label == R.string.theme_title) return R.string.theme_info;
+        if (label == R.string.codecs) return R.string.codecs_info;
+        if (label == R.string.lhdc) return R.string.lhdc_info;
+        if (label == R.string.bt_phone_title) return R.string.bt_phone_info;
+        if (label == R.string.earbuds_title) return R.string.earbuds_info;
+        if (label == R.string.key_title) return R.string.key_info;
+        if (label == R.string.cts_title) return R.string.cts_info;
+        if (label == R.string.assist_title) return R.string.assist_info;
+        if (label == R.string.integrations) return R.string.integrations_info;
+        if (label == R.string.power_title) return R.string.power_info;
+        if (label == R.string.double_title) return R.string.double_info;
+        if (label == R.string.power_menu_title) return R.string.power_menu_info;
+        if (label == R.string.dock_title) return R.string.dock_info;
+        if (label == R.string.picker_title) return R.string.picker_info;
+        if (label == R.string.browser_title) return R.string.browser_info;
+        if (label == R.string.market_title) return R.string.market_info;
+        if (label == R.string.google_assist_title) return R.string.google_assist_info;
+        if (label == R.string.google_search_title) return R.string.google_search_info;
+        if (label == R.string.google_services_title) return R.string.google_services_info;
+        if (label == R.string.background_title) return R.string.background_info;
+        if (label == R.string.audio_title) return R.string.audio_info;
+        if (label == R.string.floor || label == R.string.ifpc_on) return R.string.gpu_info;
+        if (label == R.string.guard_title) return R.string.guard_info;
+        throw new IllegalArgumentException("No details for this card");
+    }
+
+    /** The yellow line on a card, or 0. */
+    static int caution(int label) {
+        if (label == R.string.wifi_title) return R.string.wifi_warn;
+        if (label == R.string.font_title) return R.string.font_warn;
+        if (label == R.string.netflix_title) return R.string.netflix_warn;
+        if (label == R.string.left_page_title) return R.string.left_page_warn;
+        if (label == R.string.panel_title) return R.string.panel_warn;
+        if (label == R.string.grid_title) return R.string.grid_warn;
+        if (label == R.string.korean_title) return R.string.korean_warn;
+        if (label == R.string.ota_title) return R.string.ota_warn;
+        if (label == R.string.wifi_unlock_title) return R.string.wifi_unlock_warn;
+        if (label == R.string.backup_title) return R.string.backup_warn;
+        if (label == R.string.theme_title) return R.string.theme_warn;
+        if (label == R.string.codecs) return R.string.codecs_warn;
+        if (label == R.string.bt_phone_title) return R.string.bt_phone_warn;
+        if (label == R.string.dock_title) return R.string.dock_warn;
+        if (label == R.string.audio_title) return R.string.audio_ready;
+        if (label == R.string.floor) return R.string.notice;
+        if (label == R.string.ifpc_on) return R.string.ifpc_warn;
+        return 0;
+    }
+
+    private Button action(LinearLayout row, int label, String title, Runnable callback) {
+        return Controls.button(row, title, () -> {
+            if (!free(label)) return;
+            current = label;
+            callback.run();
+        });
+    }
+
+    void open(int tab) {
+        selectedTab = tab;
+        if (!ready || reading > 0) {
+            syncLoading();
+            return;
+        }
+        next.clear();
+        if (tab == R.id.performanceTab) next.add(() -> wifi("status"));
+        if (tab == R.id.audioTab) next.add(() -> bluetooth(null));
+        if (tab == R.id.googleTab) next.add(() -> google(R.string.google_assist_title, true));
+        if (tab == R.id.displayTab) next.add(() -> {
+            current = R.string.font_title;
+            run(() -> root.overlay("font status", null), value ->
+                    message(value.equals("active") ? FontPreview.activeLabel(savedFontName(activity)) : "기본 글꼴 사용 중"));
+        });
+        if (BuildConfig.BUILD_TYPE.equals("codecLab")) {
+            if (tab == R.id.globalTab) next.addAll(List.of(() -> korean(null), () -> google(R.string.integrations, false)));
+            if (tab == R.id.googleTab) next.add(() -> wakeWord(null));
+            if (tab == R.id.linksTab) next.addAll(List.of(() -> picker(null), () -> browser(null), () -> market(null)));
+            if (tab == R.id.launcherTab) next.addAll(List.of(() -> leftPage(null), () -> panel(null), () -> grid(null), () -> dock(null)));
+            if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
+            if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
+            if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> pen(null)));
+            if (tab == R.id.performanceTab) next.add(() -> background(null, null, null));
+            if (tab == R.id.systemTab) next.addAll(List.of(() -> hideRoot(null), () -> ota(null), () -> entry(null), () -> wifiUnlock(null)));
+        }
+        if (picked != null) next.add(picked);
+        picked = null;
+        readNext();
+        syncLoading();
+    }
+
+    /** What the user picked on another screen. The activity may have started again behind it, so this waits for root. */
+    private void whenReady(Runnable task) {
+        if (!ready) { picked = task; return; }
+        task.run();
+    }
+
+    /** The activity goes away, also when the screen turns. */
+    void close() {
+        if (lesson != null) lesson.dialog.dismiss();
+    }
+
+    void syncBackground(Set<String> report) {
+        if (report == null) return;
+        background = report;
+        cleanup.forEach((key, control) -> control.setChecked(report.contains("on " + key)));
+        enable();
+    }
+
+    private void background(String key, Boolean target, String title) {
+        current = R.string.background_title;
+        run(() -> {
+            try {
+                if (key != null) root.tool("keepset " + key + (target ? " 1" : " 0"));
+                return Set.copyOf(List.of(root.tool("keep").split("\n")));
+            } catch (MissingTargets refused) {
+                throw refused;
+            } catch (Exception failed) {
+                activity.runOnUiThread(() -> background = null); // Block the switches if the saved values are unknown.
+                throw failed;
+            }
+        }, report -> {
+            syncBackground(report);
+            if (onBackground != null) onBackground.accept(report);
+            String missing = DeviceOptions.backgroundState(report);
+            if (key != null) {
+                boolean saved = report.contains("on " + key);
+                message(R.string.background_title, title + (saved ? " 켜짐" : " 꺼짐")
+                        + (missing.isEmpty() ? "" : " · " + missing));
+            } else {
+                message(R.string.background_title, missing);
+            }
+        });
+    }
+
+    private void readNext() {
+        queued = true;
+        try {
+            while (reading == 0 && !next.isEmpty()) next.poll().run();
+        } finally {
+            queued = false;
+        }
+    }
+
+    private void syncLoading() {
+        onLoading.accept(selectedTab, reading > 0); // A read of the page just left is followed by this page's own.
+    }
+
+    void setReady(boolean value) {
+        if (value && ready) return; // Checked again after a change on the overview or the GPU card.
+        ready = value;
+        generation++;
+        reading = 0;
+        working.forEach(place -> Controls.loading(mark(place), false));
+        working.clear();
+        next.clear();
+        background = null;
+        doubleStatus = "";
+        powerMenuStatus = "";
+        wakeWordKnown = false;
+        wakeWordLearned = false;
+        for (LinearLayout card : cards.values()) {
+            TextView status = card.findViewById(R.id.toolStatus);
+            status.setText(R.string.tools_help);
+            status.setVisibility(value ? TextView.GONE : TextView.VISIBLE);
+        }
+        enable();
+        syncLoading();
+        if (value) open(selectedTab);
+    }
+
+    private void enable() {
+        cards.forEach((label, card) -> Controls.enable(card.findViewById(R.id.toolControls), free(label)));
+        if (integrations != null) integrations.enable(this::free);
+        cleanup.values().forEach(control -> control.setEnabled(free(R.string.background_title) && background != null));
+        if (wakeWord != null) {
+            boolean free = free(R.string.assist_title);
+            wakeWord.setEnabled(free && wakeWordKnown);
+            wakeWordLearn.setEnabled(free);
+            wakeWordForget.setEnabled(free && wakeWordLearned);
+        }
+        for (View place : working) if (place instanceof Switch) place.setEnabled(false);
+    }
+
+    private boolean free(int label) {
+        return ready && reading == 0 && !working.contains(cards.get(label));
+    }
+
+    private static TextView mark(View place) {
+        return place instanceof Switch control ? control : place.findViewById(R.id.toolTitle);
+    }
+
+    private Switch toggle(LinearLayout box, CharSequence title, Consumer<Boolean> action) {
+        Switch[] control = new Switch[1];
+        control[0] = Controls.toggle(box, title, on -> tap(control[0], () -> action.accept(on)));
+        return control[0];
+    }
+
+    private void tap(Switch control, Runnable action) {
+        tapped = control;
+        try {
+            action.run();
+        } finally {
+            tapped = null;
+        }
+    }
+
+    void message(String text) {
+        message(current, text);
+    }
+
+    private void message(int label, String text) {
+        TextView status = cards.get(label).findViewById(R.id.toolStatus);
+        status.setText(text);
+        status.setVisibility(text.isEmpty() ? TextView.GONE : TextView.VISIBLE);
+    }
+
+    <T> void run(Callable<T> task, Consumer<T> done) {
+        if (!ready) return;
+        int request = generation, card = current;
+        // Importing settings changes other cards too, so it holds the page like a read.
+        boolean page = queued || card == R.string.backup_title;
+        Switch control = tapped;
+        View place = page ? null : control != null ? control : cards.get(card);
+        if (page) reading++;
+        else {
+            working.add(place);
+            Controls.loading(mark(place), true);
+        }
+        enable();
+        syncLoading();
+        int tab = selectedTab;
+        Consumer<Runnable> finish = update -> activity.runOnUiThread(() -> {
+            if (activity.isFinishing() || activity.isDestroyed() || request != generation) return;
+            if (page) reading--;
+            else {
+                working.remove(place);
+                Controls.loading(mark(place), working.contains(place));
+            }
+            enable();
+            current = card;
+            message("");
+            try {
+                update.run();
+                if (page) {
+                    if (tab != selectedTab) open(selectedTab);
+                    else readNext();
+                }
+            } finally {
+                syncLoading();
+            }
+        });
+        worker.execute(() -> {
+            try {
+                T result = task.call();
+                finish.accept(() -> done.accept(result));
+            } catch (MissingTargets missing) {
+                finish.accept(() -> askTargets(missing, task, done, control));
+            } catch (Exception failure) {
+                String reason = failure instanceof IOException ? failure.getMessage() : null;
+                finish.accept(() -> message(reason == null ? "작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요." : reason));
+            }
+        });
+    }
+
+    /** For a dialog's button: another card's change may have ended while the dialog was open. */
+    private <T> void runOn(int card, Callable<T> task, Consumer<T> done) {
+        current = card;
+        run(task, done);
+    }
+
+    /** The refused task changed nothing, so it can simply run again once its targets are added. */
+    private <T> void askTargets(MissingTargets missing, Callable<T> task, Consumer<T> done, Switch control) {
+        int card = current;
+        missing.ask(activity, () -> whenReady(() -> tap(control, () -> {
+            current = card;
+            run(() -> {
+                root.addTargets(missing.targets);
+                return task.call();
+            }, result -> {
+                done.accept(result);
+                // Not over the voice lesson, which starts at once.
+                if (missing.reboot() && lesson == null) activity.askSoftReboot("Vector 대상을 추가했습니다. 소프트 재부팅하면 동작합니다.\n\n");
+            });
+        })), () -> message(card, "취소했습니다. 바뀐 것은 없습니다."));
+    }
+
+    private void launch(Intent... candidates) {
+        for (Intent intent : candidates) {
+            if (intent == null) continue;
+            try {
+                activity.startActivity(intent);
+                return;
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                // An update may have removed the activity or made it private.
+            }
+        }
+        message("이 기기에서 해당 앱 또는 설정을 열 수 없습니다.");
+    }
+
+    private static String codecTitle(String key) {
+        return key.equals("ssc") ? "SSC 갤럭시 버즈 활성화" : "L2HC 활성화";
+    }
+
+    private String slotTitle(String key) {
+        return key.toUpperCase(Locale.ROOT) + " 위치 · " + CodecSlots.saved(codecReport)[key.equals("ssc") ? 0 : 1] + "번";
+    }
+
+    private void pickSlot(String key) {
+        boolean ssc = key.equals("ssc");
+        int[] now = CodecSlots.saved(codecReport);
+        Set<Integer> offloaded = CodecSlots.offloaded(codecReport);
+        List<Popup.Row> rows = new ArrayList<>();
+        for (int slot = 0; slot < CodecSlots.NAMES.size(); slot++)
+            rows.add(new Popup.Row(0, null, slot + "번  ·  " + CodecSlots.NAMES.get(slot), CodecSlots.detail(slot, now, ssc, offloaded), !CodecSlots.free(slot)));
+        new Popup(activity, R.drawable.dev_headphones, R.color.audio_folder, key.toUpperCase(Locale.ROOT) + " 위치")
+                .note("이름은 순정 상태에서 그 자리에 있는 코덱입니다. Bluetooth를 다시 켜면 옮겨집니다.")
+                .pick(rows, now[ssc ? 0 : 1], slot -> bluetooth("btslots " + CodecSlots.move(now, ssc, slot))).cancel().show();
+    }
+
+    private void confirmRestart() {
+        new Popup(activity, R.drawable.dev_bluetooth, R.color.audio_folder, "Bluetooth 다시 켜기")
+                .message("연결된 이어폰, 키보드, 펜이 잠시 끊깁니다. 소리가 태블릿 스피커로 나올 수 있습니다.")
+                .cancel().primary("다시 켜기", () -> bluetooth("btrestart")).show();
+    }
+
+    /** Runs the change, if any, then reads everything back. */
+    private void bluetooth(String change) {
+        current = R.string.codecs;
+        run(() -> {
+            if (change != null) root.tool(change);
+            String report = root.tool("codecs");
+            StringBuilder lhdc = new StringBuilder(DeviceOptions.lhdc(report)).append('\n');
+            try {
+                String state = root.overlay("lhdc status", null);
+                lhdc.append("허용 목록  ·  ").append(state.startsWith("active")
+                        ? state.substring(6).replace("AddressBlacklist=", "").trim() : "기본값");
+            } catch (IOException e) { lhdc.append(e.getMessage()); }
+            return new String[]{lhdc.toString(), report};
+        }, result -> {
+            message(R.string.lhdc, result[0]);
+            codecReport = result[1];
+            this.codecs.forEach((key, control) -> {
+                String state = DeviceOptions.codecState(key, codecReport);
+                control.setText(codecTitle(key) + (state.isEmpty() ? "" : "\n" + state));
+                control.setChecked(DeviceOptions.codecOn(key, codecReport));
+            });
+            slots.forEach((key, button) -> button.setText(slotTitle(key)));
+            if ("btrestart".equals(change) && cards.containsKey(R.string.bt_phone_title)) btPhone(null);
+        });
+    }
+
+    static String savedNetflix(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences("netflix", Context.MODE_PRIVATE);
+        return NetflixPresets.orDefault(prefs.getString("preset", NetflixPresets.DEFAULT)).id();
+    }
+
+    static void saveNetflix(Context context, String id) {
+        context.getSharedPreferences("netflix", Context.MODE_PRIVATE).edit().putString("preset", id).apply();
+    }
+
+    private static String netflixLabel(String id) {
+        NetflixPresets.Preset p = NetflixPresets.orDefault(id);
+        return p.label() + "로 표시\n" + p.note();
+    }
+
+    private void chooseNetflixDevice() {
+        String currentId = savedNetflix(activity);
+        int checked = 0;
+        List<Popup.Row> items = new ArrayList<>();
+        for (int i = 0; i < NetflixPresets.ALL.size(); i++) {
+            NetflixPresets.Preset p = NetflixPresets.ALL.get(i);
+            items.add(new Popup.Row(p.label(), p.model() + "  ·  " + p.note()));
+            if (p.id().equals(currentId)) checked = i;
+        }
+        new Popup(activity, R.drawable.nav_display, R.color.display_folder, "Netflix에 표시할 기기")
+                .note("고르면 바로 적용됩니다.")
+                .pick(items, checked, which -> netflix("nfset " + NetflixPresets.ALL.get(which).id())) // Remembered once it is on.
+                .cancel().show();
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void netflix(String change) {
+        current = R.string.netflix_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("netflix");
+        }, state -> {
+            NetflixPresets.Preset active = NetflixPresets.fromReport(state);
+            boolean on = active != null;
+            if (on) saveNetflix(activity, active.id());
+            NetflixPresets.Preset shown = on ? active : NetflixPresets.orDefault(savedNetflix(activity));
+            netflix.setText(netflixLabel(shown.id()));
+            netflix.setChecked(on);
+            if (state.endsWith("ember")) message("Ember에서도 켜져 있습니다. 한쪽만 켜세요.");
+            else if (change != null) message((on ? shown.label() + "(으)로 켰습니다." : "껐습니다.")
+                    + " Netflix 데이터를 지우고 다시 로그인하면 반영됩니다. 저장한 영상도 지워집니다.");
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void leftPage(String page) {
+        current = R.string.left_page_title;
+        run(() -> {
+            if (page != null) root.tool("leftset " + page);
+            return root.tool("leftpage").split("\n");
+        }, lines -> {
+            leftPages.forEach((key, button) -> Controls.highlight(button, key.equals(lines[0])));
+            if (!lines[0].equals("google")) return;
+            message(switch (lines.length > 1 ? lines[1] : "") {
+                case "missing" -> "Vector 대상에 홈 화면이 없습니다. 다른 항목을 골랐다가 다시 고르면 추가할 수 있습니다.";
+                case "Left page stock" -> "Discover를 연결하지 못해 순정 홈 화면을 사용합니다.";
+                case "Left page attached" -> "Google Discover가 연결됐습니다.";
+                case "Left page google" -> "Google Discover 연결 대기 중입니다.";
+                default -> "선택을 저장했습니다. 홈 화면을 열어 확인하세요.";
+            });
+        });
+    }
+
+    private void panel(String change) {
+        current = R.string.panel_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("panel");
+        }, state -> {
+            boolean on = state.equals("on");
+            panel.setChecked(on);
+            if (change != null) message(on ? "켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요." : "껐습니다. 추가한 앱 위젯은 패널에서 빠집니다.");
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void grid(String change) {
+        current = R.string.grid_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return List.of(root.tool("grid").split("\n"));
+        }, lines -> {
+            boolean on = lines.contains("on");
+            grid.setChecked(on);
+            if (change != null) message(on ? "켰습니다. 홈 화면을 길게 눌러 ‘레이아웃’에서 원하는 크기를 고르세요." : "껐습니다. 기본 6x4 제한으로 돌아갑니다.");
+            else if (on && lines.contains("Tablet grid missing")) message("설치된 런처 버전에서 레이아웃 제한 메서드를 찾지 못했습니다.");
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void korean(String change) {
+        current = R.string.korean_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return List.of(root.tool("korean").split("\n"));
+        }, lines -> {
+            boolean on = lines.contains("on");
+            korean.setChecked(on);
+            message((change == null ? "" : (on ? "켰습니다." : "껐습니다.") + " 알림 서랍과 빠른 설정까지 모두 바꾸려면 소프트 재부팅하세요.\n")
+                    .concat(on && !lines.contains("search") ? "OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확인한 뒤 껐다 켜세요." : "").trim());
+        });
+    }
+
+    void onHideRoot(Consumer<List<String>> listener) {
+        onHideRoot = listener;
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void hideRoot(String change) {
+        current = R.string.hide_root_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return List.of(root.tool("hideroot").split("\n"));
+        }, lines -> {
+            boolean on = !lines.isEmpty() && "on".equals(lines.get(0));
+            hideRoot.setChecked(on);
+            if (onHideRoot != null) onHideRoot.accept(lines);
+            if (on && !lines.contains("Root hiding ready")) message("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.");
+            else if (change != null) message(on ? "켰습니다. 이미 열려 있는 앱은 완전히 닫았다가 다시 여세요." : "껐습니다. 앱을 다시 열면 원래대로 보입니다.");
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void ota(String change) {
+        current = R.string.ota_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("ota");
+        }, state -> {
+            ota.setChecked(state.equals("on"));
+            if (change != null) message(state.equals("on") ? "업데이트를 막았습니다." : "다시 업데이트할 수 있습니다. 업데이트하기 전에 ‘한국어 보완’을 끄세요.");
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void entry(String change) {
+        current = R.string.entry_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("entry");
+        }, state -> {
+            entry.setChecked(state.equals("on"));
+            if (change != null) message(state.equals("on") ? "켰습니다. 설정 앱의 ‘시스템 및 업데이트’ 맨 위에서 확인하세요." : "껐습니다. 설정 앱에서 항목이 사라집니다.");
+        });
+    }
+
+    /** Runs the change, if any, then reads the apps back. */
+    private void pen(String change) {
+        current = R.string.pen_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return List.of(root.tool("pen").split("\n"));
+        }, lines -> {
+            Set<String> apps = new TreeSet<>();
+            for (String line : lines) if (line.startsWith("pen ")) apps.add(line.substring(4));
+            pens = apps;
+            boost.setChecked(lines.contains("boost"));
+            message((apps.isEmpty() ? "적용한 앱 없음" : "적용한 앱  ·  " + String.join(", ", apps.stream().map(app -> label(activity, app)).toList()))
+                    + (lines.contains("stale") ? "\nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요." : "")
+                    + (lines.contains("Pen ready") ? "" : "\n화면 타이밍과 성능 높이기는 소프트 재부팅하면 동작합니다."));
+        });
+    }
+
+    private void choosePenApps() {
+        run(this::apps, apps -> {
+            apps.removeIf(app -> app.getKey().equals("com.coloros.note"));
+            for (String app : pens) if (apps.stream().noneMatch(e -> e.getKey().equals(app))) apps.add(Map.entry(app, label(activity, app)));
+            apps.sort(Comparator.comparing(app -> !pens.contains(app.getKey()))); // Stable, so names stay in order.
+            boolean[] on = new boolean[apps.size()];
+            for (int i = 0; i < on.length; i++) on[i] = pens.contains(apps.get(i).getKey());
+            new Popup(activity, R.drawable.dev_pen, R.color.input_folder, "펜 저지연을 적용할 앱")
+                    .choose(rows(apps), on).cancel().primary("적용", () -> {
+                        StringBuilder list = new StringBuilder("penset");
+                        for (int i = 0; i < on.length; i++) if (on[i]) list.append(' ').append(apps.get(i).getKey());
+                        pen(list.toString());
+                    }).show();
+        });
+    }
+
+    /** Runs the change, if any, then reads the switches back. */
+    private void theme(String change) {
+        current = R.string.theme_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return List.of(root.tool("theme").split("\n"));
+        }, lines -> {
+            themes.forEach((key, control) -> control.setChecked(lines.contains("on " + key)));
+            String ready = lines.get(lines.size() - 1);
+            if (change != null) message(change.endsWith("1") ? "켰습니다. 테마 스토어를 다시 여세요." : "껐습니다.");
+            else if (ready.startsWith("ready missing")) message("설치된 테마 스토어 버전에서 일부 기능을 찾지 못했습니다.");
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void dock(String change) {
+        current = R.string.dock_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("dock");
+        }, state -> {
+            dock.setChecked(state.equals("on"));
+            if (change != null) message(state.equals("on") ? "표시합니다." : "숨겼습니다.");
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch and hook state back. */
+    private void picker(String change) {
+        current = R.string.picker_title;
+        linkStatus(picker, "picker", change, "File picker ready", "켰습니다. 이제 Android 기본 파일 선택기를 씁니다.");
+    }
+
+    static String powerMenuLabel(boolean on) {
+        return on ? "전원 메뉴에서 소프트 재부팅 - 원을 눌러 부팅 옵션 전환 가능" : "전원 메뉴에서 소프트 재부팅";
+    }
+
+    static String joinStatus(String first, String second) {
+        if (first == null || first.isEmpty()) return second == null ? "" : second;
+        if (second == null || second.isEmpty()) return first;
+        return first + "\n" + second;
+    }
+
+    private void showPowerStatus() {
+        message(R.string.power_title, joinStatus(doubleStatus, powerMenuStatus));
+    }
+
+    private void powerMenu(String change) {
+        current = R.string.power_title;
+        run(() -> {
+            try {
+                if (change != null) root.tool(change);
+                return new String[]{root.tool("powermenu"), null};
+            } catch (MissingTargets missing) {
+                throw missing;
+            } catch (IOException failed) {
+                return new String[]{null, failed.getMessage()};
+            }
+        }, result -> {
+            if (result[0] != null) {
+                List<String> lines = List.of(result[0].split("\n"));
+                boolean on = lines.contains("on");
+                powerMenu.setChecked(on);
+                powerMenu.setText(powerMenuLabel(on));
+                if (on && !lines.contains("Power menu ready"))
+                    powerMenuStatus = "전원 메뉴  ·  소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.";
+                else if (change != null)
+                    powerMenuStatus = on
+                            ? "전원 메뉴  ·  켰습니다. 전원 메뉴가 소프트 재부팅으로 열리며 가운데 원을 눌러 바꿀 수 있습니다."
+                            : "전원 메뉴  ·  껐습니다. ColorOS 기본 동작으로 돌아갑니다.";
+                else powerMenuStatus = "";
+            } else {
+                powerMenuStatus = result[1] == null ? "작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요." : result[1];
+            }
+            showPowerStatus();
+        });
+    }
+
+    private void browser(String change) {
+        current = R.string.browser_title;
+        linkStatus(browser, "browser", change, "Browser links ready", "켰습니다. 웹 링크가 기본 브라우저로 열립니다.");
+    }
+
+    private void market(String change) {
+        current = R.string.market_title;
+        linkStatus(market, "market", change, "Play links ready", "켰습니다. 앱 상세·검색 링크는 Google Play를 우선합니다.");
+    }
+
+    private void linkStatus(Switch control, String key, String change, String readyLine, String enabled) {
+        run(() -> {
+            if (change != null) root.tool(change);
+            return List.of(root.tool(key).split("\n"));
+        }, lines -> {
+            boolean on = lines.contains("on");
+            control.setChecked(on);
+            if (!lines.contains(readyLine)) message("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.");
+            else if (change != null) message(on ? enabled : "껐습니다. ColorOS 기본 동작으로 돌아갑니다.");
+        });
+    }
+
+    private void btPhone(String change) {
+        current = R.string.bt_phone_title;
+        List<String> before = btPhoneTokens;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("btphone");
+        }, state -> {
+            String saved = state.lines().filter(line -> line.startsWith("saved=")).findFirst().orElse("saved=").substring(6);
+            btPhoneTokens = PhoneLinkPolicy.parseTokens(saved);
+            boolean on = !btPhoneTokens.isEmpty(), loaded = state.contains("Phone link ready");
+            boolean removed = change != null && !btPhoneTokens.containsAll(before);
+            if (on && loaded && removed) message("원본 기기 " + btPhoneTokens.size() + "대 · 뺀 기기는 Bluetooth를 다시 켜면 해제됩니다.");
+            else if (on && loaded) message("원본 기기 " + btPhoneTokens.size() + "대 · 동작 중 (Bluetooth에서 기기를 연결하세요)");
+            else if (on) message("원본 기기 " + btPhoneTokens.size() + "대 저장됨 · Bluetooth를 다시 켜면 동작합니다.");
+            else if (loaded) message("모두 꺼짐 · Bluetooth를 다시 켜면 해제됩니다.");
+            else message("원본 기기 없음 (꺼짐)");
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void earbuds(String change) {
+        current = R.string.earbuds_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("earbuds");
+        }, state -> {
+            earbuds.setChecked(state.equals("on"));
+            if (change != null) message(state.equals("on") ? "켰습니다. 내 기기에서 기기를 길게 눌러 이미지를 고르세요." : "껐습니다. 원래 이미지로 보이며, 고른 이미지는 다시 켜면 돌아옵니다.");
+        });
+    }
+
+    /** Runs the change, if any, then reads the wake-word state back. */
+    private void wakeWord(String change) {
+        current = R.string.assist_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return List.of(root.tool("wakeword").split("\n"));
+        }, lines -> {
+            wakeWordKnown = true;
+            wakeWordLearned = lines.contains("learned");
+            wakeWord.setChecked(lines.contains("on"));
+            wakeWordLearn.setText(wakeWordLearned ? "화면 꺼짐 “Hey Google” 호출 등록됨" : "화면 꺼짐 “Hey Google” 등록");
+            enable();
+            if ("wakewordset forget".equals(change))
+                message("등록한 목소리를 지웠습니다. 화면이 꺼지면 더 듣지 않습니다.");
+            else if ("wakewordset enable".equals(change))
+                message("화면 꺼짐 “Hey Google” 호출을 켰습니다.");
+            else if ("wakewordset disable".equals(change))
+                message("화면 꺼짐 “Hey Google” 호출을 껐습니다. 등록한 목소리는 유지됩니다.");
+        });
+    }
+
+    private void confirmRelearnWakeWord() {
+        new Popup(activity, R.drawable.nav_google, R.color.google_folder, "목소리 다시 등록")
+                .message("새로 등록하면 기존 목소리가 바뀝니다. 등록을 시작한 뒤 멈추면 기존 목소리도 지워질 수 있습니다. 다시 등록할까요?")
+                .cancel().primary("다시 등록", this::learnWakeWord).show();
+    }
+
+    /** Checked first, so the question about Vector's targets comes before the lesson and not over it. */
+    private void learnWakeWord() {
+        current = R.string.assist_title;
+        String action = "wakewordset train";
+        run(() -> {
+            root.require(action, HookTargets.of(action));
+            return action;
+        }, checked -> startLesson());
+    }
+
+    /** Shows each step WakeWordHooks sends from OPPO's wake-word app; closing the dialog early stops the lesson. */
+    private void startLesson() {
+        Popup popup = new Popup(activity, R.drawable.nav_google, R.color.google_folder, "“헤이 구글” 등록")
+                .message("준비하고 있습니다. 안내가 나오면 말하세요.").button("닫기", () -> {});
+        Dialog dialog = popup.dialog;
+        dialog.setCanceledOnTouchOutside(false);
+        lesson = popup;
+        // Outlives the activity: the dialog's dismissal arrives after onDestroy.
+        Context app = activity.getApplicationContext();
+        boolean[] over = {false}, started = {false};
+        BroadcastReceiver steps = new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent step) {
+                popup.message(step.getStringExtra("text"));
+                boolean done = step.getBooleanExtra("done", false);
+                boolean learned = step.getBooleanExtra("learned", false);
+                over[0] = done;
+                // The old voice is gone now. Saved at once: Spectrum may not live to see the end of the lesson.
+                if (step.getBooleanExtra("started", false) && !started[0]) {
+                    started[0] = true;
+                    worker.execute(() -> {
+                        try {
+                            root.tool("wakewordset clear");
+                        } catch (IOException | InterruptedException ignored) {
+                            // The card then still shows the old voice; a new lesson sets it right.
+                        }
+                    });
+                }
+                if (learned) worker.execute(() -> {
+                    try {
+                        root.tool("wakewordset on");
+                    } catch (IOException | InterruptedException failed) {
+                        activity.runOnUiThread(() -> popup.message("목소리는 등록했지만 호출어를 켜지 못했습니다. 다시 등록하세요."));
+                    }
+                    activity.runOnUiThread(() -> { if (!activity.isDestroyed()) whenReady(() -> wakeWord(null)); });
+                });
+            }
+        };
+        // Only system apps hold this permission, so no ordinary app can write in the dialog.
+        app.registerReceiver(steps, new IntentFilter("dev.opd.spectrum.WAKE_WORD"),
+                "android.permission.CAPTURE_AUDIO_HOTWORD", null, Context.RECEIVER_EXPORTED);
+        dialog.setOnDismissListener(d -> {
+            lesson = null;
+            app.unregisterReceiver(steps);
+            if (!over[0]) worker.execute(() -> {
+                try {
+                    root.tool("wakewordset stop");
+                } catch (IOException | InterruptedException ignored) {
+                    // The lesson also ends by itself after two minutes.
+                }
+                activity.runOnUiThread(() -> { if (!activity.isDestroyed()) whenReady(() -> wakeWord(null)); });
+            });
+            else if (!activity.isDestroyed()) whenReady(() -> wakeWord(null));
+        });
+        popup.show();
+        run(() -> {
+            try {
+                return root.tool("wakewordset train");
+            } catch (IOException failed) {
+                over[0] = true;
+                activity.runOnUiThread(dialog::dismiss); // The card shows why.
+                throw new IOException(failed.getMessage()); // Never asks about targets here: the dialog is gone.
+            }
+        }, startedNow -> {});
+    }
+
+    /** Runs the change, if any, then reads the switch and app back. */
+    private void power(String change) {
+        current = R.string.power_title;
+        run(() -> {
+            try {
+                if (change != null) root.tool(change);
+                return new String[]{root.tool("double"), null};
+            } catch (MissingTargets missing) {
+                throw missing;
+            } catch (IOException failed) {
+                return new String[]{null, failed.getMessage()};
+            }
+        }, result -> {
+            if (result[0] != null) {
+                power.setChecked(result[0].startsWith("on"));
+                doubleStatus = doubleState(activity, result[0]);
+            } else {
+                doubleStatus = result[1] == null ? "작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요." : result[1];
+            }
+            showPowerStatus();
+        });
+    }
+
+    static String doubleState(Context context, String report) {
+        String pkg = report.lines().filter(line -> line.startsWith("app=")).findFirst().orElse("app=").substring(4);
+        if (pkg.isEmpty()) return "열 앱을 선택하세요.";
+        return "여는 앱  ·  " + label(context, pkg) + (!report.startsWith("on") || report.endsWith("ready") ? ""
+                : "\n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요.");
+    }
+
+    static String label(Context context, String pkg) {
+        PackageManager pm = context.getPackageManager();
+        try { return pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString(); }
+        catch (PackageManager.NameNotFoundException removed) { return pkg + " (설치되지 않음)"; }
+    }
+
+    /** Packages and names of all apps with an icon, by name. */
+    private List<Map.Entry<String, String>> apps() {
+        PackageManager pm = activity.getPackageManager();
+        Map<String, String> labels = new HashMap<>();
+        for (ResolveInfo info : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
+                PackageManager.ResolveInfoFlags.of(0)))
+            labels.putIfAbsent(info.activityInfo.packageName, info.activityInfo.applicationInfo.loadLabel(pm).toString());
+        List<Map.Entry<String, String>> apps = new ArrayList<>(labels.entrySet());
+        apps.sort(Map.Entry.comparingByValue(Collator.getInstance()));
+        return apps;
+    }
+
+    private void choosePowerApp() {
+        run(this::apps, apps -> {
+            showPowerStatus();
+            new Popup(activity, R.drawable.nav_apps, R.color.input_folder, "두 번 눌러 열 앱")
+                    .pick(rows(apps), -1, i -> power("doubleset " + apps.get(i).getKey())).cancel().show();
+        });
+    }
+
+    private static List<Popup.Row> rows(List<Map.Entry<String, String>> apps) {
+        return apps.stream().map(app -> new Popup.Row(0, app.getKey(), app.getValue(), null)).toList();
+    }
+
+    /** What a paired device is, as far as it says so itself. */
+    private static Popup.Row row(BluetoothDevice device, String detail) throws SecurityException {
+        String name = device.getName();
+        BluetoothClass type = device.getBluetoothClass();
+        int major = type == null ? BluetoothClass.Device.Major.UNCATEGORIZED : type.getMajorDeviceClass();
+        int kind = type == null ? 0 : type.getDeviceClass() & 0x3C, icon = R.drawable.dev_bluetooth;
+        String what = "Bluetooth 기기";
+        if (major == BluetoothClass.Device.Major.PHONE) { icon = R.drawable.dev_phone; what = "휴대폰"; }
+        else if (major == BluetoothClass.Device.Major.AUDIO_VIDEO) { icon = R.drawable.dev_headphones; what = "오디오 기기"; }
+        else if (major == BluetoothClass.Device.Major.COMPUTER) {
+            boolean tablet = kind == 0x10 || kind == 0x1C; // Handheld; tablet.
+            icon = tablet ? R.drawable.dev_tablet : R.drawable.dev_computer;
+            what = tablet ? "태블릿" : kind == 0x0C ? "노트북" : kind == 0x04 ? "데스크톱" : "컴퓨터";
+        }
+        else if (major == BluetoothClass.Device.Major.PERIPHERAL) {
+            boolean pad = kind == 0x04 || kind == 0x08, pen = kind == 0x14 || kind == 0x1C; // Joystick, gamepad; tablet, pen.
+            icon = pad ? R.drawable.nav_controller : pen ? R.drawable.dev_pen : R.drawable.dev_bluetooth;
+            what = pad ? "컨트롤러" : pen ? "펜" : "입력 기기";
+        }
+        return new Popup.Row(icon, null, name == null || name.isBlank() ? "Bluetooth 기기" : name, detail == null ? what : what + "  ·  " + detail);
+    }
+
+    private void requestDevices() {
+        withBluetooth(BT_REQUEST, this::pairedDevices);
+    }
+
+    private void requestPhoneLinkDevices() {
+        withBluetooth(PHONE_REQUEST, this::pickPhoneLinkDevices);
+    }
+
+    private void withBluetooth(int request, Runnable pick) {
+        if (activity.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) pick.run();
+        else activity.requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, request);
+    }
+
+    void permissionAnswered(int request) {
+        if (request == BT_REQUEST) whenReady(this::pairedDevices);
+        if (request == PHONE_REQUEST) whenReady(this::pickPhoneLinkDevices);
+    }
+
+    private void pairedDevices() {
+        current = R.string.lhdc;
+        if (activity.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            prefixDialog("");
+            return;
+        }
+        try {
+            BluetoothManager manager = activity.getSystemService(BluetoothManager.class);
+            BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
+            if (adapter == null || !adapter.isEnabled()) { message("Bluetooth를 켜고 다시 시도하세요."); return; }
+            List<Popup.Row> names = new ArrayList<>();
+            List<String> prefixes = new ArrayList<>();
+            int likely = 0; // Earphones and headphones come first.
+            for (BluetoothDevice device : adapter.getBondedDevices()) {
+                String mac = device.getAddress();
+                if (!BluetoothAdapter.checkBluetoothAddress(mac) || mac.equals("02:00:00:00:00:00")) continue;
+                String prefix = mac.substring(0, 8);
+                BluetoothClass type = device.getBluetoothClass();
+                int at = type != null && DeviceOptions.earphones(type.getDeviceClass()) ? likely++ : names.size();
+                names.add(at, row(device, prefix));
+                prefixes.add(at, prefix);
+            }
+            if (names.isEmpty()) { prefixDialog(""); return; }
+            boolean[] selected = new boolean[names.size()];
+            new Popup(activity, R.drawable.dev_bluetooth, R.color.audio_folder, "페어링된 기기")
+                    .note("LHDC v3로 연결할 이어폰을 고르세요.")
+                    .choose(names, selected, likely).cancel().primary("다음", () -> {
+                        Set<String> values = new TreeSet<>();
+                        for (int i = 0; i < selected.length; i++) if (selected[i]) values.add(prefixes.get(i));
+                        prefixDialog(String.join(", ", values));
+                    }).show();
+        } catch (SecurityException denied) { prefixDialog(""); }
+    }
+
+    private void pickPhoneLinkDevices() {
+        current = R.string.bt_phone_title;
+        if (activity.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            message("Bluetooth 기기 목록 권한이 필요합니다.");
+            return;
+        }
+        try {
+            BluetoothManager manager = activity.getSystemService(BluetoothManager.class);
+            BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
+            if (adapter == null || !adapter.isEnabled()) { message("Bluetooth를 켜고 다시 시도하세요."); return; }
+            List<Popup.Row> names = new ArrayList<>();
+            List<String> tokens = new ArrayList<>();
+            int likely = 0; // Phones, tablets and laptops come first, with whatever is already picked.
+            for (BluetoothDevice device : adapter.getBondedDevices()) {
+                String token = PhoneLinkPolicy.token(device.getAddress());
+                if (token == null || tokens.contains(token)) continue;
+                BluetoothClass type = device.getBluetoothClass();
+                boolean first = btPhoneTokens.contains(token) || type != null && PhoneLinkPolicy.likelySource(type.getDeviceClass());
+                int at = first ? likely++ : names.size();
+                names.add(at, row(device, null));
+                tokens.add(at, token);
+            }
+            if (names.isEmpty()) { message("먼저 설정에서 연동할 기기를 Bluetooth 페어링하세요."); return; }
+            boolean[] selected = new boolean[names.size()];
+            for (int i = 0; i < tokens.size(); i++) selected[i] = btPhoneTokens.contains(tokens.get(i));
+            new Popup(activity, R.drawable.dev_phone, R.color.audio_folder, "원본 기기 선택")
+                    .note("최대 " + PhoneLinkPolicy.MAX_DEVICES + "대까지 고를 수 있습니다.")
+                    .choose(names, selected, likely).cancel().primary("저장", () -> {
+                        List<String> chosen = new ArrayList<>();
+                        for (int i = 0; i < selected.length; i++) if (selected[i]) chosen.add(tokens.get(i));
+                        if (chosen.size() > PhoneLinkPolicy.MAX_DEVICES) {
+                            message(R.string.bt_phone_title, "최대 " + PhoneLinkPolicy.MAX_DEVICES + "대까지만 선택할 수 있습니다.");
+                            return;
+                        }
+                        btPhone("btphoneset " + (chosen.isEmpty() ? "clear" : PhoneLinkPolicy.serialize(chosen)));
+                    }).show();
+        } catch (SecurityException denied) { message("Bluetooth 기기 목록을 읽을 수 없습니다."); }
+    }
+
+    private void prefixDialog(String initial) {
+        new Popup(activity, R.drawable.dev_headphones, R.color.audio_folder, "LHDC v3 허용 목록")
+                .field("이어폰 Bluetooth 주소의 처음 세 바이트를 입력하세요. 같은 접두사의 모든 기기에 적용됩니다. 완전 재부팅 시 해제됩니다.",
+                        "40:ed:98, 11:22:33", initial, "임시 적용", text -> {
+            try {
+                String prefixes = DeviceOptions.prefixes(text);
+                runOn(R.string.lhdc, () -> root.overlay("lhdc apply " + prefixes, null), result ->
+                        message("목록을 임시 적용했습니다. Bluetooth를 껐다 켠 뒤 이어폰을 연결하고 사용 코덱을 다시 확인하세요."));
+                return null;
+            } catch (IllegalArgumentException invalid) {
+                return invalid.getMessage();
+            }
+        }).show();
+    }
+
+    static String savedFontName(Context context) {
+        return FontPreview.sanitizeName(context.getSharedPreferences("font", Context.MODE_PRIVATE).getString("name", ""));
+    }
+
+    private static void saveFontName(Context context, String name) {
+        String clean = FontPreview.sanitizeName(name);
+        SharedPreferences.Editor edit = context.getSharedPreferences("font", Context.MODE_PRIVATE).edit();
+        if (clean.isEmpty()) edit.remove("name");
+        else edit.putString("name", clean);
+        edit.apply();
+    }
+
+    private void restore(String type, String title) {
+        boolean isFont = type.equals("font");
+        new Popup(activity, isFont ? R.drawable.nav_display : R.drawable.nav_audio, isFont ? R.color.display_folder : R.color.audio_folder, title)
+                .message("Spectrum이 적용한 임시 파일을 해제할까요?")
+                .cancel().primary(activity.getString(R.string.restore), () -> runOn(isFont ? R.string.font_title : R.string.lhdc, () -> root.overlay(type + " restore", null),
+                        result -> {
+                            if (isFont) {
+                                saveFontName(activity, "");
+                                fontChanged("기본 글꼴로 복원했습니다.");
+                            } else message("목록을 복원했습니다. Bluetooth를 껐다 켜세요.");
+                        })).show();
+    }
+
+    /** Zygote loads the system font once, so running and new apps keep the old one until it restarts. */
+    private void fontChanged(String done) {
+        message(done + " 소프트 재부팅하면 화면에 반영됩니다.");
+        activity.askSoftReboot(done + " 시스템과 앱에 반영하려면 소프트 재부팅이 필요합니다.\n\n");
+    }
+
+    private void font() {
+        try {
+            activity.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), FONT_REQUEST);
+        } catch (ActivityNotFoundException e) { message("문서 선택기를 사용할 수 없습니다."); }
+    }
+
+    void preview(Uri uri) {
+        whenReady(() -> previewFont(uri));
+    }
+
+    private void previewFont(Uri uri) {
+        current = R.string.font_title;
+        run(() -> FontPreview.read(activity.getContentResolver(), uri), preview -> {
+            TextView sample = new TextView(activity);
+            sample.setTypeface(preview.typeface());
+            sample.setTextSize(24);
+            sample.setTextColor(activity.getColor(R.color.primary_text));
+            sample.setGravity(Gravity.CENTER);
+            sample.setBackgroundResource(R.drawable.popup_field);
+            int gap = Math.round(20 * activity.getResources().getDisplayMetrics().density);
+            sample.setPadding(gap, gap, gap, gap);
+            sample.setText("Spectrum 0123456789\n가나다 한글 테스트");
+            String coverage = preview.korean() ? "한글 샘플 포함" : "한글은 기존 대체 글꼴 사용";
+            LinearLayout box = new LinearLayout(activity);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.addView(sample, -1, -2);
+            TextView notice = new TextView(activity, null, 0, R.style.Copy);
+            notice.setPadding(0, gap * 3 / 4, 0, 0);
+            box.addView(notice, -1, -2);
+            notice.setText(coverage + "\n\n신뢰하는 파일만 적용하세요. Roboto 기본 글꼴만 일시적으로 교체합니다. 캐시된 UI에는 반영되지 않을 수 있습니다. 글자가 깨지면 완전 재부팅으로 복원됩니다.");
+            new Popup(activity, R.drawable.nav_display, R.color.display_folder, "시스템 글꼴 미리보기").note(preview.name())
+                    .view(box).cancel().primary("임시 적용", () -> runOn(R.string.font_title, () -> root.overlay("font apply", preview.data()),
+                            result -> {
+                                saveFontName(activity, preview.name());
+                                fontChanged("임시 글꼴을 적용했습니다.");
+                            })).show();
+        });
+    }
+
+    private void wifi(String action) {
+        current = R.string.wifi_title;
+        run(() -> root.tool("wifi " + action), value -> {
+            WifiManager wifi = activity.getSystemService(WifiManager.class);
+            String mode = switch (value) { case "4" -> "저지연"; case "0" -> "기본"; default -> "기타 또는 확인 불가"; };
+            String summary = "현재 동작 모드  ·  " + mode;
+            try {
+                if (wifi != null) summary += "\nWi-Fi 7  ·  " + (wifi.isWifiStandardSupported(ScanResult.WIFI_STANDARD_11BE) ? "지원" : "미확인")
+                        + "\n6 GHz  ·  " + (wifi.is6GHzBandSupported() ? "지원" : "미확인");
+            } catch (SecurityException | UnsupportedOperationException unavailable) {
+                summary += "\n무선 규격 확인 불가";
+            }
+            message(summary);
+        });
+    }
+
+    private void confirmWifi(boolean lowLatency) {
+        new Popup(activity, R.drawable.nav_gpu, R.color.gpu_folder, lowLatency ? "저지연 모드 요청" : "강제 설정 해제")
+                .message(lowLatency ? "기기 전체에 적용됩니다. 배터리 소모가 늘어날 수 있고 화면이 꺼지면 동작이 달라질 수 있습니다." : "Wi-Fi 동작 모드를 시스템 정책에 맡깁니다.")
+                .cancel().primary("적용", () -> wifi(lowLatency ? "enabled" : "disabled")).show();
+    }
+
+    private SharedPreferences wifiUnlockNames() {
+        return activity.getSharedPreferences("wifi_unlock", Context.MODE_PRIVATE);
+    }
+
+    private String wifiUnlockName(String token, int index) {
+        String saved = wifiUnlockNames().getString(token, "");
+        return saved.isEmpty() ? "Wi-Fi " + (index + 1) + " (" + token.substring(0, 4) + ")" : saved;
+    }
+
+    private void wifiUnlock(String change) {
+        wifiUnlock(change, () -> {});
+    }
+
+    private void wifiUnlock(String change, Runnable saved) {
+        current = R.string.wifi_unlock_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("wifiunlock");
+        }, report -> {
+            saved.run();
+            renderWifiUnlock(report, change != null);
+        });
+    }
+
+    private void renderWifiUnlock(String report, boolean changed) {
+        String raw = "";
+        boolean scopeOk = false, sysReady = false, uiReady = false, paused = false;
+        for (String line : report.split("\n")) {
+            if (line.startsWith("saved=")) raw = line.substring(6).trim();
+            else if (line.equals("scope=ok")) scopeOk = true;
+            else if (line.equals("system=ready")) sysReady = true;
+            else if (line.equals("systemui=ready")) uiReady = true;
+            else if (line.equals("paused=systemui")) paused = true;
+        }
+        wifiUnlockTokens = WifiUnlockPolicy.parseTokens(raw);
+        if (!raw.isEmpty() && wifiUnlockTokens.isEmpty()) {
+            message("저장된 Wi-Fi 목록 형식이 손상되어 꺼져 있습니다. ‘모두 끄기’를 누르세요.");
+            return;
+        }
+        if (wifiUnlockTokens.isEmpty()) {
+            message(changed ? "껐습니다. 모든 Wi-Fi에서 기본 잠금을 사용합니다." : "꺼짐 · 등록된 Wi-Fi 없음");
+            return;
+        }
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < wifiUnlockTokens.size(); i++) names.add(wifiUnlockName(wifiUnlockTokens.get(i), i));
+        StringBuilder out = new StringBuilder("등록됨 (" + names.size() + "/" + WifiUnlockPolicy.MAX_TOKENS + ")  ·  " + String.join(", ", names));
+        if (paused) out.append("\n반복 종료 보호로 시스템 UI 기능이 일시 중지되어 신뢰 해제도 꺼져 있습니다.");
+        else if (!scopeOk) out.append("\nVector 대상에 시스템 UI가 없어 동작하지 않습니다. 모두 끄고 다시 등록하면 추가할 수 있습니다.");
+        else if (!sysReady || !uiReady) out.append("\n소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.");
+        message(out.toString());
+    }
+
+    private void addCurrentWifiUnlock() {
+        current = R.string.wifi_unlock_title;
+        run(() -> root.tool("wifiunlock probe"), report -> {
+            renderWifiUnlock(report, false);
+            WifiUnlockPolicy.Probe probe = WifiUnlockPolicy.parseProbe(report);
+            if (probe.token() == null) {
+                String why = switch (probe.reason()) {
+                    case "disconnected" -> "먼저 신뢰할 Wi-Fi에 연결하세요.";
+                    case "redacted" -> "Wi-Fi 이름이나 주소를 읽을 수 없습니다. 위치 설정과 연결 상태를 확인하세요.";
+                    case "insecure" -> "보안이 없는 Wi-Fi(" + WifiUnlockPolicy.securityLabel(probe.securityType()) + ")는 등록할 수 없습니다.";
+                    default -> "현재 Wi-Fi 정보를 확인하지 못했습니다.";
+                };
+                message(why);
+                return;
+            }
+            if (wifiUnlockTokens.contains(probe.token())) {
+                message("현재 연결된 Wi-Fi는 이미 등록되어 있습니다.");
+                return;
+            }
+            if (wifiUnlockTokens.size() >= WifiUnlockPolicy.MAX_TOKENS) {
+                message("최대 " + WifiUnlockPolicy.MAX_TOKENS + "개 Wi-Fi까지 등록할 수 있습니다. 먼저 목록에서 하나를 지우세요.");
+                return;
+            }
+            new Popup(activity, R.drawable.nav_system, R.color.system_folder, "현재 Wi-Fi 추가")
+                    .note("보안 방식: " + WifiUnlockPolicy.securityLabel(probe.securityType()))
+                    .field(Controls.warn(activity, "", R.string.wifi_unlock_warn), "별명 (선택, 예: 집 5G)", "", "추가", text -> {
+                        String nextCsv;
+                        try {
+                            nextCsv = WifiUnlockPolicy.addToken(String.join(",", wifiUnlockTokens), probe.token());
+                        } catch (IllegalArgumentException e) {
+                            return e.getMessage();
+                        }
+                        String label = text.trim();
+                        wifiUnlock("wifiunlockset " + nextCsv, () -> {
+                            if (!label.isEmpty()) wifiUnlockNames().edit().putString(probe.token(), label.length() > 24 ? label.substring(0, 24) : label).apply();
+                        });
+                        return null;
+                    }).show();
+        });
+    }
+
+    private void manageWifiUnlock() {
+        current = R.string.wifi_unlock_title;
+        if (wifiUnlockTokens.isEmpty()) {
+            message("등록된 Wi-Fi가 없습니다.");
+            return;
+        }
+        List<Popup.Row> rows = new ArrayList<>();
+        for (int i = 0; i < wifiUnlockTokens.size(); i++) rows.add(new Popup.Row(wifiUnlockName(wifiUnlockTokens.get(i), i), null));
+        new Popup(activity, R.drawable.nav_system, R.color.system_folder, "등록된 Wi-Fi").note("누르면 목록에서 삭제합니다.")
+                .pick(rows, -1, i -> {
+                    String removed = wifiUnlockTokens.get(i);
+                    String nextCsv = WifiUnlockPolicy.removeToken(String.join(",", wifiUnlockTokens), removed);
+                    wifiUnlock("wifiunlockset " + (nextCsv.isEmpty() ? "clear" : nextCsv), () -> wifiUnlockNames().edit().remove(removed).apply());
+                }).cancel().show();
+    }
+
+    private void clearWifiUnlock() {
+        current = R.string.wifi_unlock_title;
+        wifiUnlockNames().edit().clear().apply();
+        wifiUnlock("wifiunlockset clear");
+    }
+
+    void searchImage(Uri image) {
+        current = R.string.google_search_title;
+        if (!"content".equals(image.getScheme())) return;
+        launch(new Intent(Intent.ACTION_SEND).setType("image/*").putExtra(Intent.EXTRA_STREAM, image)
+                .setClassName(GOOGLE, "com.google.android.apps.search.lens.LensShareEntryPointActivity")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }
+
+    private void pickImage() {
+        pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*"), LENS_REQUEST);
+    }
+
+    private void pick(Intent picker, int request) {
+        try {
+            activity.startActivityForResult(picker.addCategory(Intent.CATEGORY_OPENABLE), request);
+        } catch (ActivityNotFoundException e) { message("문서 선택기를 사용할 수 없습니다."); }
+    }
+
+    /** {@code missing} are the Vector targets the changes still need, or null. */
+    private record Import(Map<String, String> now, Map<String, String> target, Set<String> skipped, MissingTargets missing) {}
+
+    private String saved() throws IOException, InterruptedException {
+        return SettingsBackup.write(SettingsBackup.read(root.tool("saved")), Build.DISPLAY);
+    }
+
+    void saveSettings(Uri file) {
+        whenReady(() -> writeSettings(file));
+    }
+
+    private void writeSettings(Uri file) {
+        current = R.string.backup_title;
+        run(() -> {
+            byte[] data = saved().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream out = activity.getContentResolver().openOutputStream(file, "wt")) {
+                if (out == null) throw new IOException("파일에 쓸 수 없습니다. 다른 위치를 고르세요.");
+                out.write(data);
+            }
+            return data.length;
+        }, size -> message("설정을 저장했습니다."));
+    }
+
+    void loadSettings(Uri file) {
+        whenReady(() -> preview(() -> {
+            try (InputStream in = activity.getContentResolver().openInputStream(file)) {
+                byte[] data = in == null ? new byte[0] : in.readNBytes(SettingsBackup.MAX_BYTES + 1);
+                if (data.length > SettingsBackup.MAX_BYTES) throw new IOException("파일이 너무 큽니다. Spectrum 설정 파일인지 확인하세요.");
+                return new String(data, StandardCharsets.UTF_8);
+            }
+        }, "설정 가져오기", true));
+    }
+
+    private Path undoFile() {
+        return activity.getNoBackupFilesDir().toPath().resolve("settings-before-import.json");
+    }
+
+    private void undoSettings() {
+        if (Files.exists(undoFile())) preview(() -> new String(Files.readAllBytes(undoFile()), StandardCharsets.UTF_8), "가져오기 전으로 되돌리기", false);
+        else message("되돌릴 설정이 없습니다. 파일을 가져온 적이 있어야 합니다.");
+    }
+
+    /** Shows what would change before anything does. An import keeps the current settings first, for the undo. */
+    private void preview(Callable<String> file, String title, boolean keep) {
+        current = R.string.backup_title;
+        run(() -> {
+            Map<String, String> wanted = SettingsBackup.parse(file.call()), now = SettingsBackup.read(root.tool("saved"));
+            Set<String> installed = new HashSet<>(), skipped = new TreeSet<>();
+            for (Map.Entry<String, String> app : apps()) installed.add(app.getKey());
+            Map<String, String> target = SettingsBackup.target(now, wanted, installed::contains, skipped);
+            MissingTargets missing = null;
+            try {
+                root.require("scopecheck", SettingsBackup.targets(now, target));
+            } catch (MissingTargets needed) {
+                missing = needed;
+            }
+            return new Import(now, target, skipped, missing);
+        }, change -> {
+            List<String> keys = SettingsBackup.changes(change.now, change.target);
+            String skipped = skipped(change.skipped);
+            if (keys.isEmpty()) { message("바뀔 설정이 없습니다." + skipped); return; }
+            StringBuilder text = new StringBuilder();
+            for (String key : keys) text.append(SettingsBackup.describe(key, change.now, change.target, pkg -> label(activity, pkg))).append('\n');
+            boolean ask = change.missing != null;
+            if (ask) text.append("\n이 설정에 필요해 Vector 대상에 추가할 앱: ").append(String.join(", ", change.missing.names(activity))).append('\n');
+            new Popup(activity, R.drawable.nav_system, R.color.system_folder, title).note("바뀌는 설정 " + keys.size() + "개")
+                    .message(text + skipped + "\n바꾸는 동안 홈 화면, 설정 앱 등이 다시 시작될 수 있습니다.")
+                    .cancel().primary(ask ? "수락" : "적용", () -> applySettings(change, keep)).show();
+        });
+    }
+
+    private void applySettings(Import change, boolean keep) {
+        current = R.string.backup_title;
+        run(() -> {
+            if (change.missing != null) root.addTargets(change.missing.targets); // Without them nothing is imported.
+            if (keep) Files.write(undoFile(), SettingsBackup.write(change.now, Build.DISPLAY).getBytes(StandardCharsets.UTF_8));
+            return SettingsBackup.apply(change.now, change.target, change.skipped, pkg -> label(activity, pkg), action -> {
+                if (!action.startsWith("gset ")) return root.tool(action);
+                String[] part = action.split(" ");
+                return root.saveGoogle(GoogleSettings.PREFIX + part[1], Integer.parseInt(part[2]));
+            });
+        }, result -> {
+            message(result.done() + "개를 바꿨습니다. 소프트 재부팅하면 모두 반영됩니다."
+                    + (result.failed().isEmpty() ? "" : "\n바꾸지 못함:\n" + String.join("\n", result.failed())) + skipped(result.skipped()));
+            activity.reloadApps();
+            next.add(() -> entry(null));
+            next.add(() -> hideRoot(null));
+        });
+    }
+
+    private static String skipped(Set<String> apps) {
+        return apps.isEmpty() ? "" : "\n설치되지 않아 건너뛴 앱: " + String.join(", ", apps);
+    }
+
+    private void backupSettings() {
+        String action = "com.google.android.gms.backup.ACTION_BACKUP_SETTINGS";
+        launch(new Intent(action).setClassName(GoogleSettings.GMS, "com.google.android.gms.backup.component.BackupSettingsCollapsingActivity"),
+                new Intent(action).setPackage(GoogleSettings.GMS),
+                new Intent("android.settings.BACKUP_SETTINGS").setPackage("com.android.settings"));
+    }
+
+    private void google(int card, boolean services) {
+        current = card;
+        run(() -> root.tool(services ? "google services" : "google"), result -> showGoogle(result, services));
+    }
+
+    private void saveGoogle(String key, int value) {
+        current = GoogleControls.card(key);
+        tap(integrations.control(key), () -> run(() -> root.saveGoogle(key, value), result -> {
+            showGoogle(result, true);
+            message("저장했습니다.");
+        }));
+    }
+
+    private void showGoogle(String result, boolean services) {
+        if (services) {
+            String[] lines = result.split("\n");
+            String state = lines[0].equals("google") ? "기본 어시스턴트: Google" : "기본 어시스턴트: Google 외 또는 미설정";
+            state += lines.length > 1 && lines[1].equals("5") ? "\n전원 길게 누르기: 어시스턴트 설정값" : "\n전원 버튼 설정 미확인";
+            message(R.string.google_assist_title, state);
+            message(R.string.google_services_title, GoogleSettings.services(result));
+        }
+        if (integrations != null) {
+            boolean valid = integrations.render(result);
+            enable();
+            message(R.string.cts_title, valid ? "" : "저장된 설정을 확인하지 못했습니다. 새로고침하세요.");
+        }
+    }
+}

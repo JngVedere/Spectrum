@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Page" android:padding="20dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <ImageView android:id="@+id/popupIcon" android:layout_width="44dp" android:layout_height="44dp" android:padding="9dp" android:layout_marginEnd="14dp"
+            android:background="@drawable/drawer_icon" android:foreground="@drawable/drawer_highlight" android:importantForAccessibility="no" />
+        <LinearLayout style="@style/Page" android:layout_width="0dp" android:layout_weight="1">
+            <TextView android:id="@+id/popupTitle" style="@style/Copy.Title" android:layout_marginTop="0dp" android:lineBreakWordStyle="phrase" />
+            <TextView android:id="@+id/popupNote" style="@style/Copy" android:layout_marginTop="2dp" android:textSize="14sp" android:lineBreakWordStyle="phrase" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:id="@+id/popupBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginTop="16dp" />
+    <LinearLayout android:id="@+id/popupButtons" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" />
+</LinearLayout>

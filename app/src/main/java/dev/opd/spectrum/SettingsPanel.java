@@ -1,0 +1,172 @@
+package dev.opd.spectrum;
+
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.concurrent.Executor;
+
+/** The page below the soft reboot button. Works without root, except for installing. */
+final class SettingsPanel {
+    private final MainActivity activity;
+    private final Executor worker;
+    private final TextView title, status;
+    private final Button check;
+
+    SettingsPanel(MainActivity activity, Executor worker) {
+        this.activity = activity;
+        this.worker = worker;
+        View update = card(R.string.update_title, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME));
+        title = update.findViewById(R.id.toolTitle);
+        status = update.findViewById(R.id.toolStatus);
+        check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), "업데이트 확인", this::check);
+        LinearLayout list = card(R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
+        row(list, new OpenSource("Spectrum", "이 앱", "GPL-3.0", null, "licenses/GPL-3.0.txt"));
+        heading(list, R.string.open_source_used);
+        for (OpenSource project : OpenSource.USED) if (text(project.file()) != null) row(list, project);
+        heading(list, R.string.open_source_read);
+        for (OpenSource project : OpenSource.READ) row(list, project);
+    }
+
+    private View card(int label, String help) {
+        LinearLayout page = activity.findViewById(R.id.settingsPage);
+        View card = activity.getLayoutInflater().inflate(R.layout.tool_row, page, false);
+        ((TextView) card.findViewById(R.id.toolTitle)).setText(label);
+        ((TextView) card.findViewById(R.id.toolHelp)).setText(help);
+        card.findViewById(R.id.toolStatus).setVisibility(View.GONE);
+        page.addView(card);
+        return card;
+    }
+
+    private void heading(LinearLayout list, int text) {
+        TextView heading = new TextView(activity, null, 0, R.style.Copy);
+        heading.setText(text);
+        heading.setAccessibilityHeading(true);
+        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, -2);
+        place.topMargin = dp(16);
+        list.addView(heading, place);
+    }
+
+    private void row(LinearLayout list, OpenSource project) {
+        View row = activity.getLayoutInflater().inflate(R.layout.popup_row, list, false);
+        row.findViewById(R.id.rowIcon).setVisibility(View.GONE);
+        row.findViewById(R.id.rowMark).setVisibility(View.GONE);
+        ((TextView) row.findViewById(R.id.rowTitle)).setText(project.name());
+        ((TextView) row.findViewById(R.id.rowDetail)).setText(project.license() + "  ·  " + project.use());
+        row.setOnClickListener(v -> open(project));
+        ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = dp(8);
+        list.addView(row);
+    }
+
+    private void open(OpenSource project) {
+        if (project.file() == null) {
+            browse(project.url());
+            return;
+        }
+        Popup popup = new Popup(activity, R.drawable.nav_settings, R.color.system_folder, project.name())
+                .note(project.license()).message(OpenSource.reflow(text(project.file())));
+        if (project.url() != null) popup.button("프로젝트 열기", () -> browse(project.url()));
+        popup.primary("닫기", () -> {}).show();
+    }
+
+    private void browse(String url) {
+        try {
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException none) {
+            android.widget.Toast.makeText(activity, url, android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private String text(String file) {
+        try (InputStream in = activity.getAssets().open(file)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException missing) {
+            return null;
+        }
+    }
+
+    private interface Task { void run() throws IOException, InterruptedException; }
+
+    /** Not on the root thread: a download would hold every other card. */
+    private void work(Task task) {
+        busy(true);
+        new Thread(() -> attempt(task), "spectrum-update").start();
+    }
+
+    private void attempt(Task task) {
+        String message = null;
+        try {
+            task.run();
+        } catch (IOException | InterruptedException failure) {
+            message = failure instanceof java.net.UnknownHostException || failure instanceof java.net.SocketException
+                    || failure instanceof java.net.SocketTimeoutException || failure.getMessage() == null
+                    ? "인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 시도하세요." : failure.getMessage();
+        }
+        String wrong = message;
+        if (wrong != null) ui(() -> {
+            busy(false);
+            say(wrong);
+        });
+    }
+
+    private void check() {
+        say("");
+        work(() -> {
+            Updates.Release release = Updates.latest();
+            ui(() -> {
+                busy(false);
+                if (Updates.newer(release.version(), BuildConfig.VERSION_NAME)) offer(release);
+                else say("최신 버전입니다.");
+            });
+        });
+    }
+
+    private void offer(Updates.Release release) {
+        new Popup(activity, R.drawable.nav_settings, R.color.system_folder, "Spectrum " + release.version())
+                .note("현재 " + BuildConfig.VERSION_NAME)
+                .message(release.notes().isEmpty() ? "새 버전이 있습니다." : release.notes())
+                .cancel().primary("설치", () -> install(release)).show();
+    }
+
+    private void install(Updates.Release release) {
+        int[] shown = {-1};
+        work(() -> {
+            File apk = Updates.download(activity.getApplicationContext(), release, percent -> {
+                if (percent / 10 == shown[0]) return; // The status is read aloud, so not every step.
+                shown[0] = percent / 10;
+                ui(() -> say("내려받는 중 " + percent + "%"));
+            });
+            if (activity.isDestroyed()) return;
+            ui(() -> say("설치하는 중입니다. 끝나면 앱이 다시 열립니다."));
+            // In turn with the root changes: the app ends with the install.
+            worker.execute(() -> attempt(() -> Updates.install(activity.getApplicationContext(), apk)));
+        });
+    }
+
+    private void ui(Runnable update) {
+        activity.runOnUiThread(() -> { if (!activity.isDestroyed()) update.run(); });
+    }
+
+    private void busy(boolean on) {
+        check.setEnabled(!on);
+        Controls.loading(title, on);
+    }
+
+    private void say(String text) {
+        status.setText(text);
+        status.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private int dp(int n) {
+        return Math.round(n * activity.getResources().getDisplayMetrics().density);
+    }
+}

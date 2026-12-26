@@ -1,0 +1,8 @@
+<resources>
+    <dimen name="app_rate_width">96dp</dimen>
+    <dimen name="app_toggle_width">88dp</dimen>
+    <dimen name="app_page_padding">16dp</dimen>
+    <dimen name="app_row_padding">8dp</dimen>
+    <dimen name="app_icon_gap">10dp</dimen>
+    <dimen name="app_header_text">13sp</dimen>
+</resources>
