@@ -205,7 +205,7 @@ final class SettingsRows {
                 title = text.apply(R.string.input);
                 group(text.apply(R.string.power_title));
                 Row power = toggle("double", R.string.double_title, R.string.double_help, "doubleset");
-                String pkg = states.getOrDefault("double", "").lines().filter(line -> line.startsWith("app=")).findFirst().orElse("app=").substring(4);
+                String pkg = DeviceOptions.doubleApp(states.getOrDefault("double", ""));
                 if (power.on && !has("double", "ready")) power.status(this.reboot);
                 open("double_app", tr("두 번 눌러 열 앱"), pkg.isEmpty() ? tr("열 앱을 먼저 선택하세요.") : app.apply(pkg), "input");
                 link("powermenu", R.string.power_menu_title, R.string.power_menu_help, "Power menu ready");

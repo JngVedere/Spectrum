@@ -46,8 +46,6 @@ Vector 대상 추가	Add Vector targets
 호환됨	Compatible
 미검증	Unverified
 앱 호환 목록	App compatibility
-\nZygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.	\nCould not tell whether Zygisk Next and Vector are on.
-\n미검증 버전에서는 일부 기능이 동작하지 않을 수 있습니다.	\nSome features may not work with an unverified version.
 닫기	Close
 개요에서 루트 권한을 확인하면 설정을 변경할 수 있습니다.	Check root access on the overview to change settings.
 주사율: 	Refresh rate: 
@@ -112,7 +110,7 @@ L2HC 기본값	L2HC default
 지금 %s 위치, 고르면 서로 바꿈	Taken by %s, choosing it swaps the two
 Vector 대상을 추가했습니다. 소프트 재부팅하면 동작합니다.\n\n	Added the Vector targets. It works after a soft reboot.\n\n
 %s %s개	%s: %s
-\n확인하지 못해 그대로 두는 항목: 	\nLeft as they are because they could not be read: 
+\n# 확인하지 못해 그대로 두는 항목\n- 	\n# Left as they are, could not be read\n- 
 일시 정지한 항목을 지울까요?	Clear the paused items?
 지금은 순정 상태입니다. 기억해 둔 %s개를 지우면 ‘다시 켜기’로 되돌릴 수 없습니다.	Everything is stock now. If you clear the remembered items (%s), “Resume” can't restore them.
 지우기	Clear
@@ -123,11 +121,6 @@ Spectrum이 바꾼 설정이 없습니다.	Spectrum has not changed any setting.
 6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다.	Goes back to 6x4 and turns off. Turning it on again does not restore the size or icon positions.
 모두 일시 정지할까요?	Pause everything?
 모두 끌까요?	Turn everything off?
-순정 상태로 되돌립니다. Bluetooth 코덱, LHDC v3, Wi-Fi, 글꼴, 앱별 설정도 함께 해제됩니다.\n	Goes back to stock, including Bluetooth codecs, LHDC v3, Wi-Fi, the font and per-app settings.\n
-‘다시 켜기’를 누르면 지금 상태로 돌아옵니다.	“Resume” restores the current state.
-다시 쓰려면 하나씩 켜야 합니다. 앱별 주사율, 백그라운드, 펜 설정은 지워집니다.	You have to turn features on one by one again. Per-app refresh rate, background and pen settings are deleted.
- 일시 정지하며 기억해 둔 %s개도 지워져 ‘다시 켜기’를 쓸 수 없습니다.	 The items remembered by the pause (%s) are cleared too, so “Resume” goes away.
- 체크를 푼 항목은 그대로 둡니다.	 Unchecked items stay as they are.
 일시 정지	Pause
 모두 끄기	Turn off all
 일시 정지했습니다.	Paused.
@@ -138,8 +131,6 @@ Vector 대상에 다시 추가할 앱: 	Apps to add to Vector's targets again:
 되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다.	Nothing to restore. You changed every item yourself after the pause.
 다시 켜기	Resume
 다시 켰습니다.	Resumed.
-\n\n바꾸지 못한 항목:\n• 	\n\nCould not change:\n• 
-\n\nBluetooth, 글꼴, 시스템 기능까지 모두 반영하려면 소프트 재부팅이 필요합니다.\n\n	\n\nBluetooth, the font and system features need a soft reboot to follow.\n\n
 작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요.	Could not finish. Check root access and the state of the device.
 완료하지 못했습니다	Could not finish
 접근성 설정에서 Spectrum 볼륨 키 서비스를 켜야 동작합니다.	Turn on Spectrum's volume key service in the accessibility settings to use this.
@@ -536,7 +527,6 @@ GPU의 최소 동작 클럭과 절전을 정합니다.	Sets the lowest GPU clock
 \n제보: %s건	\nReports: %s
  (확인된 버전 %s)	 (checked version: %s)
  · 기능이 멈추기 쉬움	 · likely to break features
-\n\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.	\n\nOf the %1$s apps Spectrum hooks into, %2$s have a checked version.
 제보하기	Report
 웹 브라우저가 없습니다.	No web browser found.
 미번역 중국어 모두 번역	Translate the remaining Chinese
@@ -579,6 +569,7 @@ Bluetooth 다시 켜기	Restart Bluetooth
 기기 이미지 및 아이콘 변경	Change device pictures and icons
 두 번 눌러 앱 열기	Press twice to open an app
 앱 선택	App selection
+선택한 앱 %s개	Selected: %s
 필기 중 성능 높이기\n배터리를 조금 더 씁니다.	More performance while writing\nUses a little more battery.
 진동 테스트	Test vibration
 저지연 모드 사용	Use low-latency mode
@@ -599,7 +590,6 @@ Bluetooth 다시 켜기	Restart Bluetooth
 %s번  ·  %s	%s  ·  %s
 %s 위치	%s place
 이름은 순정 상태에서 그 자리에 있는 코덱입니다. Bluetooth를 다시 켜면 옮겨집니다.	The names are the codecs that are in each place on a stock system. The move happens when Bluetooth restarts.
-연결된 이어폰, 키보드, 펜이 잠시 끊깁니다. 소리가 태블릿 스피커로 나올 수 있습니다.	Connected earbuds, keyboards and pens drop out for a moment. Sound may come from the tablet's speakers.
 허용 목록  ·  	Allowlist  ·  
  (꺼짐)	 (off)
 \nBluetooth를 껐다 켜면 반영됩니다.	\nTurn Bluetooth off and on to apply it.
@@ -633,7 +623,7 @@ Google Discover 연결 대기 중입니다.	Waiting for Google Discover to conne
 표시합니다.	Shown.
 숨겼습니다.	Hidden.
 켰습니다. 이제 Android 기본 파일 선택기를 씁니다.	Turned on. Apps now use Android's own file picker.
-전원 메뉴에서 소프트 재부팅 - 원을 눌러 부팅 옵션 전환 가능	Soft reboot in the power menu - tap the circle to switch
+전원 메뉴에서 소프트 재부팅\n원을 누르면 일반 재시작으로 바뀝니다.	Soft reboot in the power menu\nTap the circle to switch to a normal restart.
 전원 메뉴  ·  소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.	Power menu  ·  Works after a soft reboot. From then on it switches right away.
 전원 메뉴  ·  켰습니다. 전원 메뉴가 소프트 재부팅으로 열리며 가운데 원을 눌러 바꿀 수 있습니다.	Power menu  ·  Turned on. The menu opens with soft reboot; tap the circle in the middle to switch.
 전원 메뉴  ·  껐습니다. ColorOS 기본 동작으로 돌아갑니다.	Power menu  ·  Turned off. ColorOS works as usual again.
@@ -651,7 +641,6 @@ Google Discover 연결 대기 중입니다.	Waiting for Google Discover to conne
 화면 꺼짐 “Hey Google” 호출을 켰습니다.	Turned on “Hey Google” with the screen off.
 화면 꺼짐 “Hey Google” 호출을 껐습니다. 등록한 목소리는 유지됩니다.	Turned off “Hey Google” with the screen off. The saved voice is kept.
 목소리 다시 등록	Set up your voice again
-새로 등록하면 기존 목소리가 바뀝니다. 등록을 시작한 뒤 멈추면 기존 목소리도 지워질 수 있습니다. 다시 등록할까요?	This replaces the saved voice. If you stop halfway, the saved voice may be deleted too. Set it up again?
 다시 등록	Set up again
 “헤이 구글” 등록	Set up “헤이 구글”
 목소리는 등록했지만 호출어를 켜지 못했습니다. 다시 등록하세요.	The voice is saved, but the wake word could not be turned on. Set it up again.
@@ -690,7 +679,6 @@ Bluetooth 기기 목록을 읽을 수 없습니다.	Could not read the list of B
 문서 선택기를 사용할 수 없습니다.	The document picker is unavailable.
 한글 샘플 포함	Includes Korean letters
 한글은 기존 대체 글꼴 사용	Korean letters use the existing fallback font
-\n\n신뢰하는 파일만 적용하세요. Roboto 기본 글꼴만 일시적으로 교체합니다. 캐시된 UI에는 반영되지 않을 수 있습니다. 글자가 깨지면 완전 재부팅으로 복원됩니다.	\n\nOnly apply files you trust. This replaces only the default font, Roboto, for now. Cached screens may not change. If text looks broken, a full reboot restores it.
 시스템 글꼴 미리보기	System font preview
 임시 적용	Apply for now
 임시 글꼴을 적용했습니다.	Applied the temporary font.
@@ -803,8 +791,6 @@ OPPO 호출어	OPPO wake word
 도움말	Help
 사진	Photos
 스마트 사이드바	Smart Sidebar
-‘%s’ 옵션을 켜려면 다음 앱을 Vector 대상에 추가해야 합니다.\n\n• 	To turn on “%s”, these apps have to be added to Vector's targets.\n\n• 
-\n\n동작하려면 소프트 재부팅이 필요합니다.	\n\nIt needs a soft reboot to work.
 같은 브랜드(OPPO) · Dolby Vision · HDR10	Same brand (OPPO) · Dolby Vision · HDR10
 태블릿 · Dolby Vision · HDR10	Tablet · Dolby Vision · HDR10
 태블릿 · HDR10	Tablet · HDR10
@@ -816,3 +802,19 @@ WEP(취약)	WEP (weak)
 알 수 없음	Unknown
 올바르지 않은 Wi-Fi 식별값입니다.	Invalid Wi-Fi identifier.
 저장된 Wi-Fi 목록 형식이 손상되었습니다. 모두 끈 뒤 다시 등록하세요.	The saved Wi-Fi list is damaged. Turn everything off and add the networks again.
+순정 상태로 되돌립니다. ‘다시 켜기’를 누르면 지금 상태로 돌아옵니다.	Goes back to stock. “Resume” brings everything back as it is now.
+순정 상태로 되돌립니다. 다시 쓰려면 하나씩 켜야 합니다.	Goes back to stock. To use the features again, you turn them on one by one.
+\n- 앱별 주사율, 백그라운드, 펜 설정은 지워집니다.	\n- Refresh rate, keep alive and pen settings of single apps are deleted.
+\n- 일시 정지하며 기억해 둔 %s개도 지워져 ‘다시 켜기’를 쓸 수 없습니다.	\n- %s paused settings are forgotten too, so “Resume” no longer works.
+\n- 체크를 푼 항목은 그대로 둡니다.	\n- Anything you untick stays as it is.
+\n# 바꾸지 못한 항목\n- 	\n# Could not change\n- 
+\n# 소프트 재부팅\nBluetooth, 글꼴, 시스템 기능까지 모두 반영하려면 필요합니다.\n	\n# Soft reboot\nBluetooth, the font and system features need it to follow.\n
+\n# 앱 버전\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.	\n# App versions\nOf the %1$s apps Spectrum hooks into, %2$s have a checked version.
+Zygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.\n	Could not tell whether Zygisk Next and Vector are on.\n
+미검증 버전에서는 일부 기능이 동작하지 않을 수 있습니다.	Some features may not work with an unverified version.
+‘%s’ 옵션을 켜려면 다음 앱을 Vector 대상에 추가해야 합니다.\n- 	To turn on “%s”, these apps have to be added to Vector's targets.\n- 
+\n동작하려면 소프트 재부팅이 필요합니다.	\nIt needs a soft reboot to work.
+\n- 신뢰하는 파일만 적용하세요.\n- 기본 글꼴(Roboto)만 잠시 바꿉니다.\n- 일부 화면은 바로 바뀌지 않을 수 있습니다.\n- 글자가 깨지면 완전 재부팅하세요. 원래대로 돌아옵니다.	\n- Only apply files you trust.\n- It replaces only the default font (Roboto), for now.\n- Some screens may not change right away.\n- If text looks broken, a full reboot restores it.
+- 연결된 이어폰, 키보드, 펜이 잠시 끊깁니다.\n- 소리가 태블릿 스피커로 나올 수 있습니다.	- Connected earbuds, keyboards and pens drop out for a moment.\n- Sound may come out of the tablet's speakers.
+- 새로 등록하면 기존 목소리가 바뀝니다.\n- 도중에 멈추면 기존 목소리도 지워질 수 있습니다.	- A new setup replaces the saved voice.\n- Stopping halfway may delete the saved voice too.
+\n체크를 푼 항목은 그대로 둡니다.	\nAnything you untick stays as it is.

@@ -7,7 +7,10 @@ import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Layout;
+import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
+import android.text.TextUtils;
+import android.text.style.AbsoluteSizeSpan;
 import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -61,10 +64,11 @@ final class Controls {
 
     static Switch toggle(LinearLayout box, CharSequence title, Consumer<Boolean> action) {
         Switch control = new Switch(box.getContext());
-        control.setText(title);
+        label(control, title);
         textSize(control, R.dimen.text_item);
         control.setLineBreakWordStyle(android.graphics.text.LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE);
         control.setMinHeight(size(box, R.dimen.size_row));
+        control.setPadding(0, size(box, R.dimen.space_s), 0, size(box, R.dimen.space_s));
         control.setSwitchPadding(size(box, R.dimen.space_l));
         tapOnly(control);
         control.setOnClickListener(v -> {
@@ -74,6 +78,17 @@ final class Controls {
         });
         box.addView(control, -1, -2);
         return control;
+    }
+
+    /** A switch's name. A second line describes it and is smaller. */
+    static void label(Switch control, CharSequence text) {
+        SpannableString both = new SpannableString(text);
+        int name = TextUtils.indexOf(text, '\n');
+        if (name >= 0) {
+            both.setSpan(new AbsoluteSizeSpan(size(control, R.dimen.text_body)), name + 1, text.length(), 0);
+            both.setSpan(new ForegroundColorSpan(control.getContext().getColor(R.color.secondary_text)), name + 1, text.length(), 0);
+        }
+        control.setText(both);
     }
 
     /** A small turning ring at the end of a title or before a switch's thumb, while that one option is saved. */
@@ -216,17 +231,20 @@ final class Controls {
         return capsules;
     }
 
+    /** What the bubble of an (i) shows. */
+    static TextView details(Context c, CharSequence details) {
+        TextView text = new TextView(c, null, 0, R.style.Copy);
+        text.setText(Paragraphs.of(c, details));
+        int side = size(text, R.dimen.space_l);
+        text.setPadding(side, side, side, side);
+        return text;
+    }
+
     /** Stays until the next tap anywhere, which still reaches what it hits. */
     private static void bubble(View anchor, CharSequence details) {
         Context c = anchor.getContext();
-        TextView text = new TextView(c);
-        text.setText(details);
-        textSize(text, R.dimen.text_body);
-        text.setTextColor(c.getColor(R.color.primary_text));
-        text.setLineSpacing(size(anchor, R.dimen.space_xxs), 1);
-        text.setLineBreakWordStyle(android.graphics.text.LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE);
-        int side = size(anchor, R.dimen.space_l), top = size(anchor, R.dimen.space_m);
-        text.setPadding(side, top, side, top);
+        TextView text = details(c, details);
+        int side = size(anchor, R.dimen.space_l);
         ScrollView content = new ScrollView(c);
         content.addView(text);
         GradientDrawable shape = new GradientDrawable();
@@ -234,11 +252,12 @@ final class Controls {
         shape.setColor(c.getColor(R.color.surface));
         shape.setStroke(size(anchor, R.dimen.stroke), c.getColor(R.color.rim));
         content.setBackground(shape);
+        content.setClipToOutline(true); // PopupWindow does not clip a scrolled text to the bubble.
         content.setAccessibilityPaneTitle(anchor.getContentDescription());
 
         Rect frame = new Rect();
         anchor.getWindowVisibleDisplayFrame(frame);
-        int edge = side, wanted = (int) Math.ceil(Layout.getDesiredWidth(details, text.getPaint())) + 2 * edge + 1;
+        int edge = side, wanted = (int) Math.ceil(Layout.getDesiredWidth(text.getText(), text.getPaint())) + 2 * edge + 1;
         int width = Math.min(wanted, Math.min(size(anchor, R.dimen.popup_max_width), frame.width() - 2 * edge));
         PopupWindow popup = new PopupWindow(content, width, 0, false);
         popup.setOutsideTouchable(true);

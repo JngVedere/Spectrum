@@ -90,7 +90,7 @@ final class ToolsPanel {
     private String lhdcList = "";
     private boolean fontSaved;
     private final AudioStore audioStore;
-    private String doubleStatus = "", powerMenuStatus = "";
+    private String doubleApp = "", doubleStatus = "", powerMenuStatus = "";
     private Popup lesson;
     private Runnable picked;
 
@@ -501,6 +501,7 @@ final class ToolsPanel {
         next.clear();
         last = null;
         background = null;
+        doubleApp = "";
         doubleStatus = "";
         powerMenuStatus = "";
         wakeWordKnown = false;
@@ -668,7 +669,7 @@ final class ToolsPanel {
 
     private void confirmRestart() {
         new Popup(activity, R.drawable.dev_bluetooth, R.color.audio_folder, tr("Bluetooth 다시 켜기"))
-                .message(tr("연결된 이어폰, 키보드, 펜이 잠시 끊깁니다. 소리가 태블릿 스피커로 나올 수 있습니다."))
+                .message(tr("- 연결된 이어폰, 키보드, 펜이 잠시 끊깁니다.\n- 소리가 태블릿 스피커로 나올 수 있습니다."))
                 .cancel().primary(tr("다시 켜기"), () -> bluetooth("btrestart")).show();
     }
 
@@ -688,7 +689,7 @@ final class ToolsPanel {
             message(R.string.lhdc, DeviceOptions.lhdc(codecReport) + "\n" + (result[1] == null ? result[2] : lhdcState(result[1])));
             this.codecs.forEach((key, control) -> {
                 String state = DeviceOptions.codecState(key, codecReport);
-                control.setText(codecTitle(key) + (state.isEmpty() ? "" : "\n" + state));
+                Controls.label(control, codecTitle(key) + (state.isEmpty() ? "" : "\n" + state));
                 control.setChecked(DeviceOptions.codecOn(key, codecReport));
             });
             slots.forEach((key, button) -> button.setText(slotTitle(key)));
@@ -764,7 +765,7 @@ final class ToolsPanel {
             boolean on = active != null;
             if (on) saveNetflix(activity, active.id());
             NetflixPresets.Preset shown = on ? active : NetflixPresets.orDefault(savedNetflix(activity));
-            netflix.setText(netflixLabel(shown.id()));
+            Controls.label(netflix, netflixLabel(shown.id()));
             netflix.setChecked(on);
             if (state.endsWith("ember")) message(tr("Ember에서도 켜져 있습니다. 한쪽만 켜세요."));
             else if (change != null) message((on ? tr("%s(으)로 켰습니다.", shown.label()) : tr("껐습니다."))
@@ -895,15 +896,10 @@ final class ToolsPanel {
         run(this::apps, apps -> {
             apps.removeIf(app -> app.getKey().equals("com.coloros.note"));
             for (String app : pens) if (apps.stream().noneMatch(e -> e.getKey().equals(app))) apps.add(Map.entry(app, label(activity, app)));
-            apps.sort(Comparator.comparing(app -> !pens.contains(app.getKey()))); // Stable, so names stay in order.
-            boolean[] on = new boolean[apps.size()];
-            for (int i = 0; i < on.length; i++) on[i] = pens.contains(apps.get(i).getKey());
+            Set<String> selected = new LinkedHashSet<>(pens);
             new Popup(activity, R.drawable.dev_pen, R.color.input_folder, tr("펜 저지연을 적용할 앱"))
-                    .choose(rows(apps), on).cancel().primary(tr("적용"), () -> {
-                        StringBuilder list = new StringBuilder("penset");
-                        for (int i = 0; i < on.length; i++) if (on[i]) list.append(' ').append(apps.get(i).getKey());
-                        pen(list.toString());
-                    }).show();
+                    .appPicker(appRows(apps, selected), selected, null).cancel().primary(tr("적용"), () ->
+                            pen(selected.isEmpty() ? "penset" : "penset " + String.join(" ", selected))).show();
         });
     }
 
@@ -940,7 +936,7 @@ final class ToolsPanel {
     }
 
     static String powerMenuLabel(boolean on) {
-        return on ? tr("전원 메뉴에서 소프트 재부팅 - 원을 눌러 부팅 옵션 전환 가능") : tr("전원 메뉴에서 소프트 재부팅");
+        return on ? tr("전원 메뉴에서 소프트 재부팅\n원을 누르면 일반 재시작으로 바뀝니다.") : tr("전원 메뉴에서 소프트 재부팅");
     }
 
     static String joinStatus(String first, String second) {
@@ -969,7 +965,7 @@ final class ToolsPanel {
                 List<String> lines = List.of(result[0].split("\n"));
                 boolean on = lines.contains("on");
                 powerMenu.setChecked(on);
-                powerMenu.setText(powerMenuLabel(on));
+                Controls.label(powerMenu, powerMenuLabel(on));
                 if (on && !lines.contains("Power menu ready"))
                     powerMenuStatus = tr("전원 메뉴  ·  소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.");
                 else if (change != null)
@@ -1071,7 +1067,7 @@ final class ToolsPanel {
 
     private void confirmRelearnWakeWord() {
         new Popup(activity, R.drawable.nav_google, R.color.google_folder, tr("목소리 다시 등록"))
-                .message(tr("새로 등록하면 기존 목소리가 바뀝니다. 등록을 시작한 뒤 멈추면 기존 목소리도 지워질 수 있습니다. 다시 등록할까요?"))
+                .message(tr("- 새로 등록하면 기존 목소리가 바뀝니다.\n- 도중에 멈추면 기존 목소리도 지워질 수 있습니다."))
                 .cancel().primary(tr("다시 등록"), this::learnWakeWord).show();
     }
 
@@ -1163,6 +1159,7 @@ final class ToolsPanel {
                 return new String[]{null, failed.getMessage()};
             }
         }, result -> {
+            doubleApp = result[0] == null ? "" : DeviceOptions.doubleApp(result[0]);
             if (result[0] != null) {
                 power.setChecked(result[0].startsWith("on"));
                 doubleStatus = doubleState(activity, result[0]);
@@ -1174,7 +1171,7 @@ final class ToolsPanel {
     }
 
     static String doubleState(Context context, String report) {
-        String pkg = report.lines().filter(line -> line.startsWith("app=")).findFirst().orElse("app=").substring(4);
+        String pkg = DeviceOptions.doubleApp(report);
         if (pkg.isEmpty()) return tr("열 앱을 선택하세요.");
         return tr("여는 앱  ·  ") + label(context, pkg) + (!report.startsWith("on") || report.endsWith("ready") ? ""
                 : tr("\n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요."));
@@ -1201,13 +1198,16 @@ final class ToolsPanel {
     private void choosePowerApp() {
         run(this::apps, apps -> {
             showPowerStatus();
+            Set<String> selected = Set.of(doubleApp);
             new Popup(activity, R.drawable.nav_apps, R.color.input_folder, tr("두 번 눌러 열 앱"))
-                    .pick(rows(apps), -1, i -> power("doubleset " + apps.get(i).getKey())).cancel().show();
+                    .appPicker(appRows(apps, selected), selected, pkg -> power("doubleset " + pkg)).cancel().show();
         });
     }
 
-    private static List<Popup.Row> rows(List<Map.Entry<String, String>> apps) {
-        return apps.stream().map(app -> new Popup.Row(0, app.getKey(), app.getValue(), null)).toList();
+    private static List<Popup.Row> appRows(List<Map.Entry<String, String>> apps, Set<String> selected) {
+        // Stable: keep name order in each group and never move rows while the user is picking.
+        return apps.stream().sorted(Comparator.comparing(app -> !selected.contains(app.getKey())))
+                .map(app -> new Popup.Row(0, app.getKey(), app.getValue(), null)).toList();
     }
 
     /** What a paired device is, as far as it says so itself. */
@@ -1406,7 +1406,7 @@ final class ToolsPanel {
             TextView notice = new TextView(activity, null, 0, R.style.Copy);
             notice.setPadding(0, gap, 0, 0);
             box.addView(notice, -1, -2);
-            notice.setText(coverage + tr("\n\n신뢰하는 파일만 적용하세요. Roboto 기본 글꼴만 일시적으로 교체합니다. 캐시된 UI에는 반영되지 않을 수 있습니다. 글자가 깨지면 완전 재부팅으로 복원됩니다."));
+            notice.setText(Paragraphs.of(activity, coverage + tr("\n- 신뢰하는 파일만 적용하세요.\n- 기본 글꼴(Roboto)만 잠시 바꿉니다.\n- 일부 화면은 바로 바뀌지 않을 수 있습니다.\n- 글자가 깨지면 완전 재부팅하세요. 원래대로 돌아옵니다.")));
             new Popup(activity, R.drawable.nav_display, R.color.display_folder, tr("시스템 글꼴 미리보기")).note(preview.name())
                     .view(box).cancel().primary(tr("임시 적용"), () -> runOn(R.string.font_title, () -> root.overlay("font apply", preview.data()),
                             result -> {
@@ -1642,7 +1642,7 @@ final class ToolsPanel {
             String skipped = skipped(change.skipped);
             if (keys.isEmpty()) { message(tr("바뀔 설정이 없습니다.") + skipped); return; }
             StringBuilder text = new StringBuilder();
-            for (String key : keys) text.append(SettingsBackup.describe(key, change.now, change.target, pkg -> label(activity, pkg))).append('\n');
+            for (String key : keys) text.append("- ").append(SettingsBackup.describe(key, change.now, change.target, pkg -> label(activity, pkg))).append('\n');
             boolean ask = change.missing != null;
             if (ask) text.append(tr("\n이 설정에 필요해 Vector 대상에 추가할 앱: ")).append(String.join(", ", change.missing.names(activity))).append('\n');
             new Popup(activity, R.drawable.nav_system, R.color.system_folder, title).note(tr("바뀌는 설정 %s개", keys.size()))

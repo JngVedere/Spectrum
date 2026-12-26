@@ -7,6 +7,6 @@
             <TextView android:id="@+id/popupNote" style="@style/Copy" android:layout_marginTop="@dimen/space_xxs" android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
-    <FrameLayout android:id="@+id/popupBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginTop="@dimen/space_l" />
+    <LinearLayout android:id="@+id/popupBody" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginTop="@dimen/space_l" />
     <LinearLayout android:id="@+id/popupButtons" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_l" />
 </LinearLayout>
