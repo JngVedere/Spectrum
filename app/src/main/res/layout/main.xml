@@ -46,13 +46,6 @@
             </LinearLayout>
             <LinearLayout android:id="@+id/audioPage" style="@style/Page" android:visibility="gone">
                 <TextView style="@style/Copy.Title.Page" android:text="@string/sound" />
-                <LinearLayout android:id="@+id/audioCard" style="@style/Card">
-                    <TextView style="@style/Copy.Tag" android:text="@string/audio_tag" />
-                    <TextView android:id="@+id/audioTitle" style="@style/Copy.Title" android:text="@string/audio_title" />
-                    <TextView style="@style/Copy" android:text="@string/audio_help" />
-                    <TextView android:id="@+id/audioStatus" style="@style/Copy" android:accessibilityLiveRegion="polite" />
-                    <Button android:id="@+id/audioApps" style="@style/Action" android:text="@string/audio_apps" android:enabled="false" />
-                </LinearLayout>
             </LinearLayout>
             <LinearLayout android:id="@+id/inputPage" style="@style/Page" android:visibility="gone">
                 <TextView style="@style/Copy.Title.Page" android:text="@string/input" />

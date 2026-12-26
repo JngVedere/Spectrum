@@ -187,6 +187,13 @@ final class RootControl {
         return result;
     }
 
+    /** An action of SettingsBackup. */
+    String setting(String action) throws IOException, InterruptedException {
+        if (!action.startsWith("gset ")) return tool(action);
+        String[] part = action.split(" ");
+        return saveGoogle(GoogleSettings.PREFIX + part[1], Integer.parseInt(part[2]));
+    }
+
     String overlay(String action, byte[] font) throws IOException, InterruptedException {
         if (font != null && action.equals("font apply") && font.length > 0 && font.length <= 24 * 1024 * 1024) {
             try {
@@ -194,13 +201,15 @@ final class RootControl {
             } catch (NoSuchAlgorithmException impossible) {
                 throw new AssertionError(impossible);
             }
-        } else if (font != null || !action.matches("(font|lhdc) (status|restore)|lhdc apply [a-f0-9]{2}(:[a-f0-9]{2}){2}(,[a-f0-9]{2}(:[a-f0-9]{2}){2}){0,31}")) {
+        } else if (font != null || !action.matches("(font|lhdc) (status|on|off)|lhdc apply [a-f0-9]{2}(:[a-f0-9]{2}){2}(,[a-f0-9]{2}(:[a-f0-9]{2}){2}){0,31}")) {
             throw new IOException("파일 또는 주소 형식이 맞지 않습니다.");
         }
         String result = new String(execute("set -- " + action + "\n", R.raw.overlay, font), StandardCharsets.UTF_8).trim();
         boolean active = result.equals("active") || result.startsWith("active\nAddressBlacklist=");
-        if (!(active || result.equals("stock")) || (action.contains(" apply ") && !active)
-                || (action.endsWith(" restore") && active)) throw new IOException("임시 파일 상태를 확인하지 못했습니다.");
+        // "off" is a file or list that is kept but not in use.
+        boolean off = result.equals("stock") || result.equals("off") || result.startsWith("off\nAddressBlacklist=");
+        if (!(active || off) || ((action.contains(" apply ") || action.endsWith(" on")) && !active)
+                || (action.endsWith(" off") && active)) throw new IOException("임시 파일 상태를 확인하지 못했습니다.");
         return result;
     }
 
@@ -260,7 +269,7 @@ final class RootControl {
                 case 32 -> "요청한 주사율을 확인하지 못했습니다. 설정을 다시 조회하세요.";
                 case 33 -> "Wi-Fi 서비스에서 저지연 모드 변경을 확인할 수 없습니다.";
                 case 34 -> "원본 파일 또는 장착 조건이 맞지 않아 적용하지 않았습니다.";
-                case 35 -> "이미 적용된 설정이 있습니다. 기존 도구에서 먼저 복원하세요.";
+                case 35 -> "이미 적용된 설정이 있습니다. 적용한 도구에서 먼저 끄세요.";
                 case 36 -> "파일 복원 상태를 확인할 수 없습니다. 완전 재부팅 시 임시 적용이 해제됩니다.";
                 case 10 -> "루트 권한을 확인하지 못했습니다. 권한 관리자에서 Spectrum을 확인하세요.";
                 case 37 -> "Google 설정을 저장하지 못했습니다. Google 메뉴를 다시 열어 상태를 확인하세요.";
@@ -295,6 +304,7 @@ final class RootControl {
                 case 71 -> "전원 메뉴 설정을 저장하지 못했습니다. 다시 시도하세요.";
                 case 72 -> "루팅 숨기기 설정을 저장하지 못했습니다. 다시 시도하세요.";
                 case 73 -> "먼저 목소리를 등록하세요.";
+                case 74 -> "저장된 글꼴이나 주소가 없습니다. 먼저 고르세요.";
                 case 48 -> "전원 버튼 설정을 저장하거나 읽지 못했습니다. 다시 시도하세요.";
                 default -> "명령 실행 실패 (코드 " + code + "). 루트 승인과 서비스 상태를 확인하세요.";
             });

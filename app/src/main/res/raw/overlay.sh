@@ -12,6 +12,8 @@ dir=/data/adb/spectrum-overlays
 source=$dir/$1
 file_digest() { sha256sum "$1" | cut -d' ' -f1; }
 mounted() { awk -v file="$target" '$5==file {found=1} END {exit !found}' /proc/self/mountinfo; }
+# The state, with the saved list.
+if [ "$1" = lhdc ]; then say() { echo "$1"; tail -n 1 "$source"; }; else say() { echo "$1"; }; fi
 owned() { [ -f "$source" ] && [ ! -L "$source" ] && [ "$target" -ef "$source" ]; }
 [ -r /proc/self/mountinfo ] && [ -f "$target" ] && [ ! -L "$target" ] || exit 34
 umask 077
@@ -23,30 +25,48 @@ if mounted; then
     owned || exit 35
     active=1
     case "$2" in
-        status) echo active; [ "$1" != lhdc ] || tail -n 1 "$source"; exit 0 ;;
-        restore)
+        status) say active; exit 0 ;;
+        off) # The file stays for the next "on".
             umount "$target" || exit 36
             mounted && exit 36
             [ "$(file_digest "$target")" = "$expected" ] || exit 36
-            rm -f "$source"; echo stock; exit 0 ;;
-        apply) [ "$1" = font ] || exit 35 ;;
+            say off; exit 0 ;;
+        apply) ;;
         *) exit 35 ;;
     esac
 fi
 [ -n "$active" ] || [ "$(file_digest "$target")" = "$expected" ] || exit 34
-if [ "$2" = status ] || [ "$2" = restore ]; then echo stock; exit 0; fi
-[ "$2" = apply ] || exit 34
+saved=
+if [ -f "$source" ] && [ ! -L "$source" ]; then saved=1; fi
+put() { mount --bind "$source" "$target" && mounted && owned; }
+case "$2" in
+    status|off)
+        if [ -z "$saved" ]; then echo stock; exit 0; fi
+        say off; exit 0 ;;
+    on)
+        [ -n "$saved" ] || exit 74
+        if ! put; then
+            if owned; then umount "$target" || exit 36; fi
+            mounted && exit 36
+            exit 34
+        fi
+        say active; exit 0 ;;
+    apply) ;;
+    *) exit 34 ;;
+esac
 [ -d "$dir" ] || mkdir "$dir" || exit 34
 tmp=$(mktemp "$dir/temp.XXXXXXXX") || exit 34
 trap 'rm -f "$tmp"' EXIT
 case "$1" in
     lhdc)
-        grep -qF '[OplusA2dpEnableLhdcV3Codec]' "$target" && exit 35
-        cat "$target" > "$tmp" && printf '\n[OplusA2dpEnableLhdcV3Codec]\nAddressBlacklist=%s\n' "$3" >> "$tmp" || exit 34 ;;
+        # A new list replaces the active one: take Spectrum's section, the last one, out again.
+        if [ -n "$active" ]; then sed '/^\[OplusA2dpEnableLhdcV3Codec\]$/,$d' "$target" | sed '$d' > "$tmp"
+        else cat "$target" > "$tmp"; fi
+        [ "$(file_digest "$tmp")" = "$expected" ] && ! grep -qF '[OplusA2dpEnableLhdcV3Codec]' "$tmp" || exit 35
+        printf '\n[OplusA2dpEnableLhdcV3Codec]\nAddressBlacklist=%s\n' "$3" >> "$tmp" || exit 34 ;;
     font) cat > "$tmp" && [ "$(file_digest "$tmp")" = "$3" ] || exit 34 ;;
 esac
 chmod 0644 "$tmp" && /system/bin/toybox chcon u:object_r:system_file:s0 "$tmp" || exit 34
-put() { mount --bind "$source" "$target" && mounted && owned; }
 if [ -n "$active" ]; then
     # The new font is checked by now. Keep the old one until the new one is in place.
     umount "$target" || exit 36
@@ -61,4 +81,4 @@ if ! { mv -f "$tmp" "$source" && put; }; then
     exit 34
 fi
 rm -f "$source.old"
-echo active
+say active

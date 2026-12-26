@@ -104,6 +104,29 @@ final class SettingsBackup {
         return app(key) != null && value.matches(PER_APP.get(kind(key)));
     }
 
+    /** The choices of a switch, which do nothing while it is off. */
+    private static final Set<String> CHOICES = Set.of("google.hold", "google.delay", "google.area", "bt.slots", "power.app");
+
+    /** What the stock system has instead, or null for an app without a setting of its own. */
+    static String stock(String key, String now) {
+        if (CHOICES.contains(key) || kind(key).equals("hide")) return now;
+        if (app(key) != null) return null;
+        return key.equals("bt.ssc") || key.equals("bt.l2hc") ? "0" : ITEMS.get(key).unset; // Unset, Spectrum's codecs are on.
+    }
+
+    /** The changes as lines of a question: one for each switch and one for each kind of app setting. */
+    static List<StockSettings.Row> rows(Map<String, String> now, Map<String, String> target, UnaryOperator<String> name) {
+        List<StockSettings.Row> rows = new ArrayList<>();
+        Map<String, List<String>> kinds = new TreeMap<>();
+        for (String key : changes(now, target)) {
+            if (app(key) != null) kinds.computeIfAbsent(kind(key), kind -> new ArrayList<>()).add(key);
+            else rows.add(new StockSettings.Row(ITEMS.get(key).label, shown(key, now.get(key), name) + " → " + shown(key, target.get(key), name), List.of(key)));
+        }
+        kinds.forEach((kind, keys) -> rows.add(new StockSettings.Row("앱별 " + kindLabel(kind) + " " + keys.size() + "개",
+                keys.stream().map(key -> name.apply(app(key))).collect(Collectors.joining(", ")), keys)));
+        return rows;
+    }
+
     /** Every switch, on or off, and each app's own settings, from the root report. A value nothing would accept is left out. */
     static Map<String, String> read(String report) throws IOException {
         String[] lines = report.split("\n");
@@ -229,7 +252,11 @@ final class SettingsBackup {
     private static String label(String key, UnaryOperator<String> name) {
         String app = app(key);
         if (app == null) return ITEMS.get(key).label;
-        return name.apply(app) + " · " + switch (kind(key)) {
+        return name.apply(app) + " · " + kindLabel(kind(key));
+    }
+
+    private static String kindLabel(String kind) {
+        return switch (kind) {
             case "rr" -> "주사율";
             case "pen" -> "펜 저지연";
             case "hide" -> "루팅 숨기기";

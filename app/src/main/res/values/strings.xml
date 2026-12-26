@@ -36,20 +36,20 @@
     <string name="sound">오디오</string>
     <string name="tools_help">개요에서 루트 권한과 기기 호환성을 확인하세요.</string>
     <string name="wifi_help">게임 중 무선 지연을 줄입니다.</string>
-    <string name="wifi_info">기기 전체에 적용됩니다.\n화면이 꺼지면 동작이 달라질 수 있습니다.\n‘강제 설정 해제’를 누르면 시스템이 알아서 정합니다.</string>
+    <string name="wifi_info">기기 전체에 적용됩니다.\n화면이 꺼지면 동작이 달라질 수 있습니다.\n끄면 시스템이 알아서 정합니다.</string>
     <string name="wifi_warn">배터리를 더 쓸 수 있습니다.</string>
     <string name="pad_help">외장 게임패드의 진동을 테스트합니다.</string>
     <string name="pad_info">USB로 연결한 게임패드의 진동 모터를 잠깐 울립니다.\nUSB HID 모드의 Kishi V3 Pro도 지원합니다.</string>
     <string name="rates_help">앱마다 주사율을 정합니다.</string>
     <string name="rates_info">‘자동’은 시스템이 정한 주사율을 따릅니다.\n정한 값은 재부팅해도 유지됩니다.</string>
     <string name="font_help">시스템 글꼴을 임시로 바꿉니다.</string>
-    <string name="font_info">파일을 고르면 먼저 미리 보여 줍니다.\n기본 글꼴(Roboto)만 바꾸고, 소프트 재부팅하면 화면에 반영됩니다.\n완전 재부팅하면 원래 글꼴로 돌아갑니다.</string>
+    <string name="font_info">파일을 고르면 먼저 미리 보여 줍니다.\n기본 글꼴(Roboto)만 바꾸고, 소프트 재부팅하면 화면에 반영됩니다.\n꺼도 고른 파일은 남아 있어 다시 켤 수 있습니다.\n완전 재부팅하면 꺼집니다.</string>
     <string name="font_warn">신뢰하는 파일만 적용하세요.</string>
     <string name="codecs_help">SSC와 L2HC를 켜고 코덱 위치를 바꿉니다.</string>
     <string name="codecs_info">SSC는 Galaxy Buds, L2HC는 Huawei 이어폰의 고음질 코덱입니다.\n위치는 Bluetooth 코덱 목록의 자리 번호입니다. 기본값은 SSC 15번, L2HC 14번이고, 둘 다 원래 빈 자리입니다.\n바꾼 뒤 Bluetooth를 다시 켜야 적용됩니다.</string>
     <string name="codecs_warn">Bluetooth를 다시 켜면 이어폰, 키보드, 펜이 잠시 끊깁니다.</string>
     <string name="lhdc_help">LHDC v3로 연결할 이어폰을 추가합니다.</string>
-    <string name="lhdc_info">이어폰 주소의 앞 세 바이트로 구분하므로, 앞부분이 같은 기기에 모두 적용됩니다.\n추가한 뒤 Bluetooth를 껐다 켜세요.\n완전 재부팅하면 해제됩니다.</string>
+    <string name="lhdc_info">이어폰 주소의 앞 세 바이트로 구분하므로, 앞부분이 같은 기기에 모두 적용됩니다.\n바꾼 뒤 Bluetooth를 껐다 켜세요.\n꺼도 목록은 남습니다. 완전 재부팅하면 꺼집니다.</string>
     <string name="keys_help">음악 재생 중 볼륨 간격과 올림 키 차단을 정합니다.</string>
     <string name="google_assist_title">어시스턴트</string>
     <string name="google_assist_help">기본 어시스턴트를 설정하거나 Google 어시스턴트·Gemini를 엽니다.</string>
@@ -122,7 +122,7 @@
     <string name="picker_info">ColorOS는 앱이 파일이나 폴더를 고를 때 OPPO 내 파일로 강제 연결합니다. 켜면 이 연결만 막습니다.\n클라우드 같은 다른 파일 앱의 항목도 고를 수 있습니다.</string>
     <string name="bt_phone_title">전화 문자 연동</string>
     <string name="bt_phone_help">직접 고른 타사 Android 폰의 전화 수·발신, 연락처, 문자 수신을 순정 앱으로 연동합니다.</string>
-    <string name="bt_phone_info">고른 기기(최대 4대, MAC 해시만 저장)에 대해서만 Bluetooth HFP Client·PBAP Client·MAP Client 프로필을 엽니다. PC나 다른 기기에는 적용되지 않으며, 이어폰 연결(HFP AG)과 기존 OPPO iPhone 공유도 그대로 유지됩니다.\n문자 동기화 시 기존 로컬 대화를 지우지 않고 해당 원격 구독(sub_id) 항목만 정리합니다.\n모두 끄고 Bluetooth를 다시 켜면 순정 프로필 상태로 돌아갑니다. Bluetooth DB에 남은 기기별 정책은 재페어링 시 초기화됩니다.\n설정 백업 파일에는 기기 식별 해시를 저장하지 않습니다.</string>
+    <string name="bt_phone_info">고른 기기(최대 4대, MAC 해시만 저장)에 대해서만 Bluetooth HFP Client·PBAP Client·MAP Client 프로필을 엽니다. PC나 다른 기기에는 적용되지 않으며, 이어폰 연결(HFP AG)과 기존 OPPO iPhone 공유도 그대로 유지됩니다.\n문자 동기화 시 기존 로컬 대화를 지우지 않고 해당 원격 구독(sub_id) 항목만 정리합니다.\n스위치를 꺼도 고른 기기는 남습니다. 끄고 Bluetooth를 다시 켜면 순정 프로필 상태로 돌아갑니다. Bluetooth DB에 남은 기기별 정책은 재페어링 시 초기화됩니다.\n설정 백업 파일에는 기기 식별 해시를 저장하지 않습니다.</string>
     <string name="bt_phone_warn">1단계: 근거리 Bluetooth 전용이며 문자 발신(답장)은 별도 단계입니다. RCS·대용량 MMS는 제한될 수 있습니다.</string>
     <string name="earbuds_title">블루투스 기기 이미지 및 아이콘</string>
     <string name="earbuds_help">다른 회사 이어폰의 이미지와 아이콘을 고릅니다.</string>
@@ -149,7 +149,7 @@
     <string name="wifi_unlock_title">신뢰 Wi-Fi 잠금 해제</string>
     <string name="wifi_unlock_help">등록한 보안 Wi-Fi에 연결된 동안 잠금화면을 건너뜁니다. 처음 한 번 잠금을 푼 뒤부터 유지됩니다.</string>
     <string name="wifi_unlock_warn">이 Wi-Fi 안에서는 기기를 집어 든 누구나 열 수 있고, 은행 앱 등도 잠금 해제 상태로 봅니다. 화면 꺼짐 “헤이 구글”도 잠금화면 없이 열립니다.</string>
-    <string name="wifi_unlock_info">SSID·BSSID·보안 방식을 묶은 해시만 저장하며(최대 6개), 개방형·WEP·위치 가림 상태의 Wi-Fi는 등록하거나 신뢰하지 않습니다.\n재부팅 직후, 잠금 모드(Lockdown), 72시간 강인증, 이미 잠긴 상태에서 Wi-Fi만 연결된 경우에는 잠금을 풀지 않습니다.\n신뢰 Wi-Fi 연결 중에는 4시간 신뢰 만료를 연장하고, 연결이 끊기면 화면이 꺼져 있어도 즉시 다시 잠급니다.\n모두 끄거나 목록에서 지우면 즉시 원래대로 돌아갑니다.</string>
+    <string name="wifi_unlock_info">SSID·BSSID·보안 방식을 묶은 해시만 저장하며(최대 6개), 개방형·WEP·위치 가림 상태의 Wi-Fi는 등록하거나 신뢰하지 않습니다.\n재부팅 직후, 잠금 모드(Lockdown), 72시간 강인증, 이미 잠긴 상태에서 Wi-Fi만 연결된 경우에는 잠금을 풀지 않습니다.\n신뢰 Wi-Fi 연결 중에는 4시간 신뢰 만료를 연장하고, 연결이 끊기면 화면이 꺼져 있어도 즉시 다시 잠급니다.\n끄거나 목록에서 지우면 즉시 원래대로 돌아갑니다. 꺼도 목록은 남습니다.</string>
     <string name="pad_title">컨트롤러 진동</string>
     <string name="device">%1$s  ·  Android %2$s\n%3$s</string>
     <string name="initial">루트 환경 확인</string>
@@ -188,11 +188,9 @@
     <string name="ifpc_notice">프레임 사이에 GPU가 쉬지 않아 전력 소모와 발열이 늘 수 있습니다. 최소 클럭은 바뀌지 않습니다.</string>
     <string name="ifpc_enabled">프레임 간 절전이 켜져 있습니다.</string>
     <string name="ifpc_disabled">프레임 간 절전이 꺼져 있습니다.</string>
-    <string name="audio_tag">AUDIO</string>
     <string name="audio_title">앱별 저지연 오디오</string>
     <string name="audio_apps">대상 앱 선택</string>
     <string name="audio_help">고른 앱의 소리 지연을 줄입니다.</string>
-    <string name="audio_info">앱이 AAudio와 ULL 저지연 경로를 요청할 수 있게 합니다. 실제로 쓰는지는 앱과 출력 장치에 따라 다릅니다.\n앱별 설정 탭의 스위치로 켜고 끕니다. 바꾸면 소리가 잠시 끊기고, 일부(MMAP)는 재부팅한 뒤 반영됩니다.\n켠 상태로 Spectrum을 지우거나 펌웨어를 업데이트하면 바꾼 정책이 남을 수 있으니 먼저 모두 끄세요.</string>
-    <string name="audio_ready">Spectrum을 지우거나 펌웨어를 업데이트하기 전에 모두 끄세요.</string>
-    <string name="audio_disabled">루트 권한을 먼저 확인하세요.</string>
+    <string name="audio_info">앱이 AAudio와 ULL 저지연 경로를 요청할 수 있게 합니다. 실제로 쓰는지는 앱과 출력 장치에 따라 다릅니다.\n앱별 설정 탭에서 앱을 고릅니다. 스위치를 끄면 원래 정책으로 돌아가고 고른 앱은 남습니다. 바꾸면 소리가 잠시 끊기고, 일부(MMAP)는 재부팅한 뒤 반영됩니다.\n켠 상태로 Spectrum을 지우거나 펌웨어를 업데이트하면 바꾼 정책이 남을 수 있으니 먼저 스위치를 끄세요.</string>
+    <string name="audio_ready">Spectrum을 지우거나 펌웨어를 업데이트하기 전에 끄세요.</string>
 </resources>

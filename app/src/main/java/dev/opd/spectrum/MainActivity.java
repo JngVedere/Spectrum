@@ -72,12 +72,10 @@ public final class MainActivity extends Activity {
         Controls.info(findViewById(R.id.floorTitle), R.string.gpu_info);
         findViewById(R.id.gpuCard).setTag(R.string.floor);
         ((TextView) findViewById(R.id.gpuNotice)).setText(Controls.warn(this, "", R.string.notice));
-        Controls.info(findViewById(R.id.audioTitle), R.string.audio_info);
-        findViewById(R.id.audioCard).setTag(R.string.audio_title);
         Controls.info(findViewById(R.id.appsTitle), R.string.apps_info);
         RadioGroup tabs = findViewById(R.id.tabs);
         Runnable openApps = () -> tabs.check(R.id.appsTab);
-        apps = new AppsPanel(this, WORK, root, openApps, loading::apps);
+        apps = new AppsPanel(this, WORK, root, loading::apps);
         tools = new ToolsPanel(this, WORK, root, openApps, apps::syncBackground, loading::tools);
         apps.onBackground(tools::syncBackground);
         tools.onHideRoot(apps::syncHideRoot);

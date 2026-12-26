@@ -1,18 +1,28 @@
 package dev.opd.spectrum;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.util.AtomicFile;
 import java.io.*;
 import java.util.Arrays;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 final class AudioStore {
-    record State(AudioPolicy original, boolean hadOverride, AudioPolicy current, String expected) {}
+    record State(AudioPolicy original, boolean hadOverride, AudioPolicy current, String expected) {
+        Map<String, Boolean> changes() { return current.changes(original); }
+    }
+
+    /** The changed apps while the switch is off, as "package 1" or "package 0". */
+    private final SharedPreferences prefs;
 
     private final AtomicFile backup;
     private final RootControl root;
 
     AudioStore(Context context, RootControl root) {
         this.root = root;
+        prefs = context.getSharedPreferences("kept", Context.MODE_PRIVATE);
         backup = new AtomicFile(new File(context.getNoBackupFilesDir(), "audio-original"));
     }
 
@@ -43,8 +53,38 @@ final class AudioStore {
         }
     }
 
+    /** How many apps the switch would bring back. */
+    int kept() {
+        return prefs.getStringSet("audio", Set.of()).size();
+    }
+
+    /** Off puts the original policy back and keeps the apps; on applies them to it again. */
+    void set(boolean on) throws IOException, InterruptedException {
+        State state = load();
+        Set<String> kept = new TreeSet<>(prefs.getStringSet("audio", Set.of()));
+        AudioPolicy next = on ? state.current() : state.original();
+        if (on) {
+            if (kept.isEmpty()) throw new IOException("저장된 앱이 없습니다. 먼저 대상 앱을 고르세요.");
+            for (String app : kept) {
+                String pkg = app.substring(0, app.length() - 2);
+                if (next.level(pkg) >= 0) next = next.with(pkg, app.endsWith("1"));
+            }
+        } else {
+            Map<String, Boolean> changes = state.changes();
+            if (changes.isEmpty()) return;
+            kept.removeIf(app -> changes.containsKey(app.substring(0, app.length() - 2)));
+            changes.forEach((pkg, allowed) -> kept.add(pkg + (allowed ? " 1" : " 0")));
+            if (!prefs.edit().putStringSet("audio", kept).commit()) throw new IOException("앱 목록을 저장하지 못했습니다. 바뀐 것은 없습니다.");
+        }
+        save(state, next);
+        if (on) prefs.edit().remove("audio").apply();
+    }
+
     void save(State state, String pkg, boolean on) throws IOException, InterruptedException {
-        AudioPolicy next = state.current().with(pkg, on);
+        save(state, state.current().with(pkg, on));
+    }
+
+    private void save(State state, AudioPolicy next) throws IOException, InterruptedException {
         // Back to the first list: put the original file back instead of an equivalent copy.
         boolean restore = next.sameApps(state.original());
         if (restore) next = state.original();

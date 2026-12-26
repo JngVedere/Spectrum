@@ -1,0 +1,174 @@
+package dev.opd.spectrum;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.io.IOException;
+import java.util.*;
+import java.util.function.BinaryOperator;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
+
+/** Everything Spectrum changes: what differs from the stock system, back to stock, and from a pause to how it was. */
+final class StockSettings {
+    private interface Read { String get() throws IOException, InterruptedException; }
+    private interface Write { void set(String value) throws IOException, InterruptedException; }
+
+    /** A setting the settings file leaves out. */
+    private record Extra(String label, String stock, Read read, Write write) {}
+
+    /** {@code unread} are the settings that didn't answer, with the reason; they are left alone. */
+    record Now(Map<String, String> values, List<String> unread) {}
+
+    /** One line of the question: a setting, or one kind of setting for all its apps. */
+    record Row(String label, String detail, List<String> keys) {}
+
+    private final Map<String, Extra> extras = new LinkedHashMap<>();
+    private final RootControl root;
+    private final UnaryOperator<String> name;
+    /** What the pause turned off, by key. */
+    private final SharedPreferences paused;
+
+    StockSettings(Context context, RootControl root) {
+        this.root = root;
+        name = pkg -> ToolsPanel.label(context, pkg);
+        paused = context.getSharedPreferences("paused", Context.MODE_PRIVATE);
+        AudioStore audio = new AudioStore(context, root);
+        SharedPreferences volume = context.getSharedPreferences(VolumeKeys.PREFS, Context.MODE_PRIVATE);
+        toggle("korean", "한국어 보완", "0", () -> lines("korean").contains("on"), on -> root.tool("koreanset " + (on ? 1 : 0)));
+        toggle("wakeword", "화면 꺼짐 “Hey Google” 호출", "0", () -> lines("wakeword").contains("on"),
+                on -> root.tool("wakewordset " + (on ? "enable" : "disable")));
+        toggle("dock", "독의 앱 검색 아이콘", "1", () -> lines("dock").contains("on"), on -> root.tool("dockset " + (on ? 1 : 0)));
+        toggle("font", "시스템 글꼴", "0", () -> root.overlay("font status", null).startsWith("active"),
+                on -> root.overlay("font " + (on ? "on" : "off"), null));
+        toggle("lhdc", "LHDC v3 허용 목록", "0", () -> root.overlay("lhdc status", null).startsWith("active"),
+                on -> root.overlay("lhdc " + (on ? "on" : "off"), null));
+        toggle("phone", "전화 문자 연동", "0", () -> !KeptList.used(root.tool("btphone")).isEmpty(), on -> KeptList.PHONE.set(context, root, on));
+        toggle("audio", "앱별 저지연 오디오", "0", () -> !audio.load().changes().isEmpty(), audio::set);
+        extras.put("steps", new Extra("미세 볼륨", "0", () -> "" + volume.getInt("steps", 0),
+                value -> volume.edit().putInt("steps", Integer.parseInt(value)).apply()));
+        toggle("block", "볼륨 올림 키 차단", "0", () -> volume.getBoolean("block", false), on -> volume.edit().putBoolean("block", on).apply());
+        extras.put("floor", new Extra("GPU 최소 클럭", "" + Gpu.AUTO, () -> "" + gpu().gpu().floor(), value -> {
+            RootControl.State state = gpu();
+            int floor = Integer.parseInt(value);
+            if (floor != Gpu.AUTO && !state.gpu().rates().contains(floor)) throw new IOException("이 클럭을 더는 쓸 수 없습니다.");
+            root.change(state, floor);
+        }));
+        extras.put("ifpc", new Extra("프레임 간 절전(IFPC)", "1", () -> {
+            int saved = gpu().gpu().ifpc();
+            if (saved < 0) throw new IOException("상태를 확인하지 못했습니다.");
+            return "" + saved;
+        }, value -> root.toggleIfpc(gpu().gpu()))); // Only asked for when it has to change.
+        toggle("wifi", "Wi-Fi 저지연 모드", "0", () -> root.tool("wifi status").equals("4"), on -> root.tool("wifi " + (on ? "enabled" : "disabled")));
+        toggle("unlock", "신뢰 Wi-Fi 잠금 해제", "0", () -> !KeptList.used(root.tool("wifiunlock")).isEmpty(), on -> KeptList.WIFI.set(context, root, on));
+        toggle("ota", "시스템 업데이트 막기", "0", () -> lines("ota").contains("on"), on -> root.tool("otaset " + (on ? 1 : 0)));
+    }
+
+    private interface IsOn { boolean get() throws IOException, InterruptedException; }
+    private interface TurnOn { void set(boolean on) throws IOException, InterruptedException; }
+
+    private void toggle(String key, String label, String stock, IsOn read, TurnOn write) {
+        extras.put(key, new Extra(label, stock, () -> read.get() ? "1" : "0", value -> write.set(value.equals("1"))));
+    }
+
+    private List<String> lines(String action) throws IOException, InterruptedException {
+        return List.of(root.tool(action).split("\n"));
+    }
+
+    private RootControl.State gpu() throws IOException, InterruptedException {
+        RootControl.State state = root.inspect();
+        if (state.gpu() == null) throw new IOException(state.note());
+        return state;
+    }
+
+    Now read() throws IOException, InterruptedException {
+        Map<String, String> values = new TreeMap<>(SettingsBackup.read(root.tool("saved")));
+        List<String> unread = new ArrayList<>();
+        for (Map.Entry<String, Extra> extra : extras.entrySet()) {
+            try {
+                values.put(extra.getKey(), extra.getValue().read.get());
+            } catch (IOException e) {
+                unread.add(extra.getValue().label + ": " + e.getMessage());
+            }
+        }
+        return new Now(values, unread);
+    }
+
+    private String stock(String key, String now) {
+        Extra extra = extras.get(key);
+        return extra != null ? extra.stock : SettingsBackup.stock(key, now);
+    }
+
+    /** Stock values for {@code chosen}; everything else as it is. */
+    Map<String, String> off(Map<String, String> now, Predicate<String> chosen) {
+        return off(now, chosen, this::stock);
+    }
+
+    static Map<String, String> off(Map<String, String> now, Predicate<String> chosen, BinaryOperator<String> stock) {
+        Map<String, String> target = new TreeMap<>(now);
+        now.forEach((key, was) -> {
+            if (!chosen.test(key)) return;
+            String value = stock.apply(key, was);
+            if (value == null) target.remove(key); else target.put(key, value);
+        });
+        return target;
+    }
+
+    /** What the pause turned off and nobody has changed since, as it was. */
+    static Map<String, String> back(Map<String, String> now, Map<String, String> stock, Map<String, String> paused) {
+        Map<String, String> target = new TreeMap<>(now);
+        paused.forEach((key, value) -> { if (Objects.equals(now.get(key), stock.get(key))) target.put(key, value); });
+        return target;
+    }
+
+    Map<String, String> back(Map<String, String> now) {
+        Map<String, String> saved = new TreeMap<>();
+        paused.getAll().forEach((key, value) -> saved.put(key, String.valueOf(value)));
+        return back(now, off(now, key -> true), saved);
+    }
+
+    boolean paused() {
+        return !paused.getAll().isEmpty();
+    }
+
+    /** Saved before anything changes, so nothing is forgotten if the app ends halfway. With the same map twice it only forgets. */
+    void remember(Map<String, String> now, Map<String, String> target) throws IOException {
+        SharedPreferences.Editor edit = paused.edit().clear();
+        now.forEach((key, value) -> { if (!value.equals(target.getOrDefault(key, ""))) edit.putString(key, value); });
+        if (!edit.commit()) throw new IOException("지금 상태를 저장하지 못해 바꾸지 않았습니다.");
+    }
+
+    List<Row> rows(Map<String, String> now, Map<String, String> target) {
+        List<Row> rows = SettingsBackup.rows(now, target, name);
+        extras.forEach((key, extra) -> {
+            String from = now.get(key), to = target.get(key);
+            if (!Objects.equals(from, to)) rows.add(new Row(extra.label, (from == null ? "" : shown(key, from) + " → ") + shown(key, to), List.of(key)));
+        });
+        return rows;
+    }
+
+    private static String shown(String key, String value) {
+        return switch (key) {
+            case "floor" -> MainActivity.label(Integer.parseInt(value));
+            case "steps" -> value.equals("0") ? "끔" : value + "단계";
+            default -> value.equals("1") ? "켬" : "끔";
+        };
+    }
+
+    /** One after another; returns what failed and why. */
+    List<String> apply(Map<String, String> now, Map<String, String> target) throws IOException, InterruptedException {
+        List<String> failed = new ArrayList<>(SettingsBackup.apply(now, target, Set.of(), name, root::setting).failed());
+        for (Map.Entry<String, Extra> entry : extras.entrySet()) {
+            String value = target.get(entry.getKey());
+            Extra extra = entry.getValue();
+            if (Objects.equals(now.get(entry.getKey()), value)) continue;
+            try {
+                extra.write.set(value);
+                if (!value.equals(extra.read.get())) throw new IOException("바꾼 값이 유지되지 않았습니다.");
+            } catch (IOException e) {
+                failed.add(extra.label + ": " + e.getMessage());
+            }
+        }
+        return failed;
+    }
+}
