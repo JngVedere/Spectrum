@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.content.ContentResolver;
 import android.database.Cursor;
 import android.graphics.Paint;
@@ -20,15 +22,15 @@ record FontPreview(byte[] data, Typeface typeface, boolean korean, String name) 
     static final int MAX_NAME_LENGTH = 64;
 
     static FontPreview read(ContentResolver resolver, Uri uri) throws IOException {
-        if (!ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) throw new IOException("문서 선택기에서 글꼴을 선택하세요.");
+        if (!ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) throw new IOException(tr("문서 선택기에서 글꼴을 선택하세요."));
         byte[] bytes;
         try (InputStream stream = resolver.openInputStream(uri)) {
-            if (stream == null) throw new IOException("글꼴을 열 수 없습니다.");
+            if (stream == null) throw new IOException(tr("글꼴을 열 수 없습니다."));
             bytes = stream.readNBytes(MAX + 1);
         }
-        if (bytes.length < 12 || bytes.length > MAX) throw new IOException("24 MB 이하의 글꼴만 지원합니다.");
+        if (bytes.length < 12 || bytes.length > MAX) throw new IOException(tr("24 MB 이하의 글꼴만 지원합니다."));
         int header = ByteBuffer.wrap(bytes).getInt();
-        if (header != 0x00010000 && header != 0x4f54544f) throw new IOException("단일 TTF 또는 OTF 파일이 필요합니다.");
+        if (header != 0x00010000 && header != 0x4f54544f) throw new IOException(tr("단일 TTF 또는 OTF 파일이 필요합니다."));
         ByteBuffer buffer = ByteBuffer.allocateDirect(bytes.length);
         buffer.put(bytes).flip();
         Font font = new Font.Builder(buffer).build();
@@ -36,7 +38,7 @@ record FontPreview(byte[] data, Typeface typeface, boolean korean, String name) 
         Paint paint = new Paint();
         paint.setTypeface(face);
         if (!contains(font, paint, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")) {
-            throw new IOException("기본 영문·숫자 글리프가 부족합니다. 시스템 글꼴은 변경하지 않습니다.");
+            throw new IOException(tr("기본 영문·숫자 글리프가 부족합니다. 시스템 글꼴은 변경하지 않습니다."));
         }
         return new FontPreview(bytes, face, contains(font, paint, "가나다한글힣"), displayName(resolver, uri));
     }
@@ -73,7 +75,7 @@ record FontPreview(byte[] data, Typeface typeface, boolean korean, String name) 
 
     static String activeLabel(String name) {
         String clean = sanitizeName(name);
-        return clean.isEmpty() ? "임시 글꼴 사용 중" : "임시 글꼴 사용 중 - " + clean;
+        return clean.isEmpty() ? tr("임시 글꼴 사용 중") : tr("임시 글꼴 사용 중 - %s", clean);
     }
 
     private static boolean contains(Font font, Paint paint, String text) {

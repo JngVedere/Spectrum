@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.io.IOException;
 import java.util.*;
 
@@ -13,20 +15,20 @@ final class DeviceOptions {
         String[] lines = report.split("\n");
         String line = lines[0].trim();
         String prefix = "mOifaceRequestedRates={";
-        if (!line.startsWith(prefix) || !line.endsWith("}")) throw new IOException("주사율 정책 형식을 확인할 수 없습니다.");
+        if (!line.startsWith(prefix) || !line.endsWith("}")) throw new IOException(tr("주사율 정책 형식을 확인할 수 없습니다."));
         String body = line.substring(prefix.length(), line.length() - 1);
         Map<String, Integer> result = new HashMap<>();
         if (!body.isBlank()) for (String item : body.split(",", -1)) {
             String[] pair = item.trim().split("=", -1);
             if (pair.length != 2 || !AudioPolicy.validPackage(pair[0]) || !pair[1].matches("[0-9]{1,2}")
                     || result.put(pair[0], Integer.parseInt(pair[1])) != null) {
-                throw new IOException("앱별 주사율 값을 확인할 수 없습니다.");
+                throw new IOException(tr("앱별 주사율 값을 확인할 수 없습니다."));
             }
         }
         for (int i = 1; i < lines.length; i++) {
             String[] pair = lines[i].trim().split("=", -1);
             if (pair.length != 2 || !AudioPolicy.validPackage(pair[0]) || !pair[1].matches("[1-4]")) {
-                throw new IOException("앱별 주사율 값을 확인할 수 없습니다.");
+                throw new IOException(tr("앱별 주사율 값을 확인할 수 없습니다."));
             }
             result.put(pair[0], Integer.parseInt(pair[1]));
         }
@@ -37,8 +39,8 @@ final class DeviceOptions {
     static String backgroundState(Set<String> report) {
         long ready = java.util.stream.Stream.of("services", "athena", "push", "stop").filter(part -> report.contains("ready " + part)).count();
         if (ready == 4) return "";
-        return ready > 0 ? "백그라운드 기능이 일부만 연결됐습니다. 소프트 재부팅해도 같으면 Vector 로그를 확인하세요."
-                : "백그라운드 기능은 Vector에서 모듈을 켜고 소프트 재부팅하면 동작합니다.";
+        return ready > 0 ? tr("백그라운드 기능이 일부만 연결됐습니다. 소프트 재부팅해도 같으면 Vector 로그를 확인하세요.")
+                : tr("백그라운드 기능은 Vector에서 모듈을 켜고 소프트 재부팅하면 동작합니다.");
     }
 
     static boolean matchesApp(String label, String pkg, String query, boolean onlyCustom, boolean custom) {
@@ -65,11 +67,11 @@ final class DeviceOptions {
         Set<String> values = new TreeSet<>();
         for (String value : input.trim().toLowerCase(Locale.ROOT).split("[,\\s]+")) {
             if (!value.matches("[a-f0-9]{2}(:[a-f0-9]{2}){2}") || value.equals("00:00:00") || value.equals("ff:ff:ff")) {
-                throw new IllegalArgumentException("주소 앞 3바이트만 입력하세요. 예: 40:ed:98");
+                throw new IllegalArgumentException(tr("주소 앞 3바이트만 입력하세요. 예: 40:ed:98"));
             }
             values.add(value);
         }
-        if (values.size() > 32) throw new IllegalArgumentException("최대 32개까지 가능합니다.");
+        if (values.size() > 32) throw new IllegalArgumentException(tr("최대 32개까지 가능합니다."));
         return String.join(",", values);
     }
 
@@ -85,7 +87,7 @@ final class DeviceOptions {
         int at = loaded.indexOf(key.toUpperCase(Locale.ROOT));
         if (at >= 0) running = Integer.parseInt(loaded.get(at + 1));
         if (on ? running == slot : running < 0) return "";
-        return "Bluetooth를 다시 켜면 " + (!on ? "꺼집니다." : running < 0 ? "켜집니다." : slot + "번으로 옮깁니다.");
+        return !on ? tr("Bluetooth를 다시 켜면 꺼집니다.") : running < 0 ? tr("Bluetooth를 다시 켜면 켜집니다.") : tr("Bluetooth를 다시 켜면 %s번으로 옮깁니다.", slot);
     }
 
     static String lhdc(String report) {
@@ -95,9 +97,9 @@ final class DeviceOptions {
             String[] fields = line.trim().split(" ", 2);
             if (fields.length == 2 && fields[1].toUpperCase(Locale.ROOT).startsWith("LHDC")) found.add(fields[0]);
         }
-        return "LHDC  ·  " + (!disconnected && found.contains("current") ? "사용 중"
-                : !disconnected && found.contains("pair") ? "연결 기기에서 선택 가능"
-                : found.contains("local") ? "시스템 목록에 있음"
-                : disconnected ? "이어폰을 연결하면 확인" : "지원 미확인");
+        return "LHDC  ·  " + (!disconnected && found.contains("current") ? tr("사용 중")
+                : !disconnected && found.contains("pair") ? tr("연결 기기에서 선택 가능")
+                : found.contains("local") ? tr("시스템 목록에 있음")
+                : disconnected ? tr("이어폰을 연결하면 확인") : tr("지원 미확인"));
     }
 }

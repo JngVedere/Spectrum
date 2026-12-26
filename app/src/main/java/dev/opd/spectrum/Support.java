@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.content.Context;
 import java.io.File;
 import java.io.IOException;
@@ -55,7 +57,7 @@ final class Support {
             }
             return new Device(Level.UNTESTED, "", 0);
         } catch (JSONException broken) {
-            throw new IOException("지원 목록을 읽지 못했습니다.", broken);
+            throw new IOException(tr("지원 목록을 읽지 못했습니다."), broken);
         }
     }
 
@@ -76,7 +78,7 @@ final class Support {
             }
             return apps;
         } catch (JSONException broken) {
-            throw new IOException("앱 버전 목록을 읽지 못했습니다.", broken);
+            throw new IOException(tr("앱 버전 목록을 읽지 못했습니다."), broken);
         }
     }
 
@@ -94,7 +96,7 @@ final class Support {
             }
             return features;
         } catch (JSONException broken) {
-            throw new IOException("기능별 앱 목록을 읽지 못했습니다.", broken);
+            throw new IOException(tr("기능별 앱 목록을 읽지 못했습니다."), broken);
         }
     }
 

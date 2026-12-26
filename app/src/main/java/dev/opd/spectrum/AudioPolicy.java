@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.io.StringReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -50,7 +52,7 @@ final class AudioPolicy {
     }
 
     private static IOException invalid() {
-        return new IOException("오디오 정책 형식을 확인할 수 없어 변경하지 않습니다.");
+        return new IOException(tr("오디오 정책 형식을 확인할 수 없어 변경하지 않습니다."));
     }
 
     private String section(Element root, String tag) throws IOException {

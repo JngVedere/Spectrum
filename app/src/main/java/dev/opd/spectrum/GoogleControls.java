@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.app.Activity;
 import android.widget.*;
 import dev.opd.spectrum.google.GoogleSettings;
@@ -24,16 +26,16 @@ final class GoogleControls {
         notice = new TextView(activity);
         notice.setTextColor(activity.getColor(R.color.accent));
         box.addView(notice);
-        toggle(cts, GoogleSettings.CTS, "제스처 바 길게 누르기");
-        slider(cts, GoogleSettings.HOLD, "길게 누르는 시간", 150, 1000, 10);
-        slider(cts, GoogleSettings.DELAY, "검색 실행 지연", 0, 500, 10);
-        slider(cts, GoogleSettings.AREA, "터치 영역 넓히기", 0, 16, 1);
-        toggle(assist, GoogleSettings.CORNER_ASSIST, "하단 모서리 스와이프");
-        toggle(assist, GoogleSettings.HOTWORD, "“Hey Google” 음성");
-        toggle(assist, GoogleSettings.POWER_KEY, "전원 버튼 길게 누르기");
-        toggle(box, GoogleSettings.GUARD, "HeyTap 스토어에서 Google 앱 보호");
-        toggle(box, GoogleSettings.GLOBAL, "앱에 글로벌판으로 알리기");
-        toggle(box, GoogleSettings.HOMEPAGE, "설정 첫 화면에 Google 서비스 표시");
+        toggle(cts, GoogleSettings.CTS, tr("제스처 바 길게 누르기"));
+        slider(cts, GoogleSettings.HOLD, tr("길게 누르는 시간"), 150, 1000, 10);
+        slider(cts, GoogleSettings.DELAY, tr("검색 실행 지연"), 0, 500, 10);
+        slider(cts, GoogleSettings.AREA, tr("터치 영역 넓히기"), 0, 16, 1);
+        toggle(assist, GoogleSettings.CORNER_ASSIST, tr("하단 모서리 스와이프"));
+        toggle(assist, GoogleSettings.HOTWORD, tr("“Hey Google” 음성"));
+        toggle(assist, GoogleSettings.POWER_KEY, tr("전원 버튼 길게 누르기"));
+        toggle(box, GoogleSettings.GUARD, tr("HeyTap 스토어에서 Google 앱 보호"));
+        toggle(box, GoogleSettings.GLOBAL, tr("앱에 글로벌판으로 알리기"));
+        toggle(box, GoogleSettings.HOMEPAGE, tr("설정 첫 화면에 Google 서비스 표시"));
     }
 
     /** The card that holds a setting. */
@@ -93,8 +95,8 @@ final class GoogleControls {
     }
 
     private static String label(String key, int value) {
-        if (key.equals(GoogleSettings.AREA)) return value == 0 ? "기본" : "위로 " + value + " dp, 양옆 " + 5 * value + " dp";
-        return value + " ms" + (key.equals(GoogleSettings.HOLD) && value == GoogleSettings.STOCK_HOLD_MS ? " (기본)" : "");
+        if (key.equals(GoogleSettings.AREA)) return value == 0 ? tr("기본") : tr("위로 %s dp, 양옆 %s dp", value, 5 * value);
+        return value + " ms" + (key.equals(GoogleSettings.HOLD) && value == GoogleSettings.STOCK_HOLD_MS ? tr(" (기본)") : "");
     }
 
     private void change(String key, int target) {
@@ -105,11 +107,11 @@ final class GoogleControls {
         Map<String, String> raw = GoogleSettings.parseGetprop(report);
         if (!raw.keySet().containsAll(GoogleSettings.KEYS)) {
             values = Map.of();
-            notice.setText("저장된 설정을 확인하지 못했습니다. 새로고침하세요.");
+            notice.setText(tr("저장된 설정을 확인하지 못했습니다. 새로고침하세요."));
             return false;
         }
         values = GoogleSettings.effective(raw);
-        notice.setText("끄면 바로, 켜면 소프트 재부팅한 뒤 적용됩니다.");
+        notice.setText(tr("끄면 바로, 켜면 소프트 재부팅한 뒤 적용됩니다."));
         toggles.forEach((key, control) -> {
             String working = GoogleSettings.state(key, report);
             control.setText(titles.get(key) + (working == null ? "" : "\n" + working));

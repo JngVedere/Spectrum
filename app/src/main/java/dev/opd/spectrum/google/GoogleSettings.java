@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.util.*;
 import java.util.regex.*;
 
@@ -143,22 +145,22 @@ public final class GoogleSettings {
       if (sep > 0) fields.put(line.substring(0, sep), line.substring(sep + 1).trim());
     }
     String backup = switch (fields.getOrDefault("backup", "")) {
-      case "Backup Manager currently enabled" -> "켜짐";
-      case "Backup Manager currently disabled" -> "꺼짐";
-      default -> "미확인";
+      case "Backup Manager currently enabled" -> tr("켜짐");
+      case "Backup Manager currently disabled" -> tr("꺼짐");
+      default -> tr("미확인");
     };
-    return "자동 완성: " + providers(fields.get("autofill_service"))
-        + "\n비밀번호·패스키 기본: " + providers(fields.get("credential_service_primary"))
-        + "\n등록된 공급자: " + providers(fields.get("credential_service"))
-        + "\n기기 백업: " + backup + " · 백업 서비스: " + providers(fields.get("transport"));
+    return tr("자동 완성: ") + providers(fields.get("autofill_service"))
+        + tr("\n비밀번호·패스키 기본: ") + providers(fields.get("credential_service_primary"))
+        + tr("\n등록된 공급자: ") + providers(fields.get("credential_service"))
+        + tr("\n기기 백업: ") + backup + tr(" · 백업 서비스: ") + providers(fields.get("transport"));
   }
 
   private static String providers(String components) {
-    if (components == null || components.isEmpty()) return "미확인";
-    if (components.equals("null")) return "미설정";
+    if (components == null || components.isEmpty()) return tr("미확인");
+    if (components.equals("null")) return tr("미설정");
     Set<String> names = new LinkedHashSet<>();
     for (String component : components.split(":")) {
-      if (!component.matches("[a-zA-Z0-9_.]+/[a-zA-Z0-9_.$]+")) return "미확인";
+      if (!component.matches("[a-zA-Z0-9_.]+/[a-zA-Z0-9_.$]+")) return tr("미확인");
       String pkg = component.substring(0, component.indexOf('/'));
       names.add(switch (pkg) {
         case GMS -> "Google";
@@ -170,7 +172,7 @@ public final class GoogleSettings {
   }
 
   /** Shown while CrashGuard keeps a process's hooks out. */
-  public static final String PAUSED = "보호를 위해 잠시 꺼짐";
+  public static String paused() { return tr("보호를 위해 잠시 꺼짐"); }
 
   /** Whether a process that runs this switch's hooks is "paused", or waits for a restart after "retry". */
   private static boolean guarded(String word, String key, String report) {
@@ -182,22 +184,22 @@ public final class GoogleSettings {
     if (value(key, parseGetprop(report).get(key)) != 1) return null;
     // This switch runs in Settings, not in the system_server boot report.
     if (HOMEPAGE.equals(key)) return report.contains("\nhomepage=missing")
-        ? "설정 앱의 Vector 대상을 확인하지 못했습니다. 껐다가 다시 켜세요."
-        : "설정 앱 첫 화면에서 확인하세요.";
+        ? tr("설정 앱의 Vector 대상을 확인하지 못했습니다. 껐다가 다시 켜세요.")
+        : tr("설정 앱 첫 화면에서 확인하세요.");
     String name = key.substring(PREFIX.length());
     String missing = "unknown", loaded = "";
     for (String line : report.split("\n")) {
       line = line.trim();
-      if (line.equals("ember=" + name)) return "Ember에서 같은 기능이 켜져 있어 Ember가 처리합니다.";
+      if (line.equals("ember=" + name)) return tr("Ember에서 같은 기능이 켜져 있어 Ember가 처리합니다.");
       if (line.startsWith("missing=")) missing = line.substring(8).trim();
       if (line.startsWith("loaded=")) loaded = line.substring(7);
     }
-    if (missing.equals("unknown")) return "Vector 상태를 확인하지 못했습니다.";
-    if (Arrays.stream(missing.split(" ")).anyMatch(HookTargets.of("gset " + name + " 1")::contains)) return "아직 동작하지 않음 · 껐다가 다시 켜면 필요한 Vector 대상을 추가합니다.";
-    if (guarded("paused", key, report)) return PAUSED + " · 개요 맨 위에서 다시 켜세요.";
-    if (guarded("retry", key, report)) return "소프트 재부팅하면 동작합니다.";
+    if (missing.equals("unknown")) return tr("Vector 상태를 확인하지 못했습니다.");
+    if (Arrays.stream(missing.split(" ")).anyMatch(HookTargets.of("gset " + name + " 1")::contains)) return tr("아직 동작하지 않음 · 껐다가 다시 켜면 필요한 Vector 대상을 추가합니다.");
+    if (guarded("paused", key, report)) return paused() + tr(" · 개요 맨 위에서 다시 켜세요.");
+    if (guarded("retry", key, report)) return tr("소프트 재부팅하면 동작합니다.");
     return Arrays.asList(loaded.trim().split(" ")).contains(name)
-        ? "동작 중" : "소프트 재부팅하면 동작합니다.";
+        ? tr("동작 중") : tr("소프트 재부팅하면 동작합니다.");
   }
 
   private static void known(String key) {

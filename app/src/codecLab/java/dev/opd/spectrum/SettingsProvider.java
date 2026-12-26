@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.Context;
@@ -85,7 +87,7 @@ public final class SettingsProvider extends ContentProvider {
             if (row.key.equals("netflix_device")) ToolsPanel.saveNetflix(context, value);
         } catch (MissingTargets needed) {
             missing = needed;
-            error = "Vector 대상을 추가해야 합니다. Spectrum 앱에서 켜세요."; // For a Settings that still runs the previous version's hook.
+            error = tr("Vector 대상을 추가해야 합니다. Spectrum 앱에서 켜세요."); // For a Settings that still runs the previous version's hook.
         } catch (IOException failed) {
             error = failed.getMessage();
         }
@@ -98,7 +100,7 @@ public final class SettingsProvider extends ContentProvider {
         boolean reboot = accept != null && new MissingTargets("", List.of(accept)).reboot();
         if (error != null) result.putString("error", error);
         else if (!value.equals("0") && (row.done != null || reboot))
-            result.putString("message", (row.done == null ? "켰습니다." : row.done) + (reboot ? " 소프트 재부팅하면 동작합니다." : ""));
+            result.putString("message", (row.done == null ? tr("켰습니다.") : row.done) + (reboot ? tr(" 소프트 재부팅하면 동작합니다.") : ""));
         return result;
     }
 
@@ -110,7 +112,7 @@ public final class SettingsProvider extends ContentProvider {
             states = root.dashboard(reads);
             // One failed read keeps its rows off without hiding the others.
             states.values().removeIf(java.util.Objects::isNull);
-            if (states.size() < reads.length) error = "일부 상태를 확인하지 못했습니다. 잠시 뒤 다시 여세요.";
+            if (states.size() < reads.length) error = tr("일부 상태를 확인하지 못했습니다. 잠시 뒤 다시 여세요.");
         } catch (IOException failed) {
             error = failed.getMessage();
         }

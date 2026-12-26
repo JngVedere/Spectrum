@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google.hook;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
@@ -156,14 +158,14 @@ final class SettingsPageHooks {
           }
           if (activity.isDestroyed()) return;
           String consent = result == null ? null : result.getString("consent");
-          String text = consent != null ? null : result == null ? "Spectrum에 연결할 수 없습니다. 앱을 한 번 연 뒤 다시 시도하세요."
+          String text = consent != null ? null : result == null ? tr("Spectrum에 연결할 수 없습니다. 앱을 한 번 연 뒤 다시 시도하세요.")
               : result.getString("error", result.getString("message"));
           if (text != null) Toast.makeText(activity, text, Toast.LENGTH_LONG).show();
           List<Bundle> list = result == null ? null : result.getParcelableArrayList("rows", Bundle.class);
           if (list != null) shown = list;
           if (consent != null && !activity.isFinishing()) try {
             // Nothing was changed; the same request again, with the targets the user agreed to.
-            confirm("Vector 대상 추가", consent, "수락", "취소", () -> {
+            confirm(tr("Vector 대상 추가"), consent, tr("수락"), tr("취소"), () -> {
               Bundle again = new Bundle(extras);
               again.putStringArray("accept", result.getStringArray("targets"));
               ask(method, arg, again);

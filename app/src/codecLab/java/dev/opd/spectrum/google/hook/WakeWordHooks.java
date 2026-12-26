@@ -232,7 +232,7 @@ final class WakeWordHooks {
       HookEnv.error("wake word " + what + " failed", t);
       boolean started = lesson != null && lesson.started;
       lesson = null;
-      tell(service, "호출어 작업을 시작하지 못했습니다.", true, false, started);
+      tell(service, "호출어 작업을 시작하지 못했습니다.", 0, true, false, started);
       service.stopSelf();
     }
   }
@@ -286,22 +286,22 @@ final class WakeWordHooks {
       switch (code) {
         case 1 -> {
           started = true;
-          tell(service, "준비하고 있습니다. 안내가 나오면 말하세요.", false, false, true);
+          tell(service, "준비하고 있습니다. 안내가 나오면 말하세요.", 0, false, false, true);
           next(1500);
         }
-        case 5 -> tell(service, "지금 “헤이 구글”이라고 말하세요. (" + (heard + 1) + "/4)", false, false, true);
+        case 5 -> tell(service, "지금 “헤이 구글”이라고 말하세요. (%s/4)", heard + 1, false, false, true);
         case 6 -> {
-          tell(service, "잘 들리지 않았습니다. 잠시 기다리세요.", false, false, true);
+          tell(service, "잘 들리지 않았습니다. 잠시 기다리세요.", 0, false, false, true);
           next(2500);
         }
         case 7 -> {
           heard++;
-          tell(service, "들었습니다. 잠시 기다리세요.", false, false, true);
+          tell(service, "들었습니다. 잠시 기다리세요.", 0, false, false, true);
           next(2000);
         }
-        case 4 -> end("“헤이 구글” 등록을 마쳤습니다. 화면을 끄고 불러 보세요.", true);
-        case 2 -> end("등록하지 못했습니다. 오류 " + first, false);
-        case 3 -> end("등록을 멈췄습니다.", false);
+        case 4 -> end("“헤이 구글” 등록을 마쳤습니다. 화면을 끄고 불러 보세요.", 0, true);
+        case 2 -> end("등록하지 못했습니다. 오류 %s", first, false);
+        case 3 -> end("등록을 멈췄습니다.", 0, false);
         default -> {}
       }
       if (out != null) out.writeNoException();
@@ -326,13 +326,13 @@ final class WakeWordHooks {
       } catch (Throwable t) {
         HookEnv.error("wake word lesson did not stop", t);
       }
-      end("등록 시간이 지났습니다. 다시 시도하세요.", false); // Without an answer to STOP, no new lesson could start.
+      end("등록 시간이 지났습니다. 다시 시도하세요.", 0, false); // Without an answer to STOP, no new lesson could start.
     }
 
-    private void end(String text, boolean learned) {
+    private void end(String text, int number, boolean learned) {
       over = true;
       main.removeCallbacksAndMessages(null);
-      if (!again) tell(service, text, true, learned, started);
+      if (!again) tell(service, text, number, true, learned, started);
       main.postDelayed(
           () -> {
             if (lesson == this) lesson = null;
@@ -344,9 +344,10 @@ final class WakeWordHooks {
   }
 
   /** Spectrum shows it: ColorOS blocks this app's notifications, and with them its toasts. */
-  private static void tell(Context c, String text, boolean done, boolean learned, boolean started) {
+  /** In Korean, with {@code number} for its %s: Spectrum shows it in the language chosen there. */
+  private static void tell(Context c, String text, int number, boolean done, boolean learned, boolean started) {
     c.sendBroadcast(
-        new Intent(ACTION).setPackage("dev.opd.spectrum").putExtra("text", text).putExtra("done", done)
+        new Intent(ACTION).setPackage("dev.opd.spectrum").putExtra("text", text).putExtra("number", number).putExtra("done", done)
             .putExtra("learned", learned).putExtra("started", started));
   }
 

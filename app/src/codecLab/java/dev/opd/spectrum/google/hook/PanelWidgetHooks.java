@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google.hook;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.annotation.SuppressLint;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
@@ -260,7 +262,7 @@ final class PanelWidgetHooks {
             if (!texts.getString(named).equals(get(out.get(i), "b"))) continue;
             Object old = out.remove(i);
             if (details != null)
-              out.add(i, entry.newInstance(get(old, "a"), "앱 정보", 0, null, 0, null, null, null, details, 252));
+              out.add(i, entry.newInstance(get(old, "a"), tr("앱 정보"), 0, null, 0, null, null, null, details, 252));
           }
           for (int size : OFFERED) {
             Callable<?> change = sizes.get(size);
@@ -278,7 +280,7 @@ final class PanelWidgetHooks {
                             })
                         .start();
             // 252 leaves everything but the picture, the text and the action at the panel's defaults.
-            out.add(entry.newInstance(icon(size), SIZES[size] + " 크기로 변경", 0, null, 0, null, null, null, click, 252));
+            out.add(entry.newInstance(icon(size), tr("%s 크기로 변경", SIZES[size]), 0, null, 0, null, null, null, click, 252));
           }
           return out;
         });

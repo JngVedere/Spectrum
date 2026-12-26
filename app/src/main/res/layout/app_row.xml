@@ -14,6 +14,6 @@
     </FrameLayout>
     <FrameLayout android:id="@+id/appHideBox" android:layout_width="@dimen/app_toggle_width" android:layout_height="wrap_content" android:visibility="gone">
         <Switch android:id="@+id/appHide" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:minHeight="@dimen/size_touch" />
-        <TextView android:id="@+id/appHideState" style="@style/Copy" android:layout_marginTop="0dp" android:gravity="center" android:minHeight="@dimen/size_touch" android:textColor="@color/disabled" android:textSize="@dimen/text_label" android:text="불가" android:visibility="gone" />
+        <TextView android:id="@+id/appHideState" style="@style/Copy" android:layout_marginTop="0dp" android:gravity="center" android:minHeight="@dimen/size_touch" android:textColor="@color/disabled" android:textSize="@dimen/text_label" android:text="@string/apps_hide_none" android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

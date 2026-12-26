@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
@@ -52,33 +54,33 @@ final class StockSettings {
         update = context.getSharedPreferences("update_pause", Context.MODE_PRIVATE);
         audio = new AudioStore(context, root);
         SharedPreferences volume = context.getSharedPreferences(VolumeKeys.PREFS, Context.MODE_PRIVATE);
-        toggle("korean", "한국어 보완", "0", () -> lines("korean").contains("on"), on -> root.tool("koreanset " + (on ? 1 : 0)));
-        toggle("wakeword", "화면 꺼짐 “Hey Google” 호출", "0", () -> lines("wakeword").contains("on"),
+        toggle("korean", tr("한국어 보완"), "0", () -> lines("korean").contains("on"), on -> root.tool("koreanset " + (on ? 1 : 0)));
+        toggle("wakeword", tr("화면 꺼짐 “Hey Google” 호출"), "0", () -> lines("wakeword").contains("on"),
                 on -> root.tool("wakewordset " + (on ? "enable" : "disable")));
-        toggle("dock", "작업 표시줄 앱 검색 아이콘", "1", () -> lines("dock").contains("on"), on -> root.tool("dockset " + (on ? 1 : 0)));
-        toggle("font", "시스템 글꼴", "0", () -> root.overlay("font status", null).startsWith("active"),
+        toggle("dock", tr("작업 표시줄 앱 검색 아이콘"), "1", () -> lines("dock").contains("on"), on -> root.tool("dockset " + (on ? 1 : 0)));
+        toggle("font", tr("시스템 글꼴"), "0", () -> root.overlay("font status", null).startsWith("active"),
                 on -> root.overlay("font " + (on ? "on" : "off"), null));
-        toggle("lhdc", "LHDC v3 허용 목록", "0", () -> root.overlay("lhdc status", null).startsWith("active"),
+        toggle("lhdc", tr("LHDC v3 허용 목록"), "0", () -> root.overlay("lhdc status", null).startsWith("active"),
                 on -> root.overlay("lhdc " + (on ? "on" : "off"), null));
-        toggle("phone", "전화 문자 연동", "0", () -> !KeptList.used(root.tool("btphone")).isEmpty(), on -> KeptList.PHONE.set(context, root, on));
-        extras.put("audio", new Extra("앱별 저지연 오디오", "0", () -> audio.load().changes().isEmpty() ? "0" : "1", value -> audio.set(!value.equals("0"))));
-        extras.put("steps", new Extra("미세 볼륨", "0", () -> "" + volume.getInt("steps", 0),
+        toggle("phone", tr("전화 문자 연동"), "0", () -> !KeptList.used(root.tool("btphone")).isEmpty(), on -> KeptList.PHONE.set(context, root, on));
+        extras.put("audio", new Extra(tr("앱별 저지연 오디오"), "0", () -> audio.load().changes().isEmpty() ? "0" : "1", value -> audio.set(!value.equals("0"))));
+        extras.put("steps", new Extra(tr("미세 볼륨"), "0", () -> "" + volume.getInt("steps", 0),
                 value -> volume.edit().putInt("steps", Integer.parseInt(value)).apply()));
-        toggle("block", "볼륨 올림 키 차단", "0", () -> volume.getBoolean("block", false), on -> volume.edit().putBoolean("block", on).apply());
-        extras.put("floor", new Extra("GPU 최소 클럭", "" + Gpu.AUTO, () -> "" + gpu().gpu().floor(), value -> {
+        toggle("block", tr("볼륨 올림 키 차단"), "0", () -> volume.getBoolean("block", false), on -> volume.edit().putBoolean("block", on).apply());
+        extras.put("floor", new Extra(tr("GPU 최소 클럭"), "" + Gpu.AUTO, () -> "" + gpu().gpu().floor(), value -> {
             RootControl.State state = gpu();
             int floor = Integer.parseInt(value);
-            if (floor != Gpu.AUTO && !state.gpu().rates().contains(floor)) throw new IOException("이 클럭을 더는 쓸 수 없습니다.");
+            if (floor != Gpu.AUTO && !state.gpu().rates().contains(floor)) throw new IOException(tr("이 클럭을 더는 쓸 수 없습니다."));
             root.change(state, floor);
         }));
-        extras.put("ifpc", new Extra("프레임 간 절전(IFPC)", "1", () -> {
+        extras.put("ifpc", new Extra(tr("프레임 간 절전(IFPC)"), "1", () -> {
             int saved = gpu().gpu().ifpc();
-            if (saved < 0) throw new IOException("상태를 확인하지 못했습니다.");
+            if (saved < 0) throw new IOException(tr("상태를 확인하지 못했습니다."));
             return "" + saved;
         }, value -> root.toggleIfpc(gpu().gpu()))); // Only asked for when it has to change.
-        toggle("wifi", "Wi-Fi 저지연 모드", "0", () -> root.tool("wifi status").equals("4"), on -> root.tool("wifi " + (on ? "enabled" : "disabled")));
-        toggle("unlock", "신뢰 Wi-Fi 잠금 해제", "0", () -> !KeptList.used(root.tool("wifiunlock")).isEmpty(), on -> KeptList.WIFI.set(context, root, on));
-        toggle("ota", "시스템 업데이트 막기", "0", () -> lines("ota").contains("on"), on -> root.tool("otaset " + (on ? 1 : 0)));
+        toggle("wifi", tr("Wi-Fi 저지연 모드"), "0", () -> root.tool("wifi status").equals("4"), on -> root.tool("wifi " + (on ? "enabled" : "disabled")));
+        toggle("unlock", tr("신뢰 Wi-Fi 잠금 해제"), "0", () -> !KeptList.used(root.tool("wifiunlock")).isEmpty(), on -> KeptList.WIFI.set(context, root, on));
+        toggle("ota", tr("시스템 업데이트 막기"), "0", () -> lines("ota").contains("on"), on -> root.tool("otaset " + (on ? 1 : 0)));
     }
 
     private interface IsOn { boolean get() throws IOException, InterruptedException; }
@@ -241,7 +243,7 @@ final class StockSettings {
     void remember(Map<String, String> now, Map<String, String> target) throws IOException {
         SharedPreferences.Editor edit = paused.edit().clear();
         now.forEach((key, value) -> { if (!value.equals(target.getOrDefault(key, ""))) edit.putString(key, value); });
-        if (!edit.commit()) throw new IOException("지금 상태를 저장하지 못해 바꾸지 않았습니다.");
+        if (!edit.commit()) throw new IOException(tr("지금 상태를 저장하지 못해 바꾸지 않았습니다."));
     }
 
     List<Row> rows(Map<String, String> now, Map<String, String> target) {
@@ -256,9 +258,9 @@ final class StockSettings {
     private static String shown(String key, String value) {
         return switch (key) {
             case "floor" -> MainActivity.label(Integer.parseInt(value));
-            case "steps" -> value.equals("0") ? "끔" : value + "단계";
-            case "audio" -> value.equals(REST) ? "꺼 둔 앱까지 켬" : value.equals("1") ? "켬" : "끔";
-            default -> value.equals("1") ? "켬" : "끔";
+            case "steps" -> value.equals("0") ? tr("끔") : tr("%s단계", value);
+            case "audio" -> value.equals(REST) ? tr("꺼 둔 앱까지 켬") : value.equals("1") ? tr("켬") : tr("끔");
+            default -> value.equals("1") ? tr("켬") : tr("끔");
         };
     }
 
@@ -286,7 +288,7 @@ final class StockSettings {
             device.changing(List.of(entry.getKey()));
             try {
                 extra.write.set(value);
-                if (!(value.equals(REST) ? "1" : value).equals(extra.read.get())) throw new IOException("바꾼 값이 유지되지 않았습니다.");
+                if (!(value.equals(REST) ? "1" : value).equals(extra.read.get())) throw new IOException(tr("바꾼 값이 유지되지 않았습니다."));
             } catch (IOException e) {
                 failed.add(extra.label + ": " + e.getMessage());
             }

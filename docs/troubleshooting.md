@@ -49,7 +49,7 @@ Check that you turned on **Tell apps this is a global device (앱에 글로벌�
 
 **While the screen is on:** set up Voice Match again in the Google app.
 
-**While the screen is off:** check that either **Hold the power button (전원 버튼 길게 누르기)** or **Swipe from a bottom corner (하단 모서리 스와이프)** is on. OPPO's voice engine is the one listening. Say "헤이 구글" clearly, and if it still does not respond, register your voice again in a quiet place. Finish the registration once you start it: stopping halfway also deletes the voice you registered before.
+**While the screen is off:** check that either **Hold the power button (전원 버튼 길게 누르기)** or **Bottom corner swipe (하단 모서리 스와이프)** is on. OPPO's voice engine is the one listening. Say "헤이 구글" clearly, and if it still does not respond, register your voice again in a quiet place. Finish the registration once you start it: stopping halfway also deletes the voice you registered before.
 
 ### Some text is still Chinese with the Korean text fixes on
 
@@ -61,7 +61,7 @@ These are read from public web pages, so they can be empty without internet or w
 
 ### Pen latency stopped working
 
-It is lost when ColorOS downloads new touch settings. Save your choice again under **Choose apps (앱 선택)** on the **Buttons and input (버튼 및 입력)** tab.
+It is lost when ColorOS downloads new touch settings. Save your choice again under **App selection (앱 선택)** on the **Input (버튼 및 입력)** tab.
 
 ### The Play Store update is gone after a soft reboot
 

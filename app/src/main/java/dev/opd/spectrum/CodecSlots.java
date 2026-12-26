@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -49,12 +51,12 @@ final class CodecSlots {
     /** What a place is used for, for the list that moves SSC or L2HC. */
     static String detail(int slot, int[] now, boolean ssc, Set<Integer> offloaded) {
         List<String> parts = new ArrayList<>();
-        if (!free(slot)) parts.add("시스템이 사용 중");
-        if (offloaded.contains(slot)) parts.add("오프로딩");
-        if (slot == SSC) parts.add("SSC 기본값");
-        if (slot == L2HC) parts.add("L2HC 기본값");
-        if (slot == now[ssc ? 0 : 1]) parts.add("지금 위치");
-        if (slot == now[ssc ? 1 : 0]) parts.add("지금 " + (ssc ? "L2HC" : "SSC") + " 위치, 고르면 서로 바꿈");
+        if (!free(slot)) parts.add(tr("시스템이 사용 중"));
+        if (offloaded.contains(slot)) parts.add(tr("오프로딩"));
+        if (slot == SSC) parts.add(tr("SSC 기본값"));
+        if (slot == L2HC) parts.add(tr("L2HC 기본값"));
+        if (slot == now[ssc ? 0 : 1]) parts.add(tr("지금 위치"));
+        if (slot == now[ssc ? 1 : 0]) parts.add(tr("지금 %s 위치, 고르면 서로 바꿈", ssc ? "L2HC" : "SSC"));
         return parts.isEmpty() ? null : String.join("  ·  ", parts);
     }
 }

@@ -49,7 +49,7 @@ final class Controls {
         b.setOnClickListener(v -> action.run());
         highlight(b, false);
         boolean horizontal = row.getOrientation() == LinearLayout.HORIZONTAL;
-        LinearLayout.LayoutParams p = horizontal ? new LinearLayout.LayoutParams(0, -2, 1)
+        LinearLayout.LayoutParams p = horizontal ? new LinearLayout.LayoutParams(0, -1, 1) // As tall as the one with the most lines.
                 : new LinearLayout.LayoutParams(-1, -2);
         // The outer edges line up with the text around them.
         int gap = row.getChildCount() == 0 ? 0 : size(row, R.dimen.space_s);
