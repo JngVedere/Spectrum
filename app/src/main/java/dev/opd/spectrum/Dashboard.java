@@ -250,15 +250,28 @@ final class Dashboard {
         });
     }
 
+    /** {@code missing} are the Vector targets it still needs, or null: some switches take their app out when they go off. */
+    private record Resume(Map<String, String> now, Map<String, String> target, MissingTargets missing) {}
+
     private void resumeAll() {
         if (busy()) return;
-        all(stock::read, now -> {
-            Map<String, String> values = now.values(), target = stock.back(values);
-            List<StockSettings.Row> found = stock.rows(values, target);
-            popup("다시 켤까요?").message(found.isEmpty() ? "되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다."
+        all(() -> {
+            Map<String, String> now = stock.read().values(), target = stock.back(now);
+            try {
+                root.require("scopecheck", SettingsBackup.targets(now, target));
+            } catch (MissingTargets needed) {
+                return new Resume(now, target, needed);
+            }
+            return new Resume(now, target, null);
+        }, change -> {
+            List<StockSettings.Row> found = stock.rows(change.now, change.target);
+            Popup ask = popup("다시 켤까요?");
+            if (change.missing != null) ask.note("Vector 대상에 다시 추가할 앱: " + String.join(", ", change.missing.names(activity)));
+            ask.message(found.isEmpty() ? "되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다."
                             : found.stream().map(row -> "• " + row.label() + ": " + row.detail()).collect(Collectors.joining("\n")))
-                    .cancel().primary(found.isEmpty() ? "확인" : "다시 켜기", () ->
-                            changeAll(values, target, () -> {}, found.isEmpty() ? null : "다시 켰습니다.")).show();
+                    .cancel().primary(found.isEmpty() ? "확인" : "다시 켜기", () -> changeAll(change.now, change.target, () -> {
+                        if (change.missing != null) root.addTargets(change.missing.targets);
+                    }, found.isEmpty() ? null : "다시 켰습니다.")).show();
         });
     }
 
