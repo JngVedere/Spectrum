@@ -250,7 +250,7 @@ final class Dashboard {
         for (Option option : found) {
             if (option.tab != page) {
                 page = option.tab;
-                rows.add(Popup.Row.heading(tabs.findViewById(page).getContentDescription() + " "
+                rows.add(Popup.Row.heading(tabName(page) + " "
                         + found.stream().filter(other -> other.tab == option.tab).count()));
                 shown.add(null);
             }
@@ -755,5 +755,11 @@ final class Dashboard {
         View target = activity.findViewById(R.id.content).findViewWithTag(tool);
         if (target != null) target.post(() -> target.requestRectangleOnScreen(
                 new android.graphics.Rect(0, 0, target.getWidth(), target.getHeight())));
+    }
+
+    /** A tab only has its name as the description while the rail shows icons alone. */
+    private CharSequence tabName(int id) {
+        TextView tab = tabs.findViewById(id);
+        return tab.getContentDescription() == null ? tab.getText() : tab.getContentDescription();
     }
 }
