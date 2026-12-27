@@ -351,11 +351,11 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 
 ## Developer (개발자 설정)
 
-Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turn off **Use developer settings (개발자 설정 사용)** and open another tab to hide it again. That also turns off every feature on this page and leaves them out of the counts on the overview.
+Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turning off **Use developer settings (개발자 설정 사용)** turns off every feature on this page, disables their switches and selection buttons, and removes them from the overview counts. Open another tab to hide the page.
 
 Each feature has its own switch. Turned off, it keeps its games or its action for the next time. Opening the page again does not turn anything on by itself.
 
-### Game frame interpolation, experimental (게임 프레임 보간)
+### Game frame interpolation (게임 프레임 보간)
 
 Asks ColorOS to offer its own frame interpolation in games that are not on its official list. It is off until you choose a game, which also turns on **Use game frame interpolation (게임 프레임 보간 사용)**, and it only runs on the verified firmware.
 
