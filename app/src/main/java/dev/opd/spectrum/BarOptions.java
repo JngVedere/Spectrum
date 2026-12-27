@@ -14,7 +14,7 @@ import java.util.Set;
 public final class BarOptions {
     private BarOptions() {}
 
-    public static final String PREFIX = "persist.spectrum.bar.", CHANGED = "dev.opd.spectrum.BAR";
+    public static final String PREFIX = "persist.spectrum.bar.", APPS = "persist.spectrum.capsule.", ANY_APP = "persist.spectrum.capsules", CHANGED = "dev.opd.spectrum.BAR";
     /** An option's name for lists and backups, and its values with their labels, the stock one first. */
     record Option(String name, Map<String, String> values) {}
 
@@ -63,6 +63,7 @@ public final class BarOptions {
         option("gap", "상태 표시줄 아이콘 · 간격", "0", "기본", "2", "넓게", "4", "더 넓게");
         option("order", "상태 표시줄 아이콘 · 순서");
         option("folded", "상태 표시줄 아이콘 · 숨길 아이콘");
+        option("capsule.time", "알림 캡슐 · 표시 시간", "0", "알림이 있는 동안 (기본)", "5", "5초", "10", "10초", "30", "30초");
     }
 
     public static Set<String> keys() {
@@ -144,5 +145,21 @@ public final class BarOptions {
     /** The widest text speed() gives, so the icons beside it stay where they are. */
     public static String widest(int mode) {
         return mode == 3 ? "888 Mbps" : mode == 1 ? "88.8 MB/s" : "888 MB/s";
+    }
+
+    /** The app choices as "package:1" (every notification) or "package:2" (only running ones). */
+    static Map<String, String> apps(String list) {
+        Map<String, String> apps = new LinkedHashMap<>();
+        for (String item : list.split(",")) {
+            int middle = item.indexOf(':');
+            if (middle > 0) apps.put(item.substring(0, middle), item.substring(middle + 1));
+        }
+        return apps;
+    }
+
+    static String apps(Map<String, String> apps) {
+        List<String> items = new ArrayList<>();
+        apps.forEach((app, rule) -> items.add(app + ":" + rule));
+        return String.join(",", items);
     }
 }

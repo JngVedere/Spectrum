@@ -171,6 +171,9 @@
     <string name="icons_title">Status bar icons</string>
     <string name="icons_help">Shows the battery of Bluetooth devices and hidden notifications as numbers, and changes the space and order of the icons.</string>
     <string name="icons_info"># Numbers\n- A connected Bluetooth device that reports its battery gets a number instead of the bar.\n- When the notification icons do not fit, the number of the others replaces the dot.\n# Order\nThe chosen icon goes to the far left. To move several, choose the leftmost one last. Every change needs a soft reboot.\n# Icons to hide\nHidden icons still show when you pull down the shade. For safety, the marks for microphone, camera and location use cannot be hidden.\n# Taking effect\nThe first time needs a soft reboot.</string>
+    <string name="capsule_title">Notification capsules (Fluid Cloud)</string>
+    <string name="capsule_help">Shows the notifications of chosen apps as a capsule in the middle of the status bar, also for apps ColorOS does not support.</string>
+    <string name="capsule_info"># One rule for each app\n- Every notification: all of them except silent ones.\n- Progress only: just those with progress, like downloads.\n# What changes\n- A notification with a capsule does not also pop up on the screen.\n- The display time starts again each time the notification changes, so a running download stays until it is done.\n- Its text shows in the status bar. Do not choose apps others should not see.\n# What does not change\n- The notifications in the shade and on the lock screen stay as they are.\n- Notifications turned off in the ColorOS settings or hidden by Do Not Disturb get no capsule. To leave out one kind, turn it off in the ColorOS notification settings.\n# Taking effect\nThe first time needs a soft reboot.</string>
     <string name="font_title">System font</string>
     <string name="key_title">Media volume keys</string>
     <string name="block_up">Block volume up</string>

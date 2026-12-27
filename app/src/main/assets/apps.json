@@ -20,7 +20,7 @@
       {"code": 17006006, "name": "17.6.6", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["BtCodecs", "DevicePictureHooks"], "pinned": ["com.oplus.wirelesssettings.bluetooth.B"]}
     ]},
     {"package": "com.android.systemui", "versions": [
-      {"code": 179902, "name": "17.99.02", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["SystemUiHooks", "VisibleCircleBridge", "PowerMenuHooks", "WifiUnlockHooks", "PhoneLinkHooks", "StatusBarHooks"]}
+      {"code": 179902, "name": "17.99.02", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["SystemUiHooks", "VisibleCircleBridge", "PowerMenuHooks", "WifiUnlockHooks", "PhoneLinkHooks", "StatusBarHooks", "CapsuleHooks"]}
     ]},
     {"package": "com.android.launcher", "versions": [
       {"code": 170050005, "name": "17.5.5", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["LauncherHooks", "LauncherDexScanner", "DiscoverHooks", "LeftPageSettingsHooks"], "pinned": ["wjb", "wa2", "l8b", "m8b", "ch4", "ip4", "kc2", "p02", "p48", "q97", "p18", "up3", "y18", "ac5", "bp5", "cg8", "tu9", "yq5", "com.android.launcher.settings.c"]}

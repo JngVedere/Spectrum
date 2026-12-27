@@ -45,6 +45,7 @@ import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 final class ToolsPanel {
     static final int FONT_REQUEST = 21, BT_REQUEST = 22, LENS_REQUEST = 23, SAVE_REQUEST = 24, LOAD_REQUEST = 25, PHONE_REQUEST = 26;
@@ -81,9 +82,11 @@ final class ToolsPanel {
     private boolean ready;
     private GoogleControls integrations;
     private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
-            font, wifi, lhdc, phone, unlock, audio, frames, backTap, seconds, btNumber, count;
+            font, wifi, lhdc, phone, unlock, audio, frames, backTap, seconds, btNumber, count, capsules;
     private final Map<String, Button> barButtons = new LinkedHashMap<>();
     private Map<String, String> barValues = BarOptions.read("");
+    /** The chosen apps and their rules, also while the switch is off. */
+    private Map<String, String> capsuleApps = Map.of();
     Switch developer;
     private Button wakeWordLearn, wakeWordForget;
     private boolean wakeWordKnown, wakeWordLearned;
@@ -225,6 +228,15 @@ final class ToolsPanel {
             LinearLayout iconRow = choices(icons, "gap", tr("간격"));
             barButtons.put("order", action(iconRow, R.string.icons_title, tr("순서"), this::chooseFirstIcon));
             barButtons.put("folded", action(iconRow, R.string.icons_title, tr("숨길 아이콘"), this::chooseFolded));
+            LinearLayout capsule = card(R.id.barPage, R.string.capsule_title, R.string.capsule_help);
+            capsules = toggle(capsule, tr("고른 앱의 알림을 캡슐로 표시"), on -> {
+                if (on && capsuleApps.isEmpty()) message(R.string.capsule_title, tr("먼저 앱을 선택하세요."));
+                else capsule(() -> KeptList.CAPSULES.set(activity, root, on));
+            });
+            LinearLayout capsuleRow = Controls.row(capsule);
+            action(capsuleRow, R.string.capsule_title, tr("모든 알림을 볼 앱"), () -> chooseCapsules("1"));
+            action(capsuleRow, R.string.capsule_title, tr("진행률만 볼 앱"), () -> chooseCapsules("2"));
+            choices(capsule, "capsule.time", tr("표시 시간"));
         }
         // 8. 오디오 (기존 오디오 + Bluetooth 전체)
         LinearLayout audioBox = card(R.id.audioPage, R.string.audio_title, R.string.audio_help);
@@ -332,7 +344,7 @@ final class ToolsPanel {
     private static final Set<Integer> HOOKED = Set.of(R.string.korean_title, R.string.cts_title, R.string.assist_title, R.string.integrations,
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
             R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
-            R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title,
+            R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title, R.string.capsule_title,
             R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
             R.string.hide_root_title, R.string.entry_title, R.string.exmenu_title, R.string.wifi_unlock_title);
 
@@ -403,6 +415,7 @@ final class ToolsPanel {
         if (label == R.string.percent_title) return R.string.percent_info;
         if (label == R.string.speed_title) return R.string.speed_info;
         if (label == R.string.icons_title) return R.string.icons_info;
+        if (label == R.string.capsule_title) return R.string.capsule_info;
         if (label == R.string.netflix_title) return R.string.netflix_info;
         if (label == R.string.left_page_title) return R.string.left_page_info;
         if (label == R.string.panel_title) return R.string.panel_info;
@@ -523,7 +536,7 @@ final class ToolsPanel {
             if (tab == R.id.linksTab) next.addAll(List.of(() -> picker(null), () -> browser(null), () -> market(null)));
             if (tab == R.id.launcherTab) next.addAll(List.of(() -> leftPage(null), () -> panel(null), () -> grid(null), () -> dock(null)));
             if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
-            if (tab == R.id.barTab) next.add(() -> bar(null, null));
+            if (tab == R.id.barTab) next.addAll(List.of(() -> bar(null, null), () -> capsule(null)));
             if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
             if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> pen(null)));
             if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null)));
@@ -1244,7 +1257,7 @@ final class ToolsPanel {
     /** The card a status bar option is on. */
     static int barCard(String key) {
         return key.equals("speed") ? R.string.speed_title : key.startsWith("clock.") ? R.string.clock_title : key.startsWith("battery.") ? R.string.percent_title
-                : R.string.icons_title;
+                : key.equals("capsule.time") ? R.string.capsule_title : R.string.icons_title;
     }
 
     /** One row of buttons, each with its name and present value; a tap offers the others. */
@@ -1285,6 +1298,7 @@ final class ToolsPanel {
                 else if (key != null && card == barCard(key)) lines.add(key.equals("order") ? tr("저장했습니다. 순서는 소프트 재부팅하면 바뀝니다.") : tr("적용했습니다."));
                 message(card, String.join("\n", lines));
             }
+            if ("capsule.time".equals(key)) message(R.string.capsule_title, tr("적용했습니다."));
         });
     }
 
@@ -1312,6 +1326,42 @@ final class ToolsPanel {
                     for (int i = 0; i < on.length; i++) if (on[i]) folded.append(letters.get(i));
                     bar("folded", folded.length() == 0 ? "0" : folded.toString());
                 }).show();
+    }
+
+    /** Runs the change, if any, then reads the list back. */
+    private void capsule(Step change) {
+        current = R.string.capsule_title;
+        run(() -> {
+            if (change != null) change.run();
+            return root.tool("capsule");
+        }, state -> {
+            String used = KeptList.used(state);
+            boolean on = !used.isEmpty();
+            capsules.setChecked(on);
+            capsuleApps = BarOptions.apps(on ? used : KeptList.CAPSULES.kept(activity));
+            List<String> lines = new ArrayList<>();
+            for (String rule : List.of("1", "2")) {
+                String names = capsuleApps.keySet().stream().filter(app -> rule.equals(capsuleApps.get(app))).map(app -> label(activity, app)).collect(Collectors.joining(", "));
+                if (!names.isEmpty()) lines.add((rule.equals("1") ? tr("모든 알림 · ") : tr("진행률만 · ")) + names);
+            }
+            if (on && !state.endsWith("Status bar ready")) lines.add(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
+            message(String.join("\n", lines));
+        });
+    }
+
+    /** An app has one rule, so choosing it here takes it out of the other list. */
+    private void chooseCapsules(String rule) {
+        run(this::apps, apps -> {
+            Set<String> selected = capsuleApps.keySet().stream().filter(app -> rule.equals(capsuleApps.get(app))).collect(Collectors.toCollection(LinkedHashSet::new));
+            for (String app : selected) if (apps.stream().noneMatch(e -> e.getKey().equals(app))) apps.add(Map.entry(app, label(activity, app)));
+            new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, rule.equals("1") ? tr("모든 알림을 캡슐로 볼 앱") : tr("진행률 알림만 캡슐로 볼 앱"))
+                    .appPicker(appRows(apps, selected), selected, null).cancel().primary(tr("적용"), () -> {
+                        Map<String, String> next = new TreeMap<>(capsuleApps);
+                        next.values().removeIf(rule::equals);
+                        selected.forEach(app -> next.put(app, rule));
+                        capsule(() -> KeptList.CAPSULES.use(activity, root, BarOptions.apps(next)));
+                    }).show();
+        });
     }
 
     private void browser(String change) {

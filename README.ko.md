@@ -36,7 +36,7 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 | [기본 앱](docs/usage.md#default-apps-기본-앱) | Android 파일 선택기, 기본 브라우저, Google Play로 링크 열기 |
 | [홈 화면](docs/usage.md#home-screen-홈-화면) | 왼쪽 페이지 선택, 일반 앱 위젯, 10x6까지 레이아웃, 앱 검색 아이콘 |
 | [화면 및 테마](docs/usage.md#display-화면-및-테마) | 시스템 글꼴, Netflix HDR, 테마 스토어 |
-| [상태 표시줄](docs/usage.md#status-bar-상태-표시줄) | 시계, 배터리 숫자, 네트워크 속도, 아이콘 |
+| [상태 표시줄](docs/usage.md#status-bar-상태-표시줄) | 시계, 배터리 숫자, 네트워크 속도, 아이콘, 알림 캡슐 (Fluid Cloud) |
 | [오디오](docs/usage.md#audio-오디오) | 볼륨 키, SSC·L2HC 코덱, LHDC v3 허용 목록, 전화 문자 연동, 기기 이미지와 아이콘 |
 | [버튼 및 입력](docs/usage.md#input-버튼-및-입력) | 전원 버튼, 펜 저지연, 컨트롤러 진동 시험 |
 | [성능](docs/usage.md#performance-성능) | GPU 최소 클럭, 백그라운드 유지, Wi-Fi 저지연 |

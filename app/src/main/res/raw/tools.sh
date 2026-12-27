@@ -37,6 +37,8 @@ logged() {
 }
 # Pen apps, as saved: 1, or 2 when Spectrum also chose 120 Hz for the app. 0 keeps the choice while the switch is off.
 pens() { getprop | sed -n 's/^\[persist\.spectrum\.pen\.\([A-Za-z0-9_.]*\)\]: \[['"${1:-12}"']\]$/\1/p'; }
+# Apps whose notifications get a capsule: "a.b:1" for all of them, "a.b:2" for the ones with progress.
+capsules() { getprop | sed -n 's/^\[persist\.spectrum\.capsule\.\([A-Za-z0-9_.]*\)\]: \[\([12]\)\]$/\1:\2/p' | LC_ALL=C sort; }
 # Apps outside ColorX's list, in Java's order.
 frame_apps() { getprop | sed -n 's/^\[persist\.spectrum\.ofrc\.app\.\([A-Za-z0-9_.]*\)\]: \[1\]$/\1/p' | LC_ALL=C sort; }
 # Only the updated ColorX app: the one in the read-only system stays untouched.
@@ -417,6 +419,22 @@ case "$1" in
         case "$3" in 0) new= ;; ''|*[!0-9A-N]*) exit 76 ;; *) new=$3; vector_target com.android.systemui || exit 38 ;; esac
         setprop "persist.spectrum.bar.$2" "$new" && [ "$(getprop "persist.spectrum.bar.$2")" = "$new" ] || exit 76
         am broadcast --user 0 -a dev.opd.spectrum.BAR -p com.android.systemui >/dev/null || : # Draws it again at once.
+        ;;
+    capsule)
+        printf 'saved=%s\n' "$(capsules | paste -sd, -)"
+        logged com.android.systemui | grep -xm1 'Status bar ready' || :
+        ;;
+    capsuleset)
+        # App names ("a.b:1") each in a property of its own: one property is too short for the list.
+        apps=$2; [ "$apps" = clear ] && apps=
+        case "$apps" in *[!A-Za-z0-9_.:,]*) exit 76 ;; esac
+        [ -z "$apps" ] || vector_target com.android.systemui || exit 38
+        for app in $(capsules); do
+            case ",$apps," in *",$app,"*) ;; *) setprop "persist.spectrum.capsule.${app%:*}" '' || exit 76 ;; esac
+        done
+        for app in $(printf %s "$apps" | tr , ' '); do setprop "persist.spectrum.capsule.${app%:*}" "${app##*:}" || exit 76; done
+        setprop persist.spectrum.capsules "${apps:+1}" # Says whether SystemUI needs the hooks.
+        [ "$(capsules)" = "$(printf %s "$apps" | tr , '\n' | LC_ALL=C sort)" ] || exit 76
         ;;
     picker)
         if [ "$(getprop persist.spectrum.filepicker)" = 1 ]; then echo on; else echo off; fi

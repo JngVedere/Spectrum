@@ -70,7 +70,7 @@ final class StatusBarHooks {
   /** Nothing of this goes into SystemUI until an option is on as it starts. */
   static boolean wanted() {
     for (String key : BarOptions.keys()) if (!Set.of("", "0").contains(letters(key))) return true;
-    return false;
+    return "1".equals(HookEnv.property(BarOptions.ANY_APP));
   }
 
   static void install(ClassLoader cl) throws Exception {

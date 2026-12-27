@@ -450,6 +450,8 @@ Bluetooth 배터리 숫자	Bluetooth battery number
 상태 표시줄 아이콘 · 간격	Status bar icons · space
 상태 표시줄 아이콘 · 순서	Status bar icons · order
 상태 표시줄 아이콘 · 숨길 아이콘	Status bar icons · icons to hide
+알림 캡슐 · 표시 시간	Notification capsules · time
+알림 캡슐	Notification capsules
 작게	Small
 크게	Large
 더 크게	Larger
@@ -465,6 +467,10 @@ Bluetooth 배터리 숫자	Bluetooth battery number
 한 줄 · 12 Mbps	One line · 12 Mbps
 넓게	Wide
 더 넓게	Wider
+알림이 있는 동안 (기본)	As long as the notification (default)
+5초	5 seconds
+10초	10 seconds
+30초	30 seconds
 알람	Alarm
 네트워크 속도	Network speed
 핫스팟	Hotspot
@@ -483,8 +489,16 @@ Bluetooth 배터리를 숫자로 표시	Show Bluetooth battery as a number
 간격	Space
 순서	Order
 숨길 아이콘	Icons to hide
+고른 앱의 알림을 캡슐로 표시	Show notifications of chosen apps as a capsule
+모든 알림을 볼 앱	Apps for every notification
+진행률만 볼 앱	Apps for progress only
+표시 시간	Time
 맨 왼쪽부터 · 	From the left · 
 숨김 · 	Hidden · 
+모든 알림 · 	Every notification · 
+진행률만 · 	Progress only · 
+모든 알림	Every notification
+진행 중인 알림	Progress only
 저장했습니다. 순서는 소프트 재부팅하면 바뀝니다.	Saved. The order changes after a soft reboot.
 적용했습니다.	Done.
 맨 왼쪽으로 보낼 아이콘	Icon to move to the far left
@@ -493,7 +507,9 @@ Bluetooth 배터리를 숫자로 표시	Show Bluetooth battery as a number
 기본 순서	Default order
 상태 표시줄에서 숨길 아이콘	Icons to hide in the status bar
 알림창을 내리면 숨긴 아이콘도 보입니다.	Hidden icons still show when you pull down the shade.
-시계, 배터리 숫자, 아이콘	Clock, battery number, icons
+모든 알림을 캡슐로 볼 앱	Apps with a capsule for every notification
+진행률 알림만 캡슐로 볼 앱	Apps with a capsule for progress only
+시계, 배터리 숫자, 아이콘, 알림 캡슐	Clock, battery number, icons, notification capsules
 상태 표시줄 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the status bar setting. Try again.
 최신 버전입니다.	You have the latest version.
 현재 %s	Installed: %s
