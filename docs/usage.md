@@ -44,7 +44,7 @@ Turning it on also changes the following.
 | Where | What changes |
 |---|---|
 | OPPO search | Chinese suggestions are off, and Google and Naver are added as search engines |
-| App results | Google Play instead of the App Market |
+| App results | Google Play instead of the App Market. App results and game charts use the Play web page if the store app cannot open the listing |
 | Popular searches | Google Trends, a Naver tab (Signal's live ranking), Play game charts, trending on YouTube |
 | Calendar search | If Google Calendar is installed, finds events within a year and opens them there |
 | Result tabs | Turn Google, rednote, Baidu and bilibili on or off one by one, under **Search results (검색 결과)** in the search settings |

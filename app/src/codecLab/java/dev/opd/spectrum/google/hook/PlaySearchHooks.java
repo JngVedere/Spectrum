@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum.google.hook;
 
+import static dev.opd.spectrum.Lang.tr;
+
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -9,6 +12,7 @@ import android.os.Looper;
 import android.util.LruCache;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 import dev.opd.spectrum.google.PlayStore;
 import java.io.IOException;
 import java.io.InputStream;
@@ -250,9 +254,22 @@ final class PlaySearchHooks {
 
   static void open(String id, boolean button) {
     Context app = HookEnv.application();
-    Intent start = button ? app.getPackageManager().getLaunchIntentForPackage(id) : null;
-    if (start == null) start = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + Uri.encode(id))).setPackage(PLAY);
-    app.startActivity(start.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    if (button && start(app, app.getPackageManager().getLaunchIntentForPackage(id))) return;
+    String details = "details?id=" + Uri.encode(id);
+    Intent store = new Intent(Intent.ACTION_VIEW, Uri.parse("market://" + details)).setPackage(PLAY);
+    if (HookEnv.canOpen(app, store) && start(app, store)) return;
+    if (!start(app, new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/" + details))))
+      Toast.makeText(app, tr("웹 브라우저가 없습니다."), Toast.LENGTH_SHORT).show();
+  }
+
+  private static boolean start(Context app, Intent intent) {
+    if (intent == null) return false;
+    try {
+      app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+      return true;
+    } catch (ActivityNotFoundException | SecurityException unavailable) {
+      return false;
+    }
   }
 
   /** Empty when Play can't be reached, so nothing from App Market fills in for it. */
