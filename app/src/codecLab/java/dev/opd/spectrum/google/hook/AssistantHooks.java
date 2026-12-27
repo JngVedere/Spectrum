@@ -322,7 +322,7 @@ final class AssistantHooks {
         chain -> {
           Intent app = doublePressApp();
           if (app == null) return chain.proceed();
-          if (Boolean.TRUE.equals(chain.getArg(0))) openDoublePressApp(app); // false during setup
+          if (Boolean.TRUE.equals(chain.getArg(0))) open(app); // false during setup
           return null;
         });
     // The getter is one field read, so compiled callers may have inlined it.
@@ -339,14 +339,18 @@ final class AssistantHooks {
 
   private static Intent doublePressApp() {
     if (!"1".equals(HookEnv.property("persist.spectrum.power.double"))) return null;
+    return launcher(HookEnv.property("persist.spectrum.power.app"));
+  }
+
+  /** What opens an app, or null if it can't be opened now. */
+  static Intent launcher(String pkg) {
     Context context = HookEnv.systemContext();
-    String pkg = HookEnv.property("persist.spectrum.power.app");
     if (context == null || pkg.isEmpty()) return null;
     Intent intent = context.getPackageManager().getLaunchIntentForPackage(pkg);
     return intent != null && HookEnv.canOpen(context, intent.setPackage(pkg)) ? intent : null;
   }
 
-  private static void openDoublePressApp(Intent intent) {
+  static void open(Intent intent) {
     try {
       Context c = HookEnv.systemContext();
       Object bar = c.getSystemService(android.app.StatusBarManager.class);
@@ -355,7 +359,7 @@ final class AssistantHooks {
           .getMethod("startActivityAsUser", android.content.Intent.class, UserHandle.class)
           .invoke(c, intent, UserHandle.class.getField("CURRENT").get(null));
     } catch (Throwable t) {
-      HookEnv.error("power double press could not open " + intent.getPackage(), t);
+      HookEnv.error("could not open " + intent.getPackage(), t);
     }
   }
 

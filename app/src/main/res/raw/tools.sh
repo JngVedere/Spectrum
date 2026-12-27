@@ -839,6 +839,20 @@ case "$1" in
         cat /data/adb/lspd/log/modules_*.log 2>/dev/null |
             sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: Power double press ready$/ready/p" | tail -n 1
         ;;
+    backtap)
+        val=$(getprop persist.spectrum.backtap); echo "${val:-0}"
+        logged system_server | grep -xm1 'Back tap ready' || : # Not hooked yet is no failure.
+        ;;
+    backtapset)
+        case "$2" in
+            0) new= ;;
+            shot|media) new=$2 ;;
+            *.*) pm path "$2" >/dev/null 2>&1 || exit 87; new=$2 ;;
+            *) exit 86 ;;
+        esac
+        setprop persist.spectrum.backtap "$new" && [ "$(getprop persist.spectrum.backtap)" = "$new" ] || exit 86
+        am broadcast -a dev.opd.spectrum.BACK_TAP -p android >/dev/null 2>&1 || : # The hook reads the choice again; it also does when the screen turns on.
+        ;;
     doubleset)
         # A package picks the app and switches it on.
         new=1
