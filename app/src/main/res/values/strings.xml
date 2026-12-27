@@ -121,8 +121,8 @@
     <string name="dock_info">While Circle to Search is on, ColorOS always shows this icon. Spectrum keeps the state you choose.\nWithout the icon you can\'t hold it to open Circle to Search.</string>
     <string name="dock_warn">A change restarts the home screen.</string>
     <string name="browser_title">Open web links in the default browser</string>
-    <string name="browser_help">Opens web links in your default browser that only opened in OPPO\'s browser.</string>
-    <string name="browser_info">Applies to all apps, including results in OPPO search.\n# What stays the same\n- Pages of OPPO\'s browser itself, such as novels and settings\n- Everything, if OPPO\'s browser is your default browser</string>
+    <string name="browser_help">Opens web links and searches for selected text in your default browser instead of OPPO\'s browser.</string>
+    <string name="browser_info">Applies to all apps, including results in OPPO search.\nA text search uses the search engine of your default browser.\n# What stays the same\n- Pages of OPPO\'s browser itself, such as novels and settings\n- Everything, if OPPO\'s browser is your default browser</string>
     <string name="market_title">Open app links in Google Play</string>
     <string name="market_help">Opens store links in Google Play.</string>
     <string name="market_info">Applies to links to an app or a search that other apps open.\n# What stays the same\n- Links meant for a certain app\n- Links Google Play can\'t open\n- The APK installer</string>
