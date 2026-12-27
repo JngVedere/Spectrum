@@ -525,10 +525,11 @@ case "$1" in
         [ "$now" = "$2" ] || exit 59
         am kill com.android.settings # Lists the update entry when it starts; on screen, its Spectrum page reopens what is open.
         ;;
-    entry)
-        if [ "$(getprop persist.spectrum.entry)" = 1 ] && vector_target com.android.settings; then echo on; else echo off; fi
+    entry|exmenu)
+        if [ "$(getprop "persist.spectrum.$1")" = 1 ] && vector_target com.android.settings; then echo on; else echo off; fi
         ;;
-    entryset)
+    entryset|exmenuset)
+        key=persist.spectrum.${1%set}; ready=entry; [ "$1" = entryset ] || ready=menus
         case "$2" in
             0) new= ;;
             1)
@@ -537,9 +538,9 @@ case "$1" in
                 ;;
             *) exit 65 ;;
         esac
-        setprop persist.spectrum.entry "$new" && [ "$(getprop persist.spectrum.entry)" = "$new" ] || exit 65
-        # The page checks the switch each time it opens; only a Settings without the hook has to restart.
-        [ -z "$new" ] || logged com.android.settings | grep -q '^Settings entry ready$' || am force-stop com.android.settings
+        setprop "$key" "$new" && [ "$(getprop "$key")" = "$new" ] || exit 65
+        # The pages check the switch each time they open; only a Settings without the hook has to restart.
+        [ -z "$new" ] || logged com.android.settings | grep -q "^Settings $ready ready\$" || am force-stop com.android.settings
         ;;
     wifiunlock)
         echo "saved=$(getprop persist.spectrum.wifi.unlock)"

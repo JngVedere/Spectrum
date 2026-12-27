@@ -60,6 +60,7 @@ final class SettingsBackup {
         item("google.guard", "gset guard", "Google 앱 보호");
         item("google.global", "gset global", "앱에 글로벌판으로 알리기");
         item("google.homepage", "gset homepage", "설정에 Google 서비스 표시");
+        item("exmenu", "exmenuset", "글로벌 시스템 설정");
         item("filepicker", "pickerset", "Android 파일 선택기");
         item("browser", "browserset", "웹 링크를 기본 브라우저로 열기");
         item("market", "marketset", "앱 링크를 Google Play로 열기");

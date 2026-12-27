@@ -35,7 +35,7 @@ These features hook into the code of an app, so they may stop working when the a
 | AI search `com.oplus.dmp` | 17.21.21 | AI search in Korean |
 | My Devices `com.heytap.mydevices` | 17.25.20 | Device pictures |
 | Bluetooth `com.android.bluetooth` | 16.0.0 | SSC and L2HC, calls and texts from your phone |
-| Settings `com.android.settings` | 17.0.0 | Google services entry, codec list, Spectrum in Settings |
+| Settings `com.android.settings` | 17.0.0 | Google services entry, codec list, Spectrum in Settings, hidden menus |
 | Bluetooth settings `com.oplus.wirelesssettings` | 17.6.6 | Device icons, codec list |
 | Theme store `com.heytap.themestore` | 17.11.21 | Theme store switches |
 | Breeno Memory `com.oplus.aimemory` | 17.7.2 | Send to Gemini |

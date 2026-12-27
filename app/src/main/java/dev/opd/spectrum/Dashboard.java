@@ -60,6 +60,7 @@ final class Dashboard {
             Map.entry("ofrc", new int[]{R.id.developerTab, R.string.ofrc_title}),
             Map.entry("keep", new int[]{R.id.appsTab, R.string.background_title}),
             Map.entry("audio", new int[]{R.id.appsTab, R.string.audio_title}),
+            Map.entry("exmenu", new int[]{R.id.globalTab, R.string.exmenu_title}),
             Map.entry("filepicker", new int[]{R.id.linksTab, R.string.picker_title}),
             Map.entry("leftpage", new int[]{R.id.launcherTab, R.string.left_page_title}),
             Map.entry("grid", new int[]{R.id.launcherTab, R.string.grid_title}),
