@@ -194,6 +194,7 @@
     <string name="language_help">Changes the language of Spectrum. What Spectrum adds to other apps and the system follows the language of the device.</string>
     <string name="language_system">System default</string>
     <string name="update_title">App update</string>
+    <string name="update_found">Update available</string>
     <string name="update_version">Current version %1$s\nBuild number %2$s</string>
     <string name="uninstall_title">Uninstall Spectrum</string>
     <string name="uninstall_help">Returns everything Spectrum changed to stock, then uninstalls it.</string>

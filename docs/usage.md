@@ -18,6 +18,7 @@
 
 Shows the device, build, root and module state together with the switches you use most. If you denied root access, the button beside the root state opens KernelSU, or its GitHub page if it is not installed.
 
+- **Update available (업데이트가 있습니다)**: shows when GitHub has a newer release. Spectrum looks each time you open it or come back to it, and shows nothing without internet. **Update (업데이트)** opens the release notes, where you can install it. **Ignore (무시)** hides it until the version after that.
 - **Verified · Tested · Not tested**: whether this device and firmware were ever checked. Tap it to see apps with a different version and to send a report. [Compatibility](compatibility.md) explains the marks.
 - **Active (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, and tap a feature to go to its setting.
 - **Pause all (모두 일시 정지)**: returns everything to stock and remembers what you had changed. **Resume (다시 켜기)** brings it back. Anything you changed by hand in between is left alone. If you turned on something new while paused, tap once more to pause it as well. While paused, the number of paused features is shown beside **Off (꺼짐)**.
@@ -381,7 +382,7 @@ Hold the tablet still and tap its back twice, quickly, to take a screenshot, pla
 Below the soft reboot button.
 
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
-- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases when you tap **Check for updates (업데이트 확인)**, also for a version you ignored on the overview. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
 - **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
 
 ## Licenses (라이선스)

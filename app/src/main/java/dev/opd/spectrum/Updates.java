@@ -23,7 +23,7 @@ import java.util.function.IntConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Finds, downloads and installs a newer Spectrum from its GitHub releases. Only runs when the user asks. */
+/** Finds, downloads and installs a newer Spectrum from its GitHub releases. The app looks for one when it opens; it only installs when the user asks. */
 final class Updates {
     /** "owner/name" of the repository with the releases. */
     static final String REPO = "JngVedere/Spectrum";
@@ -55,7 +55,7 @@ final class Updates {
             for (int i = 0; i < files.length(); i++) {
                 String url = files.getJSONObject(i).getString("browser_download_url");
                 if (url.startsWith("https://github.com/") && url.endsWith(".apk"))
-                    return new Release(release.getString("tag_name").replaceFirst("^v", ""), release.optString("body").trim(), url);
+                    return new Release(release.getString("tag_name").replaceFirst("^v", ""), release.optString("body").replace("**", "").trim(), url);
             }
         } catch (JSONException broken) {
             throw new IOException(tr("업데이트 정보를 읽지 못했습니다."), broken);
