@@ -437,6 +437,64 @@ Spectrum 설정 파일이 아닙니다.	This is not a Spectrum settings file.
 이 앱	This app
 프로젝트 열기	Open project
 인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 시도하세요.	No internet connection. Check it and try again.
+시계 · 크기	Clock · size
+시계 · 굵기	Clock · weight
+시계 · 위치	Clock · side
+시계 · 초 항상 표시	Clock · always show seconds
+배터리 숫자 · 크기	Battery number · size
+배터리 숫자 · 굵기	Battery number · weight
+배터리 숫자 · 위치	Battery number · side
+네트워크 속도 · 표시 방식	Network speed · format
+Bluetooth 배터리 숫자	Bluetooth battery number
+가려진 알림 개수	Number of hidden notifications
+상태 표시줄 아이콘 · 간격	Status bar icons · space
+상태 표시줄 아이콘 · 순서	Status bar icons · order
+상태 표시줄 아이콘 · 숨길 아이콘	Status bar icons · icons to hide
+작게	Small
+크게	Large
+더 크게	Larger
+보통	Regular
+굵게	Bold
+왼쪽 (기본)	Left (default)
+오른쪽 끝	Far right
+아이콘 오른쪽 (기본)	Right of the icon (default)
+아이콘 왼쪽	Left of the icon
+두 줄 (기본)	Two lines (default)
+한 줄 · 1.5 MB/s	One line · 1.5 MB/s
+한 줄 · 2 MB/s	One line · 2 MB/s
+한 줄 · 12 Mbps	One line · 12 Mbps
+넓게	Wide
+더 넓게	Wider
+알람	Alarm
+네트워크 속도	Network speed
+핫스팟	Hotspot
+진동·무음	Vibrate or silent
+화면 전송	Cast
+화면 회전	Rotation
+데이터 절약	Data Saver
+비행기 모드	Airplane mode
+초 항상 표시	Always show seconds
+크기	Size
+굵기	Weight
+위치	Side
+표시 방식	Format
+Bluetooth 배터리를 숫자로 표시	Show Bluetooth battery as a number
+가려진 알림 개수 표시	Show the number of hidden notifications
+간격	Space
+순서	Order
+숨길 아이콘	Icons to hide
+맨 왼쪽부터 · 	From the left · 
+숨김 · 	Hidden · 
+저장했습니다. 순서는 소프트 재부팅하면 바뀝니다.	Saved. The order changes after a soft reboot.
+적용했습니다.	Done.
+맨 왼쪽으로 보낼 아이콘	Icon to move to the far left
+고른 아이콘이 맨 왼쪽으로 갑니다.	The chosen icon goes to the far left.
+지금 순서 · %s	Order now · %s
+기본 순서	Default order
+상태 표시줄에서 숨길 아이콘	Icons to hide in the status bar
+알림창을 내리면 숨긴 아이콘도 보입니다.	Hidden icons still show when you pull down the shade.
+시계, 배터리 숫자, 아이콘	Clock, battery number, icons
+상태 표시줄 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the status bar setting. Try again.
 최신 버전입니다.	You have the latest version.
 현재 %s	Installed: %s
 새 버전이 있습니다.	A new version is available.

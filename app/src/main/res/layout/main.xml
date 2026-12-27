@@ -64,6 +64,9 @@
             <LinearLayout android:id="@+id/displayPage" style="@style/Page" android:visibility="gone">
                 <TextView style="@style/Copy.Title.Page" android:text="@string/display" />
             </LinearLayout>
+            <LinearLayout android:id="@+id/barPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/bar" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/audioPage" style="@style/Page" android:visibility="gone">
                 <TextView style="@style/Copy.Title.Page" android:text="@string/sound" />
             </LinearLayout>
@@ -129,6 +132,7 @@
             <RadioButton android:id="@+id/linksTab" style="@style/Tab" android:text="@string/links" android:drawableTop="@drawable/nav_links" />
             <RadioButton android:id="@+id/launcherTab" style="@style/Tab" android:text="@string/launcher" android:drawableTop="@drawable/nav_launcher" />
             <RadioButton android:id="@+id/displayTab" style="@style/Tab" android:text="@string/display" android:drawableTop="@drawable/nav_display" />
+            <RadioButton android:id="@+id/barTab" style="@style/Tab" android:text="@string/bar" android:drawableTop="@drawable/nav_bar" />
             <RadioButton android:id="@+id/audioTab" style="@style/Tab" android:text="@string/sound" android:drawableTop="@drawable/nav_audio" />
             <RadioButton android:id="@+id/inputTab" style="@style/Tab" android:text="@string/input" android:drawableTop="@drawable/nav_controller" />
             <RadioButton android:id="@+id/performanceTab" style="@style/Tab" android:text="@string/performance" android:drawableTop="@drawable/nav_gpu" />

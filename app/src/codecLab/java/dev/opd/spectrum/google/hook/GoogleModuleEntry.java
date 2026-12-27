@@ -217,6 +217,7 @@ public final class GoogleModuleEntry extends XposedModule {
       run("wifi unlock ui", () -> WifiUnlockHooks.installSystemUi(param.getClassLoader()));
       if ("1".equals(HookEnv.property(PowerMenuHooks.KEY)))
         run("power menu", () -> PowerMenuHooks.install(param.getClassLoader()));
+      if (StatusBarHooks.wanted()) run("status bar", () -> StatusBarHooks.install(param.getClassLoader()));
     }
     if (param.getPackageName().equals(ContextualSearchHooks.GSA) && (SearchHooks.korean('s') || SearchHooks.korean('w') || HookEnv.on(GoogleSettings.GLOBAL)))
       run("Google Lens links", LensHooks::installLinks);

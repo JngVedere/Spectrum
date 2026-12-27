@@ -81,7 +81,9 @@ final class ToolsPanel {
     private boolean ready;
     private GoogleControls integrations;
     private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
-            font, wifi, lhdc, phone, unlock, audio, frames, backTap;
+            font, wifi, lhdc, phone, unlock, audio, frames, backTap, seconds, btNumber, count;
+    private final Map<String, Button> barButtons = new LinkedHashMap<>();
+    private Map<String, String> barValues = BarOptions.read("");
     Switch developer;
     private Button wakeWordLearn, wakeWordForget;
     private boolean wakeWordKnown, wakeWordLearned;
@@ -97,6 +99,7 @@ final class ToolsPanel {
     private boolean fontSaved;
     private final AudioStore audioStore;
     private String doubleApp = "", doubleStatus = "", powerMenuStatus = "";
+    private final Map<String, String> barNames = new LinkedHashMap<>();
     private Popup lesson;
     private Runnable picked;
 
@@ -209,6 +212,20 @@ final class ToolsPanel {
                     {"update", tr("테마 스토어 업데이트 막기\n스토어 앱이 스스로 업데이트하지 못하게 합니다.")}})
                 themes.put(row[0], toggle(theme, row[1], on -> theme("themeset " + row[0] + (on ? " 1" : " 0"))));
         }
+        // 상태 표시줄
+        if (lab) {
+            LinearLayout clock = card(R.id.barPage, R.string.clock_title, R.string.clock_help);
+            seconds = toggle(clock, tr("초 항상 표시"), on -> bar("clock.seconds", on ? "1" : "0"));
+            choices(clock, "clock.size", tr("크기"), "clock.weight", tr("굵기"), "clock.side", tr("위치"));
+            choices(card(R.id.barPage, R.string.percent_title, R.string.percent_help), "battery.size", tr("크기"), "battery.weight", tr("굵기"), "battery.side", tr("위치"));
+            choices(card(R.id.barPage, R.string.speed_title, R.string.speed_help), "speed", tr("표시 방식"));
+            LinearLayout icons = card(R.id.barPage, R.string.icons_title, R.string.icons_help);
+            btNumber = toggle(icons, tr("Bluetooth 배터리를 숫자로 표시"), on -> bar("bt", on ? "1" : "0"));
+            count = toggle(icons, tr("가려진 알림 개수 표시"), on -> bar("count", on ? "1" : "0"));
+            LinearLayout iconRow = choices(icons, "gap", tr("간격"));
+            barButtons.put("order", action(iconRow, R.string.icons_title, tr("순서"), this::chooseFirstIcon));
+            barButtons.put("folded", action(iconRow, R.string.icons_title, tr("숨길 아이콘"), this::chooseFolded));
+        }
         // 8. 오디오 (기존 오디오 + Bluetooth 전체)
         LinearLayout audioBox = card(R.id.audioPage, R.string.audio_title, R.string.audio_help);
         audio = toggle(audioBox, tr("고른 앱에 저지연 오디오 허용"), this::audio);
@@ -315,6 +332,7 @@ final class ToolsPanel {
     private static final Set<Integer> HOOKED = Set.of(R.string.korean_title, R.string.cts_title, R.string.assist_title, R.string.integrations,
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
             R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
+            R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title,
             R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
             R.string.hide_root_title, R.string.entry_title, R.string.exmenu_title, R.string.wifi_unlock_title);
 
@@ -381,6 +399,10 @@ final class ToolsPanel {
         if (label == R.string.display_rates) return R.string.rates_info;
         if (label == R.string.ofrc_title) return R.string.ofrc_info;
         if (label == R.string.font_title) return R.string.font_info;
+        if (label == R.string.clock_title) return R.string.clock_info;
+        if (label == R.string.percent_title) return R.string.percent_info;
+        if (label == R.string.speed_title) return R.string.speed_info;
+        if (label == R.string.icons_title) return R.string.icons_info;
         if (label == R.string.netflix_title) return R.string.netflix_info;
         if (label == R.string.left_page_title) return R.string.left_page_info;
         if (label == R.string.panel_title) return R.string.panel_info;
@@ -501,6 +523,7 @@ final class ToolsPanel {
             if (tab == R.id.linksTab) next.addAll(List.of(() -> picker(null), () -> browser(null), () -> market(null)));
             if (tab == R.id.launcherTab) next.addAll(List.of(() -> leftPage(null), () -> panel(null), () -> grid(null), () -> dock(null)));
             if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
+            if (tab == R.id.barTab) next.add(() -> bar(null, null));
             if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
             if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> pen(null)));
             if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null)));
@@ -1216,6 +1239,79 @@ final class ToolsPanel {
             }
             showPowerStatus();
         });
+    }
+
+    /** The card a status bar option is on. */
+    static int barCard(String key) {
+        return key.equals("speed") ? R.string.speed_title : key.startsWith("clock.") ? R.string.clock_title : key.startsWith("battery.") ? R.string.percent_title
+                : R.string.icons_title;
+    }
+
+    /** One row of buttons, each with its name and present value; a tap offers the others. */
+    private LinearLayout choices(LinearLayout box, String... keysAndNames) {
+        LinearLayout row = Controls.row(box);
+        for (int i = 0; i < keysAndNames.length; i += 2) {
+            String key = keysAndNames[i], name = keysAndNames[i + 1];
+            barNames.put(key, name);
+            barButtons.put(key, action(row, barCard(key), name, () -> {
+                List<String> values = List.copyOf(BarOptions.ALL.get(key).values().keySet());
+                new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, tr(BarOptions.ALL.get(key).name()))
+                        .pick(values.stream().map(value -> new Popup.Row(BarOptions.label(key, value), null)).toList(),
+                                values.indexOf(barValues.get(key)), index -> bar(key, values.get(index))).cancel().show();
+            }));
+        }
+        return row;
+    }
+
+    /** Changes one option, if any, then reads them all back. */
+    private void bar(String key, String value) {
+        current = key == null ? R.string.clock_title : barCard(key);
+        run(() -> {
+            if (key != null) root.tool("barset " + key + " " + value);
+            return root.tool("bar");
+        }, report -> {
+            barValues = BarOptions.read(report);
+            seconds.setChecked(barValues.get("clock.seconds").equals("1"));
+            btNumber.setChecked(barValues.get("bt").equals("1"));
+            count.setChecked(barValues.get("count").equals("1"));
+            barNames.forEach((option, name) -> barButtons.get(option).setText(name + "\n" + BarOptions.label(option, barValues.get(option))));
+            boolean ready = report.endsWith("Status bar ready");
+            for (int card : List.of(R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title)) {
+                boolean on = barValues.entrySet().stream().anyMatch(option -> barCard(option.getKey()) == card && !option.getValue().equals("0"));
+                List<String> lines = new ArrayList<>();
+                if (card == R.string.icons_title) for (String list : List.of("order", "folded"))
+                    if (!barValues.get(list).equals("0")) lines.add((list.equals("order") ? tr("맨 왼쪽부터 · ") : tr("숨김 · ")) + BarOptions.label(list, barValues.get(list)));
+                if (on && !ready) lines.add(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
+                else if (key != null && card == barCard(key)) lines.add(key.equals("order") ? tr("저장했습니다. 순서는 소프트 재부팅하면 바뀝니다.") : tr("적용했습니다."));
+                message(card, String.join("\n", lines));
+            }
+        });
+    }
+
+    /** Sends one icon to the front; doing so for several, last one first, gives any order. */
+    private void chooseFirstIcon() {
+        List<Character> letters = List.copyOf(BarOptions.slotNames().keySet());
+        String order = barValues.get("order");
+        Popup popup = new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, tr("맨 왼쪽으로 보낼 아이콘"))
+                .message(order.equals("0") ? tr("고른 아이콘이 맨 왼쪽으로 갑니다.") : tr("지금 순서 · %s", BarOptions.label("order", order)))
+                .pick(letters.stream().map(letter -> new Popup.Row(BarOptions.label("order", "" + letter), null)).toList(),
+                        order.equals("0") ? letters.size() : letters.indexOf(order.charAt(0)), index -> bar("order", BarOptions.first(order, letters.get(index)))).cancel();
+        if (!order.equals("0")) popup.button(tr("기본 순서"), () -> bar("order", "0"));
+        popup.show();
+    }
+
+    private void chooseFolded() {
+        List<Character> letters = List.copyOf(BarOptions.slotNames().keySet());
+        boolean[] on = new boolean[letters.size()];
+        for (int i = 0; i < on.length; i++) on[i] = barValues.get("folded").indexOf(letters.get(i)) >= 0;
+        new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, tr("상태 표시줄에서 숨길 아이콘"))
+                .message(tr("알림창을 내리면 숨긴 아이콘도 보입니다."))
+                .choose(letters.stream().map(letter -> new Popup.Row(BarOptions.label("folded", "" + letter), null)).toList(), on).cancel()
+                .primary(tr("적용"), () -> {
+                    StringBuilder folded = new StringBuilder();
+                    for (int i = 0; i < on.length; i++) if (on[i]) folded.append(letters.get(i));
+                    bar("folded", folded.length() == 0 ? "0" : folded.toString());
+                }).show();
     }
 
     private void browser(String change) {

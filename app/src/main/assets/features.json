@@ -49,6 +49,11 @@
       "com.oplus.wirelesssettings"
     ],
     "전원 버튼": ["com.android.systemui"],
+    "시계": ["com.android.systemui"],
+    "배터리 숫자": ["com.android.systemui"],
+    "네트워크 속도": ["com.android.systemui"],
+    "상태 표시줄 아이콘": ["com.android.systemui"],
+
     "글로벌 시스템 설정": ["com.android.settings"],
     "설정 앱에 Spectrum 표시": ["com.android.settings"],
     "신뢰 Wi-Fi 잠금 해제": ["com.android.systemui"]

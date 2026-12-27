@@ -39,7 +39,7 @@ public final class MainActivity extends Activity {
     /** Each tab with its page. */
     static final int[][] PAGES = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
             {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
-            {R.id.displayTab, R.id.displayPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
+            {R.id.displayTab, R.id.displayPage}, {R.id.barTab, R.id.barPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
             {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
             {R.id.developerTab, R.id.developerPage}, {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
     private RootControl root;
@@ -152,6 +152,7 @@ public final class MainActivity extends Activity {
             case "links" -> R.id.linksTab;
             case "launcher" -> R.id.launcherTab;
             case "display" -> R.id.displayTab;
+            case "bar" -> R.id.barTab;
             case "audio" -> R.id.audioTab;
             case "input" -> R.id.inputTab;
             case "performance" -> R.id.performanceTab;

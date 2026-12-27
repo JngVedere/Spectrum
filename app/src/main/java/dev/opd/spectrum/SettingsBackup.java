@@ -80,6 +80,8 @@ final class SettingsBackup {
         item("power.menu", "powermenuset", "전원 메뉴에서 소프트 재부팅");
         ITEMS.put("backtap", new Item("backtapset", "뒷면 두 번 두드리기", "0|shot|media|" + APP, BackTap.OFF));
         item("penboost", "penboost", "펜 입력 중 CPU/GPU 부스트 (UAH)");
+        BarOptions.ALL.forEach((key, option) -> ITEMS.put("bar." + key, new Item("barset " + key, option.name(),
+                option.values().isEmpty() ? "0|[A-N]{1,14}" : String.join("|", option.values().keySet()), "0")));
         item("bg.push", "keepset push", "백그라운드 · 푸시");
         item("bg.relax", "keepset relax", "백그라운드 · 메모리 정리 완화");
         item("bg.services", "keepset services", "백그라운드 · 서비스 유지");
@@ -301,6 +303,7 @@ final class SettingsBackup {
 
     private static String shown(String key, String value, UnaryOperator<String> name) {
         if (value == null) return app(key) == null ? tr("없음") : key.startsWith("rr.") ? tr("자동") : key.startsWith("hide.") ? tr("기본") : tr("끔");
+        if (key.startsWith("bar.")) return BarOptions.label(key.substring(4), value);
         if (key.startsWith("rr.")) return DeviceOptions.HZ.get(Integer.parseInt(value)) + " Hz";
         return switch (key) {
             case "google.hold" -> value.equals("0") ? tr("기본") : value + " ms";
