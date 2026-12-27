@@ -66,7 +66,7 @@ Good to know:
 
 ### Lifting China limits (내수용 제한 해제)
 
-- **Protect Google apps from the HeyTap store (HeyTap 스토어에서 Google 앱 보호)**: stops the store from disabling or hiding core Google apps.
+- **Protect Google apps (Google 앱 보호)**: stops the store from disabling or hiding core Google apps.
 - **Tell apps this is a global device (앱에 글로벌판으로 알리기)**: hides the mark for Chinese Google devices from all apps except OPPO's. The model and build information stay the same. It also adds Breeno Memory to Vector's scope for [Send to Gemini](#send-to-gemini-from-breeno-memory). With it on, you also get [Quick Share](#quick-share), the **Google Lens** button in the Photos app and **screen translation (화면 번역)** in the smart sidebar. Both Lens and screen translation need an enabled Google app that can open Lens. Screen translation also needs Circle to Search turned on. It is under **All (전체)** > **More (더 보기)** in the sidebar and opens Circle to Search; tap the translate button there.
 - **Google services on the first Settings page (설정 첫 화면에 Google 서비스 표시)**: appears on the first page of Settings as soon as you turn it on.
 
@@ -108,14 +108,14 @@ Long-press the gesture bar to search the screen. Three sliders adjust it, and ch
 ### Opening the assistant (어시스턴트 호출)
 
 - **Bottom corner swipe (하단 모서리 스와이프)**: swipe inwards from a bottom corner of the screen.
-- **"Hey Google" by voice ("Hey Google" 음성)**: keeps the permissions the Google app needs. This is for when the screen is on, and Voice Match has to be set up in the Google app first.
+- **Hey Google**: keeps the permissions the Google app needs. This is for when the screen is on, and Voice Match has to be set up in the Google app first.
 - **Screen-off "Hey Google" and its registration (화면 꺼짐 “Hey Google” 호출 · 등록)**: opens the assistant when you say "헤이 구글" even with the screen off.
-  - Tap **화면 꺼짐 “Hey Google” 등록** first and say "헤이 구글" four times as instructed. When it is done, the button changes to **화면 꺼짐 “Hey Google” 호출 등록됨** and the switch turns on.
+  - Tap **화면 꺼짐 “Hey Google” 등록** first and say "헤이 구글" four times as instructed. When it is done, the button changes to **Set up your voice again (목소리 다시 등록)** and the switch turns on.
   - From then on, the **화면 꺼짐 “Hey Google” 호출** switch turns it on and off at once without deleting your voice.
   - Registering again replaces the old voice. If you stop after registration has started, the old voice may be deleted as well.
-  - To remove it completely, tap **Delete registered voice (등록한 목소리 지우기)**.
-  - Either **Hold the power button** or **Swipe from a bottom corner** has to be on.
-- **Hold the power button (전원 버튼 길게 누르기)**: opens the default assistant instead of Breeno.
+  - To remove it completely, tap **Clear registered voice (등록한 목소리 지우기)** and confirm.
+  - Either **Power button assistant** or **Bottom corner swipe** has to be on.
+- **Power button assistant (전원 버튼 어시스턴트)**: holding the power button opens the default assistant instead of Breeno.
 
 ### Google · Gemini
 
@@ -334,7 +334,7 @@ Adds Spectrum at the top of **System & updates (시스템 및 업데이트)** in
 
 ### Trusted Wi-Fi unlock (신뢰 Wi-Fi 잠금 해제)
 
-Skips the lock screen while connected to a registered Wi-Fi network. After a reboot you have to unlock once yourself, and when the connection drops, the device locks again at once, even with the screen off. You can register up to 6 networks; open and WEP networks are not allowed. The list is kept when you turn the switch off. **Manage list (목록 관리)** shows the label, Wi-Fi name and ID. The Wi-Fi name is only shown while you are connected or the network is nearby, and it is never saved.
+Skips the lock screen while connected to a registered Wi-Fi network. After a reboot you have to unlock once yourself, and when the connection drops, the device locks again at once, even with the screen off. You can register up to 6 networks; open and WEP networks are not allowed. The list is kept when you turn the switch off. **Manage list (목록 관리)** shows the label, Wi-Fi name and ID, and choosing one asks before removing it. The Wi-Fi name is only shown while you are connected or the network is nearby, and it is never saved.
 
 > [!WARNING]
 > Within that Wi-Fi network, anyone who picks up the device can open it, and banking apps see it as unlocked, too.

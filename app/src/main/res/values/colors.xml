@@ -32,8 +32,10 @@
     <color name="global_folder">#1675EB</color>
     <color name="switch_on">#006CC5</color>
     <color name="switch_off">#405365</color>
-    <color name="switch_on_disabled">#87BADA</color>
-    <color name="switch_off_disabled">#CDD6DD</color>
+    <color name="switch_on_disabled">#174A75</color>
+    <color name="switch_off_disabled">#2B3E50</color>
+    <color name="switch_thumb">#FFFFFF</color>
+    <color name="switch_thumb_disabled">#8C9CAA</color>
     <!-- The backdrop until the wallpaper is read -->
     <color name="mist_top">#34566B</color>
     <color name="mist_middle">#365667</color>

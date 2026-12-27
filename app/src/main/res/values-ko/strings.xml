@@ -76,8 +76,8 @@
     <string name="cts_info"># 길게 누르는 시간\n짧을수록 빨리 열리지만, 홈으로 밀 때 잘못 열릴 수 있습니다.\n# 검색 실행 지연\n인식한 뒤 검색 화면이 열릴 때까지 기다리는 시간입니다.\n# 터치 영역 넓히기\n바의 바로 위와 양옆을 눌러도 열립니다. 크게 하면 앱 아래쪽 버튼이나 키보드와 겹칠 수 있습니다.\n# 적용\n시간과 영역은 바로 바뀝니다. 스위치는 켤 때만 소프트 재부팅이 필요합니다.</string>
     <string name="assist_title">어시스턴트 호출</string>
     <string name="assist_help">모서리, 음성, 화면 꺼짐 호출, 전원 버튼으로 기본 어시스턴트를 엽니다.</string>
-    <string name="assist_info">켤 때만 소프트 재부팅이 필요하고, 끄면 바로 꺼집니다.\n# 화면 꺼짐 “Hey Google” (시험 중)\n화면이 꺼져 있을 때 OPPO 호출어 앱이 듣고 어시스턴트를 엽니다.\n- 등록을 누르고 안내에 맞춰 “헤이 구글”을 네 번 말하세요.\n- ‘전원 버튼 길게 누르기’나 ‘하단 모서리 스와이프’ 중 하나도 켜야 합니다.\n- 비슷한 말에 잘못 켜질 수 있습니다.\n# 등록한 목소리\n- OPPO 호출어 앱 안에만 저장됩니다.\n- 스위치를 꺼도 남습니다.\n- 다시 등록하면 바뀌고, 도중에 멈추면 지워질 수 있습니다.</string>
-    <string name="wake_word_needs">‘전원 버튼 길게 누르기’나 ‘하단 모서리 스와이프’도 켜야 열립니다.</string>
+    <string name="assist_info">켤 때만 소프트 재부팅이 필요하고, 끄면 바로 꺼집니다.\n# 화면 꺼짐 “Hey Google” (시험 중)\n화면이 꺼져 있을 때 OPPO 호출어 앱이 듣고 어시스턴트를 엽니다.\n- 등록을 누르고 안내에 맞춰 “헤이 구글”을 네 번 말하세요.\n- ‘전원 버튼 어시스턴트’나 ‘하단 모서리 스와이프’ 중 하나도 켜야 합니다.\n- 비슷한 말에 잘못 켜질 수 있습니다.\n# 등록한 목소리\n- OPPO 호출어 앱 안에만 저장됩니다.\n- 스위치를 꺼도 남습니다.\n- 다시 등록하면 바뀌고, 도중에 멈추면 지워질 수 있습니다.</string>
+    <string name="wake_word_needs">‘전원 버튼 어시스턴트’나 ‘하단 모서리 스와이프’도 켜야 열립니다.</string>
     <string name="codecs">Bluetooth 코덱 · SSC / L2HC</string>
     <string name="lhdc">LHDC v3 허용 목록</string>
     <string name="widevine">Widevine</string>
@@ -210,13 +210,9 @@
     <string name="details">자세히</string>
     <string name="info_label">%1$s 상세 설명</string>
     <string name="open_page">페이지 열기</string>
-    <string name="ifpc_on">프레임 간 절전(IFPC) 켜기</string>
-    <string name="ifpc_off">프레임 간 절전(IFPC) 끄기</string>
+    <string name="ifpc">프레임 간 절전(IFPC)</string>
     <string name="ifpc_warn">끄면 발열과 배터리 소모가 늘 수 있습니다.</string>
-    <string name="ifpc_notice">프레임 사이에 GPU가 쉬지 않아 전력 소모와 발열이 늘 수 있습니다. 최소 클럭은 바뀌지 않습니다.</string>
     <string name="default_on">OS 기본값: 켜짐</string>
-    <string name="ifpc_enabled">프레임 간 절전이 켜져 있습니다. (OS 기본값: 켜짐)</string>
-    <string name="ifpc_disabled">프레임 간 절전이 꺼져 있습니다. (OS 기본값: 켜짐)</string>
     <string name="audio_title">앱별 저지연 오디오</string>
     <string name="audio_apps">대상 앱 선택</string>
     <string name="audio_help">고른 앱의 소리 지연을 줄입니다.</string>
