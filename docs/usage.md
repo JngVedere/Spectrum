@@ -37,7 +37,7 @@ The Widevine level is what the device reports. It does not guarantee the playbac
 
 ### Korean text fixes (한국어 보완)
 
-Shows 5,225 Chinese and English texts left in ColorOS and OPPO apps in Korean. They only appear when the device language is Korean. English app names are left alone, and most text that comes from the internet or sits inside pictures does not change.
+Shows 9,854 Chinese and English texts left in ColorOS and OPPO apps, including Game Assistant, in Korean. They only appear when the device language is Korean. English app names are left alone, and most text that comes from the internet or sits inside pictures does not change.
 
 Turning it on also changes the following.
 
