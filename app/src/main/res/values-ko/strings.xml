@@ -194,6 +194,8 @@
     <string name="language_title">언어</string>
     <string name="language_help">Spectrum의 언어를 바꿉니다. 다른 앱과 시스템에 추가되는 문구는 기기 언어를 따릅니다.</string>
     <string name="language_system">시스템 설정</string>
+    <string name="recommend_title">추천 옵션</string>
+    <string name="recommend_use">추천 옵션 사용하기</string>
     <string name="update_title">앱 업데이트</string>
     <string name="update_found">업데이트가 있습니다</string>
     <string name="update_version">현재 버전 %1$s\n빌드 번호 %2$s</string>

@@ -579,6 +579,81 @@ final class Dashboard {
         if (stock.paused()) Controls.button(buttons, tr("다시 켜기"), this::resumeAll).setEnabled(idle);
         Controls.button(buttons, tr("모두 일시 정지"), () -> offAll(true)).setEnabled(idle);
         Controls.button(buttons, tr("모두 끄기"), () -> offAll(false)).setEnabled(idle);
+        int unused = unused();
+        if (unused > 0 && !stock.paused() && !Recommended.hidden(activity)) offerRecommended(unused, idle); // Paused, "resume" comes first.
+    }
+
+    /** How many recommended options are off, or 0 while that isn't known. */
+    private int unused() {
+        if (saved() == null || values.get("korean") == null || values.get("dock") == null || values.get("ota") == null) return 0;
+        return (int) Recommended.OPTIONS.keySet().stream().filter(key -> !on(key)).count();
+    }
+
+    private void offerRecommended(int unused, boolean idle) {
+        View card = activity.getLayoutInflater().inflate(R.layout.tool_row, bulk, false);
+        ((TextView) card.findViewById(R.id.toolTitle)).setText(R.string.recommend_title);
+        ((TextView) card.findViewById(R.id.toolHelp)).setText(tr("추천 옵션 %s개 중 아직 쓰지 않는 %s개를 목록에서 확인하고 한 번에 적용합니다.", Recommended.OPTIONS.size(), unused));
+        card.findViewById(R.id.toolStatus).setVisibility(View.GONE);
+        LinearLayout buttons = Controls.row(card.findViewById(R.id.toolControls));
+        Controls.button(buttons, tr("숨기기"), () -> {
+            Recommended.hide(activity);
+            bulk.removeView(card);
+            Toast.makeText(activity, tr("설정 탭에서 언제든 다시 열 수 있습니다."), Toast.LENGTH_LONG).show();
+        });
+        Button use = Controls.button(buttons, activity.getString(R.string.recommend_use), this::recommend);
+        Controls.fill(use, R.color.action_blue);
+        use.setEnabled(idle);
+        bulk.addView(card);
+    }
+
+    /** Shows the recommended options that are off, then applies the checked ones. */
+    void recommend() {
+        if (busy()) return;
+        all(() -> {
+            StockSettings.Now now = stock.read();
+            Map<String, String> target = Recommended.over(now.values(), key -> true);
+            try {
+                root.require("scopecheck", StockSettings.targets(now.values(), target));
+            } catch (MissingTargets needed) {
+                return Map.entry(now, String.join(", ", needed.names(activity)));
+            }
+            return Map.entry(now, "");
+        }, read -> {
+            Map<String, String> now = read.getKey().values();
+            List<StockSettings.Row> lines = byPage(stock.rows(now, Recommended.over(now, key -> true)));
+            List<String> unread = Recommended.OPTIONS.keySet().stream().filter(key -> !now.containsKey(key)).map(stock::title).sorted().toList();
+            String left = unread.isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", unread);
+            if (lines.isEmpty()) {
+                popup(tr("추천 옵션을 모두 쓰고 있습니다")).message(left.trim()).primary(tr("닫기"), () -> {}).show();
+                return;
+            }
+            boolean[] chosen = new boolean[lines.size()];
+            List<Popup.Row> rows = new ArrayList<>();
+            for (StockSettings.Row row : lines) {
+                chosen[rows.size()] = true;
+                rows.add(row.keys().isEmpty() ? Popup.Row.heading(row.label()) : new Popup.Row(row.label(), Controls.warn(activity, row.detail(), switch (row.keys().get(0)) {
+                    case "korean" -> R.string.korean_warn;
+                    case "grid" -> R.string.grid_warn;
+                    case "ota" -> R.string.ota_warn;
+                    default -> 0;
+                })));
+            }
+            popup(activity.getString(R.string.recommend_title)).message(tr("체크한 옵션을 한 번에 적용합니다. 체크를 푼 옵션은 그대로 둡니다.")
+                            + (read.getValue().isEmpty() ? "" : "\n" + tr("Vector 대상에 추가할 앱: ") + read.getValue()) + left)
+                    .choose(rows, chosen).cancel().primary(tr("적용"), () -> {
+                        Set<String> keys = new HashSet<>();
+                        for (int i = 0; i < chosen.length; i++) if (chosen[i]) keys.addAll(lines.get(i).keys());
+                        if (keys.isEmpty()) return;
+                        Map<String, String> target = Recommended.over(now, keys::contains);
+                        changeAll(now, target, () -> {
+                            try {
+                                root.require("scopecheck", StockSettings.targets(now, target));
+                            } catch (MissingTargets needed) {
+                                root.addTargets(needed.targets);
+                            }
+                        }, tr("추천 옵션을 적용했습니다."));
+                    }).show();
+        });
     }
 
     /** Only shown while crash protection keeps hooks out of SystemUI. */

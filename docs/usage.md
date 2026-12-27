@@ -24,6 +24,7 @@ Shows the device, build, root and module state together with the switches you us
 - **Pause all (모두 일시 정지)**: returns everything to stock and remembers what you had changed. **Resume (다시 켜기)** brings it back. Anything you changed by hand in between is left alone. If you turned on something new while paused, tap once more to pause it as well. While paused, the number of paused features is shown beside **Off (꺼짐)**.
 - **Automatic pause for system updates**: when an update has been installed, everything is paused without asking, whether you installed it yourself or it happened overnight. See [Updating](upgrading.md#before-a-system-update).
 - **Turn off all (모두 끄기)**: returns everything to stock without remembering it. It also forgets what a pause had remembered.
+- **Recommended options (추천 옵션)**: shows while root is granted, nothing is paused and one of the 26 recommended options is not in use. You see the list first and can untick any of them; what was on already stays on. **Hide (숨기기)** removes it from the overview, and the Settings tab still has it. Options that need a choice or a registration first are not among them.
 
 Both buttons undo everything Spectrum changed, including what the overview does not show: Bluetooth codecs, LHDC v3, Wi-Fi, font, GPU, and refresh rate, background, pen and low-latency audio per app. You see the list first, and whatever you untick stays as it is. Soft reboot to apply all of it.
 
@@ -383,6 +384,7 @@ Below the soft reboot button.
 
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
 - **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases when you tap **Check for updates (업데이트 확인)**, also for a version you ignored on the overview. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **Recommended options (추천 옵션)**: the same as on the overview, also after you hid it there.
 - **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
 
 ## Licenses (라이선스)

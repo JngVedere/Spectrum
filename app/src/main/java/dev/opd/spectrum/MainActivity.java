@@ -111,7 +111,7 @@ public final class MainActivity extends Activity {
         tools = new ToolsPanel(this, WORK, root, openApps, apps::syncBackground, loading::tools);
         apps.onBackground(tools::syncBackground);
         tools.onHideRoot(apps::syncHideRoot);
-        settings = new SettingsPanel(this, WORK, () -> dashboard.uninstall());
+        settings = new SettingsPanel(this, WORK, () -> dashboard.recommend(), () -> dashboard.uninstall());
         dashboard = new Dashboard(this, WORK, root, state -> show(state, null), loading::dashboard);
         findViewById(R.id.softReboot).setOnClickListener(v -> askSoftReboot(""));
         check.setOnClickListener(v -> {

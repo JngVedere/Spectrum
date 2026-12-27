@@ -27,6 +27,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `MissingTargets` | Asks about the Vector targets to add when a root command was refused |
 | `AudioPolicy`, `AudioStore` | Edits the low-latency policy, keeps the original and checks hashes |
 | `SettingsBackup` | Allowlist, validation and comparison for the settings file. Values are applied through each switch's `tools.sh` command, not `setprop` |
+| `Recommended` | The options offered together on the overview and the Settings tab |
 | `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
 | `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
 | `SettingsPanel`, `Updates`, `OpenSource` | Settings and Licenses tabs: language, app update and licenses |

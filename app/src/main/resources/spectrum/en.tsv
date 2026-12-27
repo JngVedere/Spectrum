@@ -120,6 +120,14 @@ Vector 대상을 추가했습니다. 소프트 재부팅하면 동작합니다.\
 Spectrum이 바꾼 설정이 없습니다.	Spectrum has not changed any setting.
 끄면 시스템이 업데이트될 수 있습니다.	The system can update once this is off.
 6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다.	Goes back to 6x4 and turns off. Turning it on again does not restore the size or icon positions.
+추천 옵션 %s개 중 아직 쓰지 않는 %s개를 목록에서 확인하고 한 번에 적용합니다.	Of %s recommended options, %s are not in use yet. Check the list and apply them in one go.
+추천 옵션 %s개 중 아직 쓰지 않는 것을 목록에서 확인하고 한 번에 적용합니다.	Of %s recommended options, check those not in use yet and apply them in one go.
+숨기기	Hide
+설정 탭에서 언제든 다시 열 수 있습니다.	You can still open it on the Settings tab.
+추천 옵션을 모두 쓰고 있습니다	All recommended options are in use
+체크한 옵션을 한 번에 적용합니다. 체크를 푼 옵션은 그대로 둡니다.	Applies the ticked options in one go. Anything you untick stays as it is.
+Vector 대상에 추가할 앱: 	Apps to add as Vector targets: 
+추천 옵션을 적용했습니다.	The recommended options are applied.
 모두 일시 정지할까요?	Pause everything?
 모두 끌까요?	Turn everything off?
 일시 정지	Pause
