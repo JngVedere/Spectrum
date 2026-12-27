@@ -82,7 +82,7 @@ Turn on **Tell apps this is a global device** and soft reboot, and Google Play s
 
 ### Send to Gemini from Breeno Memory
 
-The share sheet of a memory shows **Send to Gemini (Gemini로 보내기)**. It fills in the text and the first picture in Gemini; you send it yourself. It has no switch of its own: turning on **Tell apps this is a global device** also adds Breeno Memory to Vector's scope.
+The share sheet of a memory shows **Send to Gemini (Gemini로 보내기)** only while the global device option is on and Gemini can receive shares. It fills in the text and the first picture in Gemini; you send it yourself. It has no switch of its own: turning on **Tell apps this is a global device** also adds Breeno Memory to Vector's scope.
 
 ## Google
 
