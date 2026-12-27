@@ -110,7 +110,7 @@ Long-press the gesture bar to search the screen. Three sliders adjust it, and ch
 
 ### Google · Gemini
 
-Opens the screens for the assistant, Gemini, Lens, autofill, passwords and backup directly. It does not change any values.
+Opens the screens for the assistant, Gemini, Lens, autofill, passwords and backup directly. It does not change any values. Shortcuts without an available destination are disabled. Reopen the tab after installing or enabling an app.
 
 ## Apps (앱별 설정)
 
