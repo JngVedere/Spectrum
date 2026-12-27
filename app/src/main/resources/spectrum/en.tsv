@@ -150,7 +150,6 @@ HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.	Keeps
 Google 어시스턴트	Google Assistant
 미확인	Unknown
 기본 앱	Default apps
-웹 링크를 기본 브라우저로	Web links in the default browser
 홈 화면	Home screen
 위젯 모아보기에 앱 위젯	App widgets in the widget page
 화면 및 테마	Display
@@ -160,7 +159,6 @@ Google 어시스턴트	Google Assistant
 시스템과 앱에 글꼴을 반영하려면 소프트 재부팅이 필요합니다.\n\n	The system and apps need a soft reboot to use the font.\n\n
 \n표시 기기 · 	\nShown as · 
 오디오	Audio
-저지연 오디오	Low-latency audio
 \n접근성 서비스를 켜야 동작합니다.	\nNeeds the accessibility service.
 미세 볼륨	Fine volume
 음악 볼륨을 %s단계로 조절합니다.	Music volume in %s steps.
@@ -178,7 +176,6 @@ LHDC v3 허용 목록	LHDC v3 allowlist
 GPU 최소 클럭	GPU minimum clock
 GPU의 최소 동작 클럭을 설정합니다.	Sets the lowest clock the GPU runs at.
 현재 · %s\n켜면 %s MHz, 끄면 시스템 자동	Now · %s\nOn: %s MHz, off: set by the system
-프레임 간 절전	Inter-frame power saving
 프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다.	Rests the GPU between frames to save battery.
 Wi-Fi 저지연 모드	Low-latency Wi-Fi
 시스템	System
@@ -219,9 +216,6 @@ Bluetooth를 다시 켜면 %s번으로 옮깁니다.	Moves to place %s when Blue
 검색 실행 지연	Delay before searching
 터치 영역 넓히기	Larger touch area
 하단 모서리 스와이프	Bottom corner swipe
-“Hey Google” 음성	“Hey Google” by voice
-전원 버튼 길게 누르기	Hold the power button
-HeyTap 스토어에서 Google 앱 보호	Protect Google apps from the HeyTap store
 기본	Default
 위로 %s dp, 양옆 %s dp	%s dp up, %s dp to each side
  (기본)	 (default)
@@ -538,7 +532,7 @@ GPU의 최소 동작 클럭과 절전을 정합니다.	Sets the lowest GPU clock
 제보하기	Report
 웹 브라우저가 없습니다.	No web browser found.
 미번역 중국어 모두 번역	Translate the remaining Chinese
-등록한 목소리 지우기	Delete registered voice
+등록한 목소리 지우기	Clear registered voice
 설정 새로고침	Refresh settings
 기본 어시스턴트 설정	Default assistant settings
 핸즈프리 음성 검색	Hands-free voice search
@@ -602,7 +596,6 @@ ColorX가 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택�
 저지연 모드 사용	Use low-latency mode
 새로고침	Refresh
 루팅 숨기기 사용	Use root hiding
-시스템 업데이트 끄기	Turn system updates off
 시스템 및 업데이트에 Spectrum 표시	Show Spectrum under System & updates
 신뢰 Wi-Fi에서 잠금 해제	Stay unlocked on trusted Wi-Fi
 먼저 Wi-Fi를 추가하세요.	Add a Wi-Fi network first.
@@ -667,6 +660,10 @@ Google Discover 연결 대기 중입니다.	Waiting for Google Discover to conne
 등록한 목소리를 지웠습니다. 화면이 꺼지면 더 듣지 않습니다.	Deleted the saved voice. The tablet no longer listens with the screen off.
 화면 꺼짐 “Hey Google” 호출을 켰습니다.	Turned on “Hey Google” with the screen off.
 화면 꺼짐 “Hey Google” 호출을 껐습니다. 등록한 목소리는 유지됩니다.	Turned off “Hey Google” with the screen off. The saved voice is kept.
+- 다시 쓰려면 목소리를 새로 등록해야 합니다.\n- 잠시 멈추려면 지우지 말고 스위치를 끄세요.	- To use it again, you have to set up your voice again.\n- To stop it for a while, turn the switch off instead.
+Wi-Fi 삭제	Remove Wi-Fi
+삭제	Remove
+- 이 Wi-Fi에서 더는 잠금이 풀리지 않습니다.\n- 다시 추가하려면 이 Wi-Fi에 연결해야 합니다.	- The tablet no longer unlocks on this Wi-Fi.\n- To add it again, you have to be connected to it.
 목소리 다시 등록	Set up your voice again
 다시 등록	Set up again
 “헤이 구글” 등록	Set up “헤이 구글”
@@ -737,7 +734,7 @@ Wi-Fi %s (별명 없음)	Wi-Fi %s (no nickname)
 이름: 	Name: 
 지금 주변에 없어 확인 불가	unknown, not nearby
 등록된 Wi-Fi	Added Wi-Fi
-누르면 목록에서 삭제합니다. Wi-Fi 이름은 보여 주기만 하고 저장하지 않습니다.	Tap one to remove it. The Wi-Fi name is only shown, never saved.
+삭제할 Wi-Fi를 고르세요. Wi-Fi 이름은 보여 주기만 하고 저장하지 않습니다.	Choose a Wi-Fi network to remove. The Wi-Fi name is only shown, never saved.
 파일에 쓸 수 없습니다. 다른 위치를 고르세요.	Could not write to the file. Choose another place.
 설정을 저장했습니다.	Settings saved.
 파일이 너무 큽니다. Spectrum 설정 파일인지 확인하세요.	The file is too large. Check that it is a Spectrum settings file.

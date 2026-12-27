@@ -134,7 +134,7 @@ final class ToolsPanel {
             });
             wakeWordForget = Controls.button(word, tr("등록한 목소리 지우기"), () -> {
                 if (!free(R.string.assist_title) || !wakeWordLearned) return;
-                wakeWord("wakewordset forget");
+                confirmForgetWakeWord();
             });
             action(Controls.row(box), R.string.integrations, tr("설정 새로고침"), () -> google(R.string.integrations, false));
             exMenu = toggle(card(R.id.globalPage, R.string.exmenu_title, R.string.exmenu_help), tr("숨긴 메뉴 표시"),
@@ -272,7 +272,7 @@ final class ToolsPanel {
         if (lab) {
             hideRoot = toggle(card(R.id.systemPage, R.string.hide_root_title, R.string.hide_root_help),
                     tr("루팅 숨기기 사용"), on -> hideRoot("hiderootset " + (on ? 1 : 0)));
-            ota = toggle(card(R.id.systemPage, R.string.ota_title, R.string.ota_help), tr("시스템 업데이트 끄기"),
+            ota = toggle(card(R.id.systemPage, R.string.ota_title, R.string.ota_help), tr("시스템 업데이트 막기"),
                     on -> ota("otaset " + (on ? 1 : 0)));
             entry = toggle(card(R.id.systemPage, R.string.entry_title, R.string.entry_help), tr("시스템 및 업데이트에 Spectrum 표시"),
                     on -> entry("entryset " + (on ? 1 : 0)));
@@ -409,7 +409,7 @@ final class ToolsPanel {
         if (label == R.string.google_services_title) return R.string.google_services_info;
         if (label == R.string.background_title) return R.string.background_info;
         if (label == R.string.audio_title) return R.string.audio_info;
-        if (label == R.string.floor || label == R.string.ifpc_on) return R.string.gpu_info;
+        if (label == R.string.floor || label == R.string.ifpc) return R.string.gpu_info;
         if (label == R.string.guard_title) return R.string.guard_info;
         throw new IllegalArgumentException("No details for this card");
     }
@@ -433,7 +433,7 @@ final class ToolsPanel {
         if (label == R.string.dock_title) return R.string.dock_warn;
         if (label == R.string.audio_title) return R.string.audio_ready;
         if (label == R.string.floor) return R.string.notice;
-        if (label == R.string.ifpc_on) return R.string.ifpc_warn;
+        if (label == R.string.ifpc) return R.string.ifpc_warn;
         return 0;
     }
 
@@ -1235,7 +1235,7 @@ final class ToolsPanel {
             wakeWordLearned = lines.contains("learned");
             wakeWord.setChecked(lines.contains("on"));
             wakeWordNeeds();
-            wakeWordLearn.setText(wakeWordLearned ? tr("화면 꺼짐 “Hey Google” 호출 등록됨") : tr("화면 꺼짐 “Hey Google” 등록"));
+            wakeWordLearn.setText(wakeWordLearned ? tr("목소리 다시 등록") : tr("화면 꺼짐 “Hey Google” 등록"));
             enable();
             if ("wakewordset forget".equals(change))
                 message(tr("등록한 목소리를 지웠습니다. 화면이 꺼지면 더 듣지 않습니다."));
@@ -1244,6 +1244,12 @@ final class ToolsPanel {
             else if ("wakewordset disable".equals(change))
                 message(tr("화면 꺼짐 “Hey Google” 호출을 껐습니다. 등록한 목소리는 유지됩니다."));
         });
+    }
+
+    private void confirmForgetWakeWord() {
+        new Popup(activity, R.drawable.nav_google, R.color.google_folder, tr("등록한 목소리 지우기"))
+                .message(tr("- 다시 쓰려면 목소리를 새로 등록해야 합니다.\n- 잠시 멈추려면 지우지 말고 스위치를 끄세요."))
+                .cancel().primary(tr("지우기"), () -> wakeWord("wakewordset forget")).show();
     }
 
     private void confirmRelearnWakeWord() {
@@ -1777,22 +1783,30 @@ final class ToolsPanel {
     /** {@code names} has the network names that could be read now; they are shown and never saved. */
     private void showWifiUnlock(Map<String, String> names) {
         List<Popup.Row> rows = new ArrayList<>();
-        for (int i = 0; i < wifiUnlockTokens.size(); i++) {
-            String token = wifiUnlockTokens.get(i), name = names.get(token), label = wifiUnlockNames().getString(token, "");
+        List<String> tokens = wifiUnlockTokens; // A read replaces the list while the popup is open.
+        for (int i = 0; i < tokens.size(); i++) {
+            String token = tokens.get(i), name = names.get(token), label = wifiUnlockNames().getString(token, "");
             rows.add(new Popup.Row(label.isEmpty() ? tr("Wi-Fi %s (별명 없음)", i + 1) : label,
                     tr("이름: ") + (name == null ? tr("지금 주변에 없어 확인 불가") : name) + "  ·  ID: " + token.substring(0, 4)));
         }
         new Popup(activity, R.drawable.nav_system, R.color.system_folder, tr("등록된 Wi-Fi"))
-                .note(tr("누르면 목록에서 삭제합니다. Wi-Fi 이름은 보여 주기만 하고 저장하지 않습니다."))
-                .pick(rows, -1, i -> {
-                    String removed = wifiUnlockTokens.get(i);
-                    String nextCsv = WifiUnlockPolicy.removeToken(String.join(",", wifiUnlockTokens), removed);
-                    boolean on = unlock.isChecked();
-                    wifiUnlock(() -> {
-                        if (on) KeptList.WIFI.use(activity, root, nextCsv);
-                        else KeptList.WIFI.keep(activity, nextCsv);
-                    }, () -> wifiUnlockNames().edit().remove(removed).apply());
-                }).cancel().show();
+                .note(tr("삭제할 Wi-Fi를 고르세요. Wi-Fi 이름은 보여 주기만 하고 저장하지 않습니다."))
+                .pick(rows, -1, i -> confirmRemoveWifiUnlock(tokens.get(i), rows.get(i).title())).cancel().show();
+    }
+
+    private void confirmRemoveWifiUnlock(String token, CharSequence name) {
+        new Popup(activity, R.drawable.nav_system, R.color.system_folder, tr("Wi-Fi 삭제")).note(name)
+                .message(tr("- 이 Wi-Fi에서 더는 잠금이 풀리지 않습니다.\n- 다시 추가하려면 이 Wi-Fi에 연결해야 합니다."))
+                .cancel().primary(tr("삭제"), () -> removeWifiUnlock(token)).show();
+    }
+
+    private void removeWifiUnlock(String removed) {
+        String nextCsv = WifiUnlockPolicy.removeToken(String.join(",", wifiUnlockTokens), removed);
+        boolean on = unlock.isChecked();
+        wifiUnlock(() -> {
+            if (on) KeptList.WIFI.use(activity, root, nextCsv);
+            else KeptList.WIFI.keep(activity, nextCsv);
+        }, () -> wifiUnlockNames().edit().remove(removed).apply());
     }
 
     void searchImage(Uri image) {

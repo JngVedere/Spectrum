@@ -76,8 +76,8 @@
     <string name="cts_info"># Hold time\nA shorter time opens it faster, but swiping home may open it by mistake.\n# Delay before searching\nHow long it waits before opening the search screen.\n# Larger touch area\nTouches just above and beside the bar count too. A large area may overlap with buttons or the keyboard at the bottom of apps.\n# Applying it\nTime and area change right away. The switch only needs a soft reboot when you turn it on.</string>
     <string name="assist_title">Opening the assistant</string>
     <string name="assist_help">Opens the default assistant from a corner, by voice, with the screen off or with the power button.</string>
-    <string name="assist_info">Turning it on needs a soft reboot. Off applies right away.\n# “Hey Google” with the screen off (experimental)\nWhile the screen is off, OPPO\'s wake word app listens and opens the assistant.\n- Start the setup and say “헤이 구글” (hey-ee goo-geul) each time you are asked, four times in all.\n- “Hold the power button” or “Bottom corner swipe” has to be on too.\n- Similar words may set it off.\n# Your voice\n- It stays inside OPPO\'s wake word app.\n- Turning the switch off keeps it.\n- Setting it up again replaces it, and stopping halfway may delete it.</string>
-    <string name="wake_word_needs">“Hold the power button” or “Bottom corner swipe” has to be on too.</string>
+    <string name="assist_info">Turning it on needs a soft reboot. Off applies right away.\n# “Hey Google” with the screen off (experimental)\nWhile the screen is off, OPPO\'s wake word app listens and opens the assistant.\n- Start the setup and say “헤이 구글” (hey-ee goo-geul) each time you are asked, four times in all.\n- “Power button assistant” or “Bottom corner swipe” has to be on too.\n- Similar words may set it off.\n# Your voice\n- It stays inside OPPO\'s wake word app.\n- Turning the switch off keeps it.\n- Setting it up again replaces it, and stopping halfway may delete it.</string>
+    <string name="wake_word_needs">“Power button assistant” or “Bottom corner swipe” has to be on too.</string>
     <string name="codecs">Bluetooth codecs · SSC / L2HC</string>
     <string name="lhdc">LHDC v3 allowlist</string>
     <string name="widevine">Widevine</string>
@@ -210,13 +210,9 @@
     <string name="details">Details</string>
     <string name="info_label">About %1$s</string>
     <string name="open_page">Open page</string>
-    <string name="ifpc_on">Turn on inter-frame power saving (IFPC)</string>
-    <string name="ifpc_off">Turn off inter-frame power saving (IFPC)</string>
+    <string name="ifpc">Inter-frame power saving (IFPC)</string>
     <string name="ifpc_warn">Turning it off can cause more heat and battery use.</string>
-    <string name="ifpc_notice">The GPU no longer rests between frames, which can use more power and cause heat. The minimum clock does not change.</string>
     <string name="default_on">OS default: on</string>
-    <string name="ifpc_enabled">Inter-frame power saving is on. (OS default: on)</string>
-    <string name="ifpc_disabled">Inter-frame power saving is off. (OS default: on)</string>
     <string name="audio_title">Low-latency audio per app</string>
     <string name="audio_apps">Choose apps</string>
     <string name="audio_help">Shortens the sound delay of the apps you choose.</string>

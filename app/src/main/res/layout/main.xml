@@ -83,8 +83,6 @@
                             android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:minHeight="@dimen/size_touch" android:text="@string/restore" />
                     </LinearLayout>
-                    <TextView android:id="@+id/ifpcStatus" style="@style/Copy" android:visibility="gone" />
-                    <Button android:id="@+id/ifpc" style="@style/Action" android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout android:id="@+id/systemPage" style="@style/Page" android:visibility="gone">

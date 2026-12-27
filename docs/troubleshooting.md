@@ -49,7 +49,7 @@ Check that you turned on **Tell apps this is a global device (앱에 글로벌�
 
 **While the screen is on:** set up Voice Match again in the Google app.
 
-**While the screen is off:** check that either **Hold the power button (전원 버튼 길게 누르기)** or **Bottom corner swipe (하단 모서리 스와이프)** is on. OPPO's voice engine is the one listening. Say "헤이 구글" clearly, and if it still does not respond, register your voice again in a quiet place. Finish the registration once you start it: stopping halfway also deletes the voice you registered before.
+**While the screen is off:** check that either **Power button assistant (전원 버튼 어시스턴트)** or **Bottom corner swipe (하단 모서리 스와이프)** is on. OPPO's voice engine is the one listening. Say "헤이 구글" clearly, and if it still does not respond, register your voice again in a quiet place. Finish the registration once you start it: stopping halfway also deletes the voice you registered before.
 
 ### Some text is still Chinese with the Korean text fixes on
 
