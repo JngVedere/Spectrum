@@ -151,6 +151,7 @@ final class RootControl {
                         || value.startsWith("unknown\n")) && value.contains("\nmissing=");
                 case "netflix" -> value.matches("(off|on [a-z0-9_]+)(\nember)?");
                 case "double" -> value.matches("(on|off)\napp=[A-Za-z0-9_.]*(\nready)?");
+                case "backtap" -> value.matches("(0|shot|media|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)(\nBack tap ready)?");
                 case "picker", "browser", "market", "powermenu" -> value.matches("(on|off)(\n[A-Z][a-z ]+ ready)?");
                 case "hideroot" -> value.matches("(on|off)(\nRoot hiding ready)?(\nhide [A-Za-z0-9_.]+ [01])*");
                 case "ofrc" -> value.matches("saved=[A-X]*(,[A-Za-z0-9_.,]+)?(\nstale)?(\nColorX ready)?") && GameFrames.valid(KeptList.used(value));
@@ -176,7 +177,7 @@ final class RootControl {
     static boolean known(String action) {
         return HookTargets.adds(action) || action.matches("saved|codecs|btoptions|gpureset [01]|btset (ssc|l2hc) [01]|btslots (8|9|1[0-5]),(8|9|1[0-5])|btphone|btphoneset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,3})|btrestart|rates|google( services)?|wifi (status|enabled|disabled)|guardretry|rate [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-4] [0-4]"
                 + "|ofrc|ofrcset (clear|(?=.)[A-X]{0,24}(,[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*)|pen|penboost [01]|penswitch [01]|penset( [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*|theme|themeset (english|region|local|trial|update) [01]"
-                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|uninstall|netflix|nfclear|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
+                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|uninstall|netflix|nfclear|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|backtap|backtapset (0|shot|media|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
     }
 
     String tool(String action) throws IOException, InterruptedException {
@@ -393,6 +394,8 @@ final class RootControl {
                 case 75 -> tr("Netflix 데이터를 지우지 못했습니다. Netflix가 설치돼 있는지 확인하세요.");
                 case 82 -> tr("게임 보간 설정을 확인하지 못했습니다. 다시 시도하세요.");
                 case 85 -> tr("설치된 ColorX에서는 이 앱들에 보간을 쓸 수 없습니다.");
+                case 86 -> tr("뒷면 두드리기 설정을 저장하지 못했습니다. 다시 시도하세요.");
+                case 87 -> tr("고른 앱이 설치되어 있지 않습니다. 다른 앱을 선택하세요.");
                 case 48 -> tr("전원 버튼 설정을 저장하거나 읽지 못했습니다. 다시 시도하세요.");
                 default -> tr("명령 실행 실패 (코드 %s). 루트 승인과 서비스 상태를 확인하세요.", code);
             });

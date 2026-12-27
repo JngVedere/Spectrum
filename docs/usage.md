@@ -345,7 +345,7 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 
 Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turn off **Use developer settings (개발자 설정 사용)** and open another tab to hide it again. That also turns off every feature on this page and leaves them out of the counts on the overview.
 
-Each feature has its own switch. Turned off, it keeps what you chose for the next time. Opening the page again does not turn anything on by itself.
+Each feature has its own switch. Turned off, it keeps its games or its action for the next time. Opening the page again does not turn anything on by itself.
 
 ### Game frame interpolation, experimental (게임 프레임 보간)
 
@@ -359,6 +359,14 @@ Video apps such as YouTube and Netflix gain nothing: their video goes straight t
 
 > [!WARNING]
 > The game may crash or show glitches, and anti-cheat software may suspend your account. In-between frames have only been confirmed in one game, Free Fire, and in a test app. In fast scenes, edges and text can tear or frames can repeat.
+
+### Double tap on the back (뒷면 두 번 두드리기)
+
+Hold the tablet still and tap its back twice, quickly, to take a screenshot, play or pause, or open an app. Turn on **Use back tap (뒷면 두드리기 사용)**; **Choose action (동작 선택)** changes the action, at first a screenshot. Off by default; the first time needs a soft reboot.
+
+- It does nothing while the screen is off or locked, while the tablet is moving, or when you touched the screen just before.
+- A thick case can make taps harder to recognize, and now and then another bump can count as a tap.
+- While it is on, the motion sensor is read as long as the screen is on, which uses a little more battery.
 
 ## Settings (설정)
 

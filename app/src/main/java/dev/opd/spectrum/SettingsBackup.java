@@ -77,6 +77,7 @@ final class SettingsBackup {
         ITEMS.put("power.app", new Item("doubleset", "전원 버튼 두 번 누르기 · 앱", APP, null));
         item("power.double", "doubleset", "전원 버튼 두 번 누르기"); // After the app: picking one switches it on.
         item("power.menu", "powermenuset", "전원 메뉴에서 소프트 재부팅");
+        ITEMS.put("backtap", new Item("backtapset", "뒷면 두 번 두드리기", "0|shot|media|" + APP, BackTap.OFF));
         item("gpu.reset", "gpureset", "GPU 최소 클럭 · 소프트 재부팅 시 복구");
         item("penboost", "penboost", "펜 입력 중 CPU/GPU 부스트 (UAH)");
         item("bg.push", "keepset push", "백그라운드 · 푸시");
@@ -235,6 +236,11 @@ final class SettingsBackup {
             skipped.add(power);
             for (String key : List.of("power.app", "power.double")) keep(now, target, key);
         }
+        String knock = file.get("backtap");
+        if (knock != null && BackTap.app(knock) && !installed.test(knock)) {
+            skipped.add(knock);
+            keep(now, target, "backtap");
+        }
         for (String key : file.keySet()) {
             String app = app(key);
             if (app == null || installed.test(app)) continue;
@@ -301,6 +307,7 @@ final class SettingsBackup {
             case "google.delay" -> value + " ms";
             case "google.area" -> value.equals("0") ? tr("기본") : value + " dp";
             case "power.app" -> name.apply(value);
+            case "backtap" -> BackTap.label(value, name);
             case "leftpage" -> switch (value) {
                 case "google" -> "Google Discover";
                 case "none" -> tr("사용 안 함");

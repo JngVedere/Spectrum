@@ -74,6 +74,7 @@ final class Dashboard {
             Map.entry("phone", new int[]{R.id.audioTab, R.string.bt_phone_title}),
             Map.entry("earbuds", new int[]{R.id.audioTab, R.string.earbuds_title}),
             Map.entry("power.menu", new int[]{R.id.inputTab, R.string.power_title}),
+            Map.entry("backtap", new int[]{R.id.developerTab, R.string.back_tap_title}),
             Map.entry("pen", new int[]{R.id.inputTab, R.string.pen_title}),
             Map.entry("penboost", new int[]{R.id.inputTab, R.string.pen_title}),
             Map.entry("bg.push", new int[]{R.id.performanceTab, R.string.background_title}),

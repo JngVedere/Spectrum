@@ -7,9 +7,9 @@ import android.content.SharedPreferences;
 
 import java.io.IOException;
 
-/** A list in a system property. Switched off, the property is empty and Spectrum keeps the entries for the next time. */
+/** A list, or the action of a back tap, in a system property. Switched off, the property is empty and Spectrum keeps the entries for the next time. */
 enum KeptList {
-    WIFI("wifiunlock"), PHONE("btphone"), GAMES("ofrc");
+    WIFI("wifiunlock"), PHONE("btphone"), GAMES("ofrc"), TAP("backtap");
 
     private final String action;
 
@@ -22,13 +22,19 @@ enum KeptList {
         return report.lines().filter(line -> line.startsWith("saved=")).findFirst().orElse("saved=").substring(6).trim();
     }
 
+    private String current(String report) {
+        if (this != TAP) return used(report);
+        String value = BackTap.value(report);
+        return value.equals(BackTap.OFF) ? "" : value;
+    }
+
     private static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences("kept", Context.MODE_PRIVATE);
     }
 
     /** The entries a switched off list will have again. */
     String kept(Context context) {
-        return prefs(context).getString(action, "");
+        return prefs(context).getString(action, this == TAP ? BackTap.SHOT : "");
     }
 
     void keep(Context context, String entries) throws IOException {
@@ -42,9 +48,9 @@ enum KeptList {
     }
 
     void set(Context context, RootControl root, boolean on) throws IOException, InterruptedException {
-        String entries = on ? kept(context) : used(root.tool(action));
+        String entries = on ? kept(context) : current(root.tool(action));
         if (on && entries.isEmpty()) throw new IOException(tr("저장된 목록이 없습니다. 먼저 추가하세요."));
         if (!on && RootControl.known(action + "set " + entries)) keep(context, entries); // A damaged list isn't worth keeping.
-        root.tool(action + "set " + (on ? entries : "clear"));
+        root.tool(action + "set " + (on ? entries : this == TAP ? BackTap.OFF : "clear"));
     }
 }

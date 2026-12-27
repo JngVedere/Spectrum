@@ -81,7 +81,7 @@ final class ToolsPanel {
     private boolean ready;
     private GoogleControls integrations;
     private Switch pen, netflix, panel, grid, korean, ota, entry, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
-            font, wifi, lhdc, phone, unlock, audio, frames;
+            font, wifi, lhdc, phone, unlock, audio, frames, backTap;
     Switch developer;
     private Button wakeWordLearn, wakeWordForget;
     private boolean wakeWordKnown, wakeWordLearned;
@@ -297,6 +297,9 @@ final class ToolsPanel {
                 else games(() -> KeptList.GAMES.set(activity, root, on));
             });
             action(Controls.row(gameBox), R.string.ofrc_title, tr("게임 선택"), this::chooseGames);
+            LinearLayout tapBox = card(R.id.developerPage, R.string.back_tap_title, R.string.back_tap_help);
+            backTap = toggle(tapBox, tr("뒷면 두드리기 사용"), on -> backTap(() -> KeptList.TAP.set(activity, root, on)));
+            action(Controls.row(tapBox), R.string.back_tap_title, tr("동작 선택"), this::chooseBackTap);
         }
         setReady(false);
     }
@@ -305,7 +308,7 @@ final class ToolsPanel {
     private static final Set<Integer> HOOKED = Set.of(R.string.korean_title, R.string.cts_title, R.string.assist_title, R.string.integrations,
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
             R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
-            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.pen_title, R.string.background_title,
+            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
             R.string.hide_root_title, R.string.entry_title, R.string.wifi_unlock_title);
 
     private LinearLayout card(int pageId, int label, int help) {
@@ -351,13 +354,15 @@ final class ToolsPanel {
         }
         runOn(R.string.developer, () -> {
             KeptList.GAMES.set(activity, root, false);
-            StockSettings.forget(activity, "ofrc");
+            KeptList.TAP.set(activity, root, false);
+            StockSettings.forget(activity, "ofrc", "backtap");
             activity.developer(false);
             return null;
         }, done -> {
             developer.setChecked(false);
             if (selectedTab != R.id.developerTab) activity.findViewById(R.id.developerTab).setVisibility(View.GONE);
             games(null);
+            backTap(null);
         });
     }
 
@@ -390,6 +395,7 @@ final class ToolsPanel {
         if (label == R.string.integrations) return R.string.integrations_info;
         if (label == R.string.power_title) return R.string.power_info;
         if (label == R.string.double_title) return R.string.double_info;
+        if (label == R.string.back_tap_title) return R.string.back_tap_info;
         if (label == R.string.power_menu_title) return R.string.power_menu_info;
         if (label == R.string.dock_title) return R.string.dock_info;
         if (label == R.string.picker_title) return R.string.picker_info;
@@ -488,7 +494,7 @@ final class ToolsPanel {
             if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
             if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
             if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> pen(null)));
-            if (tab == R.id.developerTab) next.add(() -> games(null));
+            if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null)));
             if (tab == R.id.performanceTab) next.add(() -> background(null, null, null));
             if (tab == R.id.systemTab) next.addAll(List.of(() -> hideRoot(null), () -> ota(null), () -> entry(null), () -> wifiUnlock(null, () -> {})));
         }
@@ -1366,6 +1372,56 @@ final class ToolsPanel {
         });
     }
 
+    /** Picking an action also switches it on. */
+    private void useBackTap(String choice) {
+        backTap(() -> {
+            root.tool("backtapset " + choice);
+            KeptList.TAP.keep(activity, choice);
+        });
+    }
+
+    /** Runs the change, if any, then reads the choice back. */
+    private void backTap(Step change) {
+        runOn(R.string.back_tap_title, () -> {
+            if (change != null) change.run();
+            return root.tool("backtap");
+        }, this::backTapStatus);
+    }
+
+    private void backTapStatus(String report) {
+        boolean on = !BackTap.value(report).equals(BackTap.OFF);
+        backTap.setChecked(on);
+        String action = BackTap.label(tapAction(report), pkg -> label(activity, pkg));
+        message((on ? tr("동작  ·  %s", action) : tr("꺼짐  ·  동작: %s", action)) + (!on || report.endsWith("ready") ? ""
+                : tr("\n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요.")));
+    }
+
+    /** The action, also while the switch is off. */
+    private String tapAction(String report) {
+        String value = BackTap.value(report);
+        return value.equals(BackTap.OFF) ? KeptList.TAP.kept(activity) : value;
+    }
+
+    private void chooseBackTap() {
+        runOn(R.string.back_tap_title, () -> Map.entry(root.tool("backtap"), apps()), read -> {
+            backTapStatus(read.getKey());
+            String value = tapAction(read.getKey());
+            boolean app = BackTap.app(value);
+            List<Popup.Row> rows = new ArrayList<>();
+            for (String action : BackTap.ACTIONS) rows.add(new Popup.Row(BackTap.label(action, pkg -> pkg), null));
+            rows.add(new Popup.Row(tr("앱 열기"), app ? label(activity, value) : tr("열 앱을 고릅니다.")));
+            new Popup(activity, R.drawable.nav_controller, R.color.input_folder, tr("두 번 두드렸을 때 할 동작"))
+                    .pick(rows, app ? BackTap.ACTIONS.size() : BackTap.ACTIONS.indexOf(value), which -> {
+                        if (which < BackTap.ACTIONS.size()) useBackTap(BackTap.ACTIONS.get(which));
+                        else {
+                            Set<String> selected = app ? Set.of(value) : Set.of();
+                            new Popup(activity, R.drawable.nav_apps, R.color.input_folder, tr("두드려서 열 앱"))
+                                    .appPicker(appRows(read.getValue(), selected), selected, this::useBackTap).cancel().show();
+                        }
+                    }).cancel().show();
+        });
+    }
+
     private static List<Popup.Row> appRows(List<Map.Entry<String, String>> apps, Set<String> selected) {
         // Stable: keep name order in each group and never move rows while the user is picking.
         return apps.stream().sorted(Comparator.comparing(app -> !selected.contains(app.getKey())))
@@ -1795,6 +1851,7 @@ final class ToolsPanel {
             Set<String> installed = new HashSet<>(), skipped = new TreeSet<>();
             for (Map.Entry<String, String> app : apps()) installed.add(app.getKey());
             Map<String, String> target = SettingsBackup.target(now, wanted, installed::contains, skipped);
+            if (!activity.developer()) target.put("backtap", now.getOrDefault("backtap", BackTap.OFF)); // Its features stay off with the page.
             MissingTargets missing = null;
             try {
                 root.require("scopecheck", SettingsBackup.targets(now, target));
