@@ -69,7 +69,16 @@ public final class MainActivity extends Activity {
         setupNavigation(screen);
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            view.setPadding(bars.left, 0, bars.right, bars.bottom); // The pages reach behind the status bar.
+            int top = bars.top + getResources().getDimensionPixelSize(R.dimen.space_s);
+            this.<PageScroll>findViewById(R.id.content).setStatusBar(bars.top);
+            View list = findViewById(R.id.appsPage);
+            list.setPadding(list.getPaddingLeft(), top, list.getPaddingRight(), list.getPaddingBottom());
+            if (getResources().getBoolean(R.bool.wide)) {
+                View rail = findViewById(R.id.navigation);
+                ((LinearLayout.LayoutParams) rail.getLayoutParams()).topMargin = top;
+                rail.requestLayout();
+            }
             return insets;
         });
         TextView device = findViewById(R.id.device);

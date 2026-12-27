@@ -4,8 +4,8 @@
     <FrameLayout android:id="@+id/pages" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1">
     <include layout="@layout/apps" />
-    <ScrollView android:id="@+id/content" android:layout_width="match_parent"
-        android:layout_height="match_parent" android:clipToPadding="false">
+    <dev.opd.spectrum.PageScroll android:id="@+id/content" android:layout_width="match_parent"
+        android:layout_height="match_parent">
         <LinearLayout style="@style/Page" android:layout_gravity="center_horizontal"
             android:paddingHorizontal="@dimen/page_margin" android:paddingTop="@dimen/space_s" android:paddingBottom="@dimen/space_xxl">
             <LinearLayout android:id="@+id/homePage" style="@style/Page">
@@ -94,7 +94,7 @@
                 <TextView style="@style/Copy.Title.Page" android:text="@string/settings" />
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
+    </dev.opd.spectrum.PageScroll>
     <LinearLayout android:id="@+id/loading" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="center" android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/space_xl" android:paddingVertical="@dimen/space_m" android:background="@drawable/dialog"
