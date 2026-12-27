@@ -231,6 +231,7 @@ final class WakeWordHooks {
     } catch (Throwable t) {
       HookEnv.error("wake word " + what + " failed", t);
       boolean started = lesson != null && lesson.started;
+      if (lesson != null) lesson.main.removeCallbacksAndMessages(null); // Its time limit would end the next lesson.
       lesson = null;
       tell(service, "호출어 작업을 시작하지 못했습니다.", 0, true, false, started);
       service.stopSelf();
@@ -343,8 +344,10 @@ final class WakeWordHooks {
     }
   }
 
-  /** Spectrum shows it: ColorOS blocks this app's notifications, and with them its toasts. */
-  /** In Korean, with {@code number} for its %s: Spectrum shows it in the language chosen there. */
+  /**
+   * Spectrum shows it: ColorOS blocks this app's notifications, and with them its toasts. The text is in Korean, with
+   * {@code number} for its %s, and Spectrum shows it in the language chosen there.
+   */
   private static void tell(Context c, String text, int number, boolean done, boolean learned, boolean started) {
     c.sendBroadcast(
         new Intent(ACTION).setPackage("dev.opd.spectrum").putExtra("text", text).putExtra("number", number).putExtra("done", done)
