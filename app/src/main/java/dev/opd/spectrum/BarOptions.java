@@ -64,6 +64,10 @@ public final class BarOptions {
         option("order", "상태 표시줄 아이콘 · 순서");
         option("folded", "상태 표시줄 아이콘 · 숨길 아이콘");
         option("capsule.time", "알림 캡슐 · 표시 시간", "0", "알림이 있는 동안 (기본)", "5", "5초", "10", "10초", "30", "30초");
+        option("capsule.media", "미디어 캡슐 유지", "0", "끔", "1", "켬");
+        option("capsule.corner", "캡슐 · 모서리", "0", "둥글게 (기본)", "8", "조금 둥글게", "4", "각지게");
+        option("capsule.border", "캡슐 · 테두리", "0", "자동 (기본)", "1", "없음", "2", "항상");
+        option("capsule.width", "캡슐 · 너비", "0", "기본", "1", "좁게");
     }
 
     public static Set<String> keys() {

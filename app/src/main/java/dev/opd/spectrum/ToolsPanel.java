@@ -82,7 +82,7 @@ final class ToolsPanel {
     private boolean ready;
     private GoogleControls integrations;
     private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
-            font, wifi, lhdc, phone, unlock, audio, frames, backTap, seconds, btNumber, count, capsules;
+            font, wifi, lhdc, phone, unlock, audio, frames, backTap, seconds, btNumber, count, capsules, media;
     private final Map<String, Button> barButtons = new LinkedHashMap<>();
     private Map<String, String> barValues = BarOptions.read("");
     /** The chosen apps and their rules, also while the switch is off. */
@@ -237,6 +237,9 @@ final class ToolsPanel {
             action(capsuleRow, R.string.capsule_title, tr("모든 알림을 볼 앱"), () -> chooseCapsules("1"));
             action(capsuleRow, R.string.capsule_title, tr("진행률만 볼 앱"), () -> chooseCapsules("2"));
             choices(capsule, "capsule.time", tr("표시 시간"));
+            LinearLayout look = card(R.id.barPage, R.string.capsule_look_title, R.string.capsule_look_help);
+            media = toggle(look, tr("일시정지해도 미디어 캡슐 유지"), on -> bar("capsule.media", on ? "1" : "0"));
+            choices(look, "capsule.corner", tr("모서리"), "capsule.border", tr("테두리"), "capsule.width", tr("너비"));
         }
         // 8. 오디오 (기존 오디오 + Bluetooth 전체)
         LinearLayout audioBox = card(R.id.audioPage, R.string.audio_title, R.string.audio_help);
@@ -344,7 +347,7 @@ final class ToolsPanel {
     private static final Set<Integer> HOOKED = Set.of(R.string.korean_title, R.string.cts_title, R.string.assist_title, R.string.integrations,
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
             R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
-            R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title, R.string.capsule_title,
+            R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title, R.string.capsule_title, R.string.capsule_look_title,
             R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
             R.string.hide_root_title, R.string.entry_title, R.string.exmenu_title, R.string.wifi_unlock_title);
 
@@ -416,6 +419,7 @@ final class ToolsPanel {
         if (label == R.string.speed_title) return R.string.speed_info;
         if (label == R.string.icons_title) return R.string.icons_info;
         if (label == R.string.capsule_title) return R.string.capsule_info;
+        if (label == R.string.capsule_look_title) return R.string.capsule_look_info;
         if (label == R.string.netflix_title) return R.string.netflix_info;
         if (label == R.string.left_page_title) return R.string.left_page_info;
         if (label == R.string.panel_title) return R.string.panel_info;
@@ -1257,7 +1261,7 @@ final class ToolsPanel {
     /** The card a status bar option is on. */
     static int barCard(String key) {
         return key.equals("speed") ? R.string.speed_title : key.startsWith("clock.") ? R.string.clock_title : key.startsWith("battery.") ? R.string.percent_title
-                : key.equals("capsule.time") ? R.string.capsule_title : R.string.icons_title;
+                : key.equals("capsule.time") ? R.string.capsule_title : key.startsWith("capsule.") ? R.string.capsule_look_title : R.string.icons_title;
     }
 
     /** One row of buttons, each with its name and present value; a tap offers the others. */
@@ -1287,9 +1291,10 @@ final class ToolsPanel {
             seconds.setChecked(barValues.get("clock.seconds").equals("1"));
             btNumber.setChecked(barValues.get("bt").equals("1"));
             count.setChecked(barValues.get("count").equals("1"));
+            media.setChecked(barValues.get("capsule.media").equals("1"));
             barNames.forEach((option, name) -> barButtons.get(option).setText(name + "\n" + BarOptions.label(option, barValues.get(option))));
             boolean ready = report.endsWith("Status bar ready");
-            for (int card : List.of(R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title)) {
+            for (int card : List.of(R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title, R.string.capsule_look_title)) {
                 boolean on = barValues.entrySet().stream().anyMatch(option -> barCard(option.getKey()) == card && !option.getValue().equals("0"));
                 List<String> lines = new ArrayList<>();
                 if (card == R.string.icons_title) for (String list : List.of("order", "folded"))
