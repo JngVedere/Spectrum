@@ -43,15 +43,18 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 final class ToolsPanel {
     static final int FONT_REQUEST = 21, BT_REQUEST = 22, LENS_REQUEST = 23, SAVE_REQUEST = 24, LOAD_REQUEST = 25, PHONE_REQUEST = 26;
-    private static final String GOOGLE = "com.google.android.googlequicksearchbox";
+    private static final String GOOGLE = GoogleSettings.GOOGLE;
     private static final String FIND_HUB = "com.google.android.apps.adm";
     private final MainActivity activity;
     private final Executor worker;
     private final RootControl root;
     private final Map<Integer, LinearLayout> cards = new HashMap<>();
+    private final Map<Button, Supplier<Intent[]>> shortcuts = new HashMap<>();
+    private final Set<Button> unavailable = new HashSet<>();
     final AppCheck versions;
     private final Map<String, Switch> codecs = new LinkedHashMap<>();
     private final Map<String, Button> slots = new LinkedHashMap<>();
@@ -134,25 +137,25 @@ final class ToolsPanel {
         }
         LinearLayout assistRow = Controls.row(card(R.id.googlePage, R.string.google_assist_title, R.string.google_assist_help));
         action(assistRow, R.string.google_assist_title, tr("기본 어시스턴트 설정"), () -> launch(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
-        action(assistRow, R.string.google_assist_title, tr("Google 어시스턴트"), () -> launch(new Intent(Intent.ACTION_ASSIST).setPackage(GOOGLE)));
-        action(assistRow, R.string.google_assist_title, "Gemini", () -> launch(activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard")));
+        action(assistRow, R.string.google_assist_title, tr("Google 어시스턴트"), new Intent(Intent.ACTION_ASSIST).setPackage(GOOGLE));
+        action(assistRow, R.string.google_assist_title, "Gemini", () -> new Intent[]{activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard")});
         LinearLayout searchRow = Controls.row(card(R.id.googlePage, R.string.google_search_title, R.string.google_search_help));
-        action(searchRow, R.string.google_search_title, "Google Lens", () -> launch(new Intent(Intent.ACTION_VIEW, Uri.parse("google://lens")).setPackage(GOOGLE)));
-        action(searchRow, R.string.google_search_title, tr("핸즈프리 음성 검색"), () -> launch(new Intent(Intent.ACTION_VOICE_COMMAND).setPackage(GOOGLE)));
-        action(searchRow, R.string.google_search_title, tr("이미지로 검색"), this::pickImage);
+        action(searchRow, R.string.google_search_title, "Google Lens", new Intent(Intent.ACTION_VIEW, Uri.parse("google://lens")).setPackage(GOOGLE));
+        action(searchRow, R.string.google_search_title, tr("핸즈프리 음성 검색"), new Intent(Intent.ACTION_VOICE_COMMAND).setPackage(GOOGLE));
+        shortcuts.put(action(searchRow, R.string.google_search_title, tr("이미지로 검색"), this::pickImage), () -> new Intent[]{imageSearch()});
         LinearLayout servicesCard = card(R.id.googlePage, R.string.google_services_title, R.string.google_services_help);
         LinearLayout servicesRow = Controls.row(servicesCard);
         Uri gms = Uri.fromParts("package", GoogleSettings.GMS, null);
-        action(servicesRow, R.string.google_services_title, tr("자동 완성 설정"), () -> launch(new Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, gms).setPackage("com.android.settings")));
-        action(servicesRow, R.string.google_services_title, tr("비밀번호·패스키 설정"), () -> launch(new Intent(Settings.ACTION_CREDENTIAL_PROVIDER, gms).setPackage("com.android.settings")));
-        action(servicesRow, R.string.google_services_title, tr("Google 백업 설정"), this::backupSettings);
+        action(servicesRow, R.string.google_services_title, tr("자동 완성 설정"), new Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, gms).setPackage("com.android.settings"));
+        action(servicesRow, R.string.google_services_title, tr("비밀번호·패스키 설정"), new Intent(Settings.ACTION_CREDENTIAL_PROVIDER, gms).setPackage("com.android.settings"));
+        action(servicesRow, R.string.google_services_title, tr("Google 백업 설정"), backupSettings());
         servicesRow = Controls.row(servicesCard);
-        action(servicesRow, R.string.google_services_title, tr("이 태블릿 찾기 설정"), () -> launch(
+        action(servicesRow, R.string.google_services_title, tr("이 태블릿 찾기 설정"),
                 new Intent("com.google.android.gms.settings.FIND_MY_DEVICE_SETTINGS").setPackage(GoogleSettings.GMS),
-                new Intent("com.google.android.gms.settings.ADM_SETTINGS").setPackage(GoogleSettings.GMS)));
-        action(servicesRow, R.string.google_services_title, tr("Find Hub 앱"), () -> launch(
+                new Intent("com.google.android.gms.settings.ADM_SETTINGS").setPackage(GoogleSettings.GMS));
+        action(servicesRow, R.string.google_services_title, tr("Find Hub 앱"), () -> new Intent[]{
                 activity.getPackageManager().getLaunchIntentForPackage(FIND_HUB),
-                new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + FIND_HUB)).setPackage(PlayLinks.PLAY)));
+                new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + FIND_HUB)).setPackage(PlayLinks.PLAY)});
         // 5. 기본 앱 & 6. 홈 화면
         if (lab) {
             picker = toggle(card(R.id.linksPage, R.string.picker_title, R.string.picker_help), tr("OPPO 파일 강제 연결 막기"),
@@ -386,6 +389,25 @@ final class ToolsPanel {
         });
     }
 
+    private void action(LinearLayout row, int label, String title, Intent... intents) {
+        action(row, label, title, () -> intents);
+    }
+
+    private void action(LinearLayout row, int label, String title, Supplier<Intent[]> intents) {
+        shortcuts.put(action(row, label, title, () -> launch(intents.get())), intents);
+    }
+
+    private boolean canLaunch(Intent intent) {
+        if (intent == null) return false;
+        if ("package".equals(intent.getScheme()) && AppCheck.problem(activity, GoogleSettings.GMS) != null) return false;
+        ResolveInfo resolved = activity.getPackageManager().resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY);
+        var page = resolved == null ? null : resolved.activityInfo;
+        // Not page.enabled: that is the manifest's value, and disabled pages are never found.
+        return page != null && page.exported && page.applicationInfo.enabled
+                && (page.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SUSPENDED) == 0
+                && (page.permission == null || activity.checkSelfPermission(page.permission) == PackageManager.PERMISSION_GRANTED);
+    }
+
     void reopen() {
         open(selectedTab);
     }
@@ -393,6 +415,12 @@ final class ToolsPanel {
     void open(int tab) {
         selectedTab = tab;
         versions.update();
+        if (tab == R.id.googleTab) {
+            unavailable.clear();
+            shortcuts.forEach((button, intents) -> {
+                if (Arrays.stream(intents.get()).noneMatch(this::canLaunch)) unavailable.add(button);
+            });
+        }
         if (!ready || reading > 0) {
             syncLoading();
             return;
@@ -525,6 +553,7 @@ final class ToolsPanel {
 
     private void enable() {
         cards.forEach((label, card) -> Controls.enable(card.findViewById(R.id.toolControls), free(label)));
+        unavailable.forEach(button -> button.setEnabled(false));
         if (integrations != null) integrations.enable(this::free);
         cleanup.values().forEach(control -> control.setEnabled(free(R.string.background_title) && background != null));
         if (wakeWord != null) {
@@ -645,7 +674,7 @@ final class ToolsPanel {
         for (Intent intent : candidates) {
             if (intent == null) continue;
             try {
-                activity.startActivity(intent);
+                activity.startActivity(new Intent(intent));
                 return;
             } catch (ActivityNotFoundException | SecurityException unavailable) {
                 // An update may have removed the activity or made it private.
@@ -1581,9 +1610,12 @@ final class ToolsPanel {
     void searchImage(Uri image) {
         current = R.string.google_search_title;
         if (!"content".equals(image.getScheme())) return;
-        launch(new Intent(Intent.ACTION_SEND).setType("image/*").putExtra(Intent.EXTRA_STREAM, image)
-                .setClassName(GOOGLE, "com.google.android.apps.search.lens.LensShareEntryPointActivity")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+        launch(imageSearch().putExtra(Intent.EXTRA_STREAM, image).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }
+
+    private static Intent imageSearch() {
+        return new Intent(Intent.ACTION_SEND).setType("image/*")
+                .setClassName(GOOGLE, "com.google.android.apps.search.lens.LensShareEntryPointActivity");
     }
 
     private void pickImage() {
@@ -1692,11 +1724,11 @@ final class ToolsPanel {
         return apps.isEmpty() ? "" : tr("\n설치되지 않아 건너뛴 앱: ") + String.join(", ", apps);
     }
 
-    private void backupSettings() {
+    private Intent[] backupSettings() {
         String action = "com.google.android.gms.backup.ACTION_BACKUP_SETTINGS";
-        launch(new Intent(action).setClassName(GoogleSettings.GMS, "com.google.android.gms.backup.component.BackupSettingsCollapsingActivity"),
+        return new Intent[]{new Intent(action).setClassName(GoogleSettings.GMS, "com.google.android.gms.backup.component.BackupSettingsCollapsingActivity"),
                 new Intent(action).setPackage(GoogleSettings.GMS),
-                new Intent("android.settings.BACKUP_SETTINGS").setPackage("com.android.settings"));
+                new Intent("android.settings.BACKUP_SETTINGS").setPackage("com.android.settings")};
     }
 
     private void google(int card, boolean services) {
