@@ -40,7 +40,8 @@ Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For Col
 | [Input](docs/usage.md#input-버튼-및-입력) | Power button, pen latency, controller rumble test |
 | [Performance](docs/usage.md#performance-성능) | Minimum GPU clock, keeping apps in the background, low-latency Wi-Fi |
 | [System](docs/usage.md#system-시스템) | Root hiding, blocking system updates, Spectrum in Settings, trusted Wi-Fi unlock, settings backup |
-| [Settings](docs/usage.md#settings-설정) | Language, app updates, open source licenses |
+| [Settings](docs/usage.md#settings-설정) | Language, app updates |
+| [Licenses](docs/usage.md#licenses-라이선스) | Open source licenses |
 
 ## Requirements
 

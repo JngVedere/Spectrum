@@ -177,6 +177,7 @@
     <string name="notice">발열과 배터리 소모가 늘 수 있습니다. 완전히 재부팅하면 해제됩니다.</string>
     <string name="gpu_info"># 최소 클럭\nGPU가 고른 값보다 느려지지 않게 합니다. 기본값은 ‘시스템 자동’입니다.\n# 프레임 간 절전(IFPC)\n프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다.\n# 완전히 재부팅하면\n모두 기본값으로 돌아갑니다.\n# 소프트 재부팅하면\n그대로 유지됩니다. ‘소프트 재부팅 시 복구’를 켜면 최소 클럭만 시스템 자동으로 돌아갑니다.</string>
     <string name="settings">설정</string>
+    <string name="licenses">라이선스</string>
     <string name="language_title">언어</string>
     <string name="language_help">Spectrum의 언어를 바꿉니다. 다른 앱과 시스템에 추가되는 문구는 기기 언어를 따릅니다.</string>
     <string name="language_system">시스템 설정</string>

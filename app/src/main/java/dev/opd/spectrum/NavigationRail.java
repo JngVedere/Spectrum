@@ -23,14 +23,16 @@ public final class NavigationRail extends ScrollView {
     }
 
     /** Stands the bar upright: the tabs scroll, the buttons below them stay in place. */
-    void setupVertical(LinearLayout outer, RadioGroup group, TextView... fixed) {
+    void setupVertical(LinearLayout outer, RadioGroup group, LinearLayout fixed) {
         bar = outer;
         tabs = group;
         bar.setOrientation(LinearLayout.VERTICAL);
         setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1));
         tabs.setOrientation(RadioGroup.VERTICAL);
         for (int i = 0; i < tabs.getChildCount(); i++) items.add((TextView) tabs.getChildAt(i));
-        items.addAll(List.of(fixed));
+        fixed.setOrientation(LinearLayout.VERTICAL);
+        fixed.getLayoutParams().width = -1;
+        for (int i = 0; i < fixed.getChildCount(); i++) items.add((TextView) fixed.getChildAt(i));
         for (TextView item : items) {
             item.setContentDescription(item.getText());
             item.setOnLongClickListener(v -> {

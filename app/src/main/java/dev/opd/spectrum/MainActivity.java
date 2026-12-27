@@ -231,6 +231,7 @@ public final class MainActivity extends Activity {
         View content = findViewById(R.id.pages);
         ScrollView scroll = findViewById(R.id.content);
         RadioGroup tabs = findViewById(R.id.tabs);
+        LinearLayout fixed = findViewById(R.id.fixed);
         if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab})
             tabs.removeView(findViewById(empty));
         if (getResources().getBoolean(R.bool.wide)) {
@@ -238,7 +239,7 @@ public final class MainActivity extends Activity {
             screen.bringChildToFront(content);
             content.setLayoutParams(new LinearLayout.LayoutParams(0, -1, 1));
             NavigationRail rail = findViewById(R.id.rail);
-            rail.setupVertical(findViewById(R.id.navigation), tabs, findViewById(R.id.softReboot), findViewById(R.id.settingsTab));
+            rail.setupVertical(findViewById(R.id.navigation), tabs, fixed);
             content.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
                 int inset = Math.max(0, (r - l - getResources().getDimensionPixelSize(R.dimen.content_max_width)) / 2);
                 v.setPadding(inset, 0, inset, 0);
@@ -255,25 +256,25 @@ public final class MainActivity extends Activity {
             for (int i = 0; i < tabs.getChildCount(); i++) {
                 tabs.getChildAt(i).setLayoutParams(new RadioGroup.LayoutParams(width, -2));
             }
-            for (int id : new int[]{R.id.softReboot, R.id.settingsTab}) { // Leaves the tabs most of the bar.
-                TextView fixed = findViewById(id);
-                fixed.setContentDescription(fixed.getText());
-                NavigationRail.iconOnly(fixed);
-                fixed.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
+            for (int i = 0; i < fixed.getChildCount(); i++) { // Leaves the tabs most of the bar.
+                TextView item = (TextView) fixed.getChildAt(i);
+                item.setContentDescription(item.getText());
+                NavigationRail.iconOnly(item);
+                item.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
             }
         }
         int[][] pages = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
                 {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
                 {R.id.displayTab, R.id.displayPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
                 {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
-                {R.id.settingsTab, R.id.settingsPage}};
-        RadioButton settings = findViewById(R.id.settingsTab); // Below the scrolling tabs, so outside their group.
+                {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
+        List<RadioButton> below = List.of(findViewById(R.id.settingsTab), findViewById(R.id.licensesTab)); // The scrolling tabs' group doesn't reach them.
         IntConsumer show = checked -> {
             for (int[] page : pages) findViewById(page[1]).setVisibility(page[0] == checked ? View.VISIBLE : View.GONE);
             View tab = tabs.findViewById(checked);
             if (tab != null) tab.requestRectangleOnScreen(new android.graphics.Rect(0, 0, tab.getWidth(), tab.getHeight()));
             scroll.setVisibility(checked == R.id.appsTab ? View.GONE : View.VISIBLE);
-            pageCheck.setVisibility(checked == R.id.homeTab || checked == R.id.appsTab || checked == R.id.settingsTab || supported ? View.GONE : View.VISIBLE);
+            pageCheck.setVisibility(checked == R.id.homeTab || checked == R.id.appsTab || checked == R.id.settingsTab || checked == R.id.licensesTab || supported ? View.GONE : View.VISIBLE);
             if (checked != R.id.appsTab) {
                 getWindow().getInsetsController().hide(WindowInsets.Type.ime());
                 scroll.scrollTo(0, 0);
@@ -289,13 +290,14 @@ public final class MainActivity extends Activity {
         tabs.setOnCheckedChangeListener((group, checked) -> {
             RadioButton tab = group.findViewById(checked);
             if (tab == null || !tab.isChecked()) return; // clearCheck reports the old tab once more.
-            settings.setChecked(false);
+            for (RadioButton other : below) other.setChecked(false);
             show.accept(checked);
         });
-        settings.setOnCheckedChangeListener((button, on) -> {
+        for (RadioButton tab : below) tab.setOnCheckedChangeListener((button, on) -> {
             if (!on) return;
             tabs.clearCheck();
-            show.accept(R.id.settingsTab);
+            for (RadioButton other : below) if (other != tab) other.setChecked(false);
+            show.accept(tab.getId());
         });
     }
 
