@@ -54,12 +54,12 @@ final class SettingsBackup {
         ITEMS.put("google.hold", new Item("gset hold", "길게 누르는 시간", "0|1[5-9]0|[2-9][0-9]0|1000", "0"));
         ITEMS.put("google.delay", new Item("gset delay", "실행 지연", "0|[1-9]0|[1-4][0-9]0|500", "" + GoogleSettings.DEFAULT_DELAY_MS));
         ITEMS.put("google.area", new Item("gset area", "터치 영역", "[0-9]|1[0-6]", "0"));
-        item("google.cornerassist", "gset cornerassist", "모서리 스와이프");
+        item("google.cornerassist", "gset cornerassist", "하단 모서리 스와이프");
         item("google.hotword", "gset hotword", "Hey Google");
         item("google.powerkey", "gset powerkey", "전원 버튼 어시스턴트");
         item("google.guard", "gset guard", "Google 앱 보호");
         item("google.global", "gset global", "앱에 글로벌판으로 알리기");
-        item("google.homepage", "gset homepage", "설정에 Google 서비스 표시");
+        item("google.homepage", "gset homepage", "설정 첫 화면에 Google 서비스 표시");
         item("exmenu", "exmenuset", "글로벌 시스템 설정");
         item("filepicker", "pickerset", "Android 파일 선택기");
         item("browser", "browserset", "웹 링크를 기본 브라우저로 열기");

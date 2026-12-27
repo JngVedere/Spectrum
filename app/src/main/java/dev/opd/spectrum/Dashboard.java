@@ -460,7 +460,7 @@ final class Dashboard {
             integration(GoogleSettings.CTS, "Circle to Search", help(R.string.cts_help), R.id.googleTab);
             integration(GoogleSettings.HOTWORD, "Hey Google", tr("음성으로 Google 어시스턴트를 호출합니다."), R.id.googleTab);
             integration(GoogleSettings.POWER_KEY, tr("전원 버튼 어시스턴트"), tr("전원 버튼을 길게 눌러 어시스턴트를 호출합니다."), R.id.googleTab);
-            integration(GoogleSettings.CORNER_ASSIST, tr("모서리 스와이프"), tr("하단 모서리를 밀어 어시스턴트를 호출합니다."), R.id.googleTab);
+            integration(GoogleSettings.CORNER_ASSIST, tr("하단 모서리 스와이프"), tr("하단 모서리를 밀어 어시스턴트를 호출합니다."), R.id.googleTab);
         }
         card(tr("Google 어시스턴트"), help(R.string.google_assist_help),
                 google == null || google.startsWith("unknown\n") ? tr("미확인") : google.startsWith("google\n") ? tr("켜짐") : tr("꺼짐"),
