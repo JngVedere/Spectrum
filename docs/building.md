@@ -20,7 +20,7 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 ./gradlew :app:assembleCodecLab
 ```
 
-`codecLab` is the build type of the full app and the only one that is released. The name is only used in the build and the source folders; users never see it. It inherits the `debug` settings and is signed with the debug key. An APK built on another computer has a different signature, so it cannot be installed over yours.
+`codecLab` is the build type of the full app and the only one that is released. The name is only used in the build and the source folders; users never see it. It inherits the `debug` settings and is signed with the debug key, but it is not debuggable: the app has root access, and a debugger could use it. An APK built on another computer has a different signature, so it cannot be installed over yours.
 
 The plain `debug` build has no hooks or codecs and does not need the NDK, CMake or Ninja. It is only good for a quick look at the app and is never released.
 

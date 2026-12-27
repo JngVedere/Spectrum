@@ -20,7 +20,10 @@ android {
     packaging.jniLibs.keepDebugSymbols += ['**/libspectrum_codecs.so', '**/libspectrum_bt.so']
     buildFeatures { buildConfig = true }
     buildTypes {
-        codecLab { initWith debug }
+        codecLab {
+            initWith debug // Signed with the same key.
+            debuggable = false // This is the released build: anyone with adb could otherwise use its root access.
+        }
         debug { versionNameSuffix '-debug' } // After the copy above: the full build shows the plain version.
     }
     sourceSets.codecLab {
