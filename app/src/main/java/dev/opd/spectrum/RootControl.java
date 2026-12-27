@@ -181,6 +181,13 @@ final class RootControl {
     private String perform(String action) throws IOException, InterruptedException {
         byte[] input = action.equals("koreanset 1") ? script(R.raw.korean).getBytes(StandardCharsets.UTF_8) : null;
         Set<String> targets = HookTargets.of(action);
+        if (action.startsWith("btphoneset ")) {
+            for (String pkg : targets) {
+                if (pkg.equals(HookTargets.SYSTEM)) continue;
+                String problem = AppCheck.problem(app, pkg);
+                if (problem != null) throw new IOException(tr(HookTargets.ALL.get(pkg)) + " · " + problem + " (" + pkg + ")");
+            }
+        }
         String given = many && !targets.isEmpty() ? given() : "";
         if (action.endsWith(" 0")) list = null; // Switching off can take a target out.
         return new String(execute(given + needs(targets) + "set -- " + action + "\n", R.raw.tools, input), StandardCharsets.UTF_8).trim();
