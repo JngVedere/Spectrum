@@ -166,7 +166,7 @@ final class ThemeStoreHooks {
   /** The Theme Store while its updates are blocked, and the search apps while hooks made for their versions are on. */
   private static boolean guarded(Object app) {
     if (STORE.equals(app)) return on(ThemeTargets.UPDATE);
-    return (SearchHooks.STOCK.equals(app) || AiSearchHooks.APP.equals(app)) && "1".equals(HookEnv.property(SearchHooks.BOX));
+    return (SearchHooks.STOCK.equals(app) || AiSearchHooks.APP.equals(app)) && SearchHooks.korean('s');
   }
 
   /** system_server: only root and adb may install a guarded app. */

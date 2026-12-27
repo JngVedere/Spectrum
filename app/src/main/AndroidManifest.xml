@@ -30,6 +30,26 @@
         <package android:name="com.coloros.gallery3d" />
         <package android:name="com.coloros.smartsidebar" />
         <package android:name="com.oplus.cosa" />
+        <!-- Only translated: the other apps in korean.txt -->
+        <package android:name="com.android.packageinstaller" />
+        <package android:name="com.coloros.digitalwellbeing" />
+        <package android:name="com.coloros.floatassistant" />
+        <package android:name="com.coloros.note" />
+        <package android:name="com.oplus.account" />
+        <package android:name="com.oplus.aiunit" />
+        <package android:name="com.oplus.aiwidgets" />
+        <package android:name="com.oplus.aod" />
+        <package android:name="com.oplus.battery" />
+        <package android:name="com.oplus.contentportal" />
+        <package android:name="com.oplus.games" />
+        <package android:name="com.oplus.gesture" />
+        <package android:name="com.oplus.notificationmanager" />
+        <package android:name="com.oplus.ota" />
+        <package android:name="com.oplus.safecenter" />
+        <package android:name="com.oplus.securitypermission" />
+        <package android:name="com.oplus.uxdesign" />
+        <package android:name="com.oplus.wallpapers" />
+        <package android:name="com.oppo.quicksearchbox" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

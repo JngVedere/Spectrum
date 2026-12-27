@@ -146,6 +146,15 @@ final class AppCheck {
         return Support.checked(versions.getOrDefault(pkg, List.of()), app.getLongVersionCode());
     }
 
+    static boolean present(Context context, String pkg) {
+        try {
+            context.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException absent) {
+            return false;
+        }
+    }
+
     private PackageInfo installed(String pkg) {
         try {
             return activity.getPackageManager().getPackageInfo(pkg, 0);

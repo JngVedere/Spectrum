@@ -113,7 +113,7 @@ final class RootControl {
         run(gpu.toggleIfpc());
     }
 
-    private String script(int id) throws IOException {
+    String script(int id) throws IOException {
         try (InputStream in = app.getResources().openRawResource(id)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
         }
@@ -195,7 +195,12 @@ final class RootControl {
             String problem = AppCheck.problem(app, GoogleSettings.GOOGLE);
             if (problem != null) throw new IOException("Google · " + problem);
         }
-        byte[] input = action.equals("koreanset 1") ? script(R.raw.korean).getBytes(StandardCharsets.UTF_8) : null;
+        byte[] input = null;
+        if (action.equals("koreanset 1")) {
+            Set<String> skipped = KoreanApps.skipped(app);
+            input = KoreanApps.without(script(R.raw.korean), skipped).getBytes(StandardCharsets.UTF_8);
+            action += KoreanApps.off(skipped);
+        }
         if (action.startsWith("ofrcset ") && action.contains(",")) input = loader(GameFrames.apps(action));
         Set<String> targets = HookTargets.of(action);
         if (action.startsWith("btphoneset ")) {

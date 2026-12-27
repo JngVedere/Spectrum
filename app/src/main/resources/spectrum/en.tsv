@@ -878,3 +878,7 @@ Spectrum을 삭제합니다.	Uninstalling Spectrum.
 꺼짐  ·  저장된 게임: %s	Off  ·  Saved games: %s
 시스템 버전에 따라 일부 기능이 동작하지 않을 수 있습니다.	Some features may not work on this system version.
 문구만 번역하는 앱 · 버전은 검사하지 않음	Apps that are only translated · versions not checked
+번역할 앱	Apps to translate
+번역하지 않는 앱: %s	Not translated: %s
+문구 %s개	Texts: %s
+AI 검색과 도움말 포함	with AI search and Help
