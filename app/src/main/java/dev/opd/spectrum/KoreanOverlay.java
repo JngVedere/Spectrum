@@ -14,6 +14,9 @@ import java.util.List;
  * and "cmd overlay fabricate" makes only those, so this registers them as Spectrum's own.
  */
 public final class KoreanOverlay {
+    /** Texts in one overlay: a binder call holds 1 MB, and the largest one sent so far had 1,280. */
+    static final int PART = 1500;
+
     private KoreanOverlay() {}
 
     /** "on PACKAGE…" puts the list on stdin over those packages; "off PACKAGE…" removes theirs. */
@@ -23,20 +26,27 @@ public final class KoreanOverlay {
             for (String target : packages) {
                 Object change = transaction();
                 change.getClass().getMethod("unregisterFabricatedOverlay", OverlayIdentifier.class)
-                        .invoke(change, overlay(target).getIdentifier());
+                        .invoke(change, overlay(target, target).getIdentifier());
                 commit(change);
             }
             return;
         }
         FabricatedOverlay overlay = null;
         String target = null;
+        int texts = 0;
         BufferedReader list = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         for (String line; (line = list.readLine()) != null; ) {
             if (line.startsWith("@")) {
                 register(overlay);
                 target = line.substring(1);
-                overlay = packages.contains(target) ? overlay(target) : null;
+                overlay = packages.contains(target) ? overlay(target, target) : null;
+                texts = 0;
             } else if (overlay != null) {
+                if (texts > 0 && texts % PART == 0) {
+                    register(overlay);
+                    overlay = overlay(target + ".part" + (texts / PART + 1), target);
+                }
+                texts++;
                 int tab = line.indexOf('\t');
                 overlay.setResourceValue(target + ":string/" + line.substring(0, tab), TypedValue.TYPE_STRING,
                         unescape(line.substring(tab + 1)), "ko");
@@ -58,13 +68,13 @@ public final class KoreanOverlay {
         return out.toString();
     }
 
-    private static FabricatedOverlay overlay(String target) throws Exception {
-        FabricatedOverlay overlay = new FabricatedOverlay("spectrum.ko." + target, target);
+    private static FabricatedOverlay overlay(String name, String target) throws Exception {
+        FabricatedOverlay overlay = new FabricatedOverlay("spectrum.ko." + name, target);
         FabricatedOverlay.class.getMethod("setOwningPackage", String.class).invoke(overlay, "android");
         return overlay;
     }
 
-    /** One package at a time: all of them together don't fit in one binder call. */
+    /** One part at a time: all of them together don't fit in one binder call. */
     private static void register(FabricatedOverlay overlay) throws Exception {
         if (overlay == null) return;
         Object change = transaction();
