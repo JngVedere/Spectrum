@@ -8,11 +8,16 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.os.Build;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import dev.opd.spectrum.google.HookTargets;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -27,6 +32,7 @@ final class AppCheck {
     private Map<String, List<String>> features = Map.of();
     private Map<String, List<Support.AppVersion>> versions = Map.of();
     private Map<String, String> missing = Map.of();
+    private boolean firmware;
 
     AppCheck(Activity activity) {
         this.activity = activity;
@@ -40,10 +46,10 @@ final class AppCheck {
         }
     }
 
-    /** None for an option that only depends on the firmware. */
+    /** An option without a line in features.json only hooks the system itself, so its firmware counts. */
     void add(LinearLayout row, int title) {
         String feature = korean.getString(title);
-        if (features.containsKey(feature)) capsules.put(feature, Controls.capsule(row, () -> popup(title).show()));
+        if (!features.isEmpty()) capsules.put(feature, Controls.capsule(row, () -> popup(title).show()));
     }
 
     /** The ones that are off or not installed, or null if nobody could tell. */
@@ -56,6 +62,7 @@ final class AppCheck {
     void update() {
         try {
             versions = Support.apps(Support.read(activity, Support.APPS));
+            firmware = Support.device(Support.read(activity, Support.DEVICES), Build.MODEL, Build.DISPLAY).level() != Support.Level.UNTESTED;
         } catch (IOException unreadable) {
             // Nothing checked is the safe answer.
         }
@@ -67,6 +74,7 @@ final class AppCheck {
     }
 
     private boolean checked(String feature) {
+        if (!features.containsKey(feature)) return firmware;
         for (String pkg : features.get(feature)) {
             PackageInfo app = installed(pkg);
             if (app == null || inactive(app.applicationInfo) || checked(pkg, app) == null) return false;
@@ -92,7 +100,10 @@ final class AppCheck {
         List<Popup.Row> rows = new ArrayList<>();
         if (missing != null) missing.forEach((name, state) ->
                 rows.add(new Popup.Row(R.drawable.nav_links, null, name, tr("이 기능에 필요한 모듈"), false, state, R.color.warning)));
-        for (String pkg : features.get(feature)) {
+        List<String> apps = features.getOrDefault(feature, List.of());
+        if (apps.isEmpty()) rows.add(new Popup.Row(R.drawable.nav_system, null, tr("시스템"), Build.DISPLAY, false,
+                firmware ? tr("호환됨") : tr("미검증"), firmware ? R.color.active : R.color.warning));
+        for (String pkg : apps) {
             String name = tr(HookTargets.ALL.getOrDefault(pkg, pkg));
             PackageInfo app = installed(pkg);
             if (app == null || inactive(app.applicationInfo)) {
@@ -106,9 +117,29 @@ final class AppCheck {
                             false, tr("미검증"), R.color.warning));
         }
         String notes = (missing == null ? tr("Zygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.\n") : "")
-                + (checked(feature) ? "" : tr("앱 상태나 버전에 따라 일부 기능이 동작하지 않을 수 있습니다."));
-        return new Popup(activity, R.drawable.nav_apps, R.color.system_folder, tr("앱 호환 목록"))
+                + (checked(feature) ? "" : apps.isEmpty() ? tr("시스템 버전에 따라 일부 기능이 동작하지 않을 수 있습니다.")
+                        : tr("앱 상태나 버전에 따라 일부 기능이 동작하지 않을 수 있습니다."));
+        if (title == R.string.korean_title) rows.addAll(translated(apps));
+        return new Popup(activity, R.drawable.nav_apps, R.color.system_folder, tr("호환 목록"))
                 .note(activity.getString(title)).message(notes).show(rows).primary(tr("닫기"), () -> {});
+    }
+
+    /** The installed apps whose texts are replaced without a hook. Unknown texts are skipped, so any version works. */
+    private List<Popup.Row> translated(List<String> hooked) {
+        PackageManager pm = activity.getPackageManager();
+        List<Popup.Row> rows = new ArrayList<>();
+        try (BufferedReader list = new BufferedReader(new InputStreamReader(activity.getResources().openRawResource(R.raw.korean), StandardCharsets.UTF_8))) {
+            for (String line; (line = list.readLine()) != null; ) {
+                if (!line.startsWith("@") || hooked.contains(line.substring(1))) continue;
+                PackageInfo app = installed(line.substring(1));
+                if (app != null) rows.add(new Popup.Row(0, app.packageName, app.applicationInfo.loadLabel(pm), null));
+            }
+        } catch (IOException unreadable) {
+            // The hooked apps above are still right.
+        }
+        rows.sort(Comparator.comparing(row -> row.title().toString()));
+        if (!rows.isEmpty()) rows.add(0, Popup.Row.heading(tr("문구만 번역하는 앱 · 버전은 검사하지 않음")));
+        return rows;
     }
 
     private Support.AppVersion checked(String pkg, PackageInfo app) {

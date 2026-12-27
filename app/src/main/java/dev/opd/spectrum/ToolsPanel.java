@@ -112,7 +112,7 @@ final class ToolsPanel {
         boolean lab = BuildConfig.BUILD_TYPE.equals("codecLab");
         // 2. 글로벌화 & 3. Google
         if (lab) {
-            korean = toggle(card(R.id.globalPage, R.string.korean_title, R.string.korean_help), tr("미번역 중국어 모두 번역"),
+            korean = toggle(card(R.id.globalPage, R.string.korean_title, R.string.korean_help), tr("남은 중국어·영어 번역"),
                     on -> korean("koreanset " + (on ? 1 : 0)));
             LinearLayout cts = card(R.id.googlePage, R.string.cts_title, R.string.cts_help),
                     assist = card(R.id.googlePage, R.string.assist_title, R.string.assist_help),
@@ -1022,8 +1022,8 @@ final class ToolsPanel {
         String status = games.isEmpty() ? tr("선택한 게임 없음") : on ? tr("선택한 게임: %s", names) : tr("꺼짐  ·  저장된 게임: %s", names);
         if (!report.endsWith("ColorX ready")) status += "\n" + (Firmware.verified()
                 ? tr("보간 기능 연결을 확인할 수 없습니다. 소프트 재부팅 후 다시 확인하세요.") : tr("이 펌웨어에서는 게임 보간을 지원하지 않습니다."));
-        else if (report.contains("\nstale\n")) status += "\n" + tr("ColorX가 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.");
-        else if (on) status += "\n" + tr("게임을 다시 열고 게임 어시스턴트에서 보간을 확인하세요.");
+        else if (report.contains("\nstale\n")) status += "\n" + tr("ColorOS 보간 프로그램이 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.");
+        else if (on) status += "\n" + tr("게임을 다시 열고 게임 지원에서 보간을 확인하세요.");
         message(status);
     }
 
@@ -1566,7 +1566,7 @@ final class ToolsPanel {
 
     private void prefixDialog(String initial) {
         new Popup(activity, R.drawable.dev_headphones, R.color.audio_folder, tr("LHDC v3 허용 목록"))
-                .field(tr("이어폰 Bluetooth 주소의 처음 세 바이트를 입력하세요. 같은 접두사의 모든 기기에 적용됩니다. 완전 재부팅하면 꺼집니다."),
+                .field(tr("이어폰 Bluetooth 주소의 앞 세 칸을 입력하세요. 앞부분이 같은 모든 기기에 적용됩니다. 완전 재부팅하면 꺼집니다."),
                         "40:ed:98, 11:22:33", initial, tr("적용"), text -> {
             try {
                 lhdc("apply " + DeviceOptions.prefixes(text));

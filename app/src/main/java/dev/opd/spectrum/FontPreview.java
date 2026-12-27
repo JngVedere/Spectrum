@@ -38,7 +38,7 @@ record FontPreview(byte[] data, Typeface typeface, boolean korean, String name) 
         Paint paint = new Paint();
         paint.setTypeface(face);
         if (!contains(font, paint, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")) {
-            throw new IOException(tr("기본 영문·숫자 글리프가 부족합니다. 시스템 글꼴은 변경하지 않습니다."));
+            throw new IOException(tr("영문이나 숫자가 빠진 글꼴이라 쓸 수 없습니다. 시스템 글꼴은 바꾸지 않습니다."));
         }
         return new FontPreview(bytes, face, contains(font, paint, "가나다한글힣"), displayName(resolver, uri));
     }

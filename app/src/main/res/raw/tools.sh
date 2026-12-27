@@ -255,11 +255,6 @@ case "$1" in
                 com.oplus.settings.feature.othersettings.development.OplusBluetoothDevelopmentSettingsFragment >/dev/null 2>&1 ||
             am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS >/dev/null
         ;;
-    gpureset)
-        # reboot.sh reads it in every soft reboot.
-        case "$2" in 0) new= ;; 1) new=1 ;; *) exit 81 ;; esac
-        setprop persist.spectrum.gpu.reset "$new" && [ "$(getprop persist.spectrum.gpu.reset)" = "$new" ] || exit 81
-        ;;
     btrestart)
         # The codecs register when the Bluetooth process starts, so it has to be a new one.
         [ "$(settings get global bluetooth_on)" = 1 ] || exit 41

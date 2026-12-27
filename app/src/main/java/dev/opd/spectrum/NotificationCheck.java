@@ -85,13 +85,13 @@ public final class NotificationCheck {
         if (listed == null) return unknown(title);
         if (listed == 1) return fine(title, tr("허용됨"));
         // ColorOS judges system apps by other rules, so being off this list says nothing about them.
-        return system ? new Item(State.UNKNOWN, title, "시스템 앱은 다른 규칙을 따라 확인할 수 없습니다.")
+        return system ? new Item(State.UNKNOWN, title, tr("시스템 앱은 다른 규칙을 따라 확인할 수 없습니다."))
                 : check(title, tr("허용 목록에 없습니다. 앱이 종료된 뒤에는 알림을 받지 못할 수 있습니다."));
     }
 
     private static Item fine(String title, String detail) { return new Item(State.FINE, title, detail); }
     private static Item check(String title, String detail) { return new Item(State.CHECK, title, detail); }
-    private static Item unknown(String title) { return new Item(State.UNKNOWN, title, "값을 읽지 못했습니다."); }
+    private static Item unknown(String title) { return new Item(State.UNKNOWN, title, tr("값을 읽지 못했습니다.")); }
 
     // AppOpsManager.MODE_*; any other mode is not something to guess about.
     private static boolean allowed(Integer mode) { return mode != null && mode == 0; }
