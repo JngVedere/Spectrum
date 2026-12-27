@@ -49,7 +49,7 @@ Turning it on also changes the following.
 | Calendar search | If Google Calendar is installed, finds events within a year and opens them there |
 | Result tabs | Turn Google, rednote, Baidu and bilibili on or off one by one, under **Search results (검색 결과)** in the search settings |
 | AI search | Can be turned on in Korean, and is asked to answer in Korean |
-| Scan button | Opens Google Lens from OPPO search and the widget page |
+| Scan button | With the Google app enabled and able to open Lens, OPPO search and the widget page can show Lens even without OPPO's scanner. Otherwise the original scan behavior stays in place |
 | Widget page | Korean card and tab names, no Chinese service cards in the list or suggestions, no Breeno button, the profile button opens the panel settings, and your most used apps are at the top |
 | Help & feedback | The global edition. Questions and answers are in English |
 

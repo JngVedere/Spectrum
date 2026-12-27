@@ -46,12 +46,7 @@ final class LensHooks {
     HookEnv.hook(
         cl.loadClass("com.heytap.quicksearchbox.common.helper.u2").getMethod("c", Activity.class, String.class),
         chain -> {
-          try {
-            ((Activity) chain.getArg(0)).startActivity(LENS);
-            return opened;
-          } catch (ActivityNotFoundException e) {
-            return chain.proceed();
-          }
+          return open((Activity) chain.getArg(0)) ? opened : chain.proceed();
         });
     HookEnv.hook(
         cl.loadClass("androidx.appcompat.widget.AppCompatImageView").getMethod("setImageResource", int.class),
@@ -62,6 +57,29 @@ final class LensHooks {
           view.setImageDrawable(icon);
           return null;
         });
+    // Read the live capability instead of changing OPPO's persistent isScanSupport cache.
+    String qsb = "com.heytap.quicksearchbox.";
+    Class<?> bar = cl.loadClass(qsb + "common.utils.e3");
+    Method scene = bar.getMethod("c");
+    Class<?> dialog = cl.loadClass(qsb + "common.manager.StatementDialogManager");
+    Method accepted = dialog.getMethod("hasPermissionWithoutView"), consent = dialog.getMethod("getInstance");
+    Class<?> settings = cl.loadClass(qsb + "common.manager.SearchSettingSpManager");
+    Method instance = settings.getMethod("getInstance"), enabled = settings.getMethod("getBoolean", String.class, boolean.class);
+    HookEnv.hook(bar.getMethod("i"), chain -> {
+      if (missing(HookEnv.application())) return chain.proceed();
+      return (boolean) accepted.invoke(consent.invoke(null)) && (boolean) scene.invoke(null)
+          && (boolean) enabled.invoke(instance.invoke(null), "scanning", true);
+    });
+    Class<?> source = cl.loadClass(qsb + "core.constant.EnterSource");
+    Method drawer = source.getMethod("isFromDrawer");
+    Class<?> preference = cl.loadClass("androidx.preference.Preference");
+    Method key = preference.getMethod("getKey");
+    HookEnv.hook(preference.getMethod("setVisible", boolean.class), chain -> {
+      if (!(boolean) chain.getArg(0) && "scanning".equals(key.invoke(chain.getThisObject()))
+          && !(boolean) drawer.invoke(source.getField("INSTANCE").get(null)) && (boolean) scene.invoke(null)
+          && !missing(HookEnv.application())) return chain.proceed(new Object[] {true});
+      return chain.proceed();
+    });
     HookEnv.info("Google Lens button ready");
   }
 
@@ -164,13 +182,13 @@ final class LensHooks {
         chain -> {
           View view = (View) chain.getArg(0);
           if ((boolean) busy.invoke(view)) return chain.proceed();
-          try {
-            view.getContext().startActivity(LENS);
-            return null;
-          } catch (ActivityNotFoundException e) {
-            return chain.proceed();
-          }
+          return open(view.getContext()) ? null : chain.proceed();
         });
+    // 17.0.54: l0 checks for the enabled OPPO scanner before it wires the button. Keep scanSwitch and edit mode.
+    Object available = cl.loadClass("kotlin.Pair").getConstructor(Object.class, Object.class).newInstance(true, "");
+    HookEnv.hook(cl.loadClass("fx.x").getDeclaredMethod("b", Context.class), chain ->
+        missing((Context) chain.getArg(0)) ? chain.proceed() : available);
+    HookEnv.deoptimize(head.getDeclaredMethod("l0"));
     HookEnv.info("Panel Google Lens button ready");
   }
 
@@ -197,7 +215,17 @@ final class LensHooks {
   }
 
   private static boolean missing(Context context) {
-    return LENS.resolveActivity(context.getPackageManager()) == null;
+    return !HookEnv.canOpen(context, LENS);
+  }
+
+  private static boolean open(Context context) {
+    if (missing(context)) return false;
+    try {
+      context.startActivity(new Intent(LENS));
+      return true;
+    } catch (ActivityNotFoundException | SecurityException unavailable) {
+      return false;
+    }
   }
 
   private static Drawable lens(Context context) throws Exception {
