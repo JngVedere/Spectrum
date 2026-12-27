@@ -370,6 +370,8 @@ Netflix HDR 설정을 저장하지 못했습니다. Netflix가 설치돼 있는�
 위젯 모아보기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the widget page setting. Try again.
 블루투스 기기 이미지 및 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the Bluetooth picture setting. Try again.
 펜 설정을 저장하지 못했습니다. 새로고침 후 다시 시도하세요.	Could not save the pen settings. Refresh and try again.
+펜 설정에 필요한 OPPO 제스처 앱(com.oplus.gesture)이 없거나 꺼져 있습니다.	The OPPO gesture app (com.oplus.gesture) needed for pen settings is missing or disabled.
+펜 설정은 저장했지만 OPPO 제스처 서비스를 다시 시작하지 못했습니다.	Pen settings were saved, but the OPPO gesture services could not be restarted.
 테마 스토어 설정을 저장하지 못했습니다. 테마 스토어가 설치돼 있는지 확인하세요.	Could not save the theme store setting. Check that the theme store is installed.
 작업 표시줄 앱 검색 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the app search icon in the taskbar setting. Try again.
 파일 선택기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the file picker setting. Try again.
