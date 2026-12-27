@@ -4,18 +4,17 @@ import static dev.opd.spectrum.Lang.tr;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.Drawable;
-import android.view.Gravity;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
-import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -25,15 +24,13 @@ import android.widget.ListView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
+import java.util.function.IntPredicate;
 
 /** The app's one popup, in the look of its cards: icon and title, then text, a list or a view, then the buttons. */
 final class Popup {
@@ -54,7 +51,9 @@ final class Popup {
     final View content;
     private final LinearLayout body;
     private final LinearLayout buttons;
-    private boolean appPicker;
+    /** With a list, for its two columns. */
+    private boolean wide;
+    private boolean searchable;
 
     Popup(Activity activity, int icon, int color, CharSequence title) {
         this.activity = activity;
@@ -128,22 +127,15 @@ final class Popup {
 
     /** A tap picks a row and closes the popup. {@code checked} is the current one, or -1 for a plain list. */
     Popup pick(List<Row> rows, int checked, IntConsumer picked) {
-        ListView list = list(rows, checked >= 0 ? ListView.CHOICE_MODE_SINGLE : ListView.CHOICE_MODE_NONE);
-        if (checked >= 0) {
-            list.setItemChecked(checked, true);
-            list.setSelection(checked);
-        }
-        list.setOnItemClickListener((parent, row, index, id) -> {
+        return list(rows, 0, checked >= 0 ? ListView.CHOICE_MODE_SINGLE : ListView.CHOICE_MODE_NONE, index -> index == checked, index -> {
             dialog.dismiss();
             picked.accept(index);
         });
-        return this;
     }
 
     /** Rows that only inform. */
     Popup show(List<Row> rows) {
-        list(rows, ListView.CHOICE_MODE_NONE);
-        return this;
+        return list(rows, 0, ListView.CHOICE_MODE_NONE, index -> false, null);
     }
 
     /** Several rows can be on; {@code on} follows the taps. */
@@ -153,156 +145,40 @@ final class Popup {
 
     /** Only the first {@code likely} devices at first, the others after a tap below them. With 0 all of them show. */
     Popup choose(List<Row> rows, boolean[] on, int likely) {
-        int shown = likely == 0 ? rows.size() : likely;
-        List<Row> visible = new ArrayList<>(rows.subList(0, shown));
-        ListView list = list(visible, ListView.CHOICE_MODE_MULTIPLE);
-        if (shown < rows.size()) {
-            LinearLayout footer = new LinearLayout(activity);
-            Button expand = Controls.button(footer, tr("다른 기기 %s개 보기", rows.size() - shown), () -> {
-                visible.addAll(rows.subList(shown, rows.size()));
-                list.removeFooterView(footer);
-                fit();
-            });
-            Controls.fill(expand, android.R.color.transparent);
-            expand.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.expand, 0);
-            expand.setCompoundDrawablePadding(size(R.dimen.space_xs));
-            ((LinearLayout.LayoutParams) expand.getLayoutParams()).width = LinearLayout.LayoutParams.WRAP_CONTENT;
-            ((LinearLayout.LayoutParams) expand.getLayoutParams()).weight = 0;
-            footer.setGravity(Gravity.CENTER);
-            list.addFooterView(footer, null, false);
-        }
-        for (int i = 0; i < on.length; i++) list.setItemChecked(i, on[i]);
-        list.setOnItemClickListener((parent, row, index, id) -> on[index] = list.isItemChecked(index));
-        return this;
+        return list(rows, likely, ListView.CHOICE_MODE_MULTIPLE, index -> on[index], index -> on[index] = !on[index]);
     }
 
     /** Pick one app immediately, or edit the caller's selection until Apply when picked is null. */
     Popup appPicker(List<Row> apps, Set<String> selected, Consumer<String> picked) {
-        appPicker = true;
         boolean many = picked == null;
         if (many) note(tr("선택한 앱 %s개", selected.size()));
-        int columns = activity.getResources().getBoolean(R.bool.wide) ? 2 : 1;
-        BaseAdapter cells = adapter(apps, many ? ListView.CHOICE_MODE_MULTIPLE : ListView.CHOICE_MODE_SINGLE);
-        // A row grows to fit its longer app name, including at large font scales.
-        ListView list = list(new BaseAdapter() {
-            @Override public int getCount() { return (apps.size() + columns - 1) / columns; }
-            @Override public Object getItem(int index) { return apps.get(index * columns); }
-            @Override public long getItemId(int index) { return index; }
-
-            @Override public View getView(int index, View old, ViewGroup parent) {
-                LinearLayout row = old == null ? new LinearLayout(activity) : (LinearLayout) old;
-                if (old == null) {
-                    row.setBaselineAligned(false);
-                    for (int i = 0; i < columns; i++) {
-                        LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(0, -1, 1);
-                        if (i > 0) cell.setMarginStart(size(R.dimen.space_s));
-                        View app = activity.getLayoutInflater().inflate(R.layout.popup_row, row, false);
-                        app.setMinimumHeight(size(R.dimen.size_row_tall));
-                        app.setFocusable(true);
-                        row.addView(app, cell);
-                    }
-                }
-                for (int i = 0; i < columns; i++) {
-                    int at = index * columns + i;
-                    View cell = row.getChildAt(i);
-                    if (at >= apps.size()) {
-                        cell.setVisibility(View.INVISIBLE); // Keep the column, not the recycled name's height.
-                        ((TextView) cell.findViewById(R.id.rowTitle)).setText(null);
-                        continue;
-                    }
-                    cell.setVisibility(View.VISIBLE);
-                    cells.getView(at, cell, row);
-                    String pkg = apps.get(at).app;
-                    cell.setActivated(selected.contains(pkg));
-                    cell.setOnClickListener(v -> {
-                        if (many) {
-                            boolean added = selected.add(pkg);
-                            if (!added) selected.remove(pkg);
-                            v.setActivated(added);
-                            note(tr("선택한 앱 %s개", selected.size()));
-                        } else {
-                            dialog.dismiss();
-                            picked.accept(pkg);
-                        }
-                    });
-                }
-                return row;
+        return list(apps, 0, many ? ListView.CHOICE_MODE_MULTIPLE : ListView.CHOICE_MODE_SINGLE, index -> selected.contains(apps.get(index).app), index -> {
+            String pkg = apps.get(index).app;
+            if (many) {
+                if (!selected.remove(pkg)) selected.add(pkg);
+                note(tr("선택한 앱 %s개", selected.size()));
+            } else {
+                dialog.dismiss();
+                picked.accept(pkg);
             }
-        }, ListView.CHOICE_MODE_NONE);
-        list.setItemsCanFocus(true);
-        return this;
+        });
     }
 
-    private ListView list(List<Row> rows, int mode) {
-        return list(adapter(rows, mode), mode);
-    }
-
-    private BaseAdapter adapter(List<Row> rows, int mode) {
-        Map<String, Drawable> icons = new HashMap<>();
-        return new BaseAdapter() {
-            @Override public int getCount() { return rows.size(); }
-            @Override public Row getItem(int index) { return rows.get(index); }
-            @Override public long getItemId(int index) { return index; }
-            @Override public boolean areAllItemsEnabled() { return false; }
-            @Override public boolean isEnabled(int index) { return !getItem(index).off; }
-
-            @Override public int getViewTypeCount() { return 2; }
-            @Override public int getItemViewType(int index) { return getItem(index).heading() ? 1 : 0; }
-
-            @Override public View getView(int index, View old, ViewGroup parent) {
-                if (getItem(index).heading()) {
-                    TextView heading = old != null ? (TextView) old : new TextView(activity);
-                    heading.setText(getItem(index).title);
-                    Controls.textSize(heading, R.dimen.text_body);
-                    heading.setTextColor(activity.getColor(R.color.secondary_text));
-                    heading.setPaddingRelative(size(R.dimen.space_xs), index == 0 ? 0 : size(R.dimen.space_m), 0, 0);
-                    heading.setAccessibilityHeading(true);
-                    return heading;
-                }
-                PopupRow view = (PopupRow) (old != null ? old : activity.getLayoutInflater().inflate(R.layout.popup_row, parent, false));
-                Row row = getItem(index);
-                view.choice = mode != ListView.CHOICE_MODE_NONE;
-                view.many = mode == ListView.CHOICE_MODE_MULTIPLE;
-                ImageView icon = view.findViewById(R.id.rowIcon), mark = view.findViewById(R.id.rowMark);
-                icon.setVisibility(row.symbol == 0 && row.app == null ? View.GONE : View.VISIBLE);
-                int inset = row.app == null ? size(R.dimen.space_xs) : 0; // An app's icon has its own margin.
-                icon.setPadding(inset, inset, inset, inset);
-                if (row.app != null) icon.setImageDrawable(icons.computeIfAbsent(row.app, this::icon));
-                else if (row.symbol != 0) icon.setImageResource(row.symbol);
-                ((TextView) view.findViewById(R.id.rowTitle)).setText(row.title);
-                TextView detail = view.findViewById(R.id.rowDetail);
-                detail.setText(row.detail);
-                detail.setVisibility(row.detail == null ? View.GONE : View.VISIBLE);
-                TextView state = view.findViewById(R.id.rowState);
-                state.setText(row.state);
-                state.setVisibility(row.state == null ? View.GONE : View.VISIBLE);
-                if (row.state != null) Controls.pill(state, activity.getColor(row.tint));
-                mark.setVisibility(view.choice ? View.VISIBLE : View.GONE);
-                mark.setImageResource(view.many ? R.drawable.popup_check : R.drawable.popup_radio);
-                view.setEnabled(!row.off);
-                view.setAlpha(row.off ? 0.5f : 1);
-                if (row.off) mark.setVisibility(View.INVISIBLE);
-                return view;
-            }
-
-            private Drawable icon(String pkg) {
-                PackageManager pm = activity.getPackageManager();
-                try { return pm.getApplicationIcon(pkg); }
-                catch (PackageManager.NameNotFoundException removed) { return pm.getDefaultActivityIcon(); }
-            }
-        };
-    }
-
-    private ListView list(BaseAdapter adapter, int mode) {
+    private Popup list(List<Row> rows, int likely, int mode, IntPredicate on, IntConsumer tap) {
+        wide = true;
         ListView list = new ListView(activity);
+        PopupList lines = new PopupList(activity, rows, likely, mode, on, tap, this::fit);
         list.setDivider(new ColorDrawable(0));
         list.setDividerHeight(size(R.dimen.space_s));
         list.setSelector(new ColorDrawable(0));
         list.setVerticalFadingEdgeEnabled(true);
-        list.setAdapter(adapter);
-        list.setChoiceMode(mode);
-        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, -2, 1); // It scrolls, a text above it stays.
-        if (body.getChildCount() > 0) place.topMargin = size(R.dimen.space_l);
+        list.setItemsCanFocus(true);
+        list.setAdapter(lines);
+        if (mode == ListView.CHOICE_MODE_SINGLE)
+            for (int i = 0; i < rows.size(); i++) if (on.test(i)) list.setSelection(lines.line(i));
+        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, -2, 1); // It scrolls, what is above it stays.
+        if (lines.searchable()) search(lines, list);
+        if (body.getChildCount() > 0) place.topMargin = size(lines.searchable() ? R.dimen.space_m : R.dimen.space_l);
         // Put the scroll thumb in the dialog's padding, clear of the selected cell's border.
         int gutter = size(R.dimen.space_s) + list.getVerticalScrollbarWidth();
         ((ViewGroup) content).setClipToPadding(false);
@@ -311,7 +187,37 @@ final class Popup {
         list.setPaddingRelative(0, 0, gutter, 0);
         list.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
         body.addView(list, place);
-        return list;
+        return this;
+    }
+
+    private void search(PopupList lines, ListView list) {
+        EditText search = (EditText) activity.getLayoutInflater().inflate(R.layout.popup_search, body, false);
+        if (body.getChildCount() > 0) ((LinearLayout.LayoutParams) search.getLayoutParams()).topMargin = size(R.dimen.space_l);
+        search.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            public void afterTextChanged(Editable s) {
+                lines.filter(s.toString());
+                list.setSelection(0);
+            }
+        });
+        body.addView(search);
+        content.setFocusableInTouchMode(true); // Takes the first focus, so the keyboard waits for a tap on the search.
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
+        searchable = true;
+        // Moving a window this tall away from the keyboard isn't enough, so it stays and the list gives way to keep the buttons in reach.
+        WindowManager.LayoutParams window = dialog.getWindow().getAttributes();
+        window.setFitInsetsTypes(WindowInsets.Type.systemBars());
+        dialog.getWindow().setAttributes(window);
+        int edge = content.getPaddingBottom();
+        dialog.getWindow().getDecorView().setOnApplyWindowInsetsListener((view, insets) -> {
+            int covered = insets.getInsets(WindowInsets.Type.ime()).bottom;
+            int above = covered * 2 > view.getHeight() ? View.GONE : View.VISIBLE; // Leaves room for a whole row on a pad held sideways.
+            ((ViewGroup) content).getChildAt(0).setVisibility(above);
+            for (int i = 0; i < body.indexOfChild(search); i++) body.getChildAt(i).setVisibility(above);
+            content.setPaddingRelative(content.getPaddingStart(), content.getPaddingTop(), content.getPaddingEnd(), covered == 0 ? edge : covered + size(R.dimen.space_m));
+            return view.onApplyWindowInsets(insets);
+        });
     }
 
     Popup cancel() {
@@ -336,7 +242,7 @@ final class Popup {
 
     private Popup button(CharSequence label, boolean primary, BooleanSupplier done) {
         Button button = Controls.button(buttons, label.toString(), () -> { if (done.getAsBoolean()) dialog.dismiss(); });
-                Controls.fill(button, primary ? R.color.action_blue : R.color.raised);
+        Controls.fill(button, primary ? R.color.action_blue : R.color.raised);
         return this;
     }
 
@@ -356,13 +262,13 @@ final class Popup {
 
     private void fit() {
         Rect screen = activity.getWindowManager().getCurrentWindowMetrics().getBounds();
-        int limit = size(appPicker ? R.dimen.app_picker_max_width : R.dimen.popup_max_width);
+        int limit = size(wide ? R.dimen.list_max_width : R.dimen.popup_max_width);
         int width = Math.min(limit, screen.width() - 2 * size(R.dimen.space_l));
-        int tallest = screen.height() * (appPicker ? 9 : 8) / 10;
+        int tallest = screen.height() * (wide ? 9 : 8) / 10;
         content.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(tallest, View.MeasureSpec.AT_MOST));
-        // A long list scrolls inside instead of filling the screen.
-        dialog.getWindow().setLayout(width, content.getMeasuredHeight() < tallest ? WindowManager.LayoutParams.WRAP_CONTENT : tallest);
+        // A long list scrolls inside instead of filling the screen. With a search the height stays while the list shrinks.
+        dialog.getWindow().setLayout(width, content.getMeasuredHeight() < tallest && !searchable ? WindowManager.LayoutParams.WRAP_CONTENT : content.getMeasuredHeight());
     }
 
     /** Popups can overlap, so the screen stays blurred until the last one closes. */

@@ -32,6 +32,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `SettingsPanel`, `Updates`, `OpenSource` | Settings and Licenses tabs: language, app update and licenses |
 | `Lang` | Text written in the code, in the language in use |
 | `Popup`, `Controls` | The shared popup, switches, buttons and capsules |
+| `PopupList` | The rows of every popup: two columns, headings, search |
 | `Gpu` | Works out the supported clocks |
 | `NotificationCheck` | Reads and shows the notification settings of one app. Values the app cannot read are read with `app_process` |
 | `KoreanOverlay` | Runs through `app_process` and registers the translation overlays |

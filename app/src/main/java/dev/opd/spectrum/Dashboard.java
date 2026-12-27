@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
@@ -281,11 +282,12 @@ final class Dashboard {
                         : tr("Spectrum이 바꾼 설정이 없습니다.")) + unread).primary(tr("닫기"), () -> {}).show();
                 return;
             }
-            boolean[] chosen = new boolean[found.size()];
+            List<StockSettings.Row> lines = byPage(found);
+            boolean[] chosen = new boolean[lines.size()];
             List<Popup.Row> rows = new ArrayList<>();
-            for (StockSettings.Row row : found) {
+            for (StockSettings.Row row : lines) {
                 chosen[rows.size()] = true;
-                rows.add(new Popup.Row(row.label(), switch (row.keys().get(0)) {
+                rows.add(row.keys().isEmpty() ? Popup.Row.heading(row.label()) : new Popup.Row(row.label(), switch (row.keys().get(0)) {
                     case "ota" -> tr("끄면 시스템이 업데이트될 수 있습니다.");
                     case "grid" -> tr("6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다."); // The launcher itself does, as it starts.
                     default -> row.detail();
@@ -299,7 +301,7 @@ final class Dashboard {
                             + (pause ? tr("\n체크를 푼 항목은 그대로 둡니다.") : tr("\n- 체크를 푼 항목은 그대로 둡니다.")) + unread)
                     .choose(rows, chosen).cancel().primary(pause ? tr("일시 정지") : tr("모두 끄기"), () -> {
                         Set<String> keys = new HashSet<>();
-                        for (int i = 0; i < chosen.length; i++) if (chosen[i]) keys.addAll(found.get(i).keys());
+                        for (int i = 0; i < chosen.length; i++) if (chosen[i]) keys.addAll(lines.get(i).keys());
                         if (keys.isEmpty()) return;
                         Map<String, String> target = stock.off(values, keys::contains);
                         changeAll(values, target, () -> {
@@ -340,6 +342,37 @@ final class Dashboard {
     /** {@code missing} are the Vector targets it still needs, or null: some switches take their app out when they go off. */
     private record Resume(Map<String, String> now, Map<String, String> target, MissingTargets missing) {}
 
+    /** In the order of the pages, each under a line without keys that names its page. */
+    private List<StockSettings.Row> byPage(List<StockSettings.Row> found) {
+        Map<Integer, List<StockSettings.Row>> pages = new TreeMap<>();
+        for (StockSettings.Row row : found)
+            pages.computeIfAbsent(tabs.indexOfChild(tabs.findViewById(page(row.keys().get(0)))), page -> new ArrayList<>()).add(row);
+        List<StockSettings.Row> lines = new ArrayList<>();
+        pages.forEach((page, rows) -> {
+            lines.add(new StockSettings.Row(tabName(tabs.getChildAt(page).getId()) + " " + rows.size(), null, List.of()));
+            lines.addAll(rows);
+        });
+        return lines;
+    }
+
+    /** The page of a setting that can be paused, or 0. */
+    static int page(String key) {
+        String feature = SettingsBackup.feature(key);
+        if (OTHERS.containsKey(feature)) return OTHERS.get(feature)[0];
+        return switch (feature) {
+            case "korean", "google.guard", "google.global", "google.homepage" -> R.id.globalTab;
+            case "google.cts", "google.hotword", "google.powerkey", "google.cornerassist", "google.hold", "google.delay", "google.area" -> R.id.googleTab;
+            case "browser", "market" -> R.id.linksTab;
+            case "widgets" -> R.id.launcherTab;
+            case "font", "netflix" -> R.id.displayTab;
+            case "steps", "block", "lhdc", "bt.slots" -> R.id.audioTab;
+            case "power.app", "power.double" -> R.id.inputTab;
+            case "floor", "ifpc", "wifi" -> R.id.performanceTab;
+            case "ota", "hide" -> R.id.systemTab;
+            default -> 0;
+        };
+    }
+
     private void resumeAll() {
         if (busy()) return;
         all(() -> {
@@ -359,7 +392,7 @@ final class Dashboard {
             if (change.missing != null) notes.add(tr("Vector 대상에 다시 추가할 앱: ") + String.join(", ", change.missing.names(activity)));
             if (found.isEmpty()) notes.add(tr("되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다."));
             if (!notes.isEmpty()) ask.message(String.join("\n", notes));
-            if (!found.isEmpty()) ask.show(found.stream().map(row -> new Popup.Row(row.label(), row.detail())).toList());
+            if (!found.isEmpty()) ask.show(byPage(found).stream().map(row -> row.keys().isEmpty() ? Popup.Row.heading(row.label()) : new Popup.Row(row.label(), row.detail())).toList());
             ask.cancel().primary(found.isEmpty() ? activity.getString(android.R.string.ok) : tr("다시 켜기"), () -> changeAll(change.now, change.target, () -> {
                         if (change.missing != null) root.addTargets(change.missing.targets);
                         stock.byUser();
