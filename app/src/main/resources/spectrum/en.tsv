@@ -845,3 +845,6 @@ Spectrum을 삭제합니다.	Uninstalling Spectrum.
 삭제하지 않았습니다	Not uninstalled
 끄지 못한 항목이 있습니다. 지금 삭제하면 그대로 남습니다.\n- 	Some things could not be turned off. They stay if you uninstall now.\n- 
 그래도 삭제	Uninstall anyway
+개발자 설정을 켰습니다.	Developer settings are on.
+개발자 설정까지 %s번 남았습니다.	Taps left until developer settings: %s
+개발자 설정 사용	Use developer settings

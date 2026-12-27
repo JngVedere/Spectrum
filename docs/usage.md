@@ -341,6 +341,10 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 - Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi.
 - The file contains the package names of the apps you set.
 
+## Developer (개발자 설정)
+
+Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turn off **Use developer settings (개발자 설정 사용)** and open another tab to hide it again.
+
 ## Settings (설정)
 
 Below the soft reboot button.

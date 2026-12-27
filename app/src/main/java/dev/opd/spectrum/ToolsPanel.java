@@ -81,6 +81,7 @@ final class ToolsPanel {
     private GoogleControls integrations;
     private Switch pen, netflix, panel, grid, korean, ota, entry, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
             font, wifi, lhdc, phone, unlock, audio;
+    Switch developer;
     private Button wakeWordLearn, wakeWordForget;
     private boolean wakeWordKnown, wakeWordLearned;
     private final Map<String, Switch> themes = new LinkedHashMap<>();
@@ -285,6 +286,9 @@ final class ToolsPanel {
             action(backup, R.string.backup_title, tr("파일에서 가져오기"),
                     () -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), LOAD_REQUEST));
             action(backup, R.string.backup_title, tr("되돌리기"), this::undoSettings);
+            // 12. 개발자 설정
+            developer = toggle(developerCard(), tr("개발자 설정 사용"), this::developer);
+            developer.setChecked(activity.developer());
         }
         setReady(false);
     }
@@ -314,6 +318,26 @@ final class ToolsPanel {
         cards.put(label, card);
         page.addView(card);
         return card.findViewById(R.id.toolControls);
+    }
+
+    /** Only the switch: the page's title says what it is for. */
+    private LinearLayout developerCard() {
+        LinearLayout page = activity.findViewById(R.id.developerPage);
+        LinearLayout card = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.tool_row, page, false);
+        card.findViewById(R.id.toolTitle).setVisibility(TextView.GONE);
+        card.findViewById(R.id.toolHelp).setVisibility(TextView.GONE);
+        card.setPadding(card.getPaddingLeft(), 0, card.getPaddingRight(), 0); // The row's own height leaves as much above the switch as beside it.
+        card.findViewById(R.id.toolStatus).setPadding(0, Controls.size(card, R.dimen.space_l), 0, 0);
+        LinearLayout only = card.findViewById(R.id.toolControls);
+        ((LinearLayout.LayoutParams) only.getLayoutParams()).topMargin = 0;
+        cards.put(R.string.developer, card);
+        page.addView(card);
+        return only;
+    }
+
+    private void developer(boolean on) {
+        activity.developer(on);
+        developer.setChecked(on);
     }
 
     /** What the (i) beside a card's title shows, here and on the dashboard. */

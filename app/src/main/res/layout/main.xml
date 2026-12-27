@@ -90,6 +90,9 @@
             <LinearLayout android:id="@+id/systemPage" style="@style/Page" android:visibility="gone">
                 <TextView style="@style/Copy.Title.Page" android:text="@string/system" />
             </LinearLayout>
+            <LinearLayout android:id="@+id/developerPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/developer" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/settingsPage" style="@style/Page" android:visibility="gone">
                 <TextView style="@style/Copy.Title.Page" android:text="@string/settings" />
             </LinearLayout>
@@ -130,6 +133,8 @@
             <RadioButton android:id="@+id/inputTab" style="@style/Tab" android:text="@string/input" android:drawableTop="@drawable/nav_controller" />
             <RadioButton android:id="@+id/performanceTab" style="@style/Tab" android:text="@string/performance" android:drawableTop="@drawable/nav_gpu" />
             <RadioButton android:id="@+id/systemTab" style="@style/Tab" android:text="@string/system" android:drawableTop="@drawable/nav_system" />
+            <!-- Appears after seven taps on the version in the settings. -->
+            <RadioButton android:id="@+id/developerTab" style="@style/Tab" android:text="@string/developer" android:drawableTop="@drawable/nav_developer" android:visibility="gone" />
         </RadioGroup>
     </dev.opd.spectrum.NavigationRail>
     <LinearLayout android:id="@+id/fixed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="@dimen/space_s">
