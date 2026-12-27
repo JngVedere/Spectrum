@@ -113,7 +113,12 @@ final class ToolsPanel {
         // 2. 글로벌화 & 3. Google
         if (lab) {
             korean = toggle(card(R.id.globalPage, R.string.korean_title, R.string.korean_help), tr("남은 중국어·영어 번역"),
-                    on -> korean("koreanset " + (on ? 1 : 0)));
+                    on -> korean(() -> root.tool("koreanset " + (on ? 1 : 0))));
+            Controls.choice(korean, tr("앱 선택"), () -> {
+                if (!free(R.string.korean_title)) return;
+                current = R.string.korean_title;
+                chooseKoreanApps();
+            });
             LinearLayout cts = card(R.id.googlePage, R.string.cts_title, R.string.cts_help),
                     assist = card(R.id.googlePage, R.string.assist_title, R.string.assist_help),
                     box = card(R.id.globalPage, R.string.integrations, R.string.integrations_help);
@@ -926,16 +931,61 @@ final class ToolsPanel {
     }
 
     /** Runs the change, if any, then reads the switch back. */
-    private void korean(String change) {
+    private void korean(Step change) {
         current = R.string.korean_title;
         run(() -> {
-            if (change != null) root.tool(change);
+            if (change != null) change.run();
             return List.of(root.tool("korean").split("\n"));
         }, lines -> {
             boolean on = lines.contains("on");
             korean.setChecked(on);
             message((change == null ? "" : (on ? tr("켰습니다.") : tr("껐습니다.")) + tr(" 알림 서랍과 빠른 설정까지 모두 바꾸려면 소프트 재부팅하세요.\n"))
-                    .concat(on && !lines.contains("search") ? tr("OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확인한 뒤 껐다 켜세요.") : "").trim());
+                    .concat(on && !lines.contains("search") ? tr("OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확인한 뒤 껐다 켜세요.") + "\n" : "")
+                    .concat(koreanSkipped()).trim());
+        });
+    }
+
+    private String koreanSkipped() {
+        String names = String.join(", ", KoreanApps.skipped(activity).stream().map(this::koreanName).sorted(Collator.getInstance()).toList());
+        return names.isEmpty() ? "" : tr("번역하지 않는 앱: %s", names);
+    }
+
+    /** Spectrum's own name for an app where it has one, as elsewhere in the app. */
+    private String koreanName(String pkg) {
+        String name = HookTargets.ALL.get(pkg);
+        return name == null ? label(activity, pkg) : tr(name);
+    }
+
+    private void chooseKoreanApps() {
+        run(() -> {
+            List<Popup.Row> rows = new ArrayList<>();
+            KoreanApps.texts(root.script(R.raw.korean)).forEach((pkg, texts) -> {
+                if (AppCheck.present(activity, pkg)) rows.add(new Popup.Row(0, pkg, koreanName(pkg), KoreanApps.detail(pkg, texts)));
+            });
+            rows.sort(Comparator.comparing((Popup.Row row) -> row.title().toString(), Collator.getInstance()));
+            return rows;
+        }, rows -> {
+            Set<String> before = KoreanApps.skipped(activity), selected = new HashSet<>();
+            for (Popup.Row row : rows) if (!before.contains(row.app())) selected.add(row.app());
+            new Popup(activity, R.drawable.nav_global, R.color.global_folder, tr("번역할 앱"))
+                    .appPicker(rows, selected, null).cancel().primary(tr("적용"), () -> {
+                        if (selected.isEmpty()) { // The choice stays for the next time.
+                            korean(() -> root.tool("koreanset 0"));
+                            return;
+                        }
+                        Set<String> skipped = new HashSet<>(before); // Also the apps that aren't installed now.
+                        for (Popup.Row row : rows) if (selected.contains(row.app())) skipped.remove(row.app()); else skipped.add(row.app());
+                        if (korean.isChecked() && skipped.equals(before)) return;
+                        korean(() -> {
+                            KoreanApps.skip(activity, skipped);
+                            try {
+                                root.tool("koreanset 1");
+                            } catch (IOException failed) {
+                                KoreanApps.skip(activity, before);
+                                throw failed;
+                            }
+                        });
+                    }).show();
         });
     }
 

@@ -81,6 +81,37 @@ final class Controls {
         return control;
     }
 
+    /** Puts a button for what the switch covers between its name and its thumb. */
+    static Button choice(Switch control, String title, Runnable action) {
+        LinearLayout box = (LinearLayout) control.getParent(), row = new LinearLayout(box.getContext());
+        int index = box.indexOfChild(control);
+        ViewGroup.LayoutParams place = control.getLayoutParams();
+        box.removeView(control);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBaselineAligned(false);
+        TextView name = new TextView(box.getContext());
+        name.setText(control.getText());
+        name.setTextColor(control.getTextColors());
+        textSize(name, R.dimen.text_item);
+        name.setLineBreakWordStyle(android.graphics.text.LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE);
+        name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); // The switch says it.
+        name.setGravity(Gravity.CENTER_VERTICAL);
+        name.setMinHeight(size(box, R.dimen.size_row));
+        name.setOnClickListener(v -> control.performClick());
+        control.setContentDescription(control.getText());
+        control.setText(null);
+        row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+        Button button = button(row, title, action);
+        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);
+        beside.setMarginStart(size(box, R.dimen.space_s));
+        button.setLayoutParams(beside);
+        LinearLayout.LayoutParams thumb = new LinearLayout.LayoutParams(-2, -2);
+        thumb.setMarginStart(size(box, R.dimen.space_l));
+        row.addView(control, thumb);
+        box.addView(row, index, place);
+        return button;
+    }
+
     /** A switch's name. A second line describes it and is smaller. */
     static void label(TextView control, CharSequence text) {
         SpannableString both = new SpannableString(text);

@@ -141,7 +141,7 @@ public final class GoogleModuleEntry extends XposedModule {
       return;
     }
     if (param.getPackageName().equals(PanelWidgetHooks.PANEL)) {
-      boolean widgets = "1".equals(HookEnv.property("persist.spectrum.widgets")), korean = "1".equals(HookEnv.property(SearchHooks.BOX));
+      boolean widgets = "1".equals(HookEnv.property("persist.spectrum.widgets")), korean = SearchHooks.korean('w');
       if (widgets || korean) run("panel cards", () -> PanelWidgetHooks.install(param.getClassLoader(), widgets, korean));
       if (korean) {
         run("panel Google Lens button", () -> LensHooks.installPanel(param.getClassLoader()));
@@ -164,7 +164,7 @@ public final class GoogleModuleEntry extends XposedModule {
       return;
     }
     if (param.getPackageName().equals(SearchHooks.STOCK)) {
-      if ("1".equals(HookEnv.property(SearchHooks.BOX))) {
+      if (SearchHooks.korean('s')) {
         run("search box", () -> SearchHooks.install(param.getClassLoader()));
         run("Play search", () -> PlaySearchHooks.install(param.getClassLoader()));
         run("Google Calendar search", () -> CalendarSearchHooks.install(param.getClassLoader()));
@@ -176,11 +176,11 @@ public final class GoogleModuleEntry extends XposedModule {
       return;
     }
     if (param.getPackageName().equals(AiSearchHooks.APP)) {
-      if ("1".equals(HookEnv.property(SearchHooks.BOX))) run("AI Search language", () -> AiSearchHooks.install(param.getClassLoader()));
+      if (SearchHooks.korean('s')) run("AI Search language", () -> AiSearchHooks.install(param.getClassLoader()));
       return;
     }
     if (param.getPackageName().equals(HelpHooks.APP)) {
-      if ("1".equals(HookEnv.property(SearchHooks.BOX))) run("help pages", () -> HelpHooks.install(param.getClassLoader()));
+      if (SearchHooks.korean('s')) run("help pages", () -> HelpHooks.install(param.getClassLoader()));
       return;
     }
     if (param.getPackageName().equals(WakeWordHooks.APP)) {
@@ -218,7 +218,7 @@ public final class GoogleModuleEntry extends XposedModule {
       if ("1".equals(HookEnv.property(PowerMenuHooks.KEY)))
         run("power menu", () -> PowerMenuHooks.install(param.getClassLoader()));
     }
-    if (param.getPackageName().equals(ContextualSearchHooks.GSA) && ("1".equals(HookEnv.property(SearchHooks.BOX)) || HookEnv.on(GoogleSettings.GLOBAL)))
+    if (param.getPackageName().equals(ContextualSearchHooks.GSA) && (SearchHooks.korean('s') || SearchHooks.korean('w') || HookEnv.on(GoogleSettings.GLOBAL)))
       run("Google Lens links", LensHooks::installLinks);
     boolean cts = HookEnv.on(GoogleSettings.CTS);
     boolean corner = HookEnv.on(GoogleSettings.CORNER_ASSIST);

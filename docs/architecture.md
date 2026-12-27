@@ -35,6 +35,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `PopupList` | The rows of every popup: two columns, headings, search |
 | `Gpu` | Works out the supported clocks |
 | `NotificationCheck` | Reads and shows the notification settings of one app. Values the app cannot read are read with `app_process` |
+| `KoreanApps` | The apps left out of the translation, and the hooks that stay off with them |
 | `KoreanOverlay` | Runs through `app_process` and registers the translation overlays |
 | `VolumeKeys`, `VolumeTile` | Accessibility service and quick settings tile |
 | `google/*` | Setting names, link detection, and search and chart parsing shared by screens and hooks |
