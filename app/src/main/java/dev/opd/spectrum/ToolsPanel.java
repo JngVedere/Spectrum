@@ -352,6 +352,7 @@ final class ToolsPanel {
     private void developer(boolean on) {
         if (on) {
             activity.developer(true);
+            enable();
             return;
         }
         runOn(R.string.developer, () -> {
@@ -623,7 +624,13 @@ final class ToolsPanel {
     }
 
     private boolean free(int label) {
-        return ready && reading == 0 && !working.contains(cards.get(label));
+        if (!ready || reading != 0 || working.contains(cards.get(label))) return false;
+        if (label == R.string.ofrc_title || label == R.string.back_tap_title)
+            return activity.developer() && !working.contains(developer);
+        if (label == R.string.developer) // Don't switch off while a picker is opening or a change is pending.
+            return !working.contains(frames) && !working.contains(backTap)
+                    && !working.contains(cards.get(R.string.ofrc_title)) && !working.contains(cards.get(R.string.back_tap_title));
+        return true;
     }
 
     private static TextView mark(View place) {
