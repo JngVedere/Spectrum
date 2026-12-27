@@ -2,9 +2,11 @@ package dev.opd.spectrum;
 
 import static dev.opd.spectrum.Lang.tr;
 
+import android.app.Activity;
 import android.app.LocaleManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.LocaleList;
 import android.view.View;
@@ -32,6 +34,10 @@ final class SettingsPanel {
     private final Executor worker;
     private final TextView title, status;
     private final Button check;
+    /** A newer release than this one, or null. It outlives the page, which Android makes again when the tablet turns. */
+    private static volatile Updates.Release found;
+    /** The same on the overview while it shows, or null. */
+    private View notice;
     private int taps;
     private Toast told;
 
@@ -66,6 +72,41 @@ final class SettingsPanel {
         for (OpenSource project : OpenSource.USED) if (text(project.file()) != null) row(list, project);
         heading(list, R.string.open_source_read);
         for (OpenSource project : OpenSource.READ) row(list, project);
+        announce();
+    }
+
+    /** Looks for a newer release while the app opens. Without an answer nothing shows: nobody asked for one. */
+    void look() {
+        new Thread(() -> {
+            try {
+                find();
+            } catch (IOException offline) {
+                return;
+            }
+            ui(this::announce);
+        }, "spectrum-update").start();
+    }
+
+    private static Updates.Release find() throws IOException {
+        Updates.Release release = Updates.latest();
+        return found = Updates.newer(release.version(), BuildConfig.VERSION_NAME) ? release : null;
+    }
+
+    private void announce() {
+        if (!check.isEnabled()) return; // It is being installed.
+        Updates.Release release = found;
+        SharedPreferences prefs = activity.getSharedPreferences("overview", Activity.MODE_PRIVATE);
+        activity.<LinearLayout>findViewById(R.id.notice).removeAllViews();
+        notice = null;
+        if (release == null || release.version().equals(prefs.getString("ignored", ""))) return;
+        notice = card(R.id.notice, R.string.update_found, tr("새 버전 %s  ·  현재 버전 %s\n무시하면 다음 버전까지 숨깁니다. 설정 탭에서도 업데이트할 수 있습니다.",
+                release.version(), BuildConfig.VERSION_NAME));
+        LinearLayout row = Controls.row(notice.findViewById(R.id.toolControls));
+        Controls.button(row, tr("무시"), () -> {
+            prefs.edit().putString("ignored", release.version()).apply();
+            announce();
+        });
+        Controls.fill(Controls.button(row, tr("업데이트"), () -> offer(release)), R.color.action_blue);
     }
 
     /** Tells builds of one version apart: the start of the installed APK's SHA-256, so it is also the start of the file's own. */
@@ -193,10 +234,11 @@ final class SettingsPanel {
     private void check() {
         say("");
         work(() -> {
-            Updates.Release release = Updates.latest();
+            Updates.Release release = find();
             ui(() -> {
                 busy(false);
-                if (Updates.newer(release.version(), BuildConfig.VERSION_NAME)) offer(release);
+                announce();
+                if (release != null) offer(release);
                 else say(tr("최신 버전입니다."));
             });
         });
@@ -234,11 +276,16 @@ final class SettingsPanel {
     private void busy(boolean on) {
         check.setEnabled(!on);
         Controls.loading(title, on);
+        if (notice == null) return;
+        Controls.enable(notice.findViewById(R.id.toolControls), !on);
+        Controls.loading(notice.findViewById(R.id.toolTitle), on);
     }
 
     private void say(String text) {
-        status.setText(text);
-        status.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        for (TextView line : notice == null ? List.of(status) : List.of(status, notice.<TextView>findViewById(R.id.toolStatus))) {
+            line.setText(text);
+            line.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        }
     }
 
     private int size(int dimen) {

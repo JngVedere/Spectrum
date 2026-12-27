@@ -434,6 +434,9 @@ Spectrum 설정 파일이 아닙니다.	This is not a Spectrum settings file.
 저장된 값이 다릅니다.	The saved value differs.
 저장했지만 확인이 필요합니다.	Saved, but needs a check.
 업데이트 확인	Check for updates
+업데이트	Update
+새 버전 %s  ·  현재 버전 %s\n무시하면 다음 버전까지 숨깁니다. 설정 탭에서도 업데이트할 수 있습니다.	New version %s  ·  installed %s\nIgnoring hides this until the next version. You can also update on the Settings tab.
+무시	Ignore
 이 앱	This app
 프로젝트 열기	Open project
 인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 시도하세요.	No internet connection. Check it and try again.
