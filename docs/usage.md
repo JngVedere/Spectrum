@@ -246,6 +246,8 @@ Adds earphones that should connect with LHDC v3, from the paired devices or by a
 
 ### Calls and texts from your phone (전화 문자 연동)
 
+Keep Bluetooth, System UI and the stock in-call, Contacts and Messages apps installed and enabled. You can turn the link off even when one is missing.
+
 Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported.
 
 1. Pair the phone over Bluetooth.
