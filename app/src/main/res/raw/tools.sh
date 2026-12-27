@@ -82,7 +82,7 @@ wakeup() {
 # Android dims Google's touch-through scroll translation to 80% unless it may draw a system overlay.
 opaque() {
     mode=default; [ "$1" = 1 ] && mode=allow
-    cmd appops set com.google.android.googlequicksearchbox SYSTEM_APPLICATION_OVERLAY "$mode" >/dev/null || exit 37
+    cmd appops set --user 0 com.google.android.googlequicksearchbox SYSTEM_APPLICATION_OVERLAY "$mode" >/dev/null
 }
 # Whether SystemUI runs without hooks after repeated crashes, from its own folder (CrashGuard.java).
 guard=/data/user_de/0/com.android.systemui/spectrum_guard
@@ -633,9 +633,20 @@ case "$1" in
             hold:0|hold:1[5-9]0|hold:[2-9][0-9]0|hold:1000|delay:0|delay:[1-9]0|delay:[1-4][0-9]0|delay:500|area:[0-9]|area:1[0-6]) ;;
             *) exit 37 ;;
         esac
-        setprop "persist.spectrum.google.$2" "$3" || exit 37
-        [ "$(getprop persist.spectrum.google.$2)" = "$3" ] || exit 37
-        case "$2" in powerkey) wakeup "$3" ;; cts) opaque "$3" ;; homepage) am kill com.android.settings ;; esac
+        key=persist.spectrum.google.$2
+        if [ "$2" = cts ]; then old=$(getprop "$key") || exit 37; fi
+        setprop "$key" "$3" && [ "$(getprop "$key")" = "$3" ] || exit 37
+        case "$2" in
+            powerkey) wakeup "$3" ;;
+            cts)
+                # Uninstall already cleared the app op. Never require a missing app to turn the gesture off.
+                if [ "$3" = 0 ] && ! pm path --user 0 com.google.android.googlequicksearchbox >/dev/null 2>&1; then exit 0; fi
+                if ! opaque "$3"; then
+                    setprop "$key" "$old" && [ "$(getprop "$key")" = "$old" ] || exit 15
+                    exit 37
+                fi ;;
+            homepage) am kill com.android.settings ;;
+        esac
         ;;
     guardretry)
         [ "$(guards)" = paused=systemui ] || exit 0

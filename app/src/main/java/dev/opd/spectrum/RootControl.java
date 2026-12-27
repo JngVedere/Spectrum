@@ -129,7 +129,9 @@ final class RootControl {
 
     /** The named reads in one root call. Failed ones are missing. */
     Map<String, String> dashboard(String... actions) throws IOException, InterruptedException {
-        return parseDashboard(new String(execute("set -- dashboard " + String.join(" ", actions) + "\n", R.raw.tools, null), StandardCharsets.UTF_8));
+        Map<String, String> reports = parseDashboard(new String(execute("set -- dashboard " + String.join(" ", actions) + "\n", R.raw.tools, null), StandardCharsets.UTF_8));
+        reports.computeIfPresent("google", (key, report) -> googleStatus(report));
+        return reports;
     }
 
     // Reports contain newlines. NUL separates fields and cannot occur in a shell variable.
@@ -178,12 +180,22 @@ final class RootControl {
         return perform(action);
     }
 
+    private String googleStatus(String report) {
+        String problem = AppCheck.problem(app, GoogleSettings.GOOGLE);
+        return problem == null ? report : report + "\ngsa=" + problem;
+    }
+
     private String perform(String action) throws IOException, InterruptedException {
+        if (action.equals("gset cts 1") || action.equals("gset hotword 1")) {
+            String problem = AppCheck.problem(app, GoogleSettings.GOOGLE);
+            if (problem != null) throw new IOException("Google · " + problem);
+        }
         byte[] input = action.equals("koreanset 1") ? script(R.raw.korean).getBytes(StandardCharsets.UTF_8) : null;
         Set<String> targets = HookTargets.of(action);
         String given = many && !targets.isEmpty() ? given() : "";
         if (action.endsWith(" 0")) list = null; // Switching off can take a target out.
-        return new String(execute(given + needs(targets) + "set -- " + action + "\n", R.raw.tools, input), StandardCharsets.UTF_8).trim();
+        String report = new String(execute(given + needs(targets) + "set -- " + action + "\n", R.raw.tools, input), StandardCharsets.UTF_8).trim();
+        return action.equals("google") || action.equals("google services") ? googleStatus(report) : report;
     }
 
     /** From now on Vector's list is read once for the changes that follow, not for each. Only on the one worker. */
