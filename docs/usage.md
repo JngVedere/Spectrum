@@ -72,6 +72,15 @@ Good to know:
 
 If a feature says "Not working yet (아직 동작하지 않음)", turn it off and on again. This adds the missing app to Vector's scope.
 
+### Global system settings (글로벌 시스템 설정)
+
+Shows two menus that are in the Settings app but hidden in the China edition.
+
+- **App languages (앱 언어)**: choose a language for each app, in **System & updates (시스템 및 업데이트)** or in App info. Only apps that support this are listed.
+- **Installed from**: under **Other info (기타 정보)** at the bottom of App info, the store an app came from. Tap it to open the app there. Apps without a record, such as those installed with adb, do not have it.
+
+Turning it off only hides the menus again. The languages you chose for apps stay.
+
 ### Quick Share
 
 Turn on **Tell apps this is a global device** and soft reboot, and Google Play services enables Quick Share by itself. OPPO Share stays available.

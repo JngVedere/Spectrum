@@ -45,7 +45,7 @@ final class SettingsRows {
     static String[] reads(String page) {
         return switch (page) {
             case "home" -> new String[0];
-            case "global" -> new String[]{"korean", "google"};
+            case "global" -> new String[]{"korean", "google", "exmenu"};
             case "google" -> new String[]{"google", "wakeword"};
             case "links" -> new String[]{"picker", "browser", "market"};
             case "launcher" -> new String[]{"leftpage", "panel", "grid", "dock"};
@@ -105,6 +105,7 @@ final class SettingsRows {
                 google(GoogleSettings.GUARD, tr("Google 앱 보호"), tr("HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.")).info = text.apply(R.string.integrations_info);
                 google(GoogleSettings.GLOBAL, tr("앱에 글로벌판으로 알리기"), tr("앱이 이 기기를 중국용으로 다루지 않게 합니다."));
                 google(GoogleSettings.HOMEPAGE, tr("설정 첫 화면에 Google 서비스 표시"), tr("설정 첫 화면에서 Google 서비스를 바로 엽니다.")).reopen = true;
+                toggle("exmenu", R.string.exmenu_title, R.string.exmenu_help, "exmenuset").reopen = true;
             }
             case "google" -> {
                 title = text.apply(R.string.google);

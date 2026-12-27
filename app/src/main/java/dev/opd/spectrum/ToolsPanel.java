@@ -80,7 +80,7 @@ final class ToolsPanel {
     private final Deque<Runnable> next = new ArrayDeque<>();
     private boolean ready;
     private GoogleControls integrations;
-    private Switch pen, netflix, panel, grid, korean, ota, entry, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
+    private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
             font, wifi, lhdc, phone, unlock, audio, frames, backTap;
     Switch developer;
     private Button wakeWordLearn, wakeWordForget;
@@ -137,6 +137,8 @@ final class ToolsPanel {
                 wakeWord("wakewordset forget");
             });
             action(Controls.row(box), R.string.integrations, tr("설정 새로고침"), () -> google(R.string.integrations, false));
+            exMenu = toggle(card(R.id.globalPage, R.string.exmenu_title, R.string.exmenu_help), tr("숨긴 메뉴 표시"),
+                    on -> exMenu("exmenuset " + (on ? 1 : 0)));
         }
         LinearLayout assistRow = Controls.row(card(R.id.googlePage, R.string.google_assist_title, R.string.google_assist_help));
         action(assistRow, R.string.google_assist_title, tr("기본 어시스턴트 설정"), () -> launch(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
@@ -309,7 +311,7 @@ final class ToolsPanel {
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
             R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
             R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
-            R.string.hide_root_title, R.string.entry_title, R.string.wifi_unlock_title);
+            R.string.hide_root_title, R.string.entry_title, R.string.exmenu_title, R.string.wifi_unlock_title);
 
     private LinearLayout card(int pageId, int label, int help) {
         LinearLayout page = activity.findViewById(pageId);
@@ -381,6 +383,7 @@ final class ToolsPanel {
         if (label == R.string.ota_title) return R.string.ota_info;
         if (label == R.string.hide_root_title) return R.string.hide_root_info;
         if (label == R.string.entry_title) return R.string.entry_info;
+        if (label == R.string.exmenu_title) return R.string.exmenu_info;
         if (label == R.string.wifi_unlock_title) return R.string.wifi_unlock_info;
         if (label == R.string.backup_title) return R.string.backup_info;
         if (label == R.string.pen_title) return R.string.pen_info;
@@ -487,7 +490,7 @@ final class ToolsPanel {
             run(() -> root.overlay("font status", null), this::showFont);
         });
         if (BuildConfig.BUILD_TYPE.equals("codecLab")) {
-            if (tab == R.id.globalTab) next.addAll(List.of(() -> korean(null), () -> google(R.string.integrations, false)));
+            if (tab == R.id.globalTab) next.addAll(List.of(() -> korean(null), () -> google(R.string.integrations, false), () -> exMenu(null)));
             if (tab == R.id.googleTab) next.add(() -> wakeWord(null));
             if (tab == R.id.linksTab) next.addAll(List.of(() -> picker(null), () -> browser(null), () -> market(null)));
             if (tab == R.id.launcherTab) next.addAll(List.of(() -> leftPage(null), () -> panel(null), () -> grid(null), () -> dock(null)));
@@ -969,6 +972,18 @@ final class ToolsPanel {
         }, state -> {
             entry.setChecked(state.equals("on"));
             if (change != null) message(state.equals("on") ? tr("켰습니다. 설정 앱의 ‘시스템 및 업데이트’ 맨 위에서 확인하세요.") : tr("껐습니다. 설정 앱에서 항목이 사라집니다."));
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch back. */
+    private void exMenu(String change) {
+        current = R.string.exmenu_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("exmenu");
+        }, state -> {
+            exMenu.setChecked(state.equals("on"));
+            if (change != null) message(state.equals("on") ? tr("켰습니다. 설정 앱에서 확인하세요.") : tr("껐습니다. 메뉴가 다시 숨겨집니다."));
         });
     }
 

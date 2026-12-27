@@ -56,7 +56,7 @@ public final class HookTargets {
         row("gset (hotword|guard) 1", SYSTEM);
         // The photo app, the sidebar and Breeno Memory only get entries of the global edition or for Gemini.
         row("gset global 1", SYSTEM, GOOGLE, "com.coloros.gallery3d", "com.coloros.smartsidebar", "com.oplus.aimemory");
-        row("gset homepage 1|entryset 1", SETTINGS);
+        row("gset homepage 1|(entry|exmenu)set 1", SETTINGS);
         row("koreanset 1", SYSTEM, "com.heytap.quicksearchbox", "com.oplus.dmp", PANEL, "com.coloros.operationManual", GOOGLE);
         row("panelset 1", PANEL);
         row("leftset google|gridset 1|dockset 0", LAUNCHER); // 0 hides the icon, which takes the hook.
