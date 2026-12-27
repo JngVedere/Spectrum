@@ -68,7 +68,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 ### Vector targets
 
 - Only `system` is in scope by default and is added without asking. Every other target is added only when the user accepts it while turning on a feature that needs it.
-- The table in `google/HookTargets` says which command needs which target. If you hook another app or add a command to `RootControl.known`, update that table and [`features.json`](compatibility.md#editing-the-lists).
+- The table in `google/HookTargets` says which command needs which target. If you hook another app or add a command to `RootControl.known`, update that table and, for an app, [`features.json`](compatibility.md#editing-the-lists).
 - `RootControl` passes the required targets as `need`. Before changing anything, `require` in `tools.sh` compares them with Vector's list, and refuses with `missing …` and exit code 38 if one is not there. The app then asks, adds the targets with `scopeadd` if the user accepts, and runs the same command again. The page inside the Settings app asks through the `consent` that `SettingsProvider` returns.
 - **Do not shorten `scope.list`.** With `staticScope=true`, Vector removes existing targets that are not in the list when the module is updated. The list is only the widest scope that can be added; it is not applied by itself when the module is turned on.
 
@@ -113,6 +113,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | Bluetooth and others | `PhoneLinkHooks`, `PhoneLinkUiHooks`, `PhoneLinkPolicy` | Calls and texts from your phone. See [Phone link](#phone-link) |
 | My Devices, Bluetooth settings | `DevicePictureHooks` | Device pictures and icons |
 | Settings | `GlobalHooks.installSettings`, `installSettingsSearch` | The Google services entry and its search result |
+| Settings | `SettingsMenuHooks` | Answers "global edition" to the checks that hide the app languages and installer menus, and only while they ask |
 | Settings | `SettingsPageHooks` | The Spectrum card at the top of System & updates and the page behind it. Entries and states come from `SettingsProvider` (callable by the system UID only; `reboot` is also open to SystemUI), and the list is in `SettingsRows` |
 | Theme store | `ThemeStoreHooks` | Overseas store, region, signature and trial checks |
 | Breeno Memory | `MindSpaceHooks` | Send to Gemini |
@@ -175,9 +176,9 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `netflix` | Device to report |
 | `widgets`, `grid` | Home screen |
 | `theme.english`, `theme.region`, `theme.local`, `theme.trial`, `theme.update` | Theme store |
+| `exmenu` | Global system settings: the hidden Settings menus |
 | `filepicker`, `browser`, `market` | Default apps |
 | `earbuds` | Bluetooth device pictures and icons |
-| `gpu.reset` | A soft reboot resets the minimum GPU clock (`reboot.sh`) |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
 | `backtap` | Double tap on the back: `shot`, `media` or a package |

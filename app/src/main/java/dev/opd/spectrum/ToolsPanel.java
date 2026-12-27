@@ -80,7 +80,7 @@ final class ToolsPanel {
     private final Deque<Runnable> next = new ArrayDeque<>();
     private boolean ready;
     private GoogleControls integrations;
-    private Switch pen, netflix, panel, grid, korean, ota, entry, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
+    private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
             font, wifi, lhdc, phone, unlock, audio, frames, backTap;
     Switch developer;
     private Button wakeWordLearn, wakeWordForget;
@@ -112,7 +112,7 @@ final class ToolsPanel {
         boolean lab = BuildConfig.BUILD_TYPE.equals("codecLab");
         // 2. 글로벌화 & 3. Google
         if (lab) {
-            korean = toggle(card(R.id.globalPage, R.string.korean_title, R.string.korean_help), tr("미번역 중국어 모두 번역"),
+            korean = toggle(card(R.id.globalPage, R.string.korean_title, R.string.korean_help), tr("남은 중국어·영어 번역"),
                     on -> korean("koreanset " + (on ? 1 : 0)));
             LinearLayout cts = card(R.id.googlePage, R.string.cts_title, R.string.cts_help),
                     assist = card(R.id.googlePage, R.string.assist_title, R.string.assist_help),
@@ -134,9 +134,11 @@ final class ToolsPanel {
             });
             wakeWordForget = Controls.button(word, tr("등록한 목소리 지우기"), () -> {
                 if (!free(R.string.assist_title) || !wakeWordLearned) return;
-                wakeWord("wakewordset forget");
+                confirmForgetWakeWord();
             });
             action(Controls.row(box), R.string.integrations, tr("설정 새로고침"), () -> google(R.string.integrations, false));
+            exMenu = toggle(card(R.id.globalPage, R.string.exmenu_title, R.string.exmenu_help), tr("숨긴 메뉴 표시"),
+                    on -> exMenu("exmenuset " + (on ? 1 : 0)));
         }
         LinearLayout assistRow = Controls.row(card(R.id.googlePage, R.string.google_assist_title, R.string.google_assist_help));
         action(assistRow, R.string.google_assist_title, tr("기본 어시스턴트 설정"), () -> launch(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
@@ -270,7 +272,7 @@ final class ToolsPanel {
         if (lab) {
             hideRoot = toggle(card(R.id.systemPage, R.string.hide_root_title, R.string.hide_root_help),
                     tr("루팅 숨기기 사용"), on -> hideRoot("hiderootset " + (on ? 1 : 0)));
-            ota = toggle(card(R.id.systemPage, R.string.ota_title, R.string.ota_help), tr("시스템 업데이트 끄기"),
+            ota = toggle(card(R.id.systemPage, R.string.ota_title, R.string.ota_help), tr("시스템 업데이트 막기"),
                     on -> ota("otaset " + (on ? 1 : 0)));
             entry = toggle(card(R.id.systemPage, R.string.entry_title, R.string.entry_help), tr("시스템 및 업데이트에 Spectrum 표시"),
                     on -> entry("entryset " + (on ? 1 : 0)));
@@ -309,7 +311,7 @@ final class ToolsPanel {
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
             R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
             R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
-            R.string.hide_root_title, R.string.entry_title, R.string.wifi_unlock_title);
+            R.string.hide_root_title, R.string.entry_title, R.string.exmenu_title, R.string.wifi_unlock_title);
 
     private LinearLayout card(int pageId, int label, int help) {
         LinearLayout page = activity.findViewById(pageId);
@@ -350,6 +352,7 @@ final class ToolsPanel {
     private void developer(boolean on) {
         if (on) {
             activity.developer(true);
+            enable();
             return;
         }
         runOn(R.string.developer, () -> {
@@ -381,6 +384,7 @@ final class ToolsPanel {
         if (label == R.string.ota_title) return R.string.ota_info;
         if (label == R.string.hide_root_title) return R.string.hide_root_info;
         if (label == R.string.entry_title) return R.string.entry_info;
+        if (label == R.string.exmenu_title) return R.string.exmenu_info;
         if (label == R.string.wifi_unlock_title) return R.string.wifi_unlock_info;
         if (label == R.string.backup_title) return R.string.backup_info;
         if (label == R.string.pen_title) return R.string.pen_info;
@@ -406,7 +410,7 @@ final class ToolsPanel {
         if (label == R.string.google_services_title) return R.string.google_services_info;
         if (label == R.string.background_title) return R.string.background_info;
         if (label == R.string.audio_title) return R.string.audio_info;
-        if (label == R.string.floor || label == R.string.ifpc_on) return R.string.gpu_info;
+        if (label == R.string.floor || label == R.string.ifpc) return R.string.gpu_info;
         if (label == R.string.guard_title) return R.string.guard_info;
         throw new IllegalArgumentException("No details for this card");
     }
@@ -430,7 +434,7 @@ final class ToolsPanel {
         if (label == R.string.dock_title) return R.string.dock_warn;
         if (label == R.string.audio_title) return R.string.audio_ready;
         if (label == R.string.floor) return R.string.notice;
-        if (label == R.string.ifpc_on) return R.string.ifpc_warn;
+        if (label == R.string.ifpc) return R.string.ifpc_warn;
         return 0;
     }
 
@@ -487,7 +491,7 @@ final class ToolsPanel {
             run(() -> root.overlay("font status", null), this::showFont);
         });
         if (BuildConfig.BUILD_TYPE.equals("codecLab")) {
-            if (tab == R.id.globalTab) next.addAll(List.of(() -> korean(null), () -> google(R.string.integrations, false)));
+            if (tab == R.id.globalTab) next.addAll(List.of(() -> korean(null), () -> google(R.string.integrations, false), () -> exMenu(null)));
             if (tab == R.id.googleTab) next.add(() -> wakeWord(null));
             if (tab == R.id.linksTab) next.addAll(List.of(() -> picker(null), () -> browser(null), () -> market(null)));
             if (tab == R.id.launcherTab) next.addAll(List.of(() -> leftPage(null), () -> panel(null), () -> grid(null), () -> dock(null)));
@@ -620,7 +624,13 @@ final class ToolsPanel {
     }
 
     private boolean free(int label) {
-        return ready && reading == 0 && !working.contains(cards.get(label));
+        if (!ready || reading != 0 || working.contains(cards.get(label))) return false;
+        if (label == R.string.ofrc_title || label == R.string.back_tap_title)
+            return activity.developer() && !working.contains(developer);
+        if (label == R.string.developer) // Don't switch off while a picker is opening or a change is pending.
+            return !working.contains(frames) && !working.contains(backTap)
+                    && !working.contains(cards.get(R.string.ofrc_title)) && !working.contains(cards.get(R.string.back_tap_title));
+        return true;
     }
 
     private static TextView mark(View place) {
@@ -972,6 +982,18 @@ final class ToolsPanel {
         });
     }
 
+    /** Runs the change, if any, then reads the switch back. */
+    private void exMenu(String change) {
+        current = R.string.exmenu_title;
+        run(() -> {
+            if (change != null) root.tool(change);
+            return root.tool("exmenu");
+        }, state -> {
+            exMenu.setChecked(state.equals("on"));
+            if (change != null) message(state.equals("on") ? tr("켰습니다. 설정 앱에서 확인하세요.") : tr("껐습니다. 메뉴가 다시 숨겨집니다."));
+        });
+    }
+
     /** Runs the change, if any, then reads the apps back. */
     private void pen(String change) {
         current = R.string.pen_title;
@@ -1007,8 +1029,8 @@ final class ToolsPanel {
         String status = games.isEmpty() ? tr("선택한 게임 없음") : on ? tr("선택한 게임: %s", names) : tr("꺼짐  ·  저장된 게임: %s", names);
         if (!report.endsWith("ColorX ready")) status += "\n" + (Firmware.verified()
                 ? tr("보간 기능 연결을 확인할 수 없습니다. 소프트 재부팅 후 다시 확인하세요.") : tr("이 펌웨어에서는 게임 보간을 지원하지 않습니다."));
-        else if (report.contains("\nstale\n")) status += "\n" + tr("ColorX가 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.");
-        else if (on) status += "\n" + tr("게임을 다시 열고 게임 어시스턴트에서 보간을 확인하세요.");
+        else if (report.contains("\nstale\n")) status += "\n" + tr("ColorOS 보간 프로그램이 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.");
+        else if (on) status += "\n" + tr("게임을 다시 열고 게임 지원에서 보간을 확인하세요.");
         message(status);
     }
 
@@ -1220,7 +1242,7 @@ final class ToolsPanel {
             wakeWordLearned = lines.contains("learned");
             wakeWord.setChecked(lines.contains("on"));
             wakeWordNeeds();
-            wakeWordLearn.setText(wakeWordLearned ? tr("화면 꺼짐 “Hey Google” 호출 등록됨") : tr("화면 꺼짐 “Hey Google” 등록"));
+            wakeWordLearn.setText(wakeWordLearned ? tr("목소리 다시 등록") : tr("화면 꺼짐 “Hey Google” 등록"));
             enable();
             if ("wakewordset forget".equals(change))
                 message(tr("등록한 목소리를 지웠습니다. 화면이 꺼지면 더 듣지 않습니다."));
@@ -1229,6 +1251,12 @@ final class ToolsPanel {
             else if ("wakewordset disable".equals(change))
                 message(tr("화면 꺼짐 “Hey Google” 호출을 껐습니다. 등록한 목소리는 유지됩니다."));
         });
+    }
+
+    private void confirmForgetWakeWord() {
+        new Popup(activity, R.drawable.nav_google, R.color.google_folder, tr("등록한 목소리 지우기"))
+                .message(tr("- 다시 쓰려면 목소리를 새로 등록해야 합니다.\n- 잠시 멈추려면 지우지 말고 스위치를 끄세요."))
+                .cancel().primary(tr("지우기"), () -> wakeWord("wakewordset forget")).show();
     }
 
     private void confirmRelearnWakeWord() {
@@ -1545,7 +1573,7 @@ final class ToolsPanel {
 
     private void prefixDialog(String initial) {
         new Popup(activity, R.drawable.dev_headphones, R.color.audio_folder, tr("LHDC v3 허용 목록"))
-                .field(tr("이어폰 Bluetooth 주소의 처음 세 바이트를 입력하세요. 같은 접두사의 모든 기기에 적용됩니다. 완전 재부팅하면 꺼집니다."),
+                .field(tr("이어폰 Bluetooth 주소의 앞 세 칸을 입력하세요. 앞부분이 같은 모든 기기에 적용됩니다. 완전 재부팅하면 꺼집니다."),
                         "40:ed:98, 11:22:33", initial, tr("적용"), text -> {
             try {
                 lhdc("apply " + DeviceOptions.prefixes(text));
@@ -1762,22 +1790,30 @@ final class ToolsPanel {
     /** {@code names} has the network names that could be read now; they are shown and never saved. */
     private void showWifiUnlock(Map<String, String> names) {
         List<Popup.Row> rows = new ArrayList<>();
-        for (int i = 0; i < wifiUnlockTokens.size(); i++) {
-            String token = wifiUnlockTokens.get(i), name = names.get(token), label = wifiUnlockNames().getString(token, "");
+        List<String> tokens = wifiUnlockTokens; // A read replaces the list while the popup is open.
+        for (int i = 0; i < tokens.size(); i++) {
+            String token = tokens.get(i), name = names.get(token), label = wifiUnlockNames().getString(token, "");
             rows.add(new Popup.Row(label.isEmpty() ? tr("Wi-Fi %s (별명 없음)", i + 1) : label,
                     tr("이름: ") + (name == null ? tr("지금 주변에 없어 확인 불가") : name) + "  ·  ID: " + token.substring(0, 4)));
         }
         new Popup(activity, R.drawable.nav_system, R.color.system_folder, tr("등록된 Wi-Fi"))
-                .note(tr("누르면 목록에서 삭제합니다. Wi-Fi 이름은 보여 주기만 하고 저장하지 않습니다."))
-                .pick(rows, -1, i -> {
-                    String removed = wifiUnlockTokens.get(i);
-                    String nextCsv = WifiUnlockPolicy.removeToken(String.join(",", wifiUnlockTokens), removed);
-                    boolean on = unlock.isChecked();
-                    wifiUnlock(() -> {
-                        if (on) KeptList.WIFI.use(activity, root, nextCsv);
-                        else KeptList.WIFI.keep(activity, nextCsv);
-                    }, () -> wifiUnlockNames().edit().remove(removed).apply());
-                }).cancel().show();
+                .note(tr("삭제할 Wi-Fi를 고르세요. Wi-Fi 이름은 보여 주기만 하고 저장하지 않습니다."))
+                .pick(rows, -1, i -> confirmRemoveWifiUnlock(tokens.get(i), rows.get(i).title())).cancel().show();
+    }
+
+    private void confirmRemoveWifiUnlock(String token, CharSequence name) {
+        new Popup(activity, R.drawable.nav_system, R.color.system_folder, tr("Wi-Fi 삭제")).note(name)
+                .message(tr("- 이 Wi-Fi에서 더는 잠금이 풀리지 않습니다.\n- 다시 추가하려면 이 Wi-Fi에 연결해야 합니다."))
+                .cancel().primary(tr("삭제"), () -> removeWifiUnlock(token)).show();
+    }
+
+    private void removeWifiUnlock(String removed) {
+        String nextCsv = WifiUnlockPolicy.removeToken(String.join(",", wifiUnlockTokens), removed);
+        boolean on = unlock.isChecked();
+        wifiUnlock(() -> {
+            if (on) KeptList.WIFI.use(activity, root, nextCsv);
+            else KeptList.WIFI.keep(activity, nextCsv);
+        }, () -> wifiUnlockNames().edit().remove(removed).apply());
     }
 
     void searchImage(Uri image) {

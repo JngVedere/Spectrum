@@ -30,7 +30,7 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 
 | 탭 | 할 수 있는 일 |
 |---|---|
-| [글로벌화](docs/usage.md#globalization-글로벌화) | 한국어 보완, 앱에 글로벌판으로 알리기, Google 앱 보호 |
+| [글로벌화](docs/usage.md#globalization-글로벌화) | 한국어 보완, 앱에 글로벌판으로 알리기, Google 앱 보호, 설정 앱의 숨긴 메뉴 |
 | [Google](docs/usage.md#google) | Circle to Search, 어시스턴트 호출, Google·Gemini 바로가기 |
 | [앱별 설정](docs/usage.md#apps-앱별-설정) | 앱별 주사율, 저지연 오디오, 백그라운드 유지, 루팅 숨기기 |
 | [기본 앱](docs/usage.md#default-apps-기본-앱) | Android 파일 선택기, 기본 브라우저, Google Play로 링크 열기 |

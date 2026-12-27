@@ -30,7 +30,7 @@ Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For Col
 
 | Tab | What it does |
 |---|---|
-| [Globalization](docs/usage.md#globalization-글로벌화) | Korean text fixes, telling apps this is a global device, protecting Google apps |
+| [Globalization](docs/usage.md#globalization-글로벌화) | Korean text fixes, telling apps this is a global device, protecting Google apps, hidden Settings menus |
 | [Google](docs/usage.md#google) | Circle to Search, assistant shortcuts, Google and Gemini shortcuts |
 | [Apps](docs/usage.md#apps-앱별-설정) | Refresh rate, low-latency audio, background and root hiding for each app |
 | [Default apps](docs/usage.md#default-apps-기본-앱) | Android's file picker, your default browser, opening links in Google Play |

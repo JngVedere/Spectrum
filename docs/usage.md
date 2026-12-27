@@ -66,11 +66,20 @@ Good to know:
 
 ### Lifting China limits (내수용 제한 해제)
 
-- **Protect Google apps from the HeyTap store (HeyTap 스토어에서 Google 앱 보호)**: stops the store from disabling or hiding core Google apps.
+- **Protect Google apps (Google 앱 보호)**: stops the store from disabling or hiding core Google apps.
 - **Tell apps this is a global device (앱에 글로벌판으로 알리기)**: hides the mark for Chinese Google devices from all apps except OPPO's. The model and build information stay the same. It also adds Breeno Memory to Vector's scope for [Send to Gemini](#send-to-gemini-from-breeno-memory). With it on, you also get [Quick Share](#quick-share), the **Google Lens** button in the Photos app and **screen translation (화면 번역)** in the smart sidebar. Both Lens and screen translation need an enabled Google app that can open Lens. Screen translation also needs Circle to Search turned on. It is under **All (전체)** > **More (더 보기)** in the sidebar and opens Circle to Search; tap the translate button there.
 - **Google services on the first Settings page (설정 첫 화면에 Google 서비스 표시)**: appears on the first page of Settings as soon as you turn it on.
 
 If a feature says "Not working yet (아직 동작하지 않음)", turn it off and on again. This adds the missing app to Vector's scope.
+
+### Global system settings (글로벌 시스템 설정)
+
+Shows two menus that are in the Settings app but hidden in the China edition.
+
+- **App languages (앱 언어)**: choose a language for each app, in **System & updates (시스템 및 업데이트)** or in App info. Only apps that support this are listed.
+- **Installed from**: under **Other info (기타 정보)** at the bottom of App info, the store an app came from. Tap it to open the app there. Apps without a record, such as those installed with adb, do not have it.
+
+Turning it off only hides the menus again. The languages you chose for apps stay.
 
 ### Quick Share
 
@@ -99,14 +108,14 @@ Long-press the gesture bar to search the screen. Three sliders adjust it, and ch
 ### Opening the assistant (어시스턴트 호출)
 
 - **Bottom corner swipe (하단 모서리 스와이프)**: swipe inwards from a bottom corner of the screen.
-- **"Hey Google" by voice ("Hey Google" 음성)**: keeps the permissions the Google app needs. This is for when the screen is on, and Voice Match has to be set up in the Google app first.
+- **Hey Google**: keeps the permissions the Google app needs. This is for when the screen is on, and Voice Match has to be set up in the Google app first.
 - **Screen-off "Hey Google" and its registration (화면 꺼짐 “Hey Google” 호출 · 등록)**: opens the assistant when you say "헤이 구글" even with the screen off.
-  - Tap **화면 꺼짐 “Hey Google” 등록** first and say "헤이 구글" four times as instructed. When it is done, the button changes to **화면 꺼짐 “Hey Google” 호출 등록됨** and the switch turns on.
+  - Tap **화면 꺼짐 “Hey Google” 등록** first and say "헤이 구글" four times as instructed. When it is done, the button changes to **Set up your voice again (목소리 다시 등록)** and the switch turns on.
   - From then on, the **화면 꺼짐 “Hey Google” 호출** switch turns it on and off at once without deleting your voice.
   - Registering again replaces the old voice. If you stop after registration has started, the old voice may be deleted as well.
-  - To remove it completely, tap **Delete registered voice (등록한 목소리 지우기)**.
-  - Either **Hold the power button** or **Swipe from a bottom corner** has to be on.
-- **Hold the power button (전원 버튼 길게 누르기)**: opens the default assistant instead of Breeno.
+  - To remove it completely, tap **Clear registered voice (등록한 목소리 지우기)** and confirm.
+  - Either **Power button assistant** or **Bottom corner swipe** has to be on.
+- **Power button assistant (전원 버튼 어시스턴트)**: holding the power button opens the default assistant instead of Breeno.
 
 ### Google · Gemini
 
@@ -242,7 +251,7 @@ Both switches only work while Bluetooth is in Vector's scope. On a new install t
 
 ### LHDC v3 allowlist (LHDC v3 허용 목록)
 
-Adds earphones that should connect with LHDC v3, from the paired devices or by address. The list of paired devices shows only earphones and headphones at first; tap **Show other devices (다른 기기 보기)** below it for the rest. Devices are told apart by the first three bytes of the address, so an entry applies to every device that starts with the same bytes. Turn Bluetooth off and on after a change. The list is kept when you turn the switch off. A full reboot turns it off, so turn it on again with the switch.
+LHDC is a high-quality Bluetooth codec. Adds earphones that support LHDC v3 but connect with another codec, from the paired devices or by address. The list of paired devices shows only earphones and headphones at first; tap **Show other devices (다른 기기 보기)** below it for the rest. Devices are told apart by the first three bytes of the address, so an entry applies to every device that starts with the same bytes. Turn Bluetooth off and on after a change. The list is kept when you turn the switch off. A full reboot turns it off, so turn it on again with the switch.
 
 ### Calls and texts from your phone (전화 문자 연동)
 
@@ -287,12 +296,11 @@ Briefly runs the rumble motors of a gamepad connected over USB as a test. The Ki
 
 ### GPU
 
-- **Minimum clock (최소 클럭)**: automatic, 1025, 1150 or 1225 MHz, as far as the driver supports it.
+- **Minimum clock (최소 클럭)**: automatic, 1025, 1150 or 1225 MHz, as far as the driver supports it. Try a higher one when the frame rate of a game is uneven.
 - **Power saving between frames, IFPC (프레임 간 절전)**: when off, the GPU does not rest between frames. The OS default is on, so the overview counts it as active when you turn it off.
 - **Restore the original value (원래 값으로 복원)**: goes back to the clock from before the first change since this boot.
-- **Reset at a soft reboot (소프트 재부팅 시 복구)**: a soft reboot takes the minimum clock back to automatic. Off by default, as a soft reboot otherwise keeps both settings. It works for soft reboots from Spectrum and KernelSU.
 
-This can increase heat and battery use. A full reboot undoes all of it, and it is not applied again.
+This can increase heat and battery use. Both settings stay after a soft reboot. A full reboot undoes them, and they are not applied again.
 
 ### Memory and background (메모리 및 백그라운드)
 
@@ -310,7 +318,7 @@ Three switches for the whole device, off by default. To decide app by app, use *
 
 ### Root hiding (루팅 숨기기)
 
-Hides installed root tools and the state of USB debugging and developer options from all apps, except root tools (KernelSU, Shark EN, Shizuku, Canta, Spectrum and others), OPPO and system apps, and apps that request the Shizuku permission.
+Some apps refuse to run on a rooted device. This hides installed root tools and the state of USB debugging and developer options from all apps, except root tools (KernelSU, Shark EN, Shizuku, Canta, Spectrum and others), OPPO and system apps, and apps that request the Shizuku permission.
 
 - While it is on, you can turn it on or off for single apps on the [Apps](#apps-앱별-설정) tab. Those choices are kept when you turn the main switch off, but nothing is hidden from any app while it is off.
 - The first time, it needs a soft reboot. After that it switches at once, but apps that are already open have to be closed completely and opened again.
@@ -318,7 +326,7 @@ Hides installed root tools and the state of USB debugging and developer options 
 
 ### Block system updates (시스템 업데이트 막기)
 
-Disables the update app. This survives a reboot, and turning it off brings the app back at once. **You will not get security updates either.** It cannot stop app updates, or an update that is installed and only waiting for a reboot.
+Disables the update app, because Spectrum features or root may stop working after an update. This survives a reboot, and turning it off brings the app back at once. **You will not get security updates either.** It cannot stop app updates, or an update that is installed and only waiting for a reboot.
 
 ### Spectrum in Settings (설정 앱에 Spectrum 표시)
 
@@ -326,7 +334,7 @@ Adds Spectrum at the top of **System & updates (시스템 및 업데이트)** in
 
 ### Trusted Wi-Fi unlock (신뢰 Wi-Fi 잠금 해제)
 
-Skips the lock screen while connected to a registered Wi-Fi network. After a reboot you have to unlock once yourself, and when the connection drops, the device locks again at once, even with the screen off. You can register up to 6 networks; open and WEP networks are not allowed. The list is kept when you turn the switch off. **Manage list (목록 관리)** shows the label, Wi-Fi name and ID. The Wi-Fi name is only shown while you are connected or the network is nearby, and it is never saved.
+Skips the lock screen while connected to a registered Wi-Fi network. After a reboot you have to unlock once yourself, and when the connection drops, the device locks again at once, even with the screen off. You can register up to 6 networks; open and WEP networks are not allowed. The list is kept when you turn the switch off. **Manage list (목록 관리)** shows the label, Wi-Fi name and ID, and choosing one asks before removing it. The Wi-Fi name is only shown while you are connected or the network is nearby, and it is never saved.
 
 > [!WARNING]
 > Within that Wi-Fi network, anyone who picks up the device can open it, and banking apps see it as unlocked, too.
@@ -338,16 +346,16 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 - Per-app settings (refresh rate, pen latency, background, root hiding exceptions) become exactly what the file says. Apps that are not in the file are turned off or go back to the default rule, and apps that are not installed are skipped.
 - A single unknown entry or invalid value makes Spectrum reject the whole file.
 - **Undo (되돌리기)** goes back to the settings from just before the last import.
-- Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi.
+- Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi, game frame interpolation.
 - The file contains the package names of the apps you set.
 
 ## Developer (개발자 설정)
 
-Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turn off **Use developer settings (개발자 설정 사용)** and open another tab to hide it again. That also turns off every feature on this page and leaves them out of the counts on the overview.
+Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turning off **Use developer settings (개발자 설정 사용)** turns off every feature on this page, disables their switches and selection buttons, and removes them from the overview counts. Open another tab to hide the page.
 
 Each feature has its own switch. Turned off, it keeps its games or its action for the next time. Opening the page again does not turn anything on by itself.
 
-### Game frame interpolation, experimental (게임 프레임 보간)
+### Game frame interpolation (게임 프레임 보간)
 
 Asks ColorOS to offer its own frame interpolation in games that are not on its official list. It is off until you choose a game, which also turns on **Use game frame interpolation (게임 프레임 보간 사용)**, and it only runs on the verified firmware.
 

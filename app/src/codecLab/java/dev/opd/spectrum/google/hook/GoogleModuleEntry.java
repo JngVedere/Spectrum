@@ -101,6 +101,7 @@ public final class GoogleModuleEntry extends XposedModule {
       run("Google services row", () -> GlobalHooks.installSettings(param.getClassLoader()));
       run("Google services search", () -> GlobalHooks.installSettingsSearch(param.getClassLoader()));
       run("Settings entry", () -> SettingsPageHooks.install(param.getClassLoader()));
+      run("Settings menus", () -> SettingsMenuHooks.install(param.getClassLoader()));
       return;
     }
     if (param.getPackageName().equals(PhoneLinkHooks.PKG)) {

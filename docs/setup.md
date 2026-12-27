@@ -32,7 +32,7 @@ The versions that were checked are in [Tested environment](hardware.md).
 | Pen latency | Pen sensitivity at once; display timing and the performance boost need a soft reboot | At once |
 | Push notifications for closed apps, relaxed memory clean-up, keeping services on "Close all", root hiding, trusted Wi-Fi unlock | Soft reboot the first time, then at once | At once |
 | Screen-off "Hey Google" | Soft reboot if an app was added to Vector's scope, otherwise at once | At once |
-| Spectrum in Settings | At once; the Settings app may close the first time | At once |
+| Spectrum in Settings, global system settings | At once; the Settings app may close the first time | At once |
 | Google services on the first Settings page | At once | At once |
 | Left page of the home screen, layout, app search icon in the taskbar | The home screen restarts by itself | Same |
 | App widgets, theme store, Netflix HDR | The app in question is closed by itself | Same |

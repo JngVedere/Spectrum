@@ -18,6 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -39,13 +40,13 @@ public final class MainActivity extends Activity {
     /** The notice about missing modules shows once each time the app starts. */
     private static boolean warned;
     private TextView status, details, gpu;
-    private LinearLayout gpuReset;
-    private Button check, pageCheck, kernelsu, restore, ifpc;
+    private Button check, pageCheck, kernelsu, restore;
     private LinearLayout choose;
     private boolean supported;
     /** Back from the background with nothing picked, so what is on the screen may be old. */
     private boolean returned;
-    private TextView ifpcStatus;
+    private Switch ifpc;
+    private Gpu lastGpu;
     private AppsPanel apps;
     private ToolsPanel tools;
     private Dashboard dashboard;
@@ -89,7 +90,6 @@ public final class MainActivity extends Activity {
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
         gpu = findViewById(R.id.gpu);
-        gpuReset = findViewById(R.id.gpuReset);
         actions = findViewById(R.id.actions);
         choose = findViewById(R.id.choose);
         restore = findViewById(R.id.restore);
@@ -97,8 +97,9 @@ public final class MainActivity extends Activity {
         pageCheck = findViewById(R.id.pageCheck);
         kernelsu = findViewById(R.id.kernelsu);
         pageCheck.setOnClickListener(v -> check.performClick());
-        ifpc = findViewById(R.id.ifpc);
-        ifpcStatus = findViewById(R.id.ifpcStatus);
+        ifpc = Controls.toggle(findViewById(R.id.gpuCard), getString(R.string.ifpc) + "\n" + getString(R.string.ifpc_warn)
+                + " (" + getString(R.string.default_on) + ")", on -> refresh(true, null, () -> root.toggleIfpc(lastGpu)));
+        ifpc.setVisibility(View.GONE);
         Controls.info(findViewById(R.id.floorTitle), R.string.gpu_info);
         findViewById(R.id.gpuCard).setTag(R.string.floor);
         ((TextView) findViewById(R.id.gpuNotice)).setText(Controls.warn(this, "", R.string.notice));
@@ -228,14 +229,18 @@ public final class MainActivity extends Activity {
 
     private void softReboot() {
         WORK.execute(() -> {
-            String message = tr("소프트 재부팅을 시작합니다…");
+            String error = null;
             try {
                 root.softReboot();
             } catch (IOException | InterruptedException e) {
-                message = String.valueOf(e.getMessage());
+                error = String.valueOf(e.getMessage());
             }
-            String result = message;
-            runOnUiThread(() -> Toast.makeText(this, result, Toast.LENGTH_LONG).show());
+            String problem = error;
+            runOnUiThread(() -> {
+                if (problem == null) Toast.makeText(this, tr("소프트 재부팅을 시작합니다…"), Toast.LENGTH_LONG).show();
+                else if (!isDestroyed()) new Popup(this, R.drawable.nav_reboot, R.color.system_folder, tr("완료하지 못했습니다"))
+                        .message(problem).primary(tr("닫기"), () -> {}).show();
+            });
         });
     }
 
@@ -360,7 +365,6 @@ public final class MainActivity extends Activity {
         supported = false;
         actions.setVisibility(View.GONE);
         ifpc.setVisibility(View.GONE);
-        ifpcStatus.setVisibility(View.GONE);
         dashboard.update(null);
         apps.setReady(false);
         tools.setReady(false);
@@ -461,24 +465,14 @@ public final class MainActivity extends Activity {
         loading.refreshing(false);
         actions.setVisibility(View.GONE);
         ifpc.setVisibility(View.GONE);
-        ifpcStatus.setVisibility(View.GONE);
-        Gpu current = state.gpu();
+        Gpu current = lastGpu = state.gpu();
         if (current == null) {
             gpu.setText(state.note());
             return;
         }
         if (current.ifpc() >= 0) {
-            boolean enabled = current.ifpc() == 1;
-            ifpcStatus.setText(enabled ? R.string.ifpc_enabled : R.string.ifpc_disabled);
-            ifpcStatus.setVisibility(View.VISIBLE);
-            int action = enabled ? R.string.ifpc_off : R.string.ifpc_on;
-            ifpc.setText(action);
+            ifpc.setChecked(current.ifpc() == 1);
             ifpc.setVisibility(View.VISIBLE);
-            ifpc.setOnClickListener(v -> {
-                Popup popup = new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(action));
-                if (enabled) popup.message(Controls.warn(this, "", R.string.ifpc_notice));
-                popup.cancel().primary(tr("적용"), () -> refresh(true, null, () -> root.toggleIfpc(current))).show();
-            });
         }
         String result = target == null ? "" : current.floor() == target ? tr("변경 확인됨\n") : tr("변경한 값이 유지되지 않았습니다.\n");
         gpu.setText(getString(R.string.gpu_values, result, label(current.floor()), label(state.original())));
@@ -495,9 +489,6 @@ public final class MainActivity extends Activity {
             });
             Controls.highlight(option, mhz == current.floor());
         }
-        gpuReset.removeAllViews();
-        Controls.toggle(gpuReset, tr("소프트 재부팅 시 복구\n시스템 자동으로 돌아갑니다. 끄면 완전히 재부팅할 때까지 그대로입니다."),
-                on -> refresh(true, null, () -> root.tool("gpureset " + (on ? 1 : 0)))).setChecked(current.reset());
         restore.setVisibility(current.floor() == state.original() ? View.GONE : View.VISIBLE);
         restore.setOnClickListener(v -> confirm(state, state.original()));
     }

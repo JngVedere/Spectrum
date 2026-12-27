@@ -165,7 +165,7 @@ final class RootControl {
                 case "wakeword" -> value.equals("off") || value.equals("off\nlearned") || value.equals("on\nlearned");
                 case "saved" -> value.endsWith("\nend");
                 case "wifiunlock" -> value.matches("saved=([0-9a-f]{12}(,[0-9a-f]{12})*)?(\n[a-z]+=[a-z]*)*");
-                case "panel", "ota", "dock", "earbuds", "entry" -> value.equals("on") || value.equals("off");
+                case "panel", "ota", "dock", "earbuds", "entry", "exmenu" -> value.equals("on") || value.equals("off");
                 default -> throw new IOException(tr("알 수 없는 개요 항목입니다."));
             };
             values.put(key, valid ? value : null);
@@ -175,9 +175,9 @@ final class RootControl {
 
     /** The only commands tools.sh may be asked for. */
     static boolean known(String action) {
-        return HookTargets.adds(action) || action.matches("saved|codecs|btoptions|gpureset [01]|btset (ssc|l2hc) [01]|btslots (8|9|1[0-5]),(8|9|1[0-5])|btphone|btphoneset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,3})|btrestart|rates|google( services)?|wifi (status|enabled|disabled)|guardretry|rate [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-4] [0-4]"
+        return HookTargets.adds(action) || action.matches("saved|codecs|btoptions|btset (ssc|l2hc) [01]|btslots (8|9|1[0-5]),(8|9|1[0-5])|btphone|btphoneset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,3})|btrestart|rates|google( services)?|wifi (status|enabled|disabled)|guardretry|rate [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-4] [0-4]"
                 + "|ofrc|ofrcset (clear|(?=.)[A-X]{0,24}(,[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*)|pen|penboost [01]|penswitch [01]|penset( [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*|theme|themeset (english|region|local|trial|update) [01]"
-                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|uninstall|netflix|nfclear|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|backtap|backtapset (0|shot|media|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
+                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|exmenu|exmenuset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|uninstall|netflix|nfclear|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|backtap|backtapset (0|shot|media|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
     }
 
     String tool(String action) throws IOException, InterruptedException {
@@ -217,7 +217,7 @@ final class RootControl {
              InputStream file = colorx.getInputStream(new ZipEntry("lib/arm64-v8a/" + GameFrames.LOADER))) {
             return GameFrames.loader(file.readAllBytes(), apps);
         } catch (PackageManager.NameNotFoundException | IllegalArgumentException | NullPointerException unknown) {
-            throw new IOException(tr("설치된 ColorX에서는 이 앱들에 보간을 쓸 수 없습니다."));
+            throw new IOException(tr("설치된 ColorOS 보간 프로그램으로는 이 앱들에 보간을 쓸 수 없습니다."));
         }
     }
 
@@ -337,7 +337,7 @@ final class RootControl {
             throw new IOException(switch (code) {
                 case 11 -> tr("Android 17에서만 쓸 수 있습니다.");
                 case 12 -> tr("GPU 상태가 지원 조건과 다릅니다.");
-                case 13 -> tr("부팅 세션 또는 GPU 설정이 변경되었습니다. 다시 확인하세요.");
+                case 13 -> tr("그사이 재부팅했거나 GPU 설정이 바뀌었습니다. 다시 확인하세요.");
                 case 14 -> tr("변경이 반영되지 않아 이전 값으로 복구했습니다.");
                 case 15 -> tr("복구를 확인하지 못했습니다. GPU 상태를 확인하거나 재부팅하세요.");
                 case 20 -> tr("오디오 정책 파일을 읽을 수 없습니다.");
@@ -362,13 +362,12 @@ final class RootControl {
                 case 42 -> tr("Bluetooth를 다시 켜지 못했습니다. 빠른 설정에서 직접 켜세요.");
                 case 43 -> tr("Bluetooth가 완전히 다시 시작되지 않았습니다. 소프트 재부팅하면 적용됩니다.");
                 case 44 -> tr("백그라운드 설정을 저장하거나 읽지 못했습니다. 새로고침 후 다시 시도하세요.");
-                case 45 -> tr("Vector의 이전 컴파일러 연결을 풀지 못해 소프트 재부팅을 취소했습니다. 이 상태로 앱을 설치하면 기기가 멈출 수 있으니 전체 재부팅하세요.");
+                case 45 -> tr("Vector가 쓰던 파일을 정리하지 못해 소프트 재부팅을 취소했습니다. 지금 앱을 설치하면 기기가 멈출 수 있으니 먼저 완전히 재부팅하세요.");
                 case 46 -> tr("Netflix HDR 설정을 저장하지 못했습니다. Netflix가 설치돼 있는지 확인하세요.");
                 case 47 -> tr("두 번 누르기로 열 앱을 먼저 선택하세요. 지운 앱이면 다시 선택하세요.");
                 case 49 -> tr("위젯 모아보기 설정을 저장하지 못했습니다. 다시 시도하세요.");
                 case 50 -> tr("블루투스 기기 이미지 및 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.");
                 case 80 -> tr("먼저 앱을 선택하세요.");
-                case 81 -> tr("GPU 설정을 저장하지 못했습니다. 다시 시도하세요.");
                 case 51 -> tr("펜 설정을 저장하지 못했습니다. 새로고침 후 다시 시도하세요.");
                 case 83 -> tr("펜 설정에 필요한 OPPO 제스처 앱(com.oplus.gesture)이 없거나 꺼져 있습니다.");
                 case 84 -> tr("펜 설정은 저장했지만 OPPO 제스처 서비스를 다시 시작하지 못했습니다.");
@@ -393,7 +392,7 @@ final class RootControl {
                 case 74 -> tr("저장된 글꼴이나 주소가 없습니다. 먼저 고르세요.");
                 case 75 -> tr("Netflix 데이터를 지우지 못했습니다. Netflix가 설치돼 있는지 확인하세요.");
                 case 82 -> tr("게임 보간 설정을 확인하지 못했습니다. 다시 시도하세요.");
-                case 85 -> tr("설치된 ColorX에서는 이 앱들에 보간을 쓸 수 없습니다.");
+                case 85 -> tr("설치된 ColorOS 보간 프로그램으로는 이 앱들에 보간을 쓸 수 없습니다.");
                 case 86 -> tr("뒷면 두드리기 설정을 저장하지 못했습니다. 다시 시도하세요.");
                 case 87 -> tr("고른 앱이 설치되어 있지 않습니다. 다른 앱을 선택하세요.");
                 case 48 -> tr("전원 버튼 설정을 저장하거나 읽지 못했습니다. 다시 시도하세요.");

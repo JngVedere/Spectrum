@@ -71,7 +71,7 @@ final class DeviceOptions {
         Set<String> values = new TreeSet<>();
         for (String value : input.trim().toLowerCase(Locale.ROOT).split("[,\\s]+")) {
             if (!value.matches("[a-f0-9]{2}(:[a-f0-9]{2}){2}") || value.equals("00:00:00") || value.equals("ff:ff:ff")) {
-                throw new IllegalArgumentException(tr("주소 앞 3바이트만 입력하세요. 예: 40:ed:98"));
+                throw new IllegalArgumentException(tr("주소의 앞 세 칸만 입력하세요. 예: 40:ed:98"));
             }
             values.add(value);
         }

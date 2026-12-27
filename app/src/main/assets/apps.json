@@ -11,10 +11,10 @@
       {"code": 170310006, "name": "17.31.6", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PhoneLinkUiHooks"], "pinned": ["com.oplus.aiunit.vision.uz7"]}
     ]},
     {"package": "com.android.mms", "versions": [
-      {"code": 17080000, "name": "17.80.0", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PhoneLinkUiHooks"], "pinned": ["com.oplus.mms.business.virtualcommbusiness.message.b", "com.oplus.mms.foundation.libbaseapi.compat.addonsdk.a", "com.oplus.mms.foundation.libui.c", "com.oplus.mms.foundation.libui.guide.d", "com.oplus.mms.framework.api.virtualcomm.b", "com.oplus.mms.libbusinessutil.n"]}
+      {"code": 17080000, "name": "17.80.0", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PhoneLinkUiHooks"], "pinned": ["com.oplus.mms.business.virtualcommbusiness.message.b", "com.oplus.mms.foundation.libbaseapi.compat.addonsdk.a", "com.oplus.mms.foundation.libui.c", "com.oplus.mms.foundation.libui.guide.d", "com.oplus.mms.foundation.libutil.network.c", "com.oplus.mms.framework.api.virtualcomm.b", "com.oplus.mms.libbusinessutil.n"]}
     ]},
     {"package": "com.android.settings", "versions": [
-      {"code": 17000000, "name": "17.0.0", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["BtCodecs", "GlobalHooks", "SettingsPageHooks"]}
+      {"code": 17000000, "name": "17.0.0", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["BtCodecs", "GlobalHooks", "SettingsPageHooks", "SettingsMenuHooks"]}
     ]},
     {"package": "com.oplus.wirelesssettings", "versions": [
       {"code": 17006006, "name": "17.6.6", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["BtCodecs", "DevicePictureHooks"], "pinned": ["com.oplus.wirelesssettings.bluetooth.B"]}
@@ -23,7 +23,7 @@
       {"code": 179902, "name": "17.99.02", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["SystemUiHooks", "VisibleCircleBridge", "PowerMenuHooks", "WifiUnlockHooks", "PhoneLinkHooks"]}
     ]},
     {"package": "com.android.launcher", "versions": [
-      {"code": 170050005, "name": "17.5.5", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["LauncherHooks", "LauncherDexScanner", "DiscoverHooks", "LeftPageSettingsHooks"], "pinned": ["wjb", "wa2", "l8b", "m8b", "ch4", "ip4", "kc2", "p02", "p48", "q97", "p18", "up3", "y18", "ac5", "cg8", "tu9", "yq5", "com.android.launcher.settings.c"]}
+      {"code": 170050005, "name": "17.5.5", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["LauncherHooks", "LauncherDexScanner", "DiscoverHooks", "LeftPageSettingsHooks"], "pinned": ["wjb", "wa2", "l8b", "m8b", "ch4", "ip4", "kc2", "p02", "p48", "q97", "p18", "up3", "y18", "ac5", "bp5", "cg8", "tu9", "yq5", "com.android.launcher.settings.c"]}
     ]},
     {"package": "com.google.android.googlequicksearchbox", "versions": [
       {"code": 301851796, "name": "17.84.16", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["GoogleAppSpoof", "ScrollTranslateHooks", "LensHooks"]}
@@ -32,7 +32,7 @@
       {"code": 74920, "name": "9.96.1", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["GoogleAppSpoof"]}
     ]},
     {"package": "com.coloros.assistantscreen", "versions": [
-      {"code": 170000054, "name": "17.0.54", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PanelWidgetHooks", "LensHooks"], "pinned": ["An.o", "An.v", "J4.a", "Jn.p", "Kq.a", "Kq.c", "Lo.x", "Nq.g", "Nv.O", "Oj.d", "Qm.K0", "Qo.a", "Qo.b", "Qo.g", "Tr.n", "Xm.q", "Xr.g", "Xr.y", "Yw.h", "androidx.recyclerview.widget.Q0", "b3.b", "fo.n", "fx.j", "ix.a", "ix.i", "kx.f", "mp.r", "qs.b", "qs.e", "rs.f", "tn.h", "vz.d", "wr.b"]}
+      {"code": 170000054, "name": "17.0.54", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PanelWidgetHooks", "LensHooks"], "pinned": ["An.o", "An.v", "J4.a", "Jn.p", "Kq.a", "Kq.c", "Lo.x", "Nq.g", "Nv.O", "Oj.d", "Qm.K0", "Qo.a", "Qo.b", "Qo.g", "Tr.n", "Xm.q", "Xr.g", "Xr.y", "Yw.h", "androidx.recyclerview.widget.Q0", "b3.b", "fo.n", "fx.j", "fx.x", "ix.a", "ix.i", "kx.f", "mp.r", "qs.b", "qs.e", "rs.f", "tn.h", "vz.d", "wr.b"]}
     ]},
     {"package": "com.heytap.mydevices", "versions": [
       {"code": 1725020, "name": "17.25.20", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["DevicePictureHooks"], "pinned": ["aa.hF"]}

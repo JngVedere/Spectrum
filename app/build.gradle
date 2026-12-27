@@ -12,15 +12,18 @@ android {
         applicationId = 'dev.opd.spectrum'
         minSdk = 34
         targetSdk = 37
-        versionCode = 10
-        versionName = '0.6.0'
+        versionCode = 11
+        versionName = '0.6.1'
     }
 
     // The lab library is already stripped by the NDK linker.
     packaging.jniLibs.keepDebugSymbols += ['**/libspectrum_codecs.so', '**/libspectrum_bt.so']
     buildFeatures { buildConfig = true }
     buildTypes {
-        codecLab { initWith debug }
+        codecLab {
+            initWith debug // Signed with the same key.
+            debuggable = false // This is the released build: anyone with adb could otherwise use its root access.
+        }
         debug { versionNameSuffix '-debug' } // After the copy above: the full build shows the plain version.
     }
     sourceSets.codecLab {

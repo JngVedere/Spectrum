@@ -31,9 +31,9 @@ final class GoogleControls {
         slider(cts, GoogleSettings.DELAY, tr("검색 실행 지연"), 0, 500, 10);
         slider(cts, GoogleSettings.AREA, tr("터치 영역 넓히기"), 0, 16, 1);
         toggle(assist, GoogleSettings.CORNER_ASSIST, tr("하단 모서리 스와이프"));
-        toggle(assist, GoogleSettings.HOTWORD, tr("“Hey Google” 음성"));
-        toggle(assist, GoogleSettings.POWER_KEY, tr("전원 버튼 길게 누르기"));
-        toggle(box, GoogleSettings.GUARD, tr("HeyTap 스토어에서 Google 앱 보호"));
+        toggle(assist, GoogleSettings.HOTWORD, "Hey Google");
+        toggle(assist, GoogleSettings.POWER_KEY, tr("전원 버튼 어시스턴트"));
+        toggle(box, GoogleSettings.GUARD, tr("Google 앱 보호"));
         toggle(box, GoogleSettings.GLOBAL, tr("앱에 글로벌판으로 알리기"));
         toggle(box, GoogleSettings.HOMEPAGE, tr("설정 첫 화면에 Google 서비스 표시"));
     }
