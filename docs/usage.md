@@ -271,7 +271,7 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 
 ### Pen latency (펜 저지연)
 
-**Reduce writing delay in the chosen apps (선택한 앱에서 필기 중 지연 감소)** gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Choosing apps turns it on, and your choice stays while it is off. Apps with an automatic refresh rate are set to 120 Hz and restored when you turn it off or take them off the list. The stroke prediction of OPPO Notes cannot be carried over.
+**Reduce writing delay in the chosen apps (선택한 앱에서 필기 중 지연 감소)** gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Choosing apps turns it on, and your choice stays while it is off. Apps with an automatic refresh rate are set to 120 Hz and restored when you turn it off or take them off the list. The stroke prediction of OPPO Notes cannot be carried over. Keep the OPPO gesture app (`com.oplus.gesture`) enabled so ColorOS can reload the touch settings.
 
 **CPU/GPU boost during pen input (UAH) (펜 입력 중 CPU/GPU 부스트 (UAH))** asks ColorOS's own boost service, UAH, for the same CPU and GPU boost that its notes app gets, while the pen touches the screen in an app you chose. It ends when you lift the pen and uses a little more battery.
 

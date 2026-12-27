@@ -283,6 +283,11 @@ case "$1" in
         # values it has for its Notes app, so taking the block out gives back the original file.
         shift
         for app; do case "$app" in *[!A-Za-z0-9_.]*) exit 51 ;; *.*) ;; *) exit 51 ;; esac; done
+        gesture=com.oplus.gesture
+        if ! pm list packages -e --user 0 "$gesture" | grep -Fxq "package:$gesture"; then
+            [ $# -eq 0 ] || exit 83
+            gesture= # Removing the settings must still work without the service.
+        fi
         [ -f "$scene" ] && [ ! -L "$scene" ] && [ "$(grep -c '</device>' "$scene")" = 1 ] || exit 51
         cp -a "$scene" "$scene.spectrum" && awk -v apps="$*" '
             /SPECTRUM_PEN_BEGIN/ { skip=1 }
@@ -313,10 +318,14 @@ case "$1" in
         done
         [ "$(pens | wc -l)" -eq $# ] || exit 51
         # Reads the touch file when it starts.
-        am force-stop com.oplus.gesture
+        [ -n "$gesture" ] || exit 0
+        am force-stop --user 0 "$gesture" || exit 84
+        failed=
         for service in effecttouch.EffectTouchService edgetouch.EdgeTouchService; do
-            am start-service -n "com.oplus.gesture/.$service" >/dev/null 2>&1
+            result=$(am start-service --user 0 -n "$gesture/.$service" 2>&1) || failed=1
+            case "$result" in *Error:*|*Exception:*) failed=1 ;; esac
         done
+        [ -z "$failed" ] || exit 84
         ;;
     theme)
         vector_target "$themes" || exit 0
