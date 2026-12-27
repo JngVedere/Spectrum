@@ -15,7 +15,7 @@ public final class BrowserLinks {
 
     /** The web address in an app launch, or null when the launch is no web link meant for OPPO's browser. */
     public static String find(String target, String data) {
-        if (data == null) return null;
+        if (data == null || target != null && !OPPO.equals(target)) return null;
         if (web(data)) return OPPO.equals(target) ? data : null;
         if (!data.startsWith("heytapbrowser://")) return null;
         Matcher url = URL.matcher(data);
@@ -28,11 +28,12 @@ public final class BrowserLinks {
         }
     }
 
-    /** The words of a web search meant for OPPO's browser or for no app in particular, or null for any other launch. */
+    /** Only read extras after the explicit or resolved target is known to be OPPO's browser. */
     public static String words(String target, String action, Supplier<String> query, Supplier<CharSequence> marked) {
+        if (!OPPO.equals(target)) return null;
         CharSequence words = null;
-        if ("android.intent.action.WEB_SEARCH".equals(action) && (target == null || OPPO.equals(target))) words = query.get();
-        else if ("android.intent.action.PROCESS_TEXT".equals(action) && OPPO.equals(target)) words = marked.get(); // Its entry in the text menu.
+        if ("android.intent.action.WEB_SEARCH".equals(action)) words = query.get();
+        else if ("android.intent.action.PROCESS_TEXT".equals(action)) words = marked.get(); // Its entry in the text menu.
         return words == null || words.toString().isBlank() ? null : words.toString().trim();
     }
 

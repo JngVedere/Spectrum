@@ -122,7 +122,7 @@
     <string name="dock_warn">바꾸면 홈 화면이 다시 시작됩니다.</string>
     <string name="browser_title">웹 링크를 기본 브라우저로 열기</string>
     <string name="browser_help">OPPO 브라우저로만 열리던 웹 링크와 글자 검색을 기본 브라우저로 엽니다.</string>
-    <string name="browser_info">OPPO 검색 결과를 포함해 모든 앱에 적용됩니다.\n글자를 길게 눌러 검색하면 기본 브라우저에 설정된 검색 엔진을 씁니다.\n# 바뀌지 않는 것\n- OPPO 브라우저의 소설, 설정 같은 자체 화면\n- 기본 브라우저가 OPPO 브라우저인 경우</string>
+    <string name="browser_info">OPPO 검색 결과를 포함해 모든 앱에 적용됩니다.\n기본 브라우저가 글자 검색을 지원하면 그 브라우저의 검색 엔진을 씁니다. 지원하지 않으면 원래대로 검색합니다.\n# 바뀌지 않는 것\n- OPPO 브라우저의 소설, 설정 같은 자체 화면\n- 기본 브라우저가 OPPO 브라우저인 경우</string>
     <string name="market_title">앱 링크를 Google Play로 열기</string>
     <string name="market_help">스토어 링크를 Google Play로 엽니다.</string>
     <string name="market_info">다른 앱에서 여는 앱 상세·검색 링크에 적용됩니다.\n# 바뀌지 않는 것\n- 열 앱이 정해진 링크\n- Google Play가 열 수 없는 링크\n- APK 설치 관리자</string>
