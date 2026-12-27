@@ -136,7 +136,7 @@ Everything on this tab is off by default.
 | Feature | What it does | What stays the same |
 |---|---|---|
 | Android file picker (Android 파일 선택기) | Opens Android's own picker instead of OPPO's My Files when an app asks for a file or folder | |
-| Open web links in the default browser (웹 링크를 기본 브라우저로 열기) | Web links that were forced into the OPPO browser open in your default browser | The OPPO browser's own screens, such as novels and settings |
+| Open web links in the default browser (웹 링크를 기본 브라우저로 열기) | Web links and searches for selected text that were forced into the OPPO browser open in your default browser, with its own search engine | The OPPO browser's own screens, such as novels and settings |
 | Open app links in Google Play (앱 링크를 Google Play로 열기) | Links to app pages and searches open in Google Play | Links meant for one specific app, the APK installer |
 
 ## Home screen (홈 화면)

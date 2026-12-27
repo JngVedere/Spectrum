@@ -81,7 +81,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | `AssistantHooks` | "Hey Google" permissions, holding and double-pressing the power button. If Google has just heard the phrase, drops an OPPO wake word request that arrives within 2 seconds so that two windows do not open (`installOneAnswer`) |
 | `ContextualSearchHooks` | Starts the Circle to Search service and allows calls to it |
 | `PenHooks` | VSync offset for chosen apps, UAH boost during pen input |
-| `BrowserHooks` | Changes the target of web and store links. User 0 only |
+| `BrowserHooks` | Changes the target of web links, web searches and store links. User 0 only |
 | `FilePickerHooks` | Stops file requests from being forced into OPPO's My Files |
 | `WifiUnlockHooks` | Skips the lock screen while on a trusted Wi-Fi network. Also runs in SystemUI. `WifiUnlockPolicy` makes the decision |
 | `GlobalHooks` | Hides the `cn.google.services` feature. OPPO apps still get the real answer. Turns off ColorOS's shared feature list (`OplusFeaturesCache`) so that apps ask the system |
