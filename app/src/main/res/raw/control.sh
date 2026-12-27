@@ -15,8 +15,7 @@ fi
 rates=$(cat "$gpu/freq_table_mhz") || exit 12
 before=$(cat "$floor") || exit 12
 if [ "$#" = 0 ]; then
-    reset=$(getprop persist.spectrum.gpu.reset)
-    echo "GPU $boot $before $ifpc ${reset:-0} $rates"
+    echo "GPU $boot $before $ifpc $rates"
     exit 0
 fi
 

@@ -39,7 +39,6 @@ public final class MainActivity extends Activity {
     /** The notice about missing modules shows once each time the app starts. */
     private static boolean warned;
     private TextView status, details, gpu;
-    private LinearLayout gpuReset;
     private Button check, pageCheck, kernelsu, restore, ifpc;
     private LinearLayout choose;
     private boolean supported;
@@ -89,7 +88,6 @@ public final class MainActivity extends Activity {
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
         gpu = findViewById(R.id.gpu);
-        gpuReset = findViewById(R.id.gpuReset);
         actions = findViewById(R.id.actions);
         choose = findViewById(R.id.choose);
         restore = findViewById(R.id.restore);
@@ -495,9 +493,6 @@ public final class MainActivity extends Activity {
             });
             Controls.highlight(option, mhz == current.floor());
         }
-        gpuReset.removeAllViews();
-        Controls.toggle(gpuReset, tr("소프트 재부팅 시 복구\n시스템 자동으로 돌아갑니다. 끄면 완전히 재부팅할 때까지 그대로입니다."),
-                on -> refresh(true, null, () -> root.tool("gpureset " + (on ? 1 : 0)))).setChecked(current.reset());
         restore.setVisibility(current.floor() == state.original() ? View.GONE : View.VISIBLE);
         restore.setOnClickListener(v -> confirm(state, state.original()));
     }
