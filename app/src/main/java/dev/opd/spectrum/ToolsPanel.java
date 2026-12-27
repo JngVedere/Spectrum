@@ -1189,6 +1189,8 @@ final class ToolsPanel {
     static String doubleState(Context context, String report) {
         String pkg = DeviceOptions.doubleApp(report);
         if (pkg.isEmpty()) return tr("열 앱을 선택하세요.");
+        if (AppCheck.problem(context, pkg) != null || context.getPackageManager().getLaunchIntentForPackage(pkg) == null)
+            return label(context, pkg) + "\n" + tr("이 앱을 열 수 없어 순정 동작을 유지합니다. 다른 앱을 선택하세요.");
         return tr("여는 앱  ·  ") + label(context, pkg) + (!report.startsWith("on") || report.endsWith("ready") ? ""
                 : tr("\n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요."));
     }
