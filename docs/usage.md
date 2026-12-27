@@ -348,4 +348,7 @@ Below the soft reboot button.
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
 - **App update (앱 업데이트)**: checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
 - **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
-- **Open source licenses (오픈소스 라이선스)**: lists the projects whose code is used or that served as a reference, with their licenses.
+
+## Licenses (라이선스)
+
+Below the settings. Lists the projects whose code is used or that served as a reference, with their licenses.

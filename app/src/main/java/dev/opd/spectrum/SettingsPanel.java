@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.Executor;
 
-/** The page below the soft reboot button. Works without root, except for installing. */
+/** The two pages below the soft reboot button. They work without root, except for installing. */
 final class SettingsPanel {
     private final MainActivity activity;
     private final Executor worker;
@@ -30,13 +30,13 @@ final class SettingsPanel {
         this.activity = activity;
         this.worker = worker;
         language();
-        View update = card(R.string.update_title, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME));
+        View update = card(R.id.settingsPage, R.string.update_title, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME));
         title = update.findViewById(R.id.toolTitle);
         status = update.findViewById(R.id.toolStatus);
         check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), tr("업데이트 확인"), this::check);
-        View remove = card(R.string.uninstall_title, activity.getString(R.string.uninstall_help));
+        View remove = card(R.id.settingsPage, R.string.uninstall_title, activity.getString(R.string.uninstall_help));
         Controls.button(Controls.row(remove.findViewById(R.id.toolControls)), tr("모두 끄고 삭제"), uninstall);
-        LinearLayout list = card(R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
+        LinearLayout list = card(R.id.licensesPage, R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
         row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", "https://github.com/" + Updates.REPO, "licenses/GPL-3.0.txt"));
         heading(list, R.string.open_source_used);
         for (OpenSource project : OpenSource.USED) if (text(project.file()) != null) row(list, project);
@@ -46,7 +46,7 @@ final class SettingsPanel {
 
     /** Android keeps the choice and makes the page again in that language. */
     private void language() {
-        LinearLayout row = Controls.row(card(R.string.language_title, activity.getString(R.string.language_help)).findViewById(R.id.toolControls));
+        LinearLayout row = Controls.row(card(R.id.settingsPage, R.string.language_title, activity.getString(R.string.language_help)).findViewById(R.id.toolControls));
         language(row, activity.getString(R.string.language_system), "");
         language(row, "한국어", "ko"); // In their own language, for whoever can't read the current one.
         language(row, "English", "en");
@@ -59,8 +59,8 @@ final class SettingsPanel {
                 tag.equals(now.isEmpty() ? "" : now.get(0).getLanguage()));
     }
 
-    private View card(int label, String help) {
-        LinearLayout page = activity.findViewById(R.id.settingsPage);
+    private View card(int pageId, int label, String help) {
+        LinearLayout page = activity.findViewById(pageId);
         View card = activity.getLayoutInflater().inflate(R.layout.tool_row, page, false);
         ((TextView) card.findViewById(R.id.toolTitle)).setText(label);
         ((TextView) card.findViewById(R.id.toolHelp)).setText(help);
@@ -94,7 +94,7 @@ final class SettingsPanel {
             browse(activity, project.url());
             return;
         }
-        Popup popup = new Popup(activity, R.drawable.nav_settings, R.color.system_folder, project.name())
+        Popup popup = new Popup(activity, R.drawable.nav_licenses, R.color.system_folder, project.name())
                 .note(tr(project.license())).text(OpenSource.reflow(text(project.file())));
         if (project.url() != null) popup.button(tr("프로젝트 열기"), () -> browse(activity, project.url()));
         popup.primary(tr("닫기"), () -> {}).show();
