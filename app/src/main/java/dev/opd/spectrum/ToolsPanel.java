@@ -82,7 +82,7 @@ final class ToolsPanel {
     private boolean ready;
     private GoogleControls integrations;
     private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
-            font, wifi, lhdc, phone, unlock, audio, frames, backTap, seconds, btNumber, count, capsules, media;
+            font, wifi, lhdc, phone, unlock, audio, frames, backTap, date, seconds, btNumber, count, capsules, media;
     private final Map<String, Button> barButtons = new LinkedHashMap<>();
     private Map<String, String> barValues = BarOptions.read("");
     /** The chosen apps and their rules, also while the switch is off. */
@@ -218,6 +218,7 @@ final class ToolsPanel {
         // 상태 표시줄
         if (lab) {
             LinearLayout clock = card(R.id.barPage, R.string.clock_title, R.string.clock_help);
+            date = toggle(clock, tr("날짜 표시"), on -> bar("clock.date", on ? "1" : "0"));
             seconds = toggle(clock, tr("초 항상 표시"), on -> bar("clock.seconds", on ? "1" : "0"));
             choices(clock, "clock.size", tr("크기"), "clock.weight", tr("굵기"), "clock.side", tr("위치"));
             choices(card(R.id.barPage, R.string.percent_title, R.string.percent_help), "battery.size", tr("크기"), "battery.weight", tr("굵기"), "battery.side", tr("위치"));
@@ -1288,6 +1289,7 @@ final class ToolsPanel {
             return root.tool("bar");
         }, report -> {
             barValues = BarOptions.read(report);
+            date.setChecked(barValues.get("clock.date").equals("1"));
             seconds.setChecked(barValues.get("clock.seconds").equals("1"));
             btNumber.setChecked(barValues.get("bt").equals("1"));
             count.setChecked(barValues.get("count").equals("1"));

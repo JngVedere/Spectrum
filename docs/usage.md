@@ -232,7 +232,7 @@ Everything here is stock until you change it. The first change needs a soft rebo
 
 ### Clock and battery number (시계, 배터리 숫자)
 
-Changes their size, weight and side. **Always show seconds (초 항상 표시)** keeps the seconds on; the ones ColorOS shows after a long press on the clock go off after 5 minutes. The clock can go to the left or the right, not to the middle, where the capsules and the split screen button are. The clock and battery number in the notification shade stay as they are.
+Changes their size, weight and side. **Show the date (날짜 표시)** puts the date to the right of the clock, in the form the notification shade uses. It hides while a capsule or icons leave no room for it. **Always show seconds (초 항상 표시)** keeps the seconds on, also in the clock of the notification shade; the ones ColorOS shows after a long press on the clock go off after 5 minutes. The clock can go to the left or the right, not to the middle, where the capsules and the split screen button are. The size, weight and side do not change the clock and battery number in the notification shade.
 
 ### Network speed (네트워크 속도)
 

@@ -53,6 +53,7 @@ public final class BarOptions {
         option("clock.size", "시계 · 크기", sizes);
         option("clock.weight", "시계 · 굵기", weights);
         option("clock.side", "시계 · 위치", "0", "왼쪽 (기본)", "1", "오른쪽 끝");
+        option("clock.date", "시계 · 날짜 표시", "0", "끔", "1", "켬");
         option("clock.seconds", "시계 · 초 항상 표시", "0", "끔", "1", "켬");
         option("battery.size", "배터리 숫자 · 크기", sizes);
         option("battery.weight", "배터리 숫자 · 굵기", weights);
@@ -129,6 +130,11 @@ public final class BarOptions {
         List<String> names = new ArrayList<>();
         for (char letter : letters.toCharArray()) if (SLOTS.containsKey(letter) && !names.contains(SLOTS.get(letter))) names.add(SLOTS.get(letter));
         return names;
+    }
+
+    /** Whether none of the taken areas, given by their edges, reaches between the two. An empty area takes nothing. */
+    public static boolean free(int from, int to, List<int[]> taken) {
+        return taken.stream().noneMatch(area -> area[0] < area[1] && area[0] < to && area[1] > from);
     }
 
     /** Bytes a second on one line: 1 with one decimal, 2 without, 3 in bits. Never longer than {@link #widest}. */

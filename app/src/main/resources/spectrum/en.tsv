@@ -440,6 +440,7 @@ Spectrum 설정 파일이 아닙니다.	This is not a Spectrum settings file.
 시계 · 크기	Clock · size
 시계 · 굵기	Clock · weight
 시계 · 위치	Clock · side
+시계 · 날짜 표시	Clock · show the date
 시계 · 초 항상 표시	Clock · always show seconds
 배터리 숫자 · 크기	Battery number · size
 배터리 숫자 · 굵기	Battery number · weight
@@ -489,6 +490,7 @@ Bluetooth 배터리 숫자	Bluetooth battery number
 화면 회전	Rotation
 데이터 절약	Data Saver
 비행기 모드	Airplane mode
+날짜 표시	Show the date
 초 항상 표시	Always show seconds
 크기	Size
 굵기	Weight
