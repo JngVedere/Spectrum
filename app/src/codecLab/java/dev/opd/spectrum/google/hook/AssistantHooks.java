@@ -6,6 +6,7 @@ package dev.opd.spectrum.google.hook;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.Intent;
 import android.os.*;
 import android.provider.Settings;
 import dev.opd.spectrum.google.GoogleSettings;
@@ -315,12 +316,13 @@ final class AssistantHooks {
     Class<?> wallet = Class.forName("com.android.server.policy.OplusWalletController", false, cl);
     Method state = wallet.getDeclaredMethod("getWalletSwitchState");
     Method start = wallet.getDeclaredMethod("startWallet", boolean.class);
-    HookEnv.hook(state, chain -> doublePress() ? 1 : chain.proceed());
+    HookEnv.hook(state, chain -> doublePressApp() != null ? 1 : chain.proceed());
     HookEnv.hook(
         start,
         chain -> {
-          if (!doublePress()) return chain.proceed();
-          if (Boolean.TRUE.equals(chain.getArg(0))) openDoublePressApp(); // false during setup
+          Intent app = doublePressApp();
+          if (app == null) return chain.proceed();
+          if (Boolean.TRUE.equals(chain.getArg(0))) openDoublePressApp(app); // false during setup
           return null;
         });
     // The getter is one field read, so compiled callers may have inlined it.
@@ -335,26 +337,25 @@ final class AssistantHooks {
     HookEnv.info("Power double press ready");
   }
 
-  private static boolean doublePress() {
-    return "1".equals(HookEnv.property("persist.spectrum.power.double"));
+  private static Intent doublePressApp() {
+    if (!"1".equals(HookEnv.property("persist.spectrum.power.double"))) return null;
+    Context context = HookEnv.systemContext();
+    String pkg = HookEnv.property("persist.spectrum.power.app");
+    if (context == null || pkg.isEmpty()) return null;
+    Intent intent = context.getPackageManager().getLaunchIntentForPackage(pkg);
+    return intent != null && HookEnv.canOpen(context, intent.setPackage(pkg)) ? intent : null;
   }
 
-  private static void openDoublePressApp() {
-    String app = HookEnv.property("persist.spectrum.power.app");
+  private static void openDoublePressApp(Intent intent) {
     try {
       Context c = HookEnv.systemContext();
-      android.content.Intent intent = c.getPackageManager().getLaunchIntentForPackage(app);
-      if (intent == null) {
-        HookEnv.info("power double press: no app to open: " + app);
-        return;
-      }
       Object bar = c.getSystemService(android.app.StatusBarManager.class);
       bar.getClass().getMethod("collapsePanels").invoke(bar);
       Context.class
           .getMethod("startActivityAsUser", android.content.Intent.class, UserHandle.class)
           .invoke(c, intent, UserHandle.class.getField("CURRENT").get(null));
     } catch (Throwable t) {
-      HookEnv.error("power double press could not open " + app, t);
+      HookEnv.error("power double press could not open " + intent.getPackage(), t);
     }
   }
 
