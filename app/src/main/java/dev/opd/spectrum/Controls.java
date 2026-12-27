@@ -81,7 +81,7 @@ final class Controls {
     }
 
     /** A switch's name. A second line describes it and is smaller. */
-    static void label(Switch control, CharSequence text) {
+    static void label(TextView control, CharSequence text) {
         SpannableString both = new SpannableString(text);
         int name = TextUtils.indexOf(text, '\n');
         if (name >= 0) {
