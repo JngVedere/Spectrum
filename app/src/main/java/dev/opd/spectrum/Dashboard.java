@@ -254,8 +254,7 @@ final class Dashboard {
         for (Option option : found) {
             if (option.tab != page) {
                 page = option.tab;
-                rows.add(Popup.Row.heading(tabName(page) + " "
-                        + found.stream().filter(other -> other.tab == option.tab).count()));
+                rows.add(Popup.Row.heading(tabName(page)));
                 shown.add(null);
             }
             rows.add(new Popup.Row(option.name, option.reversed ? help(R.string.default_on) : null));
@@ -349,7 +348,7 @@ final class Dashboard {
             pages.computeIfAbsent(tabs.indexOfChild(tabs.findViewById(page(row.keys().get(0)))), page -> new ArrayList<>()).add(row);
         List<StockSettings.Row> lines = new ArrayList<>();
         pages.forEach((page, rows) -> {
-            lines.add(new StockSettings.Row(tabName(tabs.getChildAt(page).getId()) + " " + rows.size(), null, List.of()));
+            lines.add(new StockSettings.Row(tabName(tabs.getChildAt(page).getId()).toString(), null, List.of()));
             lines.addAll(rows);
         });
         return lines;
@@ -791,10 +790,8 @@ final class Dashboard {
     }
 
     private void open(int tab, int tool) {
-        tabs.check(tab);
-        View target = activity.findViewById(R.id.content).findViewWithTag(tool);
-        if (target != null) target.post(() -> target.requestRectangleOnScreen(
-                new android.graphics.Rect(0, 0, target.getWidth(), target.getHeight())));
+        View card = activity.findViewById(R.id.content).findViewWithTag(tool);
+        OptionSearch.show((MainActivity) activity, tab, card, card);
     }
 
     /** A tab only has its name as the description while the rail shows icons alone. */

@@ -11,6 +11,7 @@
     <string name="apps_title">Apps</string>
     <string name="apps_info">Changes apply right away.\n# Refresh rate\n“Auto” follows the system.\n# Audio\nShortens the sound delay. Sound drops out for a moment when you change it, and part of it needs a reboot.\n# Keep alive\nKeeps ColorOS from closing the app by itself.\n# Hide root\nShown while “Root hiding” on the System tab is on. Only change the apps that should differ from the default rule.</string>
     <string name="popup_search">Search</string>
+    <string name="option_search">Search all options</string>
     <string name="apps_search">Search apps</string>
     <string name="apps_filter">Changed apps only</string>
     <string name="apps_count">%1$d of %2$d · tap an app name to check its notifications</string>

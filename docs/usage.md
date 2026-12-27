@@ -31,6 +31,8 @@ Both buttons undo everything Spectrum changed, including what the overview does 
 - Registered Wi-Fi networks and phones, the LHDC list, the font file and your voice are kept even after **Turn off all**, so you can turn them on again with their switches.
 - The Vector module, the accessibility permission and the apps you installed are not touched.
 
+**Search all options (모든 옵션 검색)**, above the cards, finds an option on any tab by its name and opens it there. The tab's name works too.
+
 The Widevine level is what the device reports. It does not guarantee the playback quality in streaming apps.
 
 ## Globalization (글로벌화)
