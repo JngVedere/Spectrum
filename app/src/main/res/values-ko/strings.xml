@@ -65,7 +65,7 @@
     <string name="integrations_help">중국판에만 걸린 Google 기능 제한을 풉니다.</string>
     <string name="modules_title">필요한 모듈이 꺼져 있거나 없습니다</string>
     <string name="modules_missing">이름 옆에 Zygisk Next와 Vector 표시가 있는 기능은 두 모듈이 모두 켜져 있어야 동작합니다. 표시가 없는 기능은 그대로 쓸 수 있습니다.\n# 해결 방법\n- 루트 관리자에서 두 모듈을 설치하거나 켜세요.\n- 그다음 소프트 재부팅하세요.</string>
-    <string name="integrations_info"># Google 앱 보호\nHeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.\n# 앱에 글로벌판으로 알리기\n중국용 기기라는 표시를 OPPO 앱을 뺀 앱에 숨깁니다. 모델과 빌드 정보는 바꾸지 않습니다. 켜고 소프트 재부팅하면 다음을 쓸 수 있습니다.\n- Quick Share\n- 사진 앱의 Quick Share·Google Lens 버튼\n- 스마트 사이드바의 화면 번역 (전체 &gt; 더 보기). Circle to Search도 켜야 합니다.\n- Breeno Memory의 ‘Gemini로 보내기’\n# 설정 첫 화면에 Google 서비스 표시\n켜면 설정 앱 첫 화면에 바로 나옵니다.</string>
+    <string name="integrations_info"># Google 앱 보호\nHeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.\n# 앱에 글로벌판으로 알리기\n중국용 기기라는 표시를 OPPO 앱을 뺀 앱에 숨깁니다. 모델과 빌드 정보는 바꾸지 않습니다. 켜고 소프트 재부팅하면 다음을 쓸 수 있습니다.\n- Quick Share\n- 사진 앱의 Quick Share·Google Lens 버튼\n- 스마트 사이드바의 화면 번역 (전체 &gt; 더 보기). Circle to Search도 켜야 합니다.\n- Gemini 앱으로 공유할 수 있을 때 Breeno Memory의 ‘Gemini로 보내기’\n# 설정 첫 화면에 Google 서비스 표시\n켜면 설정 앱 첫 화면에 바로 나옵니다.</string>
     <string name="cts_title">Circle to Search</string>
     <string name="cts_help">제스처 바를 길게 눌러 화면을 검색합니다.</string>
     <string name="cts_info"># 길게 누르는 시간\n짧을수록 빨리 열리지만, 홈으로 밀 때 잘못 열릴 수 있습니다.\n# 검색 실행 지연\n인식한 뒤 검색 화면이 열릴 때까지 기다리는 시간입니다.\n# 터치 영역 넓히기\n바의 바로 위와 양옆을 눌러도 열립니다. 크게 하면 앱 아래쪽 버튼이나 키보드와 겹칠 수 있습니다.\n# 적용\n시간과 영역은 바로 바뀝니다. 스위치는 켤 때만 소프트 재부팅이 필요합니다.</string>
