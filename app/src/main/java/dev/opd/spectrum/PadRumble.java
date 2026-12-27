@@ -60,11 +60,11 @@ final class PadRumble {
                     byte[] frame = HexFormat.of().parseHex("021300010e3d445222911488a28a3451a28d1460");
                     for (int k = 0; k < 5; k++) {
                         if (connection.bulkTransfer(out, frame, frame.length, 100) != frame.length) {
-                            throw new IOException(tr("Kishi가 햅틱 프레임을 받지 못했습니다."));
+                            throw new IOException(tr("Kishi가 진동 신호를 받지 못했습니다."));
                         }
                         Thread.sleep(30);
                     }
-                    return tr("햅틱 프레임 전송 완료. 실제 진동 여부는 컨트롤러에서 확인하세요.");
+                    return tr("진동 신호를 보냈습니다. 컨트롤러가 떨렸는지 확인하세요.");
                 } finally {
                     connection.releaseInterface(haptics);
                 }
@@ -72,6 +72,6 @@ final class PadRumble {
                 connection.close();
             }
         }
-        throw new IOException(tr("햅틱 인터페이스를 사용할 수 없습니다. 연결 모드와 다른 앱의 사용 여부를 확인하세요."));
+        throw new IOException(tr("컨트롤러에 진동을 보낼 수 없습니다. 연결 모드를 확인하고, 컨트롤러를 쓰는 다른 앱을 닫으세요."));
     }
 }

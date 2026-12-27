@@ -251,7 +251,7 @@ Both switches only work while Bluetooth is in Vector's scope. On a new install t
 
 ### LHDC v3 allowlist (LHDC v3 허용 목록)
 
-Adds earphones that should connect with LHDC v3, from the paired devices or by address. The list of paired devices shows only earphones and headphones at first; tap **Show other devices (다른 기기 보기)** below it for the rest. Devices are told apart by the first three bytes of the address, so an entry applies to every device that starts with the same bytes. Turn Bluetooth off and on after a change. The list is kept when you turn the switch off. A full reboot turns it off, so turn it on again with the switch.
+LHDC is a high-quality Bluetooth codec. Adds earphones that support LHDC v3 but connect with another codec, from the paired devices or by address. The list of paired devices shows only earphones and headphones at first; tap **Show other devices (다른 기기 보기)** below it for the rest. Devices are told apart by the first three bytes of the address, so an entry applies to every device that starts with the same bytes. Turn Bluetooth off and on after a change. The list is kept when you turn the switch off. A full reboot turns it off, so turn it on again with the switch.
 
 ### Calls and texts from your phone (전화 문자 연동)
 
@@ -296,7 +296,7 @@ Briefly runs the rumble motors of a gamepad connected over USB as a test. The Ki
 
 ### GPU
 
-- **Minimum clock (최소 클럭)**: automatic, 1025, 1150 or 1225 MHz, as far as the driver supports it.
+- **Minimum clock (최소 클럭)**: automatic, 1025, 1150 or 1225 MHz, as far as the driver supports it. Try a higher one when the frame rate of a game is uneven.
 - **Power saving between frames, IFPC (프레임 간 절전)**: when off, the GPU does not rest between frames. The OS default is on, so the overview counts it as active when you turn it off.
 - **Restore the original value (원래 값으로 복원)**: goes back to the clock from before the first change since this boot.
 - **Reset at a soft reboot (소프트 재부팅 시 복구)**: a soft reboot takes the minimum clock back to automatic. Off by default, as a soft reboot otherwise keeps both settings. It works for soft reboots from Spectrum and KernelSU.
@@ -319,7 +319,7 @@ Three switches for the whole device, off by default. To decide app by app, use *
 
 ### Root hiding (루팅 숨기기)
 
-Hides installed root tools and the state of USB debugging and developer options from all apps, except root tools (KernelSU, Shark EN, Shizuku, Canta, Spectrum and others), OPPO and system apps, and apps that request the Shizuku permission.
+Some apps refuse to run on a rooted device. This hides installed root tools and the state of USB debugging and developer options from all apps, except root tools (KernelSU, Shark EN, Shizuku, Canta, Spectrum and others), OPPO and system apps, and apps that request the Shizuku permission.
 
 - While it is on, you can turn it on or off for single apps on the [Apps](#apps-앱별-설정) tab. Those choices are kept when you turn the main switch off, but nothing is hidden from any app while it is off.
 - The first time, it needs a soft reboot. After that it switches at once, but apps that are already open have to be closed completely and opened again.
@@ -327,7 +327,7 @@ Hides installed root tools and the state of USB debugging and developer options 
 
 ### Block system updates (시스템 업데이트 막기)
 
-Disables the update app. This survives a reboot, and turning it off brings the app back at once. **You will not get security updates either.** It cannot stop app updates, or an update that is installed and only waiting for a reboot.
+Disables the update app, because Spectrum features or root may stop working after an update. This survives a reboot, and turning it off brings the app back at once. **You will not get security updates either.** It cannot stop app updates, or an update that is installed and only waiting for a reboot.
 
 ### Spectrum in Settings (설정 앱에 Spectrum 표시)
 
@@ -347,7 +347,7 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 - Per-app settings (refresh rate, pen latency, background, root hiding exceptions) become exactly what the file says. Apps that are not in the file are turned off or go back to the default rule, and apps that are not installed are skipped.
 - A single unknown entry or invalid value makes Spectrum reject the whole file.
 - **Undo (되돌리기)** goes back to the settings from just before the last import.
-- Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi.
+- Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi, game frame interpolation.
 - The file contains the package names of the apps you set.
 
 ## Developer (개발자 설정)
