@@ -346,7 +346,7 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 Below the soft reboot button.
 
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
-- **App update (앱 업데이트)**: checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
 - **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
 
 ## Licenses (라이선스)

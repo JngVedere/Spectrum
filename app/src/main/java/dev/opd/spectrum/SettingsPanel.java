@@ -16,6 +16,11 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.Executor;
 
@@ -30,7 +35,14 @@ final class SettingsPanel {
         this.activity = activity;
         this.worker = worker;
         language();
-        View update = card(R.id.settingsPage, R.string.update_title, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME));
+        View update = card(R.id.settingsPage, R.string.update_title, "");
+        TextView version = update.findViewById(R.id.toolHelp);
+        version.setTextAppearance(R.style.Copy_Title_Item);
+        Controls.label(version, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME, "…"));
+        new Thread(() -> {
+            String build = build();
+            ui(() -> Controls.label(version, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME, build)));
+        }, "spectrum-build").start();
         title = update.findViewById(R.id.toolTitle);
         status = update.findViewById(R.id.toolStatus);
         check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), tr("업데이트 확인"), this::check);
@@ -42,6 +54,18 @@ final class SettingsPanel {
         for (OpenSource project : OpenSource.USED) if (text(project.file()) != null) row(list, project);
         heading(list, R.string.open_source_read);
         for (OpenSource project : OpenSource.READ) row(list, project);
+    }
+
+    /** Tells builds of one version apart: the start of the installed APK's SHA-256, so it is also the start of the file's own. */
+    private String build() {
+        try (InputStream apk = Files.newInputStream(Path.of(activity.getPackageCodePath()))) {
+            MessageDigest hash = MessageDigest.getInstance("SHA-256");
+            byte[] part = new byte[1 << 16];
+            for (int read; (read = apk.read(part)) > 0; ) hash.update(part, 0, read);
+            return HexFormat.of().formatHex(hash.digest(), 0, 4);
+        } catch (IOException | NoSuchAlgorithmException unreadable) {
+            return "?";
+        }
     }
 
     /** Android keeps the choice and makes the page again in that language. */
