@@ -88,6 +88,8 @@ The share sheet of a memory shows **Send to Gemini (Gemini로 보내기)** only 
 
 ### Circle to Search
 
+Circle to Search and screen-on “Hey Google” need the Google app installed and enabled. If you remove it later, you can still turn the switches off.
+
 Long-press the gesture bar to search the screen. Three sliders adjust it, and changes apply at once.
 
 - **Hold time (길게 누르는 시간)**: 150–1000 ms, 800 ms by default
