@@ -9,7 +9,7 @@ import java.io.IOException;
 
 /** A list in a system property. Switched off, the property is empty and Spectrum keeps the entries for the next time. */
 enum KeptList {
-    WIFI("wifiunlock"), PHONE("btphone");
+    WIFI("wifiunlock"), PHONE("btphone"), GAMES("ofrc");
 
     private final String action;
 

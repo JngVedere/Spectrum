@@ -156,7 +156,7 @@ public final class MainActivity extends Activity {
         return getPreferences(MODE_PRIVATE).getBoolean("developer", false);
     }
 
-    /** Turned off, the tab stays until another one is opened. */
+    /** Turned off, the tab stays until another one is opened. The switch on its page also turns its features off. */
     void developer(boolean on) {
         getPreferences(MODE_PRIVATE).edit().putBoolean("developer", on).apply();
         if (!on) return;

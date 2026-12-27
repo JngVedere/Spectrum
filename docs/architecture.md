@@ -77,6 +77,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | Class | Role |
 |---|---|
 | `RefreshHooks` | Applies the saved refresh rate per app to the display policy |
+| `GameFrameHooks` | Experimental ColorX profiles on the verified firmware only. `GameFrames` maps stable letters in `persist.spectrum.ofrc` to exact packages and graphics APIs. A–U have MEMC keys; V–X are regional variants without their own keys. Adds OFRC 1.5 (2048) only where no OFRC mode exists. The stock capability check still decides whether to load ColorX. No game is added to Vector. In `com.oplus.cosa`, which has settings for four games only, it adds an entry in the stock format for chosen games. The entry always asks for 60 to 120: the setting for 30 to 60 would hold the game at 30 real frames. For apps outside ColorX's list (`persist.spectrum.ofrc.app.<package>`), `tools.sh` makes a changed copy of the engine in `lib/arm64-v8a` beside the updated ColorX app in `/data/app`, and the `getColorxLayerPath` hook returns that folder for those apps only. OpenGL ES only. |
 | `BackgroundHooks` | Keeps chosen apps from being frozen or closed, including by Athena, which runs in the same process |
 | `AssistantHooks` | "Hey Google" permissions, holding and double-pressing the power button. If Google has just heard the phrase, drops an OPPO wake word request that arrives within 2 seconds so that two windows do not open (`installOneAnswer`) |
 | `ContextualSearchHooks` | Starts the Circle to Search service and allows calls to it |

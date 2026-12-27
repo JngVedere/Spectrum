@@ -48,6 +48,7 @@ public final class GoogleModuleEntry extends XposedModule {
     run("system update", () -> UpdateHooks.install(cl));
     run("uninstall", () -> RemovalHooks.install(cl));
     run("per-app refresh", () -> RefreshHooks.install(cl));
+    if (Firmware.verified()) run("game interpolation", () -> GameFrameHooks.install(cl));
     run("background", () -> BackgroundHooks.install(cl));
     run("power double press", () -> AssistantHooks.installDoublePress(cl));
     run("pen", () -> PenHooks.install(cl));
@@ -124,6 +125,10 @@ public final class GoogleModuleEntry extends XposedModule {
       if (!PhoneLinkPolicy.parseTokens(HookEnv.property(PhoneLinkPolicy.KEY)).isEmpty()) {
         run("phone link messages", () -> PhoneLinkUiHooks.installMms(param.getClassLoader()));
       }
+      return;
+    }
+    if (param.getPackageName().equals(GameFrameHooks.COSA)) {
+      if (Firmware.verified()) run("game interpolation", () -> GameFrameHooks.installCosa(param.getClassLoader()));
       return;
     }
     if (param.getPackageName().equals("com.netflix.mediaclient")) {

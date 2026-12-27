@@ -47,6 +47,7 @@ public final class HookTargets {
         ALL.put("com.coloros.operationManual", "도움말");
         ALL.put("com.coloros.gallery3d", "사진");
         ALL.put("com.coloros.smartsidebar", "스마트 사이드바");
+        ALL.put("com.oplus.cosa", "게임 관리");
 
         // The whole action as a regular expression, then its targets. The first match counts.
         row("gset cts 1", SYSTEM, SYSTEMUI, LAUNCHER, GOOGLE);
@@ -60,6 +61,7 @@ public final class HookTargets {
         row("panelset 1", PANEL);
         row("leftset google|gridset 1|dockset 0", LAUNCHER); // 0 hides the icon, which takes the hook.
         row("powermenuset 1|wifiunlockset (?!clear).+", SYSTEM, SYSTEMUI);
+        row("ofrcset (?!clear).+", SYSTEM, "com.oplus.cosa");
         row("nfset (?!0).+", "com.netflix.mediaclient");
         row("themeset update 1", SYSTEM, "com.heytap.themestore");
         row("themeset \\S+ 1", "com.heytap.themestore");

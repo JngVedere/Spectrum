@@ -581,6 +581,19 @@ GPU 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not sa
 먼저 앱을 선택하세요.	Choose the apps first.
 선택한 앱 %s개	Selected: %s
 펜 입력 중 CPU/GPU 부스트 (UAH)\n펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다.	CPU/GPU boost during pen input (UAH)\nWhile the pen touches the screen, asks ColorOS for the same boost as its own notes app. Uses a little more battery.
+게임 선택	Choose games
+ColorOS가 인식하는 게임	Recognized by ColorOS
+ColorX가 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.	ColorX was updated, which turned this off for some apps. Apply again in ‘Choose games’.
+설치된 ColorX에서는 이 앱들에 보간을 쓸 수 없습니다.	The installed ColorX cannot interpolate these apps.
+이 펌웨어에서는 게임 보간을 지원하지 않습니다.	Game interpolation is not supported on this firmware.
+게임 보간 설정을 확인하지 못했습니다. 다시 시도하세요.	Could not verify the game interpolation settings. Try again.
+보간을 요청할 게임이 설치되어 있지 않습니다.	No eligible games are installed.
+다른 버전에만 보간 정보 있음	Interpolation data for another edition only
+선택한 게임: %s	Selected games: %s
+게임을 다시 열고 게임 어시스턴트에서 보간을 확인하세요.	Restart the game and check Game Assistant for interpolation.
+보간 기능 연결을 확인할 수 없습니다. 소프트 재부팅 후 다시 확인하세요.	Could not verify the interpolation hook. Check again after a soft reboot.
+게임 보간을 요청할까요?	Request game interpolation?
+동의하고 적용	Agree and apply
 진동 테스트	Test vibration
 저지연 모드 사용	Use low-latency mode
 새로고침	Refresh
@@ -802,6 +815,7 @@ OPPO 호출어	OPPO wake word
 도움말	Help
 사진	Photos
 스마트 사이드바	Smart Sidebar
+게임 관리	Game manager
 같은 브랜드(OPPO) · Dolby Vision · HDR10	Same brand (OPPO) · Dolby Vision · HDR10
 태블릿 · Dolby Vision · HDR10	Tablet · Dolby Vision · HDR10
 태블릿 · HDR10	Tablet · HDR10
@@ -848,3 +862,7 @@ Spectrum을 삭제합니다.	Uninstalling Spectrum.
 개발자 설정을 켰습니다.	Developer settings are on.
 개발자 설정까지 %s번 남았습니다.	Taps left until developer settings: %s
 개발자 설정 사용	Use developer settings
+게임 프레임 보간 사용	Use game frame interpolation
+먼저 게임을 선택하세요.	Choose a game first.
+선택한 게임 없음	No games selected
+꺼짐  ·  저장된 게임: %s	Off  ·  Saved games: %s

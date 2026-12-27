@@ -4,6 +4,7 @@ import static dev.opd.spectrum.Lang.tr;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import dev.opd.spectrum.google.GoogleSettings;
 import dev.opd.spectrum.google.HookTargets;
@@ -27,6 +28,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 final class RootControl {
     /** {@code missing} are the modules the hooks need that are off or not installed, with which of the two. */
@@ -150,6 +153,7 @@ final class RootControl {
                 case "double" -> value.matches("(on|off)\napp=[A-Za-z0-9_.]*(\nready)?");
                 case "picker", "browser", "market", "powermenu" -> value.matches("(on|off)(\n[A-Z][a-z ]+ ready)?");
                 case "hideroot" -> value.matches("(on|off)(\nRoot hiding ready)?(\nhide [A-Za-z0-9_.]+ [01])*");
+                case "ofrc" -> value.matches("saved=[A-X]*(,[A-Za-z0-9_.,]+)?(\nstale)?(\nColorX ready)?") && GameFrames.valid(KeptList.used(value));
                 case "btphone" -> value.matches("saved=([0-9a-f]{12}(,[0-9a-f]{12}){0,3})?(\nPhone link ready)?");
                 case "korean" -> value.matches("(on|off)(\nsearch)?");
                 case "leftpage" -> value.matches("(stock|google|none)(\n(missing|Left page [a-z]+))?");
@@ -171,7 +175,7 @@ final class RootControl {
     /** The only commands tools.sh may be asked for. */
     static boolean known(String action) {
         return HookTargets.adds(action) || action.matches("saved|codecs|btoptions|gpureset [01]|btset (ssc|l2hc) [01]|btslots (8|9|1[0-5]),(8|9|1[0-5])|btphone|btphoneset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,3})|btrestart|rates|google( services)?|wifi (status|enabled|disabled)|guardretry|rate [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-4] [0-4]"
-                + "|pen|penboost [01]|penswitch [01]|penset( [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*|theme|themeset (english|region|local|trial|update) [01]"
+                + "|ofrc|ofrcset (clear|(?=.)[A-X]{0,24}(,[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*)|pen|penboost [01]|penswitch [01]|penset( [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*|theme|themeset (english|region|local|trial|update) [01]"
                 + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|uninstall|netflix|nfclear|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
     }
 
@@ -191,6 +195,7 @@ final class RootControl {
             if (problem != null) throw new IOException("Google · " + problem);
         }
         byte[] input = action.equals("koreanset 1") ? script(R.raw.korean).getBytes(StandardCharsets.UTF_8) : null;
+        if (action.startsWith("ofrcset ") && action.contains(",")) input = loader(GameFrames.apps(action));
         Set<String> targets = HookTargets.of(action);
         if (action.startsWith("btphoneset ")) {
             for (String pkg : targets) {
@@ -203,6 +208,16 @@ final class RootControl {
         if (action.endsWith(" 0")) list = null; // Switching off can take a target out.
         String report = new String(execute(given + needs(targets) + "set -- " + action + "\n", R.raw.tools, input), StandardCharsets.UTF_8).trim();
         return action.equals("google") || action.equals("google services") ? googleStatus(report) : report;
+    }
+
+    /** ColorX's loader, changed to accept these apps. */
+    private byte[] loader(List<String> apps) throws IOException {
+        try (ZipFile colorx = new ZipFile(app.getPackageManager().getApplicationInfo(GameFrames.COLORX, 0).sourceDir);
+             InputStream file = colorx.getInputStream(new ZipEntry("lib/arm64-v8a/" + GameFrames.LOADER))) {
+            return GameFrames.loader(file.readAllBytes(), apps);
+        } catch (PackageManager.NameNotFoundException | IllegalArgumentException | NullPointerException unknown) {
+            throw new IOException(tr("설치된 ColorX에서는 이 앱들에 보간을 쓸 수 없습니다."));
+        }
     }
 
     /** From now on Vector's list is read once for the changes that follow, not for each. Only on the one worker. */
@@ -376,6 +391,8 @@ final class RootControl {
                 case 73 -> tr("먼저 목소리를 등록하세요.");
                 case 74 -> tr("저장된 글꼴이나 주소가 없습니다. 먼저 고르세요.");
                 case 75 -> tr("Netflix 데이터를 지우지 못했습니다. Netflix가 설치돼 있는지 확인하세요.");
+                case 82 -> tr("게임 보간 설정을 확인하지 못했습니다. 다시 시도하세요.");
+                case 85 -> tr("설치된 ColorX에서는 이 앱들에 보간을 쓸 수 없습니다.");
                 case 48 -> tr("전원 버튼 설정을 저장하거나 읽지 못했습니다. 다시 시도하세요.");
                 default -> tr("명령 실행 실패 (코드 %s). 루트 승인과 서비스 상태를 확인하세요.", code);
             });
