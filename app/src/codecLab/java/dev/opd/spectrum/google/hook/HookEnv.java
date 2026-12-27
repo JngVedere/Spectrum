@@ -264,7 +264,7 @@ public final class HookEnv {
       if (result == null || result.activityInfo == null) return false;
       var handler = result.activityInfo;
       return intent.getPackage().equals(handler.packageName) && handler.exported && handler.permission == null
-          && handler.enabled && handler.applicationInfo.enabled
+          && handler.applicationInfo.enabled // Not handler.enabled: that is the manifest's value, and disabled pages are never found.
           && (handler.applicationInfo.flags & ApplicationInfo.FLAG_SUSPENDED) == 0;
     } catch (RuntimeException unavailable) {
       return false;
