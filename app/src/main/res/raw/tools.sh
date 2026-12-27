@@ -37,6 +37,26 @@ logged() {
 }
 # Pen apps, as saved: 1, or 2 when Spectrum also chose 120 Hz for the app. 0 keeps the choice while the switch is off.
 pens() { getprop | sed -n 's/^\[persist\.spectrum\.pen\.\([A-Za-z0-9_.]*\)\]: \[['"${1:-12}"']\]$/\1/p'; }
+# Apps outside ColorX's list, in Java's order.
+frame_apps() { getprop | sed -n 's/^\[persist\.spectrum\.ofrc\.app\.\([A-Za-z0-9_.]*\)\]: \[1\]$/\1/p' | LC_ALL=C sort; }
+# Only the updated ColorX app: the one in the read-only system stays untouched.
+colorx() { pm path --user 0 com.oplus.colorx | sed -n '1s|^package:\(/data/app/.*\)/base\.apk$|\1|p'; }
+# A copy of ColorX's libraries for $apps, moved in whole because a running app may have the old one open. The loader with their names arrives on
+# stdin. In the engine only Free Fire's settings change: any thread may draw except Android's own, and the list of that game's scenes is ignored.
+frame_copy() {
+    stage=$engine/lib/.new; rm -rf "$stage"; mkdir "$stage" && cat > "$stage/libcolorx-loader.so" || return 1
+    for app in $apps; do grep -qF "[$app]" "$stage/libcolorx-loader.so" || return 1; done
+    if [ ! -d "$copy" ]; then
+        unzip -qo "$engine/base.apk" 'lib/arm64-v8a/*' -x "lib/arm64-v8a/libcolorx-loader.so" -d "$stage" && mv "$stage/lib/arm64-v8a/"*.so "$stage" && rm -r "$stage/lib" || return 1
+        at=$(grep -abo '"version": "20250703"' "$stage/libcolorx.so" | cut -d: -f1)
+        case "$at" in ''|*[!0-9]*) return 1 ;; esac
+        dd if="$stage/libcolorx.so" bs=1 skip="$at" count=300 2>/dev/null | sed 's/"UnityGfx|UnityGfxDeviceW"/"^(?!RenderThread$).+"    /; s/"scenes"/"scenez"/' > "$stage/text"
+        [ "$(wc -c < "$stage/text")" -eq 300 ] && grep -qF '"^(?!RenderThread$).+"' "$stage/text" && grep -qF '"scenez"' "$stage/text" &&
+            dd if="$stage/text" of="$stage/libcolorx.so" bs=1 seek="$at" conv=notrunc 2>/dev/null && rm "$stage/text" || return 1
+    fi
+    chown -R system:system "$stage" && chmod 755 "$stage" && chmod 644 "$stage"/*.so && chcon -R "$(stat -c %C "$engine/base.apk")" "$stage" || return 1
+    if [ -d "$copy" ]; then mv "$stage/libcolorx-loader.so" "$copy/libcolorx-loader.so" && rmdir "$stage"; else mv "$stage" "$copy"; fi
+}
 scene=/data/oplus/os/effecttouch/sys_touch_scene_config.xml
 themes=com.heytap.themestore
 finder=com.heytap.quicksearchbox
@@ -53,7 +73,7 @@ koreans() { cmd overlay list | sed -n "s/^$1 android:spectrum\.ko\.//p"; }
 vector() { /system/bin/app_process -Djava.class.path=/data/adb/modules/zygisk_vector/daemon.apk /system/bin --nice-name=VectorCli org.matrix.vector.daemon.Cli "$@" 2>/dev/null; }
 targets='system com.android.systemui com.android.launcher com.google.android.googlequicksearchbox'
 # Everything scopeadd may add: META-INF/xposed/scope.list.
-addable='system com.android.bluetooth com.android.incallui com.android.contacts com.android.mms com.android.settings com.oplus.wirelesssettings com.android.systemui com.android.launcher com.google.android.googlequicksearchbox com.netflix.mediaclient com.coloros.assistantscreen com.heytap.mydevices com.heytap.themestore com.heytap.quicksearchbox com.oplus.dmp com.oplus.ovoicemanager.wakeup com.oplus.aimemory com.coloros.operationManual com.coloros.gallery3d com.coloros.smartsidebar'
+addable='system com.android.bluetooth com.android.incallui com.android.contacts com.android.mms com.android.settings com.oplus.wirelesssettings com.android.systemui com.android.launcher com.google.android.googlequicksearchbox com.netflix.mediaclient com.coloros.assistantscreen com.heytap.mydevices com.heytap.themestore com.heytap.quicksearchbox com.oplus.dmp com.oplus.ovoicemanager.wakeup com.oplus.aimemory com.coloros.operationManual com.coloros.gallery3d com.coloros.smartsidebar com.oplus.cosa'
 # Whether Vector answered: a table, or this line while Spectrum has no target at all.
 answered() { case "$1" in *APP_PACKAGE*|*'No records found.'*) ;; *) return 1 ;; esac; }
 # "unknown", or the hook targets Vector doesn't list for Spectrum.
@@ -82,7 +102,7 @@ wakeup() {
 # Android dims Google's touch-through scroll translation to 80% unless it may draw a system overlay.
 opaque() {
     mode=default; [ "$1" = 1 ] && mode=allow
-    cmd appops set com.google.android.googlequicksearchbox SYSTEM_APPLICATION_OVERLAY "$mode" >/dev/null || exit 37
+    cmd appops set --user 0 com.google.android.googlequicksearchbox SYSTEM_APPLICATION_OVERLAY "$mode" >/dev/null
 }
 # Whether SystemUI runs without hooks after repeated crashes, from its own folder (CrashGuard.java).
 guard=/data/user_de/0/com.android.systemui/spectrum_guard
@@ -260,6 +280,36 @@ case "$1" in
         [ "$(rule "$2")" = "$3" ] || exit 31
         set_rate "$2" "$4" || exit $?
         ;;
+    ofrc)
+        saved=$(getprop persist.spectrum.ofrc) || exit 82
+        apps=$(frame_apps)
+        printf 'saved=%s' "$saved"; for app in $apps; do printf ',%s' "$app"; done; echo
+        # A ColorX update takes the copy away.
+        copy=$(colorx)/lib/arm64-v8a
+        for app in $apps; do grep -qF "[$app]" "$copy/libcolorx-loader.so" 2>/dev/null || { echo stale; break; }; done
+        logged system_server | grep -xm1 'ColorX ready' || :
+        ;;
+    ofrcset)
+        # Letters of ColorX's games, then other apps: AD,com.example.app
+        new=${2%%,*}; apps=$(printf %s "${2#"$new"}" | tr ',' ' ')
+        for app in $apps; do case "$app" in *[!A-Za-z0-9_.]*) exit 82 ;; *.*) ;; *) exit 82 ;; esac; done
+        case "$new" in
+            clear) [ -z "$apps" ] || exit 82; new='' ;;
+            *[!A-X]*) exit 82 ;;
+            '') [ -n "$apps" ] || exit 82 ;;
+            *) LC_ALL=C awk -v ids="$new" 'BEGIN { for (i=2; i<=length(ids); i++) if (substr(ids,i,1)<=substr(ids,i-1,1)) exit 1 }' || exit 82 ;;
+        esac
+        engine=$(colorx); copy=$engine/lib/arm64-v8a
+        if [ -n "$apps" ]; then
+            [ -n "$engine" ] || exit 85
+            frame_copy || { rm -rf "$engine/lib/.new"; exit 85; }
+        fi
+        setprop persist.spectrum.ofrc "$new" && [ "$(getprop persist.spectrum.ofrc)" = "$new" ] || exit 82
+        for app in $(frame_apps); do case " $apps " in *" $app "*) ;; *) setprop "persist.spectrum.ofrc.app.$app" '' ;; esac; done
+        for app in $apps; do setprop "persist.spectrum.ofrc.app.$app" 1; done
+        [ "$(frame_apps | tr '\n' ' ')" = "${apps# }${apps:+ }" ] || exit 82
+        [ -n "$apps" ] || [ -z "$engine" ] || rm -rf "$copy"
+        ;;
     pen)
         pens | sed 's/^/pen /'
         pens 0 | sed 's/^/off /'
@@ -283,6 +333,11 @@ case "$1" in
         # values it has for its Notes app, so taking the block out gives back the original file.
         shift
         for app; do case "$app" in *[!A-Za-z0-9_.]*) exit 51 ;; *.*) ;; *) exit 51 ;; esac; done
+        gesture=com.oplus.gesture
+        if ! pm list packages -e --user 0 "$gesture" | grep -Fxq "package:$gesture"; then
+            [ $# -eq 0 ] || exit 83
+            gesture= # Removing the settings must still work without the service.
+        fi
         [ -f "$scene" ] && [ ! -L "$scene" ] && [ "$(grep -c '</device>' "$scene")" = 1 ] || exit 51
         cp -a "$scene" "$scene.spectrum" && awk -v apps="$*" '
             /SPECTRUM_PEN_BEGIN/ { skip=1 }
@@ -313,10 +368,14 @@ case "$1" in
         done
         [ "$(pens | wc -l)" -eq $# ] || exit 51
         # Reads the touch file when it starts.
-        am force-stop com.oplus.gesture
+        [ -n "$gesture" ] || exit 0
+        am force-stop --user 0 "$gesture" || exit 84
+        failed=
         for service in effecttouch.EffectTouchService edgetouch.EdgeTouchService; do
-            am start-service -n "com.oplus.gesture/.$service" >/dev/null 2>&1
+            result=$(am start-service --user 0 -n "$gesture/.$service" 2>&1) || failed=1
+            case "$result" in *Error:*|*Exception:*) failed=1 ;; esac
         done
+        [ -z "$failed" ] || exit 84
         ;;
     theme)
         vector_target "$themes" || exit 0
@@ -624,9 +683,20 @@ case "$1" in
             hold:0|hold:1[5-9]0|hold:[2-9][0-9]0|hold:1000|delay:0|delay:[1-9]0|delay:[1-4][0-9]0|delay:500|area:[0-9]|area:1[0-6]) ;;
             *) exit 37 ;;
         esac
-        setprop "persist.spectrum.google.$2" "$3" || exit 37
-        [ "$(getprop persist.spectrum.google.$2)" = "$3" ] || exit 37
-        case "$2" in powerkey) wakeup "$3" ;; cts) opaque "$3" ;; homepage) am kill com.android.settings ;; esac
+        key=persist.spectrum.google.$2
+        if [ "$2" = cts ]; then old=$(getprop "$key") || exit 37; fi
+        setprop "$key" "$3" && [ "$(getprop "$key")" = "$3" ] || exit 37
+        case "$2" in
+            powerkey) wakeup "$3" ;;
+            cts)
+                # Uninstall already cleared the app op. Never require a missing app to turn the gesture off.
+                if [ "$3" = 0 ] && ! pm path --user 0 com.google.android.googlequicksearchbox >/dev/null 2>&1; then exit 0; fi
+                if ! opaque "$3"; then
+                    setprop "$key" "$old" && [ "$(getprop "$key")" = "$old" ] || exit 15
+                    exit 37
+                fi ;;
+            homepage) am kill com.android.settings ;;
+        esac
         ;;
     guardretry)
         [ "$(guards)" = paused=systemui ] || exit 0
@@ -768,6 +838,20 @@ case "$1" in
         pid=$(pidof system_server) || exit 48
         cat /data/adb/lspd/log/modules_*.log 2>/dev/null |
             sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: Power double press ready$/ready/p" | tail -n 1
+        ;;
+    backtap)
+        val=$(getprop persist.spectrum.backtap); echo "${val:-0}"
+        logged system_server | grep -xm1 'Back tap ready' || : # Not hooked yet is no failure.
+        ;;
+    backtapset)
+        case "$2" in
+            0) new= ;;
+            shot|media) new=$2 ;;
+            *.*) pm path "$2" >/dev/null 2>&1 || exit 87; new=$2 ;;
+            *) exit 86 ;;
+        esac
+        setprop persist.spectrum.backtap "$new" && [ "$(getprop persist.spectrum.backtap)" = "$new" ] || exit 86
+        am broadcast -a dev.opd.spectrum.BACK_TAP -p android >/dev/null 2>&1 || : # The hook reads the choice again; it also does when the screen turns on.
         ;;
     doubleset)
         # A package picks the app and switches it on.

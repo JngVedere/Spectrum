@@ -4,8 +4,8 @@
     <FrameLayout android:id="@+id/pages" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1">
     <include layout="@layout/apps" />
-    <ScrollView android:id="@+id/content" android:layout_width="match_parent"
-        android:layout_height="match_parent" android:clipToPadding="false">
+    <dev.opd.spectrum.PageScroll android:id="@+id/content" android:layout_width="match_parent"
+        android:layout_height="match_parent">
         <LinearLayout style="@style/Page" android:layout_gravity="center_horizontal"
             android:paddingHorizontal="@dimen/page_margin" android:paddingTop="@dimen/space_s" android:paddingBottom="@dimen/space_xxl">
             <LinearLayout android:id="@+id/homePage" style="@style/Page">
@@ -90,11 +90,17 @@
             <LinearLayout android:id="@+id/systemPage" style="@style/Page" android:visibility="gone">
                 <TextView style="@style/Copy.Title.Page" android:text="@string/system" />
             </LinearLayout>
+            <LinearLayout android:id="@+id/developerPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/developer" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/settingsPage" style="@style/Page" android:visibility="gone">
                 <TextView style="@style/Copy.Title.Page" android:text="@string/settings" />
             </LinearLayout>
+            <LinearLayout android:id="@+id/licensesPage" style="@style/Page" android:visibility="gone">
+                <TextView style="@style/Copy.Title.Page" android:text="@string/licenses" />
+            </LinearLayout>
         </LinearLayout>
-    </ScrollView>
+    </dev.opd.spectrum.PageScroll>
     <LinearLayout android:id="@+id/loading" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="center" android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/space_xl" android:paddingVertical="@dimen/space_m" android:background="@drawable/dialog"
@@ -127,11 +133,17 @@
             <RadioButton android:id="@+id/inputTab" style="@style/Tab" android:text="@string/input" android:drawableTop="@drawable/nav_controller" />
             <RadioButton android:id="@+id/performanceTab" style="@style/Tab" android:text="@string/performance" android:drawableTop="@drawable/nav_gpu" />
             <RadioButton android:id="@+id/systemTab" style="@style/Tab" android:text="@string/system" android:drawableTop="@drawable/nav_system" />
+            <!-- Appears after seven taps on the version in the settings. -->
+            <RadioButton android:id="@+id/developerTab" style="@style/Tab" android:text="@string/developer" android:drawableTop="@drawable/nav_developer" android:visibility="gone" />
         </RadioGroup>
     </dev.opd.spectrum.NavigationRail>
-    <Button android:id="@+id/softReboot" style="@style/Tab" android:layout_width="@dimen/nav_item_width" android:layout_weight="0" android:layout_margin="@dimen/space_s"
-        android:text="@string/soft_reboot" android:drawableTop="@drawable/nav_reboot" />
-    <RadioButton android:id="@+id/settingsTab" style="@style/Tab" android:layout_width="@dimen/nav_item_width" android:layout_weight="0" android:layout_margin="@dimen/space_s"
-        android:text="@string/settings" android:drawableTop="@drawable/nav_settings" />
+    <LinearLayout android:id="@+id/fixed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="@dimen/space_s">
+        <Button android:id="@+id/softReboot" style="@style/Tab" android:layout_width="@dimen/nav_item_width" android:layout_weight="0"
+            android:text="@string/soft_reboot" android:drawableTop="@drawable/nav_reboot" />
+        <RadioButton android:id="@+id/settingsTab" style="@style/Tab" android:layout_width="@dimen/nav_item_width" android:layout_weight="0"
+            android:text="@string/settings" android:drawableTop="@drawable/nav_settings" />
+        <RadioButton android:id="@+id/licensesTab" style="@style/Tab" android:layout_width="@dimen/nav_item_width" android:layout_weight="0"
+            android:text="@string/licenses" android:drawableTop="@drawable/nav_licenses" />
+    </LinearLayout>
     </LinearLayout>
 </LinearLayout>

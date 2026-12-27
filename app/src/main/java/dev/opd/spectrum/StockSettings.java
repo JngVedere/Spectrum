@@ -44,7 +44,7 @@ final class StockSettings {
     private static final String REST = "2";
     /** What turning on a setting outside the settings file needs, by key and value. */
     private static final Map<String, String> ACTIONS = Map.of("korean 1", "koreanset 1", "wakeword 1", "wakewordset enable",
-            "dock 0", "dockset 0", "phone 1", "btphoneset on", "unlock 1", "wifiunlockset on");
+            "dock 0", "dockset 0", "phone 1", "btphoneset on", "unlock 1", "wifiunlockset on", "ofrc 1", "ofrcset A");
 
     StockSettings(Context context, RootControl root) {
         this.context = context;
@@ -62,6 +62,7 @@ final class StockSettings {
                 on -> root.overlay("font " + (on ? "on" : "off"), null));
         toggle("lhdc", tr("LHDC v3 허용 목록"), "0", () -> root.overlay("lhdc status", null).startsWith("active"),
                 on -> root.overlay("lhdc " + (on ? "on" : "off"), null));
+        toggle("ofrc", context.getString(R.string.ofrc_title), "0", () -> !KeptList.used(root.tool("ofrc")).isEmpty(), on -> KeptList.GAMES.set(context, root, on));
         toggle("phone", tr("전화 문자 연동"), "0", () -> !KeptList.used(root.tool("btphone")).isEmpty(), on -> KeptList.PHONE.set(context, root, on));
         extras.put("audio", new Extra(tr("앱별 저지연 오디오"), "0", () -> audio.load().changes().isEmpty() ? "0" : "1", value -> audio.set(!value.equals("0"))));
         extras.put("steps", new Extra(tr("미세 볼륨"), "0", () -> "" + volume.getInt("steps", 0),
@@ -230,6 +231,13 @@ final class StockSettings {
         }
         if (id != null && failed.isEmpty()) update.edit().putString("id", id).apply();
         return new Paused(count, failed);
+    }
+
+    /** What {@code features} had before the pause, so that it doesn't come back with the rest. */
+    static void forget(Context context, String... features) {
+        SharedPreferences.Editor edit = context.getSharedPreferences("paused", Context.MODE_PRIVATE).edit();
+        for (String feature : features) edit.remove(feature);
+        edit.apply();
     }
 
     /** Only what is still off and was on before. */

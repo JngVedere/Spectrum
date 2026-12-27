@@ -60,6 +60,9 @@
     ]},
     {"package": "com.coloros.smartsidebar", "versions": [
       {"code": 170011002, "name": "17.11.2", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["LensHooks"]}
+    ]},
+    {"package": "com.oplus.cosa", "versions": [
+      {"code": 17000049, "name": "17.0.49", "status": "verified", "date": "2026-12-27", "hook": "pinned", "classes": ["GameFrameHooks"], "pinned": ["com.oplus.feature.hypergraphic.HyperGraphicFeature"]}
     ]}
   ]
 }

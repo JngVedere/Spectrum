@@ -18,10 +18,10 @@ Features that hook into apps show a status after `Vector` beside their title. Ta
 
 | Mark | Meaning |
 |---|---|
-| **OK (정상)** | Zygisk Next and Vector are on, and every installed app has a checked version |
-| **Needs checking (검사 필요)** | One of the two modules is off or missing, an app has a version nobody checked, or the app the feature needs is not installed |
+| **OK (정상)** | Zygisk Next and Vector are on, and all listed apps are enabled, not suspended and have checked versions |
+| **Needs checking (검사 필요)** | A module is off or missing, or a listed app is missing, disabled, suspended or has an unchecked version |
 
-It only looks at the modules and app versions. It does not test whether the feature really works. An app that is not installed is skipped if there are others.
+This checks the apps Spectrum hooks, not every app they can open. A missing app may affect only part of a feature. The mark never blocks a switch or guarantees that an action will work.
 
 ## Using firmware that was not checked
 

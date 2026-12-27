@@ -4,6 +4,7 @@ import static dev.opd.spectrum.Lang.tr;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -65,16 +66,24 @@ final class AppCheck {
         });
     }
 
-    /** An app that is not installed has nothing to check, unless there is no other. */
     private boolean checked(String feature) {
-        boolean found = false;
         for (String pkg : features.get(feature)) {
             PackageInfo app = installed(pkg);
-            if (app == null) continue;
-            if (checked(pkg, app) == null) return false;
-            found = true;
+            if (app == null || inactive(app.applicationInfo) || checked(pkg, app) == null) return false;
         }
-        return found;
+        return !features.get(feature).isEmpty();
+    }
+
+    private static boolean inactive(ApplicationInfo app) {
+        return app == null || !app.enabled || (app.flags & ApplicationInfo.FLAG_SUSPENDED) != 0;
+    }
+
+    static String problem(Context context, String pkg) {
+        try {
+            return inactive(context.getPackageManager().getApplicationInfo(pkg, 0)) ? tr("비활성") : null;
+        } catch (PackageManager.NameNotFoundException absent) {
+            return tr("설치되지 않음");
+        }
     }
 
     Popup popup(int title) {
@@ -86,8 +95,8 @@ final class AppCheck {
         for (String pkg : features.get(feature)) {
             String name = tr(HookTargets.ALL.getOrDefault(pkg, pkg));
             PackageInfo app = installed(pkg);
-            if (app == null) {
-                rows.add(new Popup.Row(0, pkg, name, tr("설치되지 않음")));
+            if (app == null || inactive(app.applicationInfo)) {
+                rows.add(new Popup.Row(0, pkg, name, pkg, false, app == null ? tr("설치되지 않음") : tr("비활성"), R.color.warning));
                 continue;
             }
             Support.AppVersion checked = checked(pkg, app);
@@ -97,7 +106,7 @@ final class AppCheck {
                             false, tr("미검증"), R.color.warning));
         }
         String notes = (missing == null ? tr("Zygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.\n") : "")
-                + (checked(feature) ? "" : tr("미검증 버전에서는 일부 기능이 동작하지 않을 수 있습니다."));
+                + (checked(feature) ? "" : tr("앱 상태나 버전에 따라 일부 기능이 동작하지 않을 수 있습니다."));
         return new Popup(activity, R.drawable.nav_apps, R.color.system_folder, tr("앱 호환 목록"))
                 .note(activity.getString(title)).message(notes).show(rows).primary(tr("닫기"), () -> {});
     }

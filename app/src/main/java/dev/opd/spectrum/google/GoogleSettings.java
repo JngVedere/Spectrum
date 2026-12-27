@@ -18,6 +18,7 @@ public final class GoogleSettings {
   private GoogleSettings() {}
 
   public static final String PREFIX = "persist.spectrum.google.";
+  public static final String GOOGLE = "com.google.android.googlequicksearchbox";
   public static final String GMS = "com.google.android.gms";
 
   /** Gesture-bar long-press opens Circle to Search; also spoofs a Pixel inside the Google app. */
@@ -190,6 +191,7 @@ public final class GoogleSettings {
     String missing = "unknown", loaded = "";
     for (String line : report.split("\n")) {
       line = line.trim();
+      if (line.startsWith("gsa=") && (CTS.equals(key) || HOTWORD.equals(key))) return "Google · " + line.substring(4);
       if (line.equals("ember=" + name)) return tr("Ember에서 같은 기능이 켜져 있어 Ember가 처리합니다.");
       if (line.startsWith("missing=")) missing = line.substring(8).trim();
       if (line.startsWith("loaded=")) loaded = line.substring(7);

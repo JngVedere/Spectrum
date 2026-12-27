@@ -370,6 +370,8 @@ Netflix HDR 설정을 저장하지 못했습니다. Netflix가 설치돼 있는�
 위젯 모아보기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the widget page setting. Try again.
 블루투스 기기 이미지 및 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the Bluetooth picture setting. Try again.
 펜 설정을 저장하지 못했습니다. 새로고침 후 다시 시도하세요.	Could not save the pen settings. Refresh and try again.
+펜 설정에 필요한 OPPO 제스처 앱(com.oplus.gesture)이 없거나 꺼져 있습니다.	The OPPO gesture app (com.oplus.gesture) needed for pen settings is missing or disabled.
+펜 설정은 저장했지만 OPPO 제스처 서비스를 다시 시작하지 못했습니다.	Pen settings were saved, but the OPPO gesture services could not be restarted.
 테마 스토어 설정을 저장하지 못했습니다. 테마 스토어가 설치돼 있는지 확인하세요.	Could not save the theme store setting. Check that the theme store is installed.
 작업 표시줄 앱 검색 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the app search icon in the taskbar setting. Try again.
 파일 선택기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the file picker setting. Try again.
@@ -579,6 +581,19 @@ GPU 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not sa
 먼저 앱을 선택하세요.	Choose the apps first.
 선택한 앱 %s개	Selected: %s
 펜 입력 중 CPU/GPU 부스트 (UAH)\n펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다.	CPU/GPU boost during pen input (UAH)\nWhile the pen touches the screen, asks ColorOS for the same boost as its own notes app. Uses a little more battery.
+게임 선택	Choose games
+ColorOS가 인식하는 게임	Recognized by ColorOS
+ColorX가 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.	ColorX was updated, which turned this off for some apps. Apply again in ‘Choose games’.
+설치된 ColorX에서는 이 앱들에 보간을 쓸 수 없습니다.	The installed ColorX cannot interpolate these apps.
+이 펌웨어에서는 게임 보간을 지원하지 않습니다.	Game interpolation is not supported on this firmware.
+게임 보간 설정을 확인하지 못했습니다. 다시 시도하세요.	Could not verify the game interpolation settings. Try again.
+보간을 요청할 게임이 설치되어 있지 않습니다.	No eligible games are installed.
+다른 버전에만 보간 정보 있음	Interpolation data for another edition only
+선택한 게임: %s	Selected games: %s
+게임을 다시 열고 게임 어시스턴트에서 보간을 확인하세요.	Restart the game and check Game Assistant for interpolation.
+보간 기능 연결을 확인할 수 없습니다. 소프트 재부팅 후 다시 확인하세요.	Could not verify the interpolation hook. Check again after a soft reboot.
+게임 보간을 요청할까요?	Request game interpolation?
+동의하고 적용	Agree and apply
 진동 테스트	Test vibration
 저지연 모드 사용	Use low-latency mode
 새로고침	Refresh
@@ -656,6 +671,7 @@ Google Discover 연결 대기 중입니다.	Waiting for Google Discover to conne
 여는 앱  ·  	Opens  ·  
 \n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요.	\nWorks after a soft reboot. If it still does not, turn it off and on again.
 %s (설치되지 않음)	%s (not installed)
+이 앱을 열 수 없어 순정 동작을 유지합니다. 다른 앱을 선택하세요.	This app cannot open. The original action stays in place. Choose another app.
 Bluetooth 기기	Bluetooth device
 휴대폰	Phone
 오디오 기기	Audio device
@@ -799,6 +815,7 @@ OPPO 호출어	OPPO wake word
 도움말	Help
 사진	Photos
 스마트 사이드바	Smart Sidebar
+게임 관리	Game manager
 같은 브랜드(OPPO) · Dolby Vision · HDR10	Same brand (OPPO) · Dolby Vision · HDR10
 태블릿 · Dolby Vision · HDR10	Tablet · Dolby Vision · HDR10
 태블릿 · HDR10	Tablet · HDR10
@@ -819,7 +836,7 @@ WEP(취약)	WEP (weak)
 \n# 소프트 재부팅\nBluetooth, 글꼴, 시스템 기능까지 모두 반영하려면 필요합니다.\n	\n# Soft reboot\nBluetooth, the font and system features need it to follow.\n
 \n# 앱 버전\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.	\n# App versions\nOf the %1$s apps Spectrum hooks into, %2$s have a checked version.
 Zygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.\n	Could not tell whether Zygisk Next and Vector are on.\n
-미검증 버전에서는 일부 기능이 동작하지 않을 수 있습니다.	Some features may not work with an unverified version.
+앱 상태나 버전에 따라 일부 기능이 동작하지 않을 수 있습니다.	Some features may not work depending on app availability or version.
 ‘%s’ 옵션을 켜려면 다음 앱을 Vector 대상에 추가해야 합니다.\n- 	To turn on “%s”, these apps have to be added to Vector's targets.\n- 
 \n동작하려면 소프트 재부팅이 필요합니다.	\nIt needs a soft reboot to work.
 \n- 신뢰하는 파일만 적용하세요.\n- 기본 글꼴(Roboto)만 잠시 바꿉니다.\n- 일부 화면은 바로 바뀌지 않을 수 있습니다.\n- 글자가 깨지면 완전 재부팅하세요. 원래대로 돌아옵니다.	\n- Only apply files you trust.\n- It replaces only the default font (Roboto), for now.\n- Some screens may not change right away.\n- If text looks broken, a full reboot restores it.
@@ -842,3 +859,24 @@ Spectrum을 삭제합니다.	Uninstalling Spectrum.
 삭제하지 않았습니다	Not uninstalled
 끄지 못한 항목이 있습니다. 지금 삭제하면 그대로 남습니다.\n- 	Some things could not be turned off. They stay if you uninstall now.\n- 
 그래도 삭제	Uninstall anyway
+화면 캡처	Take a screenshot
+재생 / 일시정지	Play / pause
+앱 열기  ·  %s	Open an app  ·  %s
+앱 열기	Open an app
+열 앱을 고릅니다.	Choose the app to open.
+동작 선택	Choose action
+개발자 설정을 켰습니다.	Developer settings are on.
+개발자 설정까지 %s번 남았습니다.	Taps left until developer settings: %s
+개발자 설정 사용	Use developer settings
+두 번 두드렸을 때 할 동작	Double tap action
+두드려서 열 앱	App to open
+뒷면 두 번 두드리기	Double tap on the back
+뒷면 두드리기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the back tap setting. Try again.
+고른 앱이 설치되어 있지 않습니다. 다른 앱을 선택하세요.	The chosen app is not installed. Choose another one.
+동작  ·  %s	Action  ·  %s
+꺼짐  ·  동작: %s	Off  ·  Action: %s
+뒷면 두드리기 사용	Use back tap
+게임 프레임 보간 사용	Use game frame interpolation
+먼저 게임을 선택하세요.	Choose a game first.
+선택한 게임 없음	No games selected
+꺼짐  ·  저장된 게임: %s	Off  ·  Saved games: %s

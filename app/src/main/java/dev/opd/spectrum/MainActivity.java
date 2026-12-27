@@ -69,7 +69,16 @@ public final class MainActivity extends Activity {
         setupNavigation(screen);
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            view.setPadding(bars.left, 0, bars.right, bars.bottom); // The pages reach behind the status bar.
+            int top = bars.top + getResources().getDimensionPixelSize(R.dimen.space_s);
+            this.<PageScroll>findViewById(R.id.content).setStatusBar(bars.top);
+            View list = findViewById(R.id.appsPage);
+            list.setPadding(list.getPaddingLeft(), top, list.getPaddingRight(), list.getPaddingBottom());
+            if (getResources().getBoolean(R.bool.wide)) {
+                View rail = findViewById(R.id.navigation);
+                ((LinearLayout.LayoutParams) rail.getLayoutParams()).topMargin = top;
+                rail.requestLayout();
+            }
             return insets;
         });
         TextView device = findViewById(R.id.device);
@@ -107,6 +116,7 @@ public final class MainActivity extends Activity {
             readDrm();
             refresh(false, null, null);
         });
+        if (developer()) showDeveloper();
         if (savedInstanceState == null) openTab(getIntent());
         if (Updates.finished(this)) askSoftReboot(tr("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n"));
         check.performClick(); // KernelSU keeps an earlier approval, so opening the app is enough.
@@ -140,6 +150,25 @@ public final class MainActivity extends Activity {
             case "system" -> R.id.systemTab;
             default -> 0;
         };
+    }
+
+    boolean developer() {
+        return getPreferences(MODE_PRIVATE).getBoolean("developer", false);
+    }
+
+    /** Turned off, the tab stays until another one is opened. The switch on its page also turns its features off. */
+    void developer(boolean on) {
+        getPreferences(MODE_PRIVATE).edit().putBoolean("developer", on).apply();
+        if (!on) return;
+        tools.developer.setChecked(true);
+        showDeveloper();
+        View tab = findViewById(R.id.developerTab);
+        tab.post(() -> reveal(tab)); // Once it has its place.
+    }
+
+    private void showDeveloper() {
+        View tab = findViewById(R.id.developerTab);
+        if (tab != null) tab.setVisibility(View.VISIBLE); // Its features only exist in the codecLab build.
     }
 
     @Override protected void onRestart() {
@@ -222,14 +251,15 @@ public final class MainActivity extends Activity {
         View content = findViewById(R.id.pages);
         ScrollView scroll = findViewById(R.id.content);
         RadioGroup tabs = findViewById(R.id.tabs);
-        if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab})
+        LinearLayout fixed = findViewById(R.id.fixed);
+        if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab, R.id.developerTab})
             tabs.removeView(findViewById(empty));
         if (getResources().getBoolean(R.bool.wide)) {
             screen.setOrientation(LinearLayout.HORIZONTAL);
             screen.bringChildToFront(content);
             content.setLayoutParams(new LinearLayout.LayoutParams(0, -1, 1));
             NavigationRail rail = findViewById(R.id.rail);
-            rail.setupVertical(findViewById(R.id.navigation), tabs, findViewById(R.id.softReboot), findViewById(R.id.settingsTab));
+            rail.setupVertical(findViewById(R.id.navigation), tabs, fixed);
             content.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
                 int inset = Math.max(0, (r - l - getResources().getDimensionPixelSize(R.dimen.content_max_width)) / 2);
                 v.setPadding(inset, 0, inset, 0);
@@ -246,25 +276,26 @@ public final class MainActivity extends Activity {
             for (int i = 0; i < tabs.getChildCount(); i++) {
                 tabs.getChildAt(i).setLayoutParams(new RadioGroup.LayoutParams(width, -2));
             }
-            for (int id : new int[]{R.id.softReboot, R.id.settingsTab}) { // Leaves the tabs most of the bar.
-                TextView fixed = findViewById(id);
-                fixed.setContentDescription(fixed.getText());
-                NavigationRail.iconOnly(fixed);
-                fixed.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
+            for (int i = 0; i < fixed.getChildCount(); i++) { // Leaves the tabs most of the bar.
+                TextView item = (TextView) fixed.getChildAt(i);
+                item.setContentDescription(item.getText());
+                NavigationRail.iconOnly(item);
+                item.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
             }
         }
         int[][] pages = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
                 {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
                 {R.id.displayTab, R.id.displayPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
                 {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
-                {R.id.settingsTab, R.id.settingsPage}};
-        RadioButton settings = findViewById(R.id.settingsTab); // Below the scrolling tabs, so outside their group.
+                {R.id.developerTab, R.id.developerPage}, {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
+        List<RadioButton> below = List.of(findViewById(R.id.settingsTab), findViewById(R.id.licensesTab)); // The scrolling tabs' group doesn't reach them.
         IntConsumer show = checked -> {
             for (int[] page : pages) findViewById(page[1]).setVisibility(page[0] == checked ? View.VISIBLE : View.GONE);
-            View tab = tabs.findViewById(checked);
-            if (tab != null) tab.requestRectangleOnScreen(new android.graphics.Rect(0, 0, tab.getWidth(), tab.getHeight()));
+            View tab = tabs.findViewById(checked), developer = findViewById(R.id.developerTab);
+            if (developer != null && checked != R.id.developerTab && !developer()) developer.setVisibility(View.GONE);
+            if (tab != null) reveal(tab);
             scroll.setVisibility(checked == R.id.appsTab ? View.GONE : View.VISIBLE);
-            pageCheck.setVisibility(checked == R.id.homeTab || checked == R.id.appsTab || checked == R.id.settingsTab || supported ? View.GONE : View.VISIBLE);
+            pageCheck.setVisibility(checked == R.id.homeTab || checked == R.id.appsTab || checked == R.id.settingsTab || checked == R.id.licensesTab || supported ? View.GONE : View.VISIBLE);
             if (checked != R.id.appsTab) {
                 getWindow().getInsetsController().hide(WindowInsets.Type.ime());
                 scroll.scrollTo(0, 0);
@@ -280,14 +311,20 @@ public final class MainActivity extends Activity {
         tabs.setOnCheckedChangeListener((group, checked) -> {
             RadioButton tab = group.findViewById(checked);
             if (tab == null || !tab.isChecked()) return; // clearCheck reports the old tab once more.
-            settings.setChecked(false);
+            for (RadioButton other : below) other.setChecked(false);
             show.accept(checked);
         });
-        settings.setOnCheckedChangeListener((button, on) -> {
+        for (RadioButton tab : below) tab.setOnCheckedChangeListener((button, on) -> {
             if (!on) return;
             tabs.clearCheck();
-            show.accept(R.id.settingsTab);
+            for (RadioButton other : below) if (other != tab) other.setChecked(false);
+            show.accept(tab.getId());
         });
+    }
+
+    /** Scrolls the bar to the tab. */
+    private static void reveal(View tab) {
+        tab.requestRectangleOnScreen(new android.graphics.Rect(0, 0, tab.getWidth(), tab.getHeight()));
     }
 
     void reloadApps() {

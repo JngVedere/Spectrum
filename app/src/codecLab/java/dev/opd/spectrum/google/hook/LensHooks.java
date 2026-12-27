@@ -14,6 +14,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.ImageView;
+import dev.opd.spectrum.google.GoogleSettings;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -46,12 +47,7 @@ final class LensHooks {
     HookEnv.hook(
         cl.loadClass("com.heytap.quicksearchbox.common.helper.u2").getMethod("c", Activity.class, String.class),
         chain -> {
-          try {
-            ((Activity) chain.getArg(0)).startActivity(LENS);
-            return opened;
-          } catch (ActivityNotFoundException e) {
-            return chain.proceed();
-          }
+          return open((Activity) chain.getArg(0)) ? opened : chain.proceed();
         });
     HookEnv.hook(
         cl.loadClass("androidx.appcompat.widget.AppCompatImageView").getMethod("setImageResource", int.class),
@@ -62,10 +58,37 @@ final class LensHooks {
           view.setImageDrawable(icon);
           return null;
         });
+    // Read the live capability instead of changing OPPO's persistent isScanSupport cache.
+    String qsb = "com.heytap.quicksearchbox.";
+    Class<?> bar = cl.loadClass(qsb + "common.utils.e3");
+    Method scene = bar.getMethod("c");
+    Class<?> dialog = cl.loadClass(qsb + "common.manager.StatementDialogManager");
+    Method accepted = dialog.getMethod("hasPermissionWithoutView"), consent = dialog.getMethod("getInstance");
+    Class<?> settings = cl.loadClass(qsb + "common.manager.SearchSettingSpManager");
+    Method instance = settings.getMethod("getInstance"), enabled = settings.getMethod("getBoolean", String.class, boolean.class);
+    HookEnv.hook(bar.getMethod("i"), chain -> {
+      if (missing(HookEnv.application())) return chain.proceed();
+      return (boolean) accepted.invoke(consent.invoke(null)) && (boolean) scene.invoke(null)
+          && (boolean) enabled.invoke(instance.invoke(null), "scanning", true);
+    });
+    Class<?> source = cl.loadClass(qsb + "core.constant.EnterSource");
+    Method drawer = source.getMethod("isFromDrawer");
+    Class<?> preference = cl.loadClass("androidx.preference.Preference");
+    Method key = preference.getMethod("getKey");
+    HookEnv.hook(preference.getMethod("setVisible", boolean.class), chain -> {
+      if (!(boolean) chain.getArg(0) && "scanning".equals(key.invoke(chain.getThisObject()))
+          && !(boolean) drawer.invoke(source.getField("INSTANCE").get(null)) && (boolean) scene.invoke(null)
+          && !missing(HookEnv.application())) return chain.proceed(new Object[] {true});
+      return chain.proceed();
+    });
     HookEnv.info("Google Lens button ready");
   }
 
   static final String SIDEBAR = "com.coloros.smartsidebar";
+
+  private static boolean globalLens() {
+    return HookEnv.on(GoogleSettings.GLOBAL) && !missing(HookEnv.application());
+  }
 
   /** The photo app shows its own Lens button when this property names it and two checks don't say "China", as on global ROMs. */
   static void installPhotos(ClassLoader cl) throws Exception {
@@ -77,18 +100,18 @@ final class LensHooks {
           page,
           chain -> {
             Object[] args = chain.getArgs().toArray();
-            if (!(boolean) args[4]) args[7] = true; // 4: over the lock screen, where the app never offers Lens.
+            if (!(boolean) args[4] && globalLens()) args[7] = true; // 4: over the lock screen, where the app never offers Lens.
             return chain.proceed(args);
           });
     }
     // Whether the buttons under a photo leave Lens out, as in China.
-    HookEnv.hook(cl.loadClass("com.oplus.aiunit.vision.g9z").getDeclaredMethod("invoke"), chain -> false);
+    HookEnv.hook(cl.loadClass("com.oplus.aiunit.vision.g9z").getDeclaredMethod("invoke"), chain -> globalLens() ? false : chain.proceed());
     // The app reads it through OPPO's wrapper, which may hold an inlined copy of Android's method.
     for (String reader : new String[] {"android.os.SystemProperties", "com.oplus.wrapper.os.SystemProperties"})
       for (Method get : HookEnv.methods(Class.forName(reader), "get"))
         HookEnv.hook(
             get,
-            chain -> "ro.com.google.lens.oem_image_package".equals(chain.getArg(0)) ? GlobalHooks.PHOTOS : chain.proceed());
+            chain -> "ro.com.google.lens.oem_image_package".equals(chain.getArg(0)) && globalLens() ? GlobalHooks.PHOTOS : chain.proceed());
     HookEnv.info("Google Lens ready in photos");
   }
 
@@ -120,11 +143,13 @@ final class LensHooks {
           add.invoke(chain.getThisObject(), "google_lens");
           return result;
         });
-    HookEnv.hook(lens.getMethod("isToolAvailable"), chain -> !missing(HookEnv.application()));
+    HookEnv.hook(lens.getMethod("isToolAvailable"), chain -> HookEnv.on(GoogleSettings.CTS) && globalLens());
     HookEnv.hook(
         lens.getMethod("handle"),
         chain -> {
-          new Handler(Looper.getMainLooper()).postDelayed(SearchTrigger::invoke, 500); // At 300 the closing sidebar was still faintly in the picture.
+          new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (HookEnv.on(GoogleSettings.CTS) && globalLens()) SearchTrigger.invoke();
+          }, 500); // At 300 the closing sidebar was still faintly in the picture.
           return null;
         });
     HookEnv.info("Sidebar screen translation ready");
@@ -164,13 +189,13 @@ final class LensHooks {
         chain -> {
           View view = (View) chain.getArg(0);
           if ((boolean) busy.invoke(view)) return chain.proceed();
-          try {
-            view.getContext().startActivity(LENS);
-            return null;
-          } catch (ActivityNotFoundException e) {
-            return chain.proceed();
-          }
+          return open(view.getContext()) ? null : chain.proceed();
         });
+    // 17.0.54: l0 checks for the enabled OPPO scanner before it wires the button. Keep scanSwitch and edit mode.
+    Object available = cl.loadClass("kotlin.Pair").getConstructor(Object.class, Object.class).newInstance(true, "");
+    HookEnv.hook(cl.loadClass("fx.x").getDeclaredMethod("b", Context.class), chain ->
+        missing((Context) chain.getArg(0)) ? chain.proceed() : available);
+    HookEnv.deoptimize(head.getDeclaredMethod("l0"));
     HookEnv.info("Panel Google Lens button ready");
   }
 
@@ -197,7 +222,17 @@ final class LensHooks {
   }
 
   private static boolean missing(Context context) {
-    return LENS.resolveActivity(context.getPackageManager()) == null;
+    return !HookEnv.canOpen(context, LENS);
+  }
+
+  private static boolean open(Context context) {
+    if (missing(context)) return false;
+    try {
+      context.startActivity(new Intent(LENS));
+      return true;
+    } catch (ActivityNotFoundException | SecurityException unavailable) {
+      return false;
+    }
   }
 
   private static Drawable lens(Context context) throws Exception {

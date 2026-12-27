@@ -11,6 +11,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.widget.Toast;
+import dev.opd.spectrum.google.GoogleSettings;
 import dev.opd.spectrum.google.MemoryText;
 import java.io.File;
 import java.io.IOException;
@@ -50,8 +51,10 @@ final class MindSpaceHooks {
         chain -> {
           Object listener = chain.getArg(1);
           Field owner = listener == null ? null : ofType(listener.getClass(), page);
-          if (owner != null) {
+          if (owner != null && HookEnv.on(GoogleSettings.GLOBAL)) {
             Object shown = owner.get(listener);
+            Activity host = (Activity) activity.invoke(shown);
+            if (!HookEnv.canOpen(host, share("text/plain")) && !HookEnv.canOpen(host, share("image/*"))) return chain.proceed();
             DialogInterface.OnClickListener send = (dialog, which) -> {
               dialog.dismiss();
               Activity from = null;
@@ -71,17 +74,23 @@ final class MindSpaceHooks {
     HookEnv.info("Mind Space ready");
   }
 
+  private static Intent share(String type) {
+    return new Intent(Intent.ACTION_SEND).setPackage(GEMINI).setType(type);
+  }
+
   private static void send(Activity from, Object details, Method provider) throws Exception {
+    if (!HookEnv.on(GoogleSettings.GLOBAL)) return;
     Object memory = get(details, "getMemory");
     Object summary = get(memory, "getDataAbstract");
     String text = MemoryText.of(
         (String) get(summary, "getTitle"), (String) get(summary, "getSummary"), (String) get(memory, "getDataText"), (String) get(memory, "getNotes"));
-    Intent intent = new Intent(Intent.ACTION_SEND).setPackage(GEMINI).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
-    Uri image = image(from, (List<?>) get(details, "getImageList"), provider);
+    Intent intent = share("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+    Uri image = HookEnv.canOpen(from, share("image/*")) ? image(from, (List<?>) get(details, "getImageList"), provider) : null;
     if (image != null) {
       intent.setType("image/*").putExtra(Intent.EXTRA_STREAM, image).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
       intent.setClipData(ClipData.newRawUri(null, image));
     } else if (text.isEmpty()) throw new IllegalStateException("nothing to send");
+    if (!HookEnv.canOpen(from, intent)) throw new ActivityNotFoundException();
     from.startActivity(intent);
   }
 

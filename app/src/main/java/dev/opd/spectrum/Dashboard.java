@@ -52,11 +52,12 @@ final class Dashboard {
     private final Set<String> working = new HashSet<>();
     private static final List<String> READS = LAB ? List.of("dashboard", "font", "lhdc", "wifi status", "audio") : List.of("google", "font", "lhdc", "wifi status");
     private static final String[] REPORTS = {"google", "netflix", "panel", "double", "browser", "market", "korean", "ota",
-            "saved", "wakeword", "dock", "btphone", "wifiunlock"};
+            "saved", "wakeword", "dock", "btphone", "wifiunlock", "ofrc"};
     /** The features without a card, and where they are. The cards only show a selection; the numbers above them count everything. */
     static final Map<String, int[]> OTHERS = Map.ofEntries(
             Map.entry("wakeword", new int[]{R.id.googleTab, R.string.assist_title}),
             Map.entry("rr", new int[]{R.id.appsTab, R.string.display_rates}),
+            Map.entry("ofrc", new int[]{R.id.developerTab, R.string.ofrc_title}),
             Map.entry("keep", new int[]{R.id.appsTab, R.string.background_title}),
             Map.entry("audio", new int[]{R.id.appsTab, R.string.audio_title}),
             Map.entry("filepicker", new int[]{R.id.linksTab, R.string.picker_title}),
@@ -73,6 +74,7 @@ final class Dashboard {
             Map.entry("phone", new int[]{R.id.audioTab, R.string.bt_phone_title}),
             Map.entry("earbuds", new int[]{R.id.audioTab, R.string.earbuds_title}),
             Map.entry("power.menu", new int[]{R.id.inputTab, R.string.power_title}),
+            Map.entry("backtap", new int[]{R.id.developerTab, R.string.back_tap_title}),
             Map.entry("pen", new int[]{R.id.inputTab, R.string.pen_title}),
             Map.entry("penboost", new int[]{R.id.inputTab, R.string.pen_title}),
             Map.entry("bg.push", new int[]{R.id.performanceTab, R.string.background_title}),
@@ -250,7 +252,7 @@ final class Dashboard {
         for (Option option : found) {
             if (option.tab != page) {
                 page = option.tab;
-                rows.add(Popup.Row.heading(tabs.findViewById(page).getContentDescription() + " "
+                rows.add(Popup.Row.heading(tabName(page) + " "
                         + found.stream().filter(other -> other.tab == option.tab).count()));
                 shown.add(null);
             }
@@ -351,6 +353,7 @@ final class Dashboard {
             List<StockSettings.Row> found = stock.rows(change.now, change.target);
             Popup ask = popup(tr("다시 켤까요?"));
             List<String> notes = new ArrayList<>();
+            if (found.stream().anyMatch(row -> row.keys().contains("ofrc"))) notes.add(activity.getString(R.string.ofrc_warn));
             if (stock.updateWaits()) notes.add(tr("설치된 업데이트가 아직 적용되지 않았습니다. 지금 켜고 전원 메뉴로 재시작하면 켜진 채로 업데이트됩니다."));
             if (change.missing != null) notes.add(tr("Vector 대상에 다시 추가할 앱: ") + String.join(", ", change.missing.names(activity)));
             if (found.isEmpty()) notes.add(tr("되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다."));
@@ -565,10 +568,12 @@ final class Dashboard {
             String key = other.getKey();
             String badge = switch (key) {
                 case "wakeword", "dock", "audio" -> toggle(values.get(key));
+                case "ofrc" -> kept(values.get(key));
                 case "phone" -> kept(values.get("btphone"));
                 case "unlock" -> kept(values.get("wifiunlock"));
                 default -> saved == null ? tr("미확인") : SettingsBackup.on(saved, key) ? tr("켜짐") : tr("꺼짐");
             };
+            if (other.getValue()[0] == R.id.developerTab && !((MainActivity) activity).developer()) continue;
             option(stock.title(key), badge, other.getValue()[0], other.getValue()[1], stock.reversed(key));
         }
         // In the order of the pages.
@@ -591,6 +596,7 @@ final class Dashboard {
             case "korean", "wakeword", "ota", "audio" -> toggle(values.get(feature)).equals(tr("켜짐"));
             case "dock" -> toggle(values.get(feature)).equals(tr("꺼짐"));
             case "font", "lhdc" -> overlayStatus(values.get(feature)).equals(tr("켜짐"));
+            case "ofrc" -> kept(values.get(feature)).equals(tr("켜짐"));
             case "phone" -> kept(values.get("btphone")).equals(tr("켜짐"));
             case "unlock" -> kept(values.get("wifiunlock")).equals(tr("켜짐"));
             case "wifi" -> "4".equals(values.get("wifi status"));
@@ -755,5 +761,11 @@ final class Dashboard {
         View target = activity.findViewById(R.id.content).findViewWithTag(tool);
         if (target != null) target.post(() -> target.requestRectangleOnScreen(
                 new android.graphics.Rect(0, 0, target.getWidth(), target.getHeight())));
+    }
+
+    /** A tab only has its name as the description while the rail shows icons alone. */
+    private CharSequence tabName(int id) {
+        TextView tab = tabs.findViewById(id);
+        return tab.getContentDescription() == null ? tab.getText() : tab.getContentDescription();
     }
 }

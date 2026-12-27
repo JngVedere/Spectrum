@@ -42,6 +42,11 @@
     <string name="pad_help">Tests the vibration of an external gamepad.</string>
     <string name="pad_info">Briefly runs the vibration motor of a gamepad connected over USB.\nA Kishi V3 Pro in USB HID mode works too.</string>
     <string name="rates_help">Sets the refresh rate for each app.</string>
+    <string name="ofrc_title">Game frame interpolation (experimental)</string>
+    <string name="ofrc_help">Asks ColorOS to offer frame interpolation in selected games.</string>
+    <string name="ofrc_warn">The game may crash or your account may be suspended.</string>
+    <string name="ofrc_info">Close the game completely, reopen it and turn on Hyper frame rate in Game Assistant.\n# Limits\n- Made for games that run at up to 60 fps. While it is on, the game stays at 60 fps or less.\n- It does not work with the screen refresh rate set to 60 or 90 Hz.\n- Games recognized by ColorOS are marked. Among other apps, only games drawn with OpenGL work. Video apps and ordinary screens see no effect.\n- Other apps use a copy of ColorX with their names added. The risk of a ban in online games is higher.\n- If an app is not in Game Assistant, add it there first.\n- Root detection, game versions or graphics settings can prevent the option from appearing or working.\n# To turn it off\nTurn off the switch or deselect the game, then restart the game.</string>
+    <string name="ofrc_confirm">These games and apps are not on the official interpolation list. Anti-cheat software may block the change or suspend your account.\nThe game may crash or show visual glitches. If it does not work, deselect the game and restart it.</string>
     <string name="rates_info">“Auto” follows the refresh rate the system chooses.\nThe rates you set stay after a reboot.</string>
     <string name="font_help">Changes the system font for now.</string>
     <string name="font_info">You see a preview after choosing a file.\n# Applying it\n- It shows after a soft reboot.\n- Only the default font (Roboto) changes. Korean text may look the same.\n# Turning it off\n- The file stays, so you can turn it on again.\n- A full reboot turns it off by itself.</string>
@@ -65,7 +70,7 @@
     <string name="integrations_help">Lifts the limits on Google features that only the China edition has.</string>
     <string name="modules_title">A required module is off or missing</string>
     <string name="modules_missing">Features marked with Zygisk Next and Vector beside their name need both modules to be on. Features without the marks work as they are.\n# How to fix it\n- Install both modules or turn them on in your root manager.\n- Then do a soft reboot.</string>
-    <string name="integrations_info"># Protect Google apps\nKeeps the HeyTap store from disabling or hiding Google apps.\n# Tell apps this is a global device\nHides the mark of a device for China from all apps except OPPO\'s. The model and build stay as they are. Turn it on and do a soft reboot to get these:\n- Quick Share\n- The Quick Share and Google Lens buttons in the Photos app\n- Screen translation in the Smart Sidebar (All &gt; More). It needs Circle to Search too.\n- “Send to Gemini” in Breeno Memory\n# Google services on the first Settings page\nShows them right on the first page of the Settings app.</string>
+    <string name="integrations_info"># Protect Google apps\nKeeps the HeyTap store from disabling or hiding Google apps.\n# Tell apps this is a global device\nHides the mark of a device for China from all apps except OPPO\'s. The model and build stay as they are. Turn it on and do a soft reboot to get these:\n- Quick Share\n- The Quick Share and Google Lens buttons in the Photos app\n- Screen translation in the Smart Sidebar (All &gt; More). It needs Circle to Search too.\n- “Send to Gemini” in Breeno Memory when the Gemini app can receive shares\n# Google services on the first Settings page\nShows them right on the first page of the Settings app.</string>
     <string name="cts_title">Circle to Search</string>
     <string name="cts_help">Hold the gesture bar to search the screen.</string>
     <string name="cts_info"># Hold time\nA shorter time opens it faster, but swiping home may open it by mistake.\n# Delay before searching\nHow long it waits before opening the search screen.\n# Larger touch area\nTouches just above and beside the bar count too. A large area may overlap with buttons or the keyboard at the bottom of apps.\n# Applying it\nTime and area change right away. The switch only needs a soft reboot when you turn it on.</string>
@@ -121,8 +126,8 @@
     <string name="dock_info">While Circle to Search is on, ColorOS always shows this icon. Spectrum keeps the state you choose.\nWithout the icon you can\'t hold it to open Circle to Search.</string>
     <string name="dock_warn">A change restarts the home screen.</string>
     <string name="browser_title">Open web links in the default browser</string>
-    <string name="browser_help">Opens web links in your default browser that only opened in OPPO\'s browser.</string>
-    <string name="browser_info">Applies to all apps, including results in OPPO search.\n# What stays the same\n- Pages of OPPO\'s browser itself, such as novels and settings\n- Everything, if OPPO\'s browser is your default browser</string>
+    <string name="browser_help">Opens web links and searches for selected text in your default browser instead of OPPO\'s browser.</string>
+    <string name="browser_info">Applies to all apps, including results in OPPO search.\nIf your default browser accepts text searches, it chooses the search engine. Otherwise the original search stays in place.\n# What stays the same\n- Pages of OPPO\'s browser itself, such as novels and settings\n- Everything, if OPPO\'s browser is your default browser</string>
     <string name="market_title">Open app links in Google Play</string>
     <string name="market_help">Opens store links in Google Play.</string>
     <string name="market_info">Applies to links to an app or a search that other apps open.\n# What stays the same\n- Links meant for a certain app\n- Links Google Play can\'t open\n- The APK installer</string>
@@ -139,6 +144,9 @@
     <string name="power_title">Power button</string>
     <string name="power_help">Sets the double press of the power button and the soft reboot in the power menu.</string>
     <string name="power_info"># Press twice to open an app\nOpens the app you choose. While it is on, a single press turns the screen off 0.2 seconds later.\n# Soft reboot in the power menu\n- The menu opens with “Soft reboot” selected, ready to swipe.\n- Tap the circle in the middle to switch to the normal restart, and again to switch back.\n- If it fails, it only tells you. The tablet does not restart completely.\n- The first time needs a soft reboot.\n# What is a soft reboot?\nIt only restarts Android, so temporary root stays.</string>
+    <string name="back_tap_title">Double tap on the back</string>
+    <string name="back_tap_help">Tapping the back of the tablet twice with a finger runs the action you choose.</string>
+    <string name="back_tap_info">Hold the tablet still and tap its back twice, quickly.\n# When nothing happens\n- The screen is off or locked\n- The tablet is moving\n- You touched the screen just before\n# Good to know\n- A thick case can make taps harder to recognize.\n- Now and then another bump can count as a tap.\n- While it is on, the motion sensor is read as long as the screen is on, which uses a little more battery.\n- The first time needs a soft reboot. After that, changes apply right away.</string>
     <string name="double_title">Double press the power button</string>
     <string name="double_help">Pressing the power button twice opens the app you choose.</string>
     <string name="double_info">While it is on, a single press turns the screen off 0.2 seconds later.</string>
@@ -177,11 +185,13 @@
     <string name="notice">It can cause more heat and battery use. A full reboot removes it.</string>
     <string name="gpu_info"># Minimum clock\nKeeps the GPU from going slower than the value you choose. “Set by the system” is the default.\n# Inter-frame power saving (IFPC)\nRests the GPU between frames to save battery.\n# After a full reboot\nBoth go back to the default.\n# After a soft reboot\nBoth stay. With “Reset at a soft reboot” on, only the minimum clock goes back to “Set by the system”.</string>
     <string name="settings">Settings</string>
+    <string name="licenses">Licenses</string>
+    <string name="developer">Developer</string>
     <string name="language_title">Language</string>
     <string name="language_help">Changes the language of Spectrum. What Spectrum adds to other apps and the system follows the language of the device.</string>
     <string name="language_system">System default</string>
     <string name="update_title">App update</string>
-    <string name="update_version">Current version %1$s</string>
+    <string name="update_version">Current version %1$s\nBuild number %2$s</string>
     <string name="uninstall_title">Uninstall Spectrum</string>
     <string name="uninstall_help">Returns everything Spectrum changed to stock, then uninstalls it.</string>
     <string name="open_source_title">Open source licenses</string>

@@ -29,7 +29,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `SettingsBackup` | Allowlist, validation and comparison for the settings file. Values are applied through each switch's `tools.sh` command, not `setprop` |
 | `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
 | `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
-| `SettingsPanel`, `Updates`, `OpenSource` | Settings tab: language, app update and licenses |
+| `SettingsPanel`, `Updates`, `OpenSource` | Settings and Licenses tabs: language, app update and licenses |
 | `Lang` | Text written in the code, in the language in use |
 | `Popup`, `Controls` | The shared popup, switches, buttons and capsules |
 | `Gpu` | Works out the supported clocks |
@@ -77,11 +77,13 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | Class | Role |
 |---|---|
 | `RefreshHooks` | Applies the saved refresh rate per app to the display policy |
+| `GameFrameHooks` | Experimental ColorX profiles on the verified firmware only. `GameFrames` maps stable letters in `persist.spectrum.ofrc` to exact packages and graphics APIs. A–U have MEMC keys; V–X are regional variants without their own keys. Adds OFRC 1.5 (2048) only where no OFRC mode exists. The stock capability check still decides whether to load ColorX. No game is added to Vector. In `com.oplus.cosa`, which has settings for four games only, it adds an entry in the stock format for chosen games. The entry always asks for 60 to 120: the setting for 30 to 60 would hold the game at 30 real frames. For apps outside ColorX's list (`persist.spectrum.ofrc.app.<package>`), `tools.sh` makes a changed copy of the engine in `lib/arm64-v8a` beside the updated ColorX app in `/data/app`, and the `getColorxLayerPath` hook returns that folder for those apps only. OpenGL ES only. |
 | `BackgroundHooks` | Keeps chosen apps from being frozen or closed, including by Athena, which runs in the same process |
+| `BackTapHooks` | Double tap on the back. Reads the accelerometer (400 Hz, in bundles of 0.1 s) while an action is chosen and the screen is on; `Knocks` finds two knocks in it. The stock sensor `qti.sensor.top_tap_detect` missed the second of two quick knocks. `tools.sh` sends `dev.opd.spectrum.BACK_TAP` after a change so that the choice is read again |
 | `AssistantHooks` | "Hey Google" permissions, holding and double-pressing the power button. If Google has just heard the phrase, drops an OPPO wake word request that arrives within 2 seconds so that two windows do not open (`installOneAnswer`) |
 | `ContextualSearchHooks` | Starts the Circle to Search service and allows calls to it |
 | `PenHooks` | VSync offset for chosen apps, UAH boost during pen input |
-| `BrowserHooks` | Changes the target of web and store links. User 0 only |
+| `BrowserHooks` | Changes the target of web links, web searches and store links. User 0 only |
 | `FilePickerHooks` | Stops file requests from being forced into OPPO's My Files |
 | `WifiUnlockHooks` | Skips the lock screen while on a trusted Wi-Fi network. Also runs in SystemUI. `WifiUnlockPolicy` makes the decision |
 | `GlobalHooks` | Hides the `cn.google.services` feature. OPPO apps still get the real answer. Turns off ColorOS's shared feature list (`OplusFeaturesCache`) so that apps ask the system |
@@ -178,6 +180,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `gpu.reset` | A soft reboot resets the minimum GPU clock (`reboot.sh`) |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
+| `backtap` | Double tap on the back: `shot`, `media` or a package |
 | `searchbox` | The hook part of the Korean text fixes |
 | `entry` | Spectrum in Settings |
 | `wifi.unlock` | Hashes of trusted Wi-Fi networks. Not in the settings file |

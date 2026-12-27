@@ -13,6 +13,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.SharedPreferences;
@@ -43,15 +44,18 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 final class ToolsPanel {
     static final int FONT_REQUEST = 21, BT_REQUEST = 22, LENS_REQUEST = 23, SAVE_REQUEST = 24, LOAD_REQUEST = 25, PHONE_REQUEST = 26;
-    private static final String GOOGLE = "com.google.android.googlequicksearchbox";
+    private static final String GOOGLE = GoogleSettings.GOOGLE;
     private static final String FIND_HUB = "com.google.android.apps.adm";
     private final MainActivity activity;
     private final Executor worker;
     private final RootControl root;
     private final Map<Integer, LinearLayout> cards = new HashMap<>();
+    private final Map<Button, Supplier<Intent[]>> shortcuts = new HashMap<>();
+    private final Set<Button> unavailable = new HashSet<>();
     final AppCheck versions;
     private final Map<String, Switch> codecs = new LinkedHashMap<>();
     private final Map<String, Button> slots = new LinkedHashMap<>();
@@ -77,12 +81,14 @@ final class ToolsPanel {
     private boolean ready;
     private GoogleControls integrations;
     private Switch pen, netflix, panel, grid, korean, ota, entry, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
-            font, wifi, lhdc, phone, unlock, audio;
+            font, wifi, lhdc, phone, unlock, audio, frames, backTap;
+    Switch developer;
     private Button wakeWordLearn, wakeWordForget;
     private boolean wakeWordKnown, wakeWordLearned;
     private final Map<String, Switch> themes = new LinkedHashMap<>();
     private final Map<String, Button> leftPages = new LinkedHashMap<>();
     private Set<String> pens = Set.of(); // The chosen apps, also while the switch is off.
+    private Set<String> games = Set.of(); // The same.
     private Set<String> background;
     private List<String> wifiUnlockTokens = List.of();
     private List<String> btPhoneTokens = List.of();
@@ -134,25 +140,25 @@ final class ToolsPanel {
         }
         LinearLayout assistRow = Controls.row(card(R.id.googlePage, R.string.google_assist_title, R.string.google_assist_help));
         action(assistRow, R.string.google_assist_title, tr("기본 어시스턴트 설정"), () -> launch(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
-        action(assistRow, R.string.google_assist_title, tr("Google 어시스턴트"), () -> launch(new Intent(Intent.ACTION_ASSIST).setPackage(GOOGLE)));
-        action(assistRow, R.string.google_assist_title, "Gemini", () -> launch(activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard")));
+        action(assistRow, R.string.google_assist_title, tr("Google 어시스턴트"), new Intent(Intent.ACTION_ASSIST).setPackage(GOOGLE));
+        action(assistRow, R.string.google_assist_title, "Gemini", () -> new Intent[]{activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard")});
         LinearLayout searchRow = Controls.row(card(R.id.googlePage, R.string.google_search_title, R.string.google_search_help));
-        action(searchRow, R.string.google_search_title, "Google Lens", () -> launch(new Intent(Intent.ACTION_VIEW, Uri.parse("google://lens")).setPackage(GOOGLE)));
-        action(searchRow, R.string.google_search_title, tr("핸즈프리 음성 검색"), () -> launch(new Intent(Intent.ACTION_VOICE_COMMAND).setPackage(GOOGLE)));
-        action(searchRow, R.string.google_search_title, tr("이미지로 검색"), this::pickImage);
+        action(searchRow, R.string.google_search_title, "Google Lens", new Intent(Intent.ACTION_VIEW, Uri.parse("google://lens")).setPackage(GOOGLE));
+        action(searchRow, R.string.google_search_title, tr("핸즈프리 음성 검색"), new Intent(Intent.ACTION_VOICE_COMMAND).setPackage(GOOGLE));
+        shortcuts.put(action(searchRow, R.string.google_search_title, tr("이미지로 검색"), this::pickImage), () -> new Intent[]{imageSearch()});
         LinearLayout servicesCard = card(R.id.googlePage, R.string.google_services_title, R.string.google_services_help);
         LinearLayout servicesRow = Controls.row(servicesCard);
         Uri gms = Uri.fromParts("package", GoogleSettings.GMS, null);
-        action(servicesRow, R.string.google_services_title, tr("자동 완성 설정"), () -> launch(new Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, gms).setPackage("com.android.settings")));
-        action(servicesRow, R.string.google_services_title, tr("비밀번호·패스키 설정"), () -> launch(new Intent(Settings.ACTION_CREDENTIAL_PROVIDER, gms).setPackage("com.android.settings")));
-        action(servicesRow, R.string.google_services_title, tr("Google 백업 설정"), this::backupSettings);
+        action(servicesRow, R.string.google_services_title, tr("자동 완성 설정"), new Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, gms).setPackage("com.android.settings"));
+        action(servicesRow, R.string.google_services_title, tr("비밀번호·패스키 설정"), new Intent(Settings.ACTION_CREDENTIAL_PROVIDER, gms).setPackage("com.android.settings"));
+        action(servicesRow, R.string.google_services_title, tr("Google 백업 설정"), backupSettings());
         servicesRow = Controls.row(servicesCard);
-        action(servicesRow, R.string.google_services_title, tr("이 태블릿 찾기 설정"), () -> launch(
+        action(servicesRow, R.string.google_services_title, tr("이 태블릿 찾기 설정"),
                 new Intent("com.google.android.gms.settings.FIND_MY_DEVICE_SETTINGS").setPackage(GoogleSettings.GMS),
-                new Intent("com.google.android.gms.settings.ADM_SETTINGS").setPackage(GoogleSettings.GMS)));
-        action(servicesRow, R.string.google_services_title, tr("Find Hub 앱"), () -> launch(
+                new Intent("com.google.android.gms.settings.ADM_SETTINGS").setPackage(GoogleSettings.GMS));
+        action(servicesRow, R.string.google_services_title, tr("Find Hub 앱"), () -> new Intent[]{
                 activity.getPackageManager().getLaunchIntentForPackage(FIND_HUB),
-                new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + FIND_HUB)).setPackage(PlayLinks.PLAY)));
+                new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + FIND_HUB)).setPackage(PlayLinks.PLAY)});
         // 5. 기본 앱 & 6. 홈 화면
         if (lab) {
             picker = toggle(card(R.id.linksPage, R.string.picker_title, R.string.picker_help), tr("OPPO 파일 강제 연결 막기"),
@@ -282,6 +288,18 @@ final class ToolsPanel {
             action(backup, R.string.backup_title, tr("파일에서 가져오기"),
                     () -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), LOAD_REQUEST));
             action(backup, R.string.backup_title, tr("되돌리기"), this::undoSettings);
+            // 12. 개발자 설정
+            developer = toggle(developerCard(), tr("개발자 설정 사용"), this::developer);
+            developer.setChecked(activity.developer());
+            LinearLayout gameBox = card(R.id.developerPage, R.string.ofrc_title, R.string.ofrc_help);
+            frames = toggle(gameBox, tr("게임 프레임 보간 사용"), on -> {
+                if (on && games.isEmpty()) message(R.string.ofrc_title, tr("먼저 게임을 선택하세요."));
+                else games(() -> KeptList.GAMES.set(activity, root, on));
+            });
+            action(Controls.row(gameBox), R.string.ofrc_title, tr("게임 선택"), this::chooseGames);
+            LinearLayout tapBox = card(R.id.developerPage, R.string.back_tap_title, R.string.back_tap_help);
+            backTap = toggle(tapBox, tr("뒷면 두드리기 사용"), on -> backTap(() -> KeptList.TAP.set(activity, root, on)));
+            action(Controls.row(tapBox), R.string.back_tap_title, tr("동작 선택"), this::chooseBackTap);
         }
         setReady(false);
     }
@@ -289,8 +307,8 @@ final class ToolsPanel {
     /** The cards with an option that has a row in HookTargets. Vector itself runs on Zygisk Next, so they need both. */
     private static final Set<Integer> HOOKED = Set.of(R.string.korean_title, R.string.cts_title, R.string.assist_title, R.string.integrations,
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
-            R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.netflix_title, R.string.theme_title, R.string.codecs,
-            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.pen_title, R.string.background_title,
+            R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
+            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
             R.string.hide_root_title, R.string.entry_title, R.string.wifi_unlock_title);
 
     private LinearLayout card(int pageId, int label, int help) {
@@ -313,11 +331,47 @@ final class ToolsPanel {
         return card.findViewById(R.id.toolControls);
     }
 
+    /** Only the switch: the page's title says what it is for. */
+    private LinearLayout developerCard() {
+        LinearLayout page = activity.findViewById(R.id.developerPage);
+        LinearLayout card = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.tool_row, page, false);
+        card.findViewById(R.id.toolTitle).setVisibility(TextView.GONE);
+        card.findViewById(R.id.toolHelp).setVisibility(TextView.GONE);
+        card.setPadding(card.getPaddingLeft(), 0, card.getPaddingRight(), 0); // The row's own height leaves as much above the switch as beside it.
+        card.findViewById(R.id.toolStatus).setPadding(0, Controls.size(card, R.dimen.space_l), 0, 0);
+        LinearLayout only = card.findViewById(R.id.toolControls);
+        ((LinearLayout.LayoutParams) only.getLayoutParams()).topMargin = 0;
+        cards.put(R.string.developer, card);
+        page.addView(card);
+        return only;
+    }
+
+    /** The features go off first; if one can't, the page stays on and says why. */
+    private void developer(boolean on) {
+        if (on) {
+            activity.developer(true);
+            return;
+        }
+        runOn(R.string.developer, () -> {
+            KeptList.GAMES.set(activity, root, false);
+            KeptList.TAP.set(activity, root, false);
+            StockSettings.forget(activity, "ofrc", "backtap");
+            activity.developer(false);
+            return null;
+        }, done -> {
+            developer.setChecked(false);
+            if (selectedTab != R.id.developerTab) activity.findViewById(R.id.developerTab).setVisibility(View.GONE);
+            games(null);
+            backTap(null);
+        });
+    }
+
     /** What the (i) beside a card's title shows, here and on the dashboard. */
     static int details(int label) {
         if (label == R.string.wifi_title) return R.string.wifi_info;
         if (label == R.string.pad_title) return R.string.pad_info;
         if (label == R.string.display_rates) return R.string.rates_info;
+        if (label == R.string.ofrc_title) return R.string.ofrc_info;
         if (label == R.string.font_title) return R.string.font_info;
         if (label == R.string.netflix_title) return R.string.netflix_info;
         if (label == R.string.left_page_title) return R.string.left_page_info;
@@ -341,6 +395,7 @@ final class ToolsPanel {
         if (label == R.string.integrations) return R.string.integrations_info;
         if (label == R.string.power_title) return R.string.power_info;
         if (label == R.string.double_title) return R.string.double_info;
+        if (label == R.string.back_tap_title) return R.string.back_tap_info;
         if (label == R.string.power_menu_title) return R.string.power_menu_info;
         if (label == R.string.dock_title) return R.string.dock_info;
         if (label == R.string.picker_title) return R.string.picker_info;
@@ -359,6 +414,7 @@ final class ToolsPanel {
     /** The yellow line on a card, or 0. */
     static int caution(int label) {
         if (label == R.string.wifi_title) return R.string.wifi_warn;
+        if (label == R.string.ofrc_title) return R.string.ofrc_warn;
         if (label == R.string.font_title) return R.string.font_warn;
         if (label == R.string.netflix_title) return R.string.netflix_warn;
         if (label == R.string.left_page_title) return R.string.left_page_warn;
@@ -386,6 +442,25 @@ final class ToolsPanel {
         });
     }
 
+    private void action(LinearLayout row, int label, String title, Intent... intents) {
+        action(row, label, title, () -> intents);
+    }
+
+    private void action(LinearLayout row, int label, String title, Supplier<Intent[]> intents) {
+        shortcuts.put(action(row, label, title, () -> launch(intents.get())), intents);
+    }
+
+    private boolean canLaunch(Intent intent) {
+        if (intent == null) return false;
+        if ("package".equals(intent.getScheme()) && AppCheck.problem(activity, GoogleSettings.GMS) != null) return false;
+        ResolveInfo resolved = activity.getPackageManager().resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY);
+        var page = resolved == null ? null : resolved.activityInfo;
+        // Not page.enabled: that is the manifest's value, and disabled pages are never found.
+        return page != null && page.exported && page.applicationInfo.enabled
+                && (page.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SUSPENDED) == 0
+                && (page.permission == null || activity.checkSelfPermission(page.permission) == PackageManager.PERMISSION_GRANTED);
+    }
+
     void reopen() {
         open(selectedTab);
     }
@@ -393,6 +468,12 @@ final class ToolsPanel {
     void open(int tab) {
         selectedTab = tab;
         versions.update();
+        if (tab == R.id.googleTab) {
+            unavailable.clear();
+            shortcuts.forEach((button, intents) -> {
+                if (Arrays.stream(intents.get()).noneMatch(this::canLaunch)) unavailable.add(button);
+            });
+        }
         if (!ready || reading > 0) {
             syncLoading();
             return;
@@ -413,6 +494,7 @@ final class ToolsPanel {
             if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
             if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
             if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> pen(null)));
+            if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null)));
             if (tab == R.id.performanceTab) next.add(() -> background(null, null, null));
             if (tab == R.id.systemTab) next.addAll(List.of(() -> hideRoot(null), () -> ota(null), () -> entry(null), () -> wifiUnlock(null, () -> {})));
         }
@@ -525,6 +607,7 @@ final class ToolsPanel {
 
     private void enable() {
         cards.forEach((label, card) -> Controls.enable(card.findViewById(R.id.toolControls), free(label)));
+        unavailable.forEach(button -> button.setEnabled(false));
         if (integrations != null) integrations.enable(this::free);
         cleanup.values().forEach(control -> control.setEnabled(free(R.string.background_title) && background != null));
         if (wakeWord != null) {
@@ -645,7 +728,7 @@ final class ToolsPanel {
         for (Intent intent : candidates) {
             if (intent == null) continue;
             try {
-                activity.startActivity(intent);
+                activity.startActivity(new Intent(intent));
                 return;
             } catch (ActivityNotFoundException | SecurityException unavailable) {
                 // An update may have removed the activity or made it private.
@@ -906,6 +989,73 @@ final class ToolsPanel {
                     + (lines.contains("stale") ? tr("\nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요.") : "")
                     + (!on || lines.contains("Pen ready") ? "" : tr("\n화면 타이밍과 부스트는 소프트 재부팅하면 동작합니다.")));
         });
+    }
+
+    private void games(Step change) {
+        runOn(R.string.ofrc_title, () -> {
+            if (change != null) change.run();
+            return root.tool("ofrc");
+        }, this::gameStatus);
+    }
+
+    private void gameStatus(String report) {
+        String used = KeptList.used(report);
+        boolean on = !used.isEmpty();
+        frames.setChecked(on);
+        games = GameFrames.decode(on ? used : KeptList.GAMES.kept(activity));
+        String names = String.join(", ", games.stream().map(pkg -> label(activity, pkg)).toList());
+        String status = games.isEmpty() ? tr("선택한 게임 없음") : on ? tr("선택한 게임: %s", names) : tr("꺼짐  ·  저장된 게임: %s", names);
+        if (!report.endsWith("ColorX ready")) status += "\n" + (Firmware.verified()
+                ? tr("보간 기능 연결을 확인할 수 없습니다. 소프트 재부팅 후 다시 확인하세요.") : tr("이 펌웨어에서는 게임 보간을 지원하지 않습니다."));
+        else if (report.contains("\nstale\n")) status += "\n" + tr("ColorX가 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.");
+        else if (on) status += "\n" + tr("게임을 다시 열고 게임 어시스턴트에서 보간을 확인하세요.");
+        message(status);
+    }
+
+    private void chooseGames() {
+        run(() -> {
+            String report = root.tool("ofrc"), used = KeptList.used(report);
+            Set<String> saved = GameFrames.decode(used.isEmpty() ? KeptList.GAMES.kept(activity) : used);
+            List<Popup.Row> rows = new ArrayList<>();
+            boolean supported = Firmware.verified() || report.endsWith("ColorX ready");
+            Set<String> pkgs = new LinkedHashSet<>(saved);
+            if (supported) for (Map.Entry<String, String> app : apps())
+                if (GameFrames.PACKAGES.contains(app.getKey()) || userApp(app.getKey())) pkgs.add(app.getKey());
+            for (String pkg : pkgs) rows.add(new Popup.Row(0, pkg, label(activity, pkg), GameFrames.otherEdition(pkg) ? tr("다른 버전에만 보간 정보 있음")
+                    : GameFrames.PACKAGES.contains(pkg) ? tr("ColorOS가 인식하는 게임") : null));
+            rows.sort(Comparator.comparing((Popup.Row row) -> !saved.contains(row.app())).thenComparing(row -> !GameFrames.PACKAGES.contains(row.app()))
+                    .thenComparing(Popup.Row::title, Collator.getInstance()));
+            return Map.entry(report, rows);
+        }, result -> {
+            String report = result.getKey();
+            gameStatus(report);
+            List<Popup.Row> rows = result.getValue();
+            if (rows.isEmpty()) {
+                if (!Firmware.verified() && !report.endsWith("ColorX ready")) return;
+                message(tr("보간을 요청할 게임이 설치되어 있지 않습니다."));
+                return;
+            }
+            Set<String> saved = games, selected = new LinkedHashSet<>(saved);
+            Runnable apply = () -> games(() -> KeptList.GAMES.use(activity, root, GameFrames.encode(selected)));
+            new Popup(activity, R.drawable.nav_controller, R.color.display_folder, tr("게임 선택"))
+                    .appPicker(rows, selected, null).cancel().primary(tr("적용"), () -> {
+                        if (saved.equals(selected) && frames.isChecked() && !report.contains("\nstale")) return;
+                        if (saved.containsAll(selected)) apply.run();
+                        else new Popup(activity, R.drawable.nav_controller, R.color.display_folder, tr("게임 보간을 요청할까요?"))
+                                .message(activity.getString(R.string.ofrc_confirm)).cancel()
+                                .primary(tr("동의하고 적용"), apply).show();
+                    }).show();
+        });
+    }
+
+    /** Installed by the user, except Spectrum itself. */
+    private boolean userApp(String pkg) {
+        try {
+            return !pkg.equals(activity.getPackageName())
+                    && (activity.getPackageManager().getApplicationInfo(pkg, 0).flags & ApplicationInfo.FLAG_SYSTEM) == 0;
+        } catch (PackageManager.NameNotFoundException gone) {
+            return false;
+        }
     }
 
     private void choosePenApps() {
@@ -1189,6 +1339,8 @@ final class ToolsPanel {
     static String doubleState(Context context, String report) {
         String pkg = DeviceOptions.doubleApp(report);
         if (pkg.isEmpty()) return tr("열 앱을 선택하세요.");
+        if (AppCheck.problem(context, pkg) != null || context.getPackageManager().getLaunchIntentForPackage(pkg) == null)
+            return label(context, pkg) + "\n" + tr("이 앱을 열 수 없어 순정 동작을 유지합니다. 다른 앱을 선택하세요.");
         return tr("여는 앱  ·  ") + label(context, pkg) + (!report.startsWith("on") || report.endsWith("ready") ? ""
                 : tr("\n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요."));
     }
@@ -1217,6 +1369,56 @@ final class ToolsPanel {
             Set<String> selected = Set.of(doubleApp);
             new Popup(activity, R.drawable.nav_apps, R.color.input_folder, tr("두 번 눌러 열 앱"))
                     .appPicker(appRows(apps, selected), selected, pkg -> power("doubleset " + pkg)).cancel().show();
+        });
+    }
+
+    /** Picking an action also switches it on. */
+    private void useBackTap(String choice) {
+        backTap(() -> {
+            root.tool("backtapset " + choice);
+            KeptList.TAP.keep(activity, choice);
+        });
+    }
+
+    /** Runs the change, if any, then reads the choice back. */
+    private void backTap(Step change) {
+        runOn(R.string.back_tap_title, () -> {
+            if (change != null) change.run();
+            return root.tool("backtap");
+        }, this::backTapStatus);
+    }
+
+    private void backTapStatus(String report) {
+        boolean on = !BackTap.value(report).equals(BackTap.OFF);
+        backTap.setChecked(on);
+        String action = BackTap.label(tapAction(report), pkg -> label(activity, pkg));
+        message((on ? tr("동작  ·  %s", action) : tr("꺼짐  ·  동작: %s", action)) + (!on || report.endsWith("ready") ? ""
+                : tr("\n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요.")));
+    }
+
+    /** The action, also while the switch is off. */
+    private String tapAction(String report) {
+        String value = BackTap.value(report);
+        return value.equals(BackTap.OFF) ? KeptList.TAP.kept(activity) : value;
+    }
+
+    private void chooseBackTap() {
+        runOn(R.string.back_tap_title, () -> Map.entry(root.tool("backtap"), apps()), read -> {
+            backTapStatus(read.getKey());
+            String value = tapAction(read.getKey());
+            boolean app = BackTap.app(value);
+            List<Popup.Row> rows = new ArrayList<>();
+            for (String action : BackTap.ACTIONS) rows.add(new Popup.Row(BackTap.label(action, pkg -> pkg), null));
+            rows.add(new Popup.Row(tr("앱 열기"), app ? label(activity, value) : tr("열 앱을 고릅니다.")));
+            new Popup(activity, R.drawable.nav_controller, R.color.input_folder, tr("두 번 두드렸을 때 할 동작"))
+                    .pick(rows, app ? BackTap.ACTIONS.size() : BackTap.ACTIONS.indexOf(value), which -> {
+                        if (which < BackTap.ACTIONS.size()) useBackTap(BackTap.ACTIONS.get(which));
+                        else {
+                            Set<String> selected = app ? Set.of(value) : Set.of();
+                            new Popup(activity, R.drawable.nav_apps, R.color.input_folder, tr("두드려서 열 앱"))
+                                    .appPicker(appRows(read.getValue(), selected), selected, this::useBackTap).cancel().show();
+                        }
+                    }).cancel().show();
         });
     }
 
@@ -1581,9 +1783,12 @@ final class ToolsPanel {
     void searchImage(Uri image) {
         current = R.string.google_search_title;
         if (!"content".equals(image.getScheme())) return;
-        launch(new Intent(Intent.ACTION_SEND).setType("image/*").putExtra(Intent.EXTRA_STREAM, image)
-                .setClassName(GOOGLE, "com.google.android.apps.search.lens.LensShareEntryPointActivity")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+        launch(imageSearch().putExtra(Intent.EXTRA_STREAM, image).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }
+
+    private static Intent imageSearch() {
+        return new Intent(Intent.ACTION_SEND).setType("image/*")
+                .setClassName(GOOGLE, "com.google.android.apps.search.lens.LensShareEntryPointActivity");
     }
 
     private void pickImage() {
@@ -1646,6 +1851,7 @@ final class ToolsPanel {
             Set<String> installed = new HashSet<>(), skipped = new TreeSet<>();
             for (Map.Entry<String, String> app : apps()) installed.add(app.getKey());
             Map<String, String> target = SettingsBackup.target(now, wanted, installed::contains, skipped);
+            if (!activity.developer()) target.put("backtap", now.getOrDefault("backtap", BackTap.OFF)); // Its features stay off with the page.
             MissingTargets missing = null;
             try {
                 root.require("scopecheck", SettingsBackup.targets(now, target));
@@ -1692,11 +1898,11 @@ final class ToolsPanel {
         return apps.isEmpty() ? "" : tr("\n설치되지 않아 건너뛴 앱: ") + String.join(", ", apps);
     }
 
-    private void backupSettings() {
+    private Intent[] backupSettings() {
         String action = "com.google.android.gms.backup.ACTION_BACKUP_SETTINGS";
-        launch(new Intent(action).setClassName(GoogleSettings.GMS, "com.google.android.gms.backup.component.BackupSettingsCollapsingActivity"),
+        return new Intent[]{new Intent(action).setClassName(GoogleSettings.GMS, "com.google.android.gms.backup.component.BackupSettingsCollapsingActivity"),
                 new Intent(action).setPackage(GoogleSettings.GMS),
-                new Intent("android.settings.BACKUP_SETTINGS").setPackage("com.android.settings"));
+                new Intent("android.settings.BACKUP_SETTINGS").setPackage("com.android.settings")};
     }
 
     private void google(int card, boolean services) {

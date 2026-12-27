@@ -42,6 +42,11 @@
     <string name="pad_help">외장 게임패드의 진동을 테스트합니다.</string>
     <string name="pad_info">USB로 연결한 게임패드의 진동 모터를 잠깐 울립니다.\nUSB HID 모드의 Kishi V3 Pro도 지원합니다.</string>
     <string name="rates_help">앱마다 주사율을 정합니다.</string>
+    <string name="ofrc_title">게임 프레임 보간 (실험)</string>
+    <string name="ofrc_help">선택한 게임에서 ColorOS에 프레임 보간을 요청합니다.</string>
+    <string name="ofrc_warn">게임이 비정상 종료되거나 계정이 정지될 수 있습니다.</string>
+    <string name="ofrc_info">게임을 완전히 종료한 뒤 다시 열고 게임 어시스턴트에서 ‘Hyper frame rate’를 켜세요.\n# 제한\n- 60fps까지 나오는 게임에 맞습니다. 켜는 동안 게임은 60fps를 넘지 않습니다.\n- 화면 주사율을 60Hz나 90Hz로 정했으면 동작하지 않습니다.\n- ColorOS가 인식하는 게임은 따로 표시합니다. 그 밖의 앱은 OpenGL로 그리는 게임만 됩니다. 동영상 앱이나 일반 화면에는 효과가 없습니다.\n- 그 밖의 앱에는 이름을 추가한 ColorX 사본을 씁니다. 온라인 게임에서는 정지 위험이 더 큽니다.\n- 게임 어시스턴트에 없는 앱은 먼저 그곳에 추가하세요.\n- 루팅 감지, 게임 버전, 그래픽 설정에 따라 보간 메뉴가 없거나 효과가 없을 수 있습니다.\n# 끌 때\n스위치를 끄거나 게임 선택을 해제한 뒤 게임을 다시 시작하세요.</string>
+    <string name="ofrc_confirm">공식 지원 목록에 없는 게임과 앱에 보간을 요청합니다. 부정행위 방지 시스템이 이를 차단하거나 계정을 정지할 수 있습니다.\n게임이 비정상 종료되거나 화면이 깨질 수 있습니다. 작동하지 않으면 선택을 해제하고 게임을 다시 시작하세요.</string>
     <string name="rates_info">‘자동’은 시스템이 정한 주사율을 따릅니다.\n정한 값은 재부팅해도 유지됩니다.</string>
     <string name="font_help">시스템 글꼴을 임시로 바꿉니다.</string>
     <string name="font_info">파일을 고르면 먼저 미리 보여 줍니다.\n# 적용\n- 소프트 재부팅하면 화면에 반영됩니다.\n- 기본 글꼴(Roboto)만 바뀝니다. 한글은 그대로일 수 있습니다.\n# 끌 때\n- 고른 파일은 남아 있어 다시 켤 수 있습니다.\n- 완전 재부팅하면 저절로 꺼집니다.</string>
@@ -65,7 +70,7 @@
     <string name="integrations_help">중국판에만 걸린 Google 기능 제한을 풉니다.</string>
     <string name="modules_title">필요한 모듈이 꺼져 있거나 없습니다</string>
     <string name="modules_missing">이름 옆에 Zygisk Next와 Vector 표시가 있는 기능은 두 모듈이 모두 켜져 있어야 동작합니다. 표시가 없는 기능은 그대로 쓸 수 있습니다.\n# 해결 방법\n- 루트 관리자에서 두 모듈을 설치하거나 켜세요.\n- 그다음 소프트 재부팅하세요.</string>
-    <string name="integrations_info"># Google 앱 보호\nHeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.\n# 앱에 글로벌판으로 알리기\n중국용 기기라는 표시를 OPPO 앱을 뺀 앱에 숨깁니다. 모델과 빌드 정보는 바꾸지 않습니다. 켜고 소프트 재부팅하면 다음을 쓸 수 있습니다.\n- Quick Share\n- 사진 앱의 Quick Share·Google Lens 버튼\n- 스마트 사이드바의 화면 번역 (전체 &gt; 더 보기). Circle to Search도 켜야 합니다.\n- Breeno Memory의 ‘Gemini로 보내기’\n# 설정 첫 화면에 Google 서비스 표시\n켜면 설정 앱 첫 화면에 바로 나옵니다.</string>
+    <string name="integrations_info"># Google 앱 보호\nHeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.\n# 앱에 글로벌판으로 알리기\n중국용 기기라는 표시를 OPPO 앱을 뺀 앱에 숨깁니다. 모델과 빌드 정보는 바꾸지 않습니다. 켜고 소프트 재부팅하면 다음을 쓸 수 있습니다.\n- Quick Share\n- 사진 앱의 Quick Share·Google Lens 버튼\n- 스마트 사이드바의 화면 번역 (전체 &gt; 더 보기). Circle to Search도 켜야 합니다.\n- Gemini 앱으로 공유할 수 있을 때 Breeno Memory의 ‘Gemini로 보내기’\n# 설정 첫 화면에 Google 서비스 표시\n켜면 설정 앱 첫 화면에 바로 나옵니다.</string>
     <string name="cts_title">Circle to Search</string>
     <string name="cts_help">제스처 바를 길게 눌러 화면을 검색합니다.</string>
     <string name="cts_info"># 길게 누르는 시간\n짧을수록 빨리 열리지만, 홈으로 밀 때 잘못 열릴 수 있습니다.\n# 검색 실행 지연\n인식한 뒤 검색 화면이 열릴 때까지 기다리는 시간입니다.\n# 터치 영역 넓히기\n바의 바로 위와 양옆을 눌러도 열립니다. 크게 하면 앱 아래쪽 버튼이나 키보드와 겹칠 수 있습니다.\n# 적용\n시간과 영역은 바로 바뀝니다. 스위치는 켤 때만 소프트 재부팅이 필요합니다.</string>
@@ -121,8 +126,8 @@
     <string name="dock_info">Circle to Search가 켜져 있으면 ColorOS가 이 아이콘을 강제로 표시합니다. Spectrum은 고른 상태를 유지합니다.\n숨기면 아이콘을 길게 눌러 Circle to Search를 열 수 없습니다.</string>
     <string name="dock_warn">바꾸면 홈 화면이 다시 시작됩니다.</string>
     <string name="browser_title">웹 링크를 기본 브라우저로 열기</string>
-    <string name="browser_help">OPPO 브라우저로만 열리던 웹 링크를 기본 브라우저로 엽니다.</string>
-    <string name="browser_info">OPPO 검색 결과를 포함해 모든 앱에 적용됩니다.\n# 바뀌지 않는 것\n- OPPO 브라우저의 소설, 설정 같은 자체 화면\n- 기본 브라우저가 OPPO 브라우저인 경우</string>
+    <string name="browser_help">OPPO 브라우저로만 열리던 웹 링크와 글자 검색을 기본 브라우저로 엽니다.</string>
+    <string name="browser_info">OPPO 검색 결과를 포함해 모든 앱에 적용됩니다.\n기본 브라우저가 글자 검색을 지원하면 그 브라우저의 검색 엔진을 씁니다. 지원하지 않으면 원래대로 검색합니다.\n# 바뀌지 않는 것\n- OPPO 브라우저의 소설, 설정 같은 자체 화면\n- 기본 브라우저가 OPPO 브라우저인 경우</string>
     <string name="market_title">앱 링크를 Google Play로 열기</string>
     <string name="market_help">스토어 링크를 Google Play로 엽니다.</string>
     <string name="market_info">다른 앱에서 여는 앱 상세·검색 링크에 적용됩니다.\n# 바뀌지 않는 것\n- 열 앱이 정해진 링크\n- Google Play가 열 수 없는 링크\n- APK 설치 관리자</string>
@@ -139,6 +144,9 @@
     <string name="power_title">전원 버튼</string>
     <string name="power_help">전원 버튼 두 번 누르기와 전원 메뉴의 소프트 재부팅을 설정합니다.</string>
     <string name="power_info"># 두 번 눌러 앱 열기\n고른 앱을 엽니다. 켜 두면 한 번 눌러 화면을 끌 때 0.2초 늦게 꺼집니다.\n# 전원 메뉴에서 소프트 재부팅\n- 메뉴를 열면 ‘소프트 재부팅’이 선택되어 있어 바로 밀면 됩니다.\n- 가운데 원을 누르면 일반 ‘재시작’으로 바뀌고, 다시 누르면 돌아옵니다.\n- 실패하면 알려만 주고, 완전히 재시작하지는 않습니다.\n- 처음 켤 때 소프트 재부팅이 필요합니다.\n# 소프트 재부팅이란\nAndroid만 다시 시작해 임시 루트가 유지됩니다.</string>
+    <string name="back_tap_title">뒷면 두 번 두드리기</string>
+    <string name="back_tap_help">태블릿 뒷면을 손가락으로 두 번 두드려 고른 동작을 실행합니다.</string>
+    <string name="back_tap_info">태블릿을 가만히 들고 뒷면을 톡톡 빠르게 두드리세요.\n# 동작하지 않을 때\n- 화면이 꺼져 있거나 잠겨 있을 때\n- 태블릿을 움직이는 중일 때\n- 두드리기 직전에 화면을 터치했을 때\n# 참고\n- 두꺼운 케이스를 씌우면 덜 인식할 수 있습니다.\n- 드물게 다른 충격을 두드린 것으로 인식할 수 있습니다.\n- 켜 두면 화면이 켜져 있는 동안 움직임 센서를 계속 읽어 배터리를 조금 더 씁니다.\n- 처음 한 번은 소프트 재부팅이 필요합니다. 이후에는 바로 바뀝니다.</string>
     <string name="double_title">전원 버튼 두 번 누르기</string>
     <string name="double_help">전원 버튼을 두 번 눌러 고른 앱을 엽니다.</string>
     <string name="double_info">켜 두면 전원 버튼을 한 번 눌러 화면을 끌 때 0.2초 늦게 꺼집니다.</string>
@@ -177,11 +185,13 @@
     <string name="notice">발열과 배터리 소모가 늘 수 있습니다. 완전히 재부팅하면 해제됩니다.</string>
     <string name="gpu_info"># 최소 클럭\nGPU가 고른 값보다 느려지지 않게 합니다. 기본값은 ‘시스템 자동’입니다.\n# 프레임 간 절전(IFPC)\n프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다.\n# 완전히 재부팅하면\n모두 기본값으로 돌아갑니다.\n# 소프트 재부팅하면\n그대로 유지됩니다. ‘소프트 재부팅 시 복구’를 켜면 최소 클럭만 시스템 자동으로 돌아갑니다.</string>
     <string name="settings">설정</string>
+    <string name="licenses">라이선스</string>
+    <string name="developer">개발자 설정</string>
     <string name="language_title">언어</string>
     <string name="language_help">Spectrum의 언어를 바꿉니다. 다른 앱과 시스템에 추가되는 문구는 기기 언어를 따릅니다.</string>
     <string name="language_system">시스템 설정</string>
     <string name="update_title">앱 업데이트</string>
-    <string name="update_version">현재 버전 %1$s</string>
+    <string name="update_version">현재 버전 %1$s\n빌드 번호 %2$s</string>
     <string name="uninstall_title">Spectrum 삭제</string>
     <string name="uninstall_help">바꾼 설정을 모두 순정 상태로 되돌린 뒤 앱을 지웁니다.</string>
     <string name="open_source_title">오픈소스 라이선스</string>

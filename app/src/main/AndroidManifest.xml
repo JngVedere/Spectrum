@@ -7,6 +7,8 @@
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <queries>
         <package android:name="com.google.android.apps.bard" />
+        <package android:name="com.google.android.gms" />
+        <package android:name="com.android.vending" />
         <package android:name="com.android.bluetooth" />
         <package android:name="com.android.incallui" />
         <package android:name="com.android.contacts" />
@@ -27,6 +29,7 @@
         <package android:name="com.coloros.operationManual" />
         <package android:name="com.coloros.gallery3d" />
         <package android:name="com.coloros.smartsidebar" />
+        <package android:name="com.oplus.cosa" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

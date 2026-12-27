@@ -8,35 +8,59 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.LocaleList;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.Executor;
 
-/** The page below the soft reboot button. Works without root, except for installing. */
+/** The two pages below the soft reboot button. They work without root, except for installing. */
 final class SettingsPanel {
     private final MainActivity activity;
     private final Executor worker;
     private final TextView title, status;
     private final Button check;
+    private int taps;
+    private Toast told;
 
     SettingsPanel(MainActivity activity, Executor worker, Runnable uninstall) {
         this.activity = activity;
         this.worker = worker;
         language();
-        View update = card(R.string.update_title, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME));
+        View update = card(R.id.settingsPage, R.string.update_title, "");
+        TextView version = update.findViewById(R.id.toolHelp);
+        version.setTextAppearance(R.style.Copy_Title_Item);
+        version.setMinHeight(size(R.dimen.size_touch));
+        int gap = size(R.dimen.space_s); // The ripple reaches past the text, which stays in line with the rest of the card.
+        version.setPadding(gap, size(R.dimen.space_xs), gap, size(R.dimen.space_xs));
+        LinearLayout.LayoutParams place = (LinearLayout.LayoutParams) version.getLayoutParams();
+        place.leftMargin = place.rightMargin = -gap;
+        ((ViewGroup) update).setClipToPadding(false);
+        Controls.label(version, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME, "…"));
+        new Thread(() -> {
+            String build = build();
+            ui(() -> Controls.label(version, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME, build)));
+        }, "spectrum-build").start();
+        version.setBackgroundResource(R.drawable.tap);
+        version.setOnClickListener(v -> tapVersion());
         title = update.findViewById(R.id.toolTitle);
         status = update.findViewById(R.id.toolStatus);
         check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), tr("업데이트 확인"), this::check);
-        View remove = card(R.string.uninstall_title, activity.getString(R.string.uninstall_help));
+        View remove = card(R.id.settingsPage, R.string.uninstall_title, activity.getString(R.string.uninstall_help));
         Controls.button(Controls.row(remove.findViewById(R.id.toolControls)), tr("모두 끄고 삭제"), uninstall);
-        LinearLayout list = card(R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
+        LinearLayout list = card(R.id.licensesPage, R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
         row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", "https://github.com/" + Updates.REPO, "licenses/GPL-3.0.txt"));
         heading(list, R.string.open_source_used);
         for (OpenSource project : OpenSource.USED) if (text(project.file()) != null) row(list, project);
@@ -44,9 +68,35 @@ final class SettingsPanel {
         for (OpenSource project : OpenSource.READ) row(list, project);
     }
 
+    /** Tells builds of one version apart: the start of the installed APK's SHA-256, so it is also the start of the file's own. */
+    private String build() {
+        try (InputStream apk = Files.newInputStream(Path.of(activity.getPackageCodePath()))) {
+            MessageDigest hash = MessageDigest.getInstance("SHA-256");
+            byte[] part = new byte[1 << 16];
+            for (int read; (read = apk.read(part)) > 0; ) hash.update(part, 0, read);
+            return HexFormat.of().formatHex(hash.digest(), 0, 4);
+        } catch (IOException | NoSuchAlgorithmException unreadable) {
+            return "?";
+        }
+    }
+
+    /** Seven taps open the developer page; the last ones count down. */
+    private void tapVersion() {
+        if (activity.developer() || activity.findViewById(R.id.developerTab) == null) return; // The tab is only in the codecLab build.
+        int left = 7 - ++taps;
+        if (left > 3) return;
+        if (left == 0) {
+            taps = 0;
+            activity.developer(true);
+        }
+        if (told != null) told.cancel(); // Or they would queue up.
+        told = Toast.makeText(activity, left == 0 ? tr("개발자 설정을 켰습니다.") : tr("개발자 설정까지 %s번 남았습니다.", left), Toast.LENGTH_SHORT);
+        told.show();
+    }
+
     /** Android keeps the choice and makes the page again in that language. */
     private void language() {
-        LinearLayout row = Controls.row(card(R.string.language_title, activity.getString(R.string.language_help)).findViewById(R.id.toolControls));
+        LinearLayout row = Controls.row(card(R.id.settingsPage, R.string.language_title, activity.getString(R.string.language_help)).findViewById(R.id.toolControls));
         language(row, activity.getString(R.string.language_system), "");
         language(row, "한국어", "ko"); // In their own language, for whoever can't read the current one.
         language(row, "English", "en");
@@ -59,8 +109,8 @@ final class SettingsPanel {
                 tag.equals(now.isEmpty() ? "" : now.get(0).getLanguage()));
     }
 
-    private View card(int label, String help) {
-        LinearLayout page = activity.findViewById(R.id.settingsPage);
+    private View card(int pageId, int label, String help) {
+        LinearLayout page = activity.findViewById(pageId);
         View card = activity.getLayoutInflater().inflate(R.layout.tool_row, page, false);
         ((TextView) card.findViewById(R.id.toolTitle)).setText(label);
         ((TextView) card.findViewById(R.id.toolHelp)).setText(help);
@@ -94,7 +144,7 @@ final class SettingsPanel {
             browse(activity, project.url());
             return;
         }
-        Popup popup = new Popup(activity, R.drawable.nav_settings, R.color.system_folder, project.name())
+        Popup popup = new Popup(activity, R.drawable.nav_licenses, R.color.system_folder, project.name())
                 .note(tr(project.license())).text(OpenSource.reflow(text(project.file())));
         if (project.url() != null) popup.button(tr("프로젝트 열기"), () -> browse(activity, project.url()));
         popup.primary(tr("닫기"), () -> {}).show();

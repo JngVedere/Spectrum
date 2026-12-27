@@ -37,19 +37,19 @@ The Widevine level is what the device reports. It does not guarantee the playbac
 
 ### Korean text fixes (한국어 보완)
 
-Shows 5,225 Chinese and English texts left in ColorOS and OPPO apps in Korean. They only appear when the device language is Korean. English app names are left alone, and most text that comes from the internet or sits inside pictures does not change.
+Shows 9,854 Chinese and English texts left in ColorOS and OPPO apps, including Game Assistant, in Korean. They only appear when the device language is Korean. English app names are left alone, and most text that comes from the internet or sits inside pictures does not change.
 
 Turning it on also changes the following.
 
 | Where | What changes |
 |---|---|
 | OPPO search | Chinese suggestions are off, and Google and Naver are added as search engines |
-| App results | Google Play instead of the App Market |
+| App results | Google Play instead of the App Market. App results and game charts use the Play web page if the store app cannot open the listing |
 | Popular searches | Google Trends, a Naver tab (Signal's live ranking), Play game charts, trending on YouTube |
 | Calendar search | If Google Calendar is installed, finds events within a year and opens them there |
 | Result tabs | Turn Google, rednote, Baidu and bilibili on or off one by one, under **Search results (검색 결과)** in the search settings |
 | AI search | Can be turned on in Korean, and is asked to answer in Korean |
-| Scan button | Opens Google Lens from OPPO search and the widget page |
+| Scan button | With the Google app enabled and able to open Lens, OPPO search and the widget page can show Lens even without OPPO's scanner. Otherwise the original scan behavior stays in place |
 | Widget page | Korean card and tab names, no Chinese service cards in the list or suggestions, no Breeno button, the profile button opens the panel settings, and your most used apps are at the top |
 | Help & feedback | The global edition. Questions and answers are in English |
 
@@ -67,7 +67,7 @@ Good to know:
 ### Lifting China limits (내수용 제한 해제)
 
 - **Protect Google apps from the HeyTap store (HeyTap 스토어에서 Google 앱 보호)**: stops the store from disabling or hiding core Google apps.
-- **Tell apps this is a global device (앱에 글로벌판으로 알리기)**: hides the mark for Chinese Google devices from all apps except OPPO's. The model and build information stay the same. It also adds Breeno Memory to Vector's scope for [Send to Gemini](#send-to-gemini-from-breeno-memory). With it on, you also get [Quick Share](#quick-share), the **Google Lens** button in the Photos app and **screen translation (화면 번역)** in the smart sidebar. Screen translation is under **All (전체)** > **More (더 보기)** in the sidebar and opens Circle to Search; tap the translate button there.
+- **Tell apps this is a global device (앱에 글로벌판으로 알리기)**: hides the mark for Chinese Google devices from all apps except OPPO's. The model and build information stay the same. It also adds Breeno Memory to Vector's scope for [Send to Gemini](#send-to-gemini-from-breeno-memory). With it on, you also get [Quick Share](#quick-share), the **Google Lens** button in the Photos app and **screen translation (화면 번역)** in the smart sidebar. Both Lens and screen translation need an enabled Google app that can open Lens. Screen translation also needs Circle to Search turned on. It is under **All (전체)** > **More (더 보기)** in the sidebar and opens Circle to Search; tap the translate button there.
 - **Google services on the first Settings page (설정 첫 화면에 Google 서비스 표시)**: appears on the first page of Settings as soon as you turn it on.
 
 If a feature says "Not working yet (아직 동작하지 않음)", turn it off and on again. This adds the missing app to Vector's scope.
@@ -82,11 +82,13 @@ Turn on **Tell apps this is a global device** and soft reboot, and Google Play s
 
 ### Send to Gemini from Breeno Memory
 
-The share sheet of a memory shows **Send to Gemini (Gemini로 보내기)**. It fills in the text and the first picture in Gemini; you send it yourself. It has no switch of its own: turning on **Tell apps this is a global device** also adds Breeno Memory to Vector's scope.
+The share sheet of a memory shows **Send to Gemini (Gemini로 보내기)** only while the global device option is on and Gemini can receive shares. It fills in the text and the first picture in Gemini; you send it yourself. It has no switch of its own: turning on **Tell apps this is a global device** also adds Breeno Memory to Vector's scope.
 
 ## Google
 
 ### Circle to Search
+
+Circle to Search and screen-on “Hey Google” need the Google app installed and enabled. If you remove it later, you can still turn the switches off.
 
 Long-press the gesture bar to search the screen. Three sliders adjust it, and changes apply at once.
 
@@ -108,7 +110,7 @@ Long-press the gesture bar to search the screen. Three sliders adjust it, and ch
 
 ### Google · Gemini
 
-Opens the screens for the assistant, Gemini, Lens, autofill, passwords and backup directly. It does not change any values.
+Opens the screens for the assistant, Gemini, Lens, autofill, passwords and backup directly. It does not change any values. Shortcuts without an available destination are disabled. Reopen the tab after installing or enabling an app.
 
 ## Apps (앱별 설정)
 
@@ -136,7 +138,7 @@ Everything on this tab is off by default.
 | Feature | What it does | What stays the same |
 |---|---|---|
 | Android file picker (Android 파일 선택기) | Opens Android's own picker instead of OPPO's My Files when an app asks for a file or folder | |
-| Open web links in the default browser (웹 링크를 기본 브라우저로 열기) | Web links that were forced into the OPPO browser open in your default browser | The OPPO browser's own screens, such as novels and settings |
+| Open web links in the default browser (웹 링크를 기본 브라우저로 열기) | Web links and searches for selected text that were forced into the OPPO browser open in your default browser, with its own search engine | The OPPO browser's own screens and text searches the default browser cannot handle |
 | Open app links in Google Play (앱 링크를 Google Play로 열기) | Links to app pages and searches open in Google Play | Links meant for one specific app, the APK installer |
 
 ## Home screen (홈 화면)
@@ -244,6 +246,8 @@ Adds earphones that should connect with LHDC v3, from the paired devices or by a
 
 ### Calls and texts from your phone (전화 문자 연동)
 
+Keep Bluetooth, System UI and the stock in-call, Contacts and Messages apps installed and enabled. You can turn the link off even when one is missing.
+
 Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported.
 
 1. Pair the phone over Bluetooth.
@@ -263,7 +267,7 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 
 ### Power button (전원 버튼)
 
-- **Press twice to open an app (두 번 눌러 앱 열기)**: opens the app you chose. While it is on, a single press turns the screen off 0.2 seconds later.
+- **Press twice to open an app (두 번 눌러 앱 열기)**: opens the app you chose. While it is available, a single press turns the screen off 0.2 seconds later. If you remove or disable the app, the stock action returns without losing your selection.
 - **Soft reboot in the power menu (전원 메뉴에서 소프트 재부팅)**: the screen you get by holding the power button opens with **Soft reboot (소프트 재부팅)** selected, so you can slide right away. Off by default; the first time you turn it on, it needs a soft reboot.
   - Tap the circle in the middle to switch to a normal **Restart (재시작)**, and tap again to switch back. The menu always opens with **Soft reboot**.
   - If the soft reboot fails, the menu closes and tells you. It never falls back to a full restart, so that temporary root is not lost.
@@ -271,7 +275,7 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 
 ### Pen latency (펜 저지연)
 
-**Reduce writing delay in the chosen apps (선택한 앱에서 필기 중 지연 감소)** gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Choosing apps turns it on, and your choice stays while it is off. Apps with an automatic refresh rate are set to 120 Hz and restored when you turn it off or take them off the list. The stroke prediction of OPPO Notes cannot be carried over.
+**Reduce writing delay in the chosen apps (선택한 앱에서 필기 중 지연 감소)** gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Choosing apps turns it on, and your choice stays while it is off. Apps with an automatic refresh rate are set to 120 Hz and restored when you turn it off or take them off the list. The stroke prediction of OPPO Notes cannot be carried over. Keep the OPPO gesture app (`com.oplus.gesture`) enabled so ColorOS can reload the touch settings.
 
 **CPU/GPU boost during pen input (UAH) (펜 입력 중 CPU/GPU 부스트 (UAH))** asks ColorOS's own boost service, UAH, for the same CPU and GPU boost that its notes app gets, while the pen touches the screen in an app you chose. It ends when you lift the pen and uses a little more battery.
 
@@ -337,11 +341,41 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 - Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi.
 - The file contains the package names of the apps you set.
 
+## Developer (개발자 설정)
+
+Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turn off **Use developer settings (개발자 설정 사용)** and open another tab to hide it again. That also turns off every feature on this page and leaves them out of the counts on the overview.
+
+Each feature has its own switch. Turned off, it keeps its games or its action for the next time. Opening the page again does not turn anything on by itself.
+
+### Game frame interpolation, experimental (게임 프레임 보간)
+
+Asks ColorOS to offer its own frame interpolation in games that are not on its official list. It is off until you choose a game, which also turns on **Use game frame interpolation (게임 프레임 보간 사용)**, and it only runs on the verified firmware.
+
+1. Tap **Choose games (게임 선택)**, select games and apply. Games that the ColorOS interpolation engine recognizes are marked. Your other installed apps are listed too, but only those that draw with OpenGL ES can work.
+2. Close the game completely and open it again.
+3. Turn on **Hyper frame rate** in Game Assistant. If the app is not in Game Assistant, add it there first with the **+** button. While it is on, the game itself stays at 60 fps or less. It does not work with the screen refresh rate set to 60 or 90 Hz.
+
+Video apps such as YouTube and Netflix gain nothing: their video goes straight to the screen without passing through this engine. After a ColorX update, apply your choice again if the app asks for it.
+
+> [!WARNING]
+> The game may crash or show glitches, and anti-cheat software may suspend your account. In-between frames have only been confirmed in one game, Free Fire, and in a test app. In fast scenes, edges and text can tear or frames can repeat.
+
+### Double tap on the back (뒷면 두 번 두드리기)
+
+Hold the tablet still and tap its back twice, quickly, to take a screenshot, play or pause, or open an app. Turn on **Use back tap (뒷면 두드리기 사용)**; **Choose action (동작 선택)** changes the action, at first a screenshot. Off by default; the first time needs a soft reboot.
+
+- It does nothing while the screen is off or locked, while the tablet is moving, or when you touched the screen just before.
+- A thick case can make taps harder to recognize, and now and then another bump can count as a tap.
+- While it is on, the motion sensor is read as long as the screen is on, which uses a little more battery.
+
 ## Settings (설정)
 
 Below the soft reboot button.
 
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
-- **App update (앱 업데이트)**: checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
 - **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
-- **Open source licenses (오픈소스 라이선스)**: lists the projects whose code is used or that served as a reference, with their licenses.
+
+## Licenses (라이선스)
+
+Below the settings. Lists the projects whose code is used or that served as a reference, with their licenses.
