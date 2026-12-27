@@ -569,9 +569,6 @@ Netflix 데이터를 지우지 못했습니다. Netflix가 설치돼 있는지 �
 고른 앱에 저지연 오디오 허용	Allow low-latency audio for the chosen apps
 Bluetooth 다시 켜기	Restart Bluetooth
 개발자 옵션	Developer options
-소프트 재부팅 시 복구\n시스템 자동으로 돌아갑니다. 끄면 완전히 재부팅할 때까지 그대로입니다.	Reset at a soft reboot\nGoes back to “Set by the system”. When off, it stays until a full reboot.
-GPU 최소 클럭 · 소프트 재부팅 시 복구	Minimum GPU clock · Reset at a soft reboot
-GPU 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the GPU setting. Try again.
 허용 목록 사용	Use the allowlist
 먼저 이어폰을 추가하세요.	Add earbuds first.
 페어링 목록에서 추가	Add from paired devices

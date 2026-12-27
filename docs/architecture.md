@@ -179,7 +179,6 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `exmenu` | Global system settings: the hidden Settings menus |
 | `filepicker`, `browser`, `market` | Default apps |
 | `earbuds` | Bluetooth device pictures and icons |
-| `gpu.reset` | A soft reboot resets the minimum GPU clock (`reboot.sh`) |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
 | `backtap` | Double tap on the back: `shot`, `media` or a package |

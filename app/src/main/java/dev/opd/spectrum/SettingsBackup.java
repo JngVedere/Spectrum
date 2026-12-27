@@ -40,7 +40,7 @@ final class SettingsBackup {
     private static final String APP = "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+";
     private static final Map<String, String> PER_APP = Map.of("rr", "[1-4]", "pen", "[12]", "keep", "1", "hide", "[01]");
     /** Removed keys that older backup files may still carry. */
-    private static final Set<String> RETIRED = Set.of("qs.vertical");
+    private static final Set<String> RETIRED = Set.of("qs.vertical", "gpu.reset");
     /** In the order they are applied; the last two restart the home screen. */
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
 
@@ -79,7 +79,6 @@ final class SettingsBackup {
         item("power.double", "doubleset", "전원 버튼 두 번 누르기"); // After the app: picking one switches it on.
         item("power.menu", "powermenuset", "전원 메뉴에서 소프트 재부팅");
         ITEMS.put("backtap", new Item("backtapset", "뒷면 두 번 두드리기", "0|shot|media|" + APP, BackTap.OFF));
-        item("gpu.reset", "gpureset", "GPU 최소 클럭 · 소프트 재부팅 시 복구");
         item("penboost", "penboost", "펜 입력 중 CPU/GPU 부스트 (UAH)");
         item("bg.push", "keepset push", "백그라운드 · 푸시");
         item("bg.relax", "keepset relax", "백그라운드 · 메모리 정리 완화");
@@ -112,7 +111,7 @@ final class SettingsBackup {
     }
 
     /** The choices of a switch, which do nothing while it is off. */
-    private static final Set<String> CHOICES = Set.of("google.hold", "google.delay", "google.area", "bt.slots", "power.app", "gpu.reset");
+    private static final Set<String> CHOICES = Set.of("google.hold", "google.delay", "google.area", "bt.slots", "power.app");
 
     /** Every switch, and each kind of app setting as one. A choice, or an app left out of root hiding, is no feature of its own. */
     static Set<String> features() {

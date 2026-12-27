@@ -186,7 +186,7 @@
     <string name="gpu_values">%1$sNow  ·  %2$s\nOriginal  ·  %3$s</string>
     <string name="no_presets">\nNo clock matches the supported list.</string>
     <string name="notice">It can cause more heat and battery use. A full reboot removes it.</string>
-    <string name="gpu_info"># Minimum clock\nKeeps the GPU from going slower than the value you choose. “Set by the system” is the default.\n# Inter-frame power saving (IFPC)\nRests the GPU between frames to save battery.\n# After a full reboot\nBoth go back to the default.\n# After a soft reboot\nBoth stay. With “Reset at a soft reboot” on, only the minimum clock goes back to “Set by the system”.</string>
+    <string name="gpu_info"># Minimum clock\nKeeps the GPU from going slower than the value you choose. “Set by the system” is the default.\n# Inter-frame power saving (IFPC)\nRests the GPU between frames to save battery.\n# After a full reboot\nBoth go back to the default.\n# After a soft reboot\nBoth stay.</string>
     <string name="settings">Settings</string>
     <string name="licenses">Licenses</string>
     <string name="developer">Developer</string>
