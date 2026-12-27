@@ -8,9 +8,11 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.LocaleList;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.IOException;
@@ -30,6 +32,8 @@ final class SettingsPanel {
     private final Executor worker;
     private final TextView title, status;
     private final Button check;
+    private int taps;
+    private Toast told;
 
     SettingsPanel(MainActivity activity, Executor worker, Runnable uninstall) {
         this.activity = activity;
@@ -38,11 +42,19 @@ final class SettingsPanel {
         View update = card(R.id.settingsPage, R.string.update_title, "");
         TextView version = update.findViewById(R.id.toolHelp);
         version.setTextAppearance(R.style.Copy_Title_Item);
+        version.setMinHeight(size(R.dimen.size_touch));
+        int gap = size(R.dimen.space_s); // The ripple reaches past the text, which stays in line with the rest of the card.
+        version.setPadding(gap, size(R.dimen.space_xs), gap, size(R.dimen.space_xs));
+        LinearLayout.LayoutParams place = (LinearLayout.LayoutParams) version.getLayoutParams();
+        place.leftMargin = place.rightMargin = -gap;
+        ((ViewGroup) update).setClipToPadding(false);
         Controls.label(version, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME, "…"));
         new Thread(() -> {
             String build = build();
             ui(() -> Controls.label(version, activity.getString(R.string.update_version, BuildConfig.VERSION_NAME, build)));
         }, "spectrum-build").start();
+        version.setBackgroundResource(R.drawable.tap);
+        version.setOnClickListener(v -> tapVersion());
         title = update.findViewById(R.id.toolTitle);
         status = update.findViewById(R.id.toolStatus);
         check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), tr("업데이트 확인"), this::check);
@@ -66,6 +78,20 @@ final class SettingsPanel {
         } catch (IOException | NoSuchAlgorithmException unreadable) {
             return "?";
         }
+    }
+
+    /** Seven taps open the developer page; the last ones count down. */
+    private void tapVersion() {
+        if (activity.developer() || activity.findViewById(R.id.developerTab) == null) return; // The tab is only in the codecLab build.
+        int left = 7 - ++taps;
+        if (left > 3) return;
+        if (left == 0) {
+            taps = 0;
+            activity.developer(true);
+        }
+        if (told != null) told.cancel(); // Or they would queue up.
+        told = Toast.makeText(activity, left == 0 ? tr("개발자 설정을 켰습니다.") : tr("개발자 설정까지 %s번 남았습니다.", left), Toast.LENGTH_SHORT);
+        told.show();
     }
 
     /** Android keeps the choice and makes the page again in that language. */

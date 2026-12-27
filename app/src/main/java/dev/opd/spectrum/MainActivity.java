@@ -116,6 +116,7 @@ public final class MainActivity extends Activity {
             readDrm();
             refresh(false, null, null);
         });
+        if (developer()) showDeveloper();
         if (savedInstanceState == null) openTab(getIntent());
         if (Updates.finished(this)) askSoftReboot(tr("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n"));
         check.performClick(); // KernelSU keeps an earlier approval, so opening the app is enough.
@@ -149,6 +150,25 @@ public final class MainActivity extends Activity {
             case "system" -> R.id.systemTab;
             default -> 0;
         };
+    }
+
+    boolean developer() {
+        return getPreferences(MODE_PRIVATE).getBoolean("developer", false);
+    }
+
+    /** Turned off, the tab stays until another one is opened. */
+    void developer(boolean on) {
+        getPreferences(MODE_PRIVATE).edit().putBoolean("developer", on).apply();
+        if (!on) return;
+        tools.developer.setChecked(true);
+        showDeveloper();
+        View tab = findViewById(R.id.developerTab);
+        tab.post(() -> reveal(tab)); // Once it has its place.
+    }
+
+    private void showDeveloper() {
+        View tab = findViewById(R.id.developerTab);
+        if (tab != null) tab.setVisibility(View.VISIBLE); // Its features only exist in the codecLab build.
     }
 
     @Override protected void onRestart() {
@@ -232,7 +252,7 @@ public final class MainActivity extends Activity {
         ScrollView scroll = findViewById(R.id.content);
         RadioGroup tabs = findViewById(R.id.tabs);
         LinearLayout fixed = findViewById(R.id.fixed);
-        if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab})
+        if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab, R.id.developerTab})
             tabs.removeView(findViewById(empty));
         if (getResources().getBoolean(R.bool.wide)) {
             screen.setOrientation(LinearLayout.HORIZONTAL);
@@ -267,12 +287,13 @@ public final class MainActivity extends Activity {
                 {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
                 {R.id.displayTab, R.id.displayPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
                 {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
-                {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
+                {R.id.developerTab, R.id.developerPage}, {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
         List<RadioButton> below = List.of(findViewById(R.id.settingsTab), findViewById(R.id.licensesTab)); // The scrolling tabs' group doesn't reach them.
         IntConsumer show = checked -> {
             for (int[] page : pages) findViewById(page[1]).setVisibility(page[0] == checked ? View.VISIBLE : View.GONE);
-            View tab = tabs.findViewById(checked);
-            if (tab != null) tab.requestRectangleOnScreen(new android.graphics.Rect(0, 0, tab.getWidth(), tab.getHeight()));
+            View tab = tabs.findViewById(checked), developer = findViewById(R.id.developerTab);
+            if (developer != null && checked != R.id.developerTab && !developer()) developer.setVisibility(View.GONE);
+            if (tab != null) reveal(tab);
             scroll.setVisibility(checked == R.id.appsTab ? View.GONE : View.VISIBLE);
             pageCheck.setVisibility(checked == R.id.homeTab || checked == R.id.appsTab || checked == R.id.settingsTab || checked == R.id.licensesTab || supported ? View.GONE : View.VISIBLE);
             if (checked != R.id.appsTab) {
@@ -299,6 +320,11 @@ public final class MainActivity extends Activity {
             for (RadioButton other : below) if (other != tab) other.setChecked(false);
             show.accept(tab.getId());
         });
+    }
+
+    /** Scrolls the bar to the tab. */
+    private static void reveal(View tab) {
+        tab.requestRectangleOnScreen(new android.graphics.Rect(0, 0, tab.getWidth(), tab.getHeight()));
     }
 
     void reloadApps() {
