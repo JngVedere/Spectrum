@@ -42,6 +42,11 @@
     <string name="pad_help">Tests the vibration of an external gamepad.</string>
     <string name="pad_info">Briefly runs the vibration motor of a gamepad connected over USB.\nA Kishi V3 Pro in USB HID mode works too.</string>
     <string name="rates_help">Sets the refresh rate for each app.</string>
+    <string name="ofrc_title">Game frame interpolation (experimental)</string>
+    <string name="ofrc_help">Asks ColorOS to offer frame interpolation in selected games.</string>
+    <string name="ofrc_warn">The game may crash or your account may be suspended.</string>
+    <string name="ofrc_info">Close the game completely, reopen it and turn on Hyper frame rate in Game Assistant.\n# Limits\n- Made for games that run at up to 60 fps. While it is on, the game stays at 60 fps or less.\n- It does not work with the screen refresh rate set to 60 or 90 Hz.\n- Games recognized by ColorOS are marked. Among other apps, only games drawn with OpenGL work. Video apps and ordinary screens see no effect.\n- Other apps use a copy of ColorX with their names added. The risk of a ban in online games is higher.\n- If an app is not in Game Assistant, add it there first.\n- Root detection, game versions or graphics settings can prevent the option from appearing or working.\n# To turn it off\nTurn off the switch or deselect the game, then restart the game.</string>
+    <string name="ofrc_confirm">These games and apps are not on the official interpolation list. Anti-cheat software may block the change or suspend your account.\nThe game may crash or show visual glitches. If it does not work, deselect the game and restart it.</string>
     <string name="rates_info">“Auto” follows the refresh rate the system chooses.\nThe rates you set stay after a reboot.</string>
     <string name="font_help">Changes the system font for now.</string>
     <string name="font_info">You see a preview after choosing a file.\n# Applying it\n- It shows after a soft reboot.\n- Only the default font (Roboto) changes. Korean text may look the same.\n# Turning it off\n- The file stays, so you can turn it on again.\n- A full reboot turns it off by itself.</string>

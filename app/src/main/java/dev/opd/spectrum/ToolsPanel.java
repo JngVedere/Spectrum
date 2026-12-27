@@ -13,6 +13,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.SharedPreferences;
@@ -80,13 +81,14 @@ final class ToolsPanel {
     private boolean ready;
     private GoogleControls integrations;
     private Switch pen, netflix, panel, grid, korean, ota, entry, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
-            font, wifi, lhdc, phone, unlock, audio;
+            font, wifi, lhdc, phone, unlock, audio, frames;
     Switch developer;
     private Button wakeWordLearn, wakeWordForget;
     private boolean wakeWordKnown, wakeWordLearned;
     private final Map<String, Switch> themes = new LinkedHashMap<>();
     private final Map<String, Button> leftPages = new LinkedHashMap<>();
     private Set<String> pens = Set.of(); // The chosen apps, also while the switch is off.
+    private Set<String> games = Set.of(); // The same.
     private Set<String> background;
     private List<String> wifiUnlockTokens = List.of();
     private List<String> btPhoneTokens = List.of();
@@ -289,6 +291,12 @@ final class ToolsPanel {
             // 12. 개발자 설정
             developer = toggle(developerCard(), tr("개발자 설정 사용"), this::developer);
             developer.setChecked(activity.developer());
+            LinearLayout gameBox = card(R.id.developerPage, R.string.ofrc_title, R.string.ofrc_help);
+            frames = toggle(gameBox, tr("게임 프레임 보간 사용"), on -> {
+                if (on && games.isEmpty()) message(R.string.ofrc_title, tr("먼저 게임을 선택하세요."));
+                else games(() -> KeptList.GAMES.set(activity, root, on));
+            });
+            action(Controls.row(gameBox), R.string.ofrc_title, tr("게임 선택"), this::chooseGames);
         }
         setReady(false);
     }
@@ -296,7 +304,7 @@ final class ToolsPanel {
     /** The cards with an option that has a row in HookTargets. Vector itself runs on Zygisk Next, so they need both. */
     private static final Set<Integer> HOOKED = Set.of(R.string.korean_title, R.string.cts_title, R.string.assist_title, R.string.integrations,
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
-            R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.netflix_title, R.string.theme_title, R.string.codecs,
+            R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
             R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.pen_title, R.string.background_title,
             R.string.hide_root_title, R.string.entry_title, R.string.wifi_unlock_title);
 
@@ -335,9 +343,22 @@ final class ToolsPanel {
         return only;
     }
 
+    /** The features go off first; if one can't, the page stays on and says why. */
     private void developer(boolean on) {
-        activity.developer(on);
-        developer.setChecked(on);
+        if (on) {
+            activity.developer(true);
+            return;
+        }
+        runOn(R.string.developer, () -> {
+            KeptList.GAMES.set(activity, root, false);
+            StockSettings.forget(activity, "ofrc");
+            activity.developer(false);
+            return null;
+        }, done -> {
+            developer.setChecked(false);
+            if (selectedTab != R.id.developerTab) activity.findViewById(R.id.developerTab).setVisibility(View.GONE);
+            games(null);
+        });
     }
 
     /** What the (i) beside a card's title shows, here and on the dashboard. */
@@ -345,6 +366,7 @@ final class ToolsPanel {
         if (label == R.string.wifi_title) return R.string.wifi_info;
         if (label == R.string.pad_title) return R.string.pad_info;
         if (label == R.string.display_rates) return R.string.rates_info;
+        if (label == R.string.ofrc_title) return R.string.ofrc_info;
         if (label == R.string.font_title) return R.string.font_info;
         if (label == R.string.netflix_title) return R.string.netflix_info;
         if (label == R.string.left_page_title) return R.string.left_page_info;
@@ -386,6 +408,7 @@ final class ToolsPanel {
     /** The yellow line on a card, or 0. */
     static int caution(int label) {
         if (label == R.string.wifi_title) return R.string.wifi_warn;
+        if (label == R.string.ofrc_title) return R.string.ofrc_warn;
         if (label == R.string.font_title) return R.string.font_warn;
         if (label == R.string.netflix_title) return R.string.netflix_warn;
         if (label == R.string.left_page_title) return R.string.left_page_warn;
@@ -465,6 +488,7 @@ final class ToolsPanel {
             if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
             if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
             if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> pen(null)));
+            if (tab == R.id.developerTab) next.add(() -> games(null));
             if (tab == R.id.performanceTab) next.add(() -> background(null, null, null));
             if (tab == R.id.systemTab) next.addAll(List.of(() -> hideRoot(null), () -> ota(null), () -> entry(null), () -> wifiUnlock(null, () -> {})));
         }
@@ -959,6 +983,73 @@ final class ToolsPanel {
                     + (lines.contains("stale") ? tr("\nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요.") : "")
                     + (!on || lines.contains("Pen ready") ? "" : tr("\n화면 타이밍과 부스트는 소프트 재부팅하면 동작합니다.")));
         });
+    }
+
+    private void games(Step change) {
+        runOn(R.string.ofrc_title, () -> {
+            if (change != null) change.run();
+            return root.tool("ofrc");
+        }, this::gameStatus);
+    }
+
+    private void gameStatus(String report) {
+        String used = KeptList.used(report);
+        boolean on = !used.isEmpty();
+        frames.setChecked(on);
+        games = GameFrames.decode(on ? used : KeptList.GAMES.kept(activity));
+        String names = String.join(", ", games.stream().map(pkg -> label(activity, pkg)).toList());
+        String status = games.isEmpty() ? tr("선택한 게임 없음") : on ? tr("선택한 게임: %s", names) : tr("꺼짐  ·  저장된 게임: %s", names);
+        if (!report.endsWith("ColorX ready")) status += "\n" + (Firmware.verified()
+                ? tr("보간 기능 연결을 확인할 수 없습니다. 소프트 재부팅 후 다시 확인하세요.") : tr("이 펌웨어에서는 게임 보간을 지원하지 않습니다."));
+        else if (report.contains("\nstale\n")) status += "\n" + tr("ColorX가 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.");
+        else if (on) status += "\n" + tr("게임을 다시 열고 게임 어시스턴트에서 보간을 확인하세요.");
+        message(status);
+    }
+
+    private void chooseGames() {
+        run(() -> {
+            String report = root.tool("ofrc"), used = KeptList.used(report);
+            Set<String> saved = GameFrames.decode(used.isEmpty() ? KeptList.GAMES.kept(activity) : used);
+            List<Popup.Row> rows = new ArrayList<>();
+            boolean supported = Firmware.verified() || report.endsWith("ColorX ready");
+            Set<String> pkgs = new LinkedHashSet<>(saved);
+            if (supported) for (Map.Entry<String, String> app : apps())
+                if (GameFrames.PACKAGES.contains(app.getKey()) || userApp(app.getKey())) pkgs.add(app.getKey());
+            for (String pkg : pkgs) rows.add(new Popup.Row(0, pkg, label(activity, pkg), GameFrames.otherEdition(pkg) ? tr("다른 버전에만 보간 정보 있음")
+                    : GameFrames.PACKAGES.contains(pkg) ? tr("ColorOS가 인식하는 게임") : null));
+            rows.sort(Comparator.comparing((Popup.Row row) -> !saved.contains(row.app())).thenComparing(row -> !GameFrames.PACKAGES.contains(row.app()))
+                    .thenComparing(Popup.Row::title, Collator.getInstance()));
+            return Map.entry(report, rows);
+        }, result -> {
+            String report = result.getKey();
+            gameStatus(report);
+            List<Popup.Row> rows = result.getValue();
+            if (rows.isEmpty()) {
+                if (!Firmware.verified() && !report.endsWith("ColorX ready")) return;
+                message(tr("보간을 요청할 게임이 설치되어 있지 않습니다."));
+                return;
+            }
+            Set<String> saved = games, selected = new LinkedHashSet<>(saved);
+            Runnable apply = () -> games(() -> KeptList.GAMES.use(activity, root, GameFrames.encode(selected)));
+            new Popup(activity, R.drawable.nav_controller, R.color.display_folder, tr("게임 선택"))
+                    .appPicker(rows, selected, null).cancel().primary(tr("적용"), () -> {
+                        if (saved.equals(selected) && frames.isChecked() && !report.contains("\nstale")) return;
+                        if (saved.containsAll(selected)) apply.run();
+                        else new Popup(activity, R.drawable.nav_controller, R.color.display_folder, tr("게임 보간을 요청할까요?"))
+                                .message(activity.getString(R.string.ofrc_confirm)).cancel()
+                                .primary(tr("동의하고 적용"), apply).show();
+                    }).show();
+        });
+    }
+
+    /** Installed by the user, except Spectrum itself. */
+    private boolean userApp(String pkg) {
+        try {
+            return !pkg.equals(activity.getPackageName())
+                    && (activity.getPackageManager().getApplicationInfo(pkg, 0).flags & ApplicationInfo.FLAG_SYSTEM) == 0;
+        } catch (PackageManager.NameNotFoundException gone) {
+            return false;
+        }
     }
 
     private void choosePenApps() {

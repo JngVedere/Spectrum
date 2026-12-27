@@ -49,6 +49,7 @@ These features hook into the code of an app, so they may stop working when the a
 | Google Play services | 26.49.34 | Quick Share |
 | Photos `com.coloros.gallery3d` | 17.24.84 | Quick Share button on the share screen, Google Lens button |
 | Smart sidebar `com.coloros.smartsidebar` | 17.11.2 | Screen translation |
+| Game manager `com.oplus.cosa` | 17.0.49 | Game frame interpolation |
 | Google app `com.google.android.googlequicksearchbox` | 17.84.16 | Circle to Search, Lens, Discover |
 
 ## Checked on a real device

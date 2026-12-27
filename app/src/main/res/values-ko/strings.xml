@@ -42,6 +42,11 @@
     <string name="pad_help">외장 게임패드의 진동을 테스트합니다.</string>
     <string name="pad_info">USB로 연결한 게임패드의 진동 모터를 잠깐 울립니다.\nUSB HID 모드의 Kishi V3 Pro도 지원합니다.</string>
     <string name="rates_help">앱마다 주사율을 정합니다.</string>
+    <string name="ofrc_title">게임 프레임 보간 (실험)</string>
+    <string name="ofrc_help">선택한 게임에서 ColorOS에 프레임 보간을 요청합니다.</string>
+    <string name="ofrc_warn">게임이 비정상 종료되거나 계정이 정지될 수 있습니다.</string>
+    <string name="ofrc_info">게임을 완전히 종료한 뒤 다시 열고 게임 어시스턴트에서 ‘Hyper frame rate’를 켜세요.\n# 제한\n- 60fps까지 나오는 게임에 맞습니다. 켜는 동안 게임은 60fps를 넘지 않습니다.\n- 화면 주사율을 60Hz나 90Hz로 정했으면 동작하지 않습니다.\n- ColorOS가 인식하는 게임은 따로 표시합니다. 그 밖의 앱은 OpenGL로 그리는 게임만 됩니다. 동영상 앱이나 일반 화면에는 효과가 없습니다.\n- 그 밖의 앱에는 이름을 추가한 ColorX 사본을 씁니다. 온라인 게임에서는 정지 위험이 더 큽니다.\n- 게임 어시스턴트에 없는 앱은 먼저 그곳에 추가하세요.\n- 루팅 감지, 게임 버전, 그래픽 설정에 따라 보간 메뉴가 없거나 효과가 없을 수 있습니다.\n# 끌 때\n스위치를 끄거나 게임 선택을 해제한 뒤 게임을 다시 시작하세요.</string>
+    <string name="ofrc_confirm">공식 지원 목록에 없는 게임과 앱에 보간을 요청합니다. 부정행위 방지 시스템이 이를 차단하거나 계정을 정지할 수 있습니다.\n게임이 비정상 종료되거나 화면이 깨질 수 있습니다. 작동하지 않으면 선택을 해제하고 게임을 다시 시작하세요.</string>
     <string name="rates_info">‘자동’은 시스템이 정한 주사율을 따릅니다.\n정한 값은 재부팅해도 유지됩니다.</string>
     <string name="font_help">시스템 글꼴을 임시로 바꿉니다.</string>
     <string name="font_info">파일을 고르면 먼저 미리 보여 줍니다.\n# 적용\n- 소프트 재부팅하면 화면에 반영됩니다.\n- 기본 글꼴(Roboto)만 바뀝니다. 한글은 그대로일 수 있습니다.\n# 끌 때\n- 고른 파일은 남아 있어 다시 켤 수 있습니다.\n- 완전 재부팅하면 저절로 꺼집니다.</string>

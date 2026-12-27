@@ -343,7 +343,22 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 
 ## Developer (개발자 설정)
 
-Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turn off **Use developer settings (개발자 설정 사용)** and open another tab to hide it again.
+Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turn off **Use developer settings (개발자 설정 사용)** and open another tab to hide it again. That also turns off every feature on this page and leaves them out of the counts on the overview.
+
+Each feature has its own switch. Turned off, it keeps what you chose for the next time. Opening the page again does not turn anything on by itself.
+
+### Game frame interpolation, experimental (게임 프레임 보간)
+
+Asks ColorOS to offer its own frame interpolation in games that are not on its official list. It is off until you choose a game, which also turns on **Use game frame interpolation (게임 프레임 보간 사용)**, and it only runs on the verified firmware.
+
+1. Tap **Choose games (게임 선택)**, select games and apply. Games that the ColorOS interpolation engine recognizes are marked. Your other installed apps are listed too, but only those that draw with OpenGL ES can work.
+2. Close the game completely and open it again.
+3. Turn on **Hyper frame rate** in Game Assistant. If the app is not in Game Assistant, add it there first with the **+** button. While it is on, the game itself stays at 60 fps or less. It does not work with the screen refresh rate set to 60 or 90 Hz.
+
+Video apps such as YouTube and Netflix gain nothing: their video goes straight to the screen without passing through this engine. After a ColorX update, apply your choice again if the app asks for it.
+
+> [!WARNING]
+> The game may crash or show glitches, and anti-cheat software may suspend your account. In-between frames have only been confirmed in one game, Free Fire, and in a test app. In fast scenes, edges and text can tear or frames can repeat.
 
 ## Settings (설정)
 
