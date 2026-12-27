@@ -39,7 +39,7 @@ final class NativeCodecs {
                     + test(report, "L2HC", L2HC, 48000, 320, 640, 960);
             return new Check(report.toString(), passed);
         } catch (UnsatisfiedLinkError unavailable) {
-            return new Check(tr("인코더를 불러올 수 없습니다. ARM64 실험 빌드를 확인하세요."), 0);
+            return new Check(tr("코덱 파일을 불러올 수 없습니다. Spectrum을 다시 설치하세요."), 0);
         }
     }
 

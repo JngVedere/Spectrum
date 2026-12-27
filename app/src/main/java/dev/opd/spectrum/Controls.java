@@ -48,6 +48,7 @@ final class Controls {
         b.setText(title);
         b.setAllCaps(false);
         textSize(b, R.dimen.text_body);
+        b.setLineBreakWordStyle(android.graphics.text.LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE);
         b.setMinHeight(size(row, R.dimen.size_touch));
         b.setOnClickListener(v -> action.run());
         highlight(b, false);

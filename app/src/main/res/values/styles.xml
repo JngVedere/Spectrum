@@ -24,6 +24,8 @@
     <style name="GlassSwitch" parent="android:style/Widget.Material.Light.CompoundButton.Switch">
         <item name="android:track">@drawable/switch_track</item>
         <item name="android:thumb">@drawable/switch_thumb</item>
+        <item name="android:thumbTint">@color/switch_thumb_tint</item>
+        <item name="android:thumbTintMode">multiply</item>
         <item name="android:switchMinWidth">@dimen/size_touch</item>
         <item name="android:minWidth">@dimen/size_touch</item>
         <item name="android:splitTrack">false</item>

@@ -14,14 +14,14 @@ Once a day the app downloads the whole list from this repository and compares it
 
 ## App compatibility of each feature
 
-Features that hook into apps show a status after `Vector` beside their title. Tap it to see the installed version of each app and whether it was checked.
+Features that hook into apps show a status after `Vector` beside their title. Tap it to see the installed version of each app and whether it was checked. Features that only hook the system, such as pen latency or root hiding, show the firmware there instead.
 
 | Mark | Meaning |
 |---|---|
 | **OK (정상)** | Zygisk Next and Vector are on, and all listed apps are enabled, not suspended and have checked versions |
-| **Needs checking (검사 필요)** | A module is off or missing, or a listed app is missing, disabled, suspended or has an unchecked version |
+| **Needs checking (검사 필요)** | A module is off or missing, a listed app is missing, disabled, suspended or has an unchecked version, or the firmware of a system feature is not tested |
 
-This checks the apps Spectrum hooks, not every app they can open. A missing app may affect only part of a feature. The mark never blocks a switch or guarantees that an action will work.
+This checks the apps Spectrum hooks, not every app they can open. **Korean text fixes** also lists the apps whose texts are only translated, such as Game Assistant. Their versions are not checked, because a text that changed is simply left alone, and they need no Vector target. A missing app may affect only part of a feature. The mark never blocks a switch or guarantees that an action will work.
 
 ## Using firmware that was not checked
 
@@ -50,7 +50,7 @@ One line per model (`ro.product.model`) and firmware (`ro.build.display.id`). `s
 
 ### [`features.json`](../app/src/main/assets/features.json)
 
-The package names of the apps each feature hooks into. The name has to match the title of its card. If you add or remove a hooked app in `HookTargets`, change it here too. The two must always match.
+The package names of the apps each feature hooks into. A feature that only hooks the system has no line. The name has to match the title of its card. If you add or remove a hooked app in `HookTargets`, change it here too. The two must always match.
 
 ### [`apps.json`](../app/src/main/assets/apps.json)
 

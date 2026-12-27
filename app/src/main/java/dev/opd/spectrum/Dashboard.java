@@ -209,7 +209,7 @@ final class Dashboard {
             activity.runOnUiThread(() -> {
                 working.remove(name);
                 if (activity.isDestroyed()) return;
-                if (message != null) Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
+                if (message != null) popup(tr("완료하지 못했습니다")).message(message).primary(tr("닫기"), () -> {}).show();
                 quiet = true;
                 changed.accept(result);
                 quiet = false;
@@ -460,14 +460,14 @@ final class Dashboard {
             integration(GoogleSettings.CTS, "Circle to Search", help(R.string.cts_help), R.id.googleTab);
             integration(GoogleSettings.HOTWORD, "Hey Google", tr("음성으로 Google 어시스턴트를 호출합니다."), R.id.googleTab);
             integration(GoogleSettings.POWER_KEY, tr("전원 버튼 어시스턴트"), tr("전원 버튼을 길게 눌러 어시스턴트를 호출합니다."), R.id.googleTab);
-            integration(GoogleSettings.CORNER_ASSIST, tr("모서리 스와이프"), tr("하단 모서리를 밀어 어시스턴트를 호출합니다."), R.id.googleTab);
+            integration(GoogleSettings.CORNER_ASSIST, tr("하단 모서리 스와이프"), tr("하단 모서리를 밀어 어시스턴트를 호출합니다."), R.id.googleTab);
         }
         card(tr("Google 어시스턴트"), help(R.string.google_assist_help),
                 google == null || google.startsWith("unknown\n") ? tr("미확인") : google.startsWith("google\n") ? tr("켜짐") : tr("꺼짐"),
                 R.id.googleTab, R.string.google_assist_title, null);
         if (LAB) {
             section(tr("기본 앱"), R.drawable.nav_links, R.color.links_folder, R.id.linksTab);
-            card(tr("웹 링크를 기본 브라우저로"), help(R.string.browser_help),
+            card(activity.getString(R.string.browser_title), help(R.string.browser_help),
                     toggle(values.get("browser")), R.id.linksTab, R.string.browser_title, change(on -> root.tool("browserset " + (on ? 1 : 0))));
             card(activity.getString(R.string.market_title), help(R.string.market_help),
                     toggle(values.get("market")), R.id.linksTab, R.string.market_title, change(on -> root.tool("marketset " + (on ? 1 : 0))));
@@ -495,7 +495,7 @@ final class Dashboard {
                     change(on -> root.tool("nfset " + (on ? ToolsPanel.savedNetflix(activity) : "0"))));
         }
         section(tr("오디오"), R.drawable.nav_audio, R.color.audio_folder, R.id.audioTab);
-        card(tr("저지연 오디오"), help(R.string.audio_help), tr("앱별"), R.id.appsTab, R.string.audio_title, null);
+        card(activity.getString(R.string.audio_title), help(R.string.audio_help), tr("앱별"), R.id.appsTab, R.string.audio_title, null);
         SharedPreferences prefs = activity.getSharedPreferences(VolumeKeys.PREFS, Activity.MODE_PRIVATE);
         boolean service = VolumeKeys.enabled(activity);
         int steps = prefs.getInt("steps", 0);
@@ -504,7 +504,7 @@ final class Dashboard {
                 service && steps > 0 ? tr("켜짐") : tr("꺼짐"), R.id.audioTab, R.string.key_title, (v, on) -> volume(true, on));
         card(tr("볼륨 올림 키 차단"), tr("음악 재생 중 볼륨 올림 키 입력을 막습니다.") + need,
                 service && prefs.getBoolean("block", false) ? tr("켜짐") : tr("꺼짐"), R.id.audioTab, R.string.key_title, (v, on) -> volume(false, on));
-        card(tr("Bluetooth 코덱"), help(R.string.codecs_help), tr("확인"), R.id.audioTab, R.string.codecs, null);
+        card(activity.getString(R.string.codecs), help(R.string.codecs_help), tr("확인"), R.id.audioTab, R.string.codecs, null);
         card(tr("LHDC v3 허용 목록"), help(R.string.lhdc_help), overlayStatus(codec), R.id.audioTab, R.string.lhdc,
                 codec == null || codec.equals("stock") ? null : change(on -> root.overlay(on ? "lhdc on" : "lhdc off", null)));
         section(tr("버튼 및 입력"), R.drawable.nav_controller, R.color.input_folder, R.id.inputTab);
@@ -518,8 +518,8 @@ final class Dashboard {
         card(tr("GPU 최소 클럭"), gpu == null ? tr("GPU의 최소 동작 클럭을 설정합니다.") : tr("현재 · %s\n켜면 %s MHz, 끄면 시스템 자동", MainActivity.label(gpu.floor()), FLOOR),
                 gpu == null ? tr("미확인") : gpu.floor() == Gpu.AUTO ? tr("꺼짐") : tr("켜짐"), R.id.performanceTab, R.string.floor,
                 gpu == null || !gpu.choices().contains(FLOOR) ? null : change(on -> root.change(now, on ? FLOOR : Gpu.AUTO)));
-        card(tr("프레임 간 절전"), tr("프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다."),
-                gpu == null || gpu.ifpc() < 0 ? tr("미확인") : gpu.ifpc() == 1 ? tr("켜짐") : tr("꺼짐"), R.id.performanceTab, R.string.ifpc_on,
+        card(activity.getString(R.string.ifpc), tr("프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다."),
+                gpu == null || gpu.ifpc() < 0 ? tr("미확인") : gpu.ifpc() == 1 ? tr("켜짐") : tr("꺼짐"), R.id.performanceTab, R.string.ifpc,
                 change(on -> root.toggleIfpc(gpu)));
         card(tr("Wi-Fi 저지연 모드"), help(R.string.wifi_help),
                 switch (wifi == null ? "" : wifi) { case "4" -> tr("켜짐"); case "0" -> tr("꺼짐"); default -> tr("미확인"); },
@@ -706,7 +706,7 @@ final class Dashboard {
     }
 
     private void card(String name, String detail, String badge, int tab, int tool, BiConsumer<Switch, Boolean> toggle) {
-        boolean on = badge.equals(tr("켜짐")), disabled = badge.equals(tr("꺼짐")), reversed = tool == R.string.ifpc_on;
+        boolean on = badge.equals(tr("켜짐")), disabled = badge.equals(tr("꺼짐")), reversed = tool == R.string.ifpc;
         // The assistant is a default app the user picks, no feature of Spectrum.
         if (tool != R.string.google_assist_title) option(name, badge, tab, tool, reversed);
         if (row == null || filled == columns) {

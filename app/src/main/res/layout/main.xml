@@ -78,13 +78,10 @@
                         <TextView android:id="@+id/gpuNotice" style="@style/Copy" />
                         <TextView style="@style/Copy" android:text="@string/choose" />
                         <LinearLayout android:id="@+id/choose" style="@style/Page" android:orientation="vertical" android:layout_marginTop="@dimen/space_s" />
-                        <LinearLayout android:id="@+id/gpuReset" style="@style/Page" />
                         <Button android:id="@+id/restore" style="?android:attr/borderlessButtonStyle"
                             android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:minHeight="@dimen/size_touch" android:text="@string/restore" />
                     </LinearLayout>
-                    <TextView android:id="@+id/ifpcStatus" style="@style/Copy" android:visibility="gone" />
-                    <Button android:id="@+id/ifpc" style="@style/Action" android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout android:id="@+id/systemPage" style="@style/Page" android:visibility="gone">

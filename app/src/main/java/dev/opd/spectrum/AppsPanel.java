@@ -339,7 +339,7 @@ final class AppsPanel extends BaseAdapter {
             hideState.setVisibility(View.VISIBLE);
             hideState.setContentDescription(tr("%s 루팅 숨기기 불가", app.label));
             hideState.setOnClickListener(v -> Toast.makeText(activity, app.sharedUid
-                    ? tr("UID를 공유하는 앱에는 루팅을 숨길 수 없습니다.") : tr("시스템 UID를 쓰는 앱에는 루팅을 숨길 수 없습니다."),
+                    ? tr("다른 앱과 권한을 함께 쓰는 앱이라 루팅을 숨길 수 없습니다.") : tr("시스템 권한으로 동작하는 앱이라 루팅을 숨길 수 없습니다."),
                     Toast.LENGTH_SHORT).show());
         }
         return row;
@@ -540,7 +540,7 @@ final class AppsPanel extends BaseAdapter {
         String change = "audio " + app.pkg;
         start(change);
         worker.execute(() -> {
-            String message = tr("%s 저지연 오디오 %s · 일부(MMAP)는 재부팅 후 반영됩니다.", app.label, on ? tr("허용") : tr("해제"));
+            String message = tr("%s 저지연 오디오 %s · 일부는 재부팅 후 반영됩니다.", app.label, on ? tr("허용") : tr("해제"));
             AudioStore.State after = null;
             try {
                 AudioStore.State before = savedAudio;
