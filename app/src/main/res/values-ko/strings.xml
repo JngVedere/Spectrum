@@ -186,7 +186,7 @@
     <string name="gpu_values">%1$s현재  ·  %2$s\n복원 값  ·  %3$s</string>
     <string name="no_presets">\n지원 목록에 일치하는 클럭이 없습니다.</string>
     <string name="notice">발열과 배터리 소모가 늘 수 있습니다. 완전히 재부팅하면 해제됩니다.</string>
-    <string name="gpu_info"># 최소 클럭\nGPU가 고른 값보다 느려지지 않게 합니다. 기본값은 ‘시스템 자동’입니다.\n# 프레임 간 절전(IFPC)\n프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다.\n# 완전히 재부팅하면\n모두 기본값으로 돌아갑니다.\n# 소프트 재부팅하면\n그대로 유지됩니다. ‘소프트 재부팅 시 복구’를 켜면 최소 클럭만 시스템 자동으로 돌아갑니다.</string>
+    <string name="gpu_info"># 최소 클럭\nGPU가 고른 값보다 느려지지 않게 합니다. 기본값은 ‘시스템 자동’입니다.\n# 프레임 간 절전(IFPC)\n프레임 사이에 GPU를 쉬게 해 배터리를 아낍니다.\n# 완전히 재부팅하면\n모두 기본값으로 돌아갑니다.\n# 소프트 재부팅하면\n그대로 유지됩니다.</string>
     <string name="settings">설정</string>
     <string name="licenses">라이선스</string>
     <string name="developer">개발자 설정</string>
