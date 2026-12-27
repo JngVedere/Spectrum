@@ -14,6 +14,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.ImageView;
+import dev.opd.spectrum.google.GoogleSettings;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -85,6 +86,10 @@ final class LensHooks {
 
   static final String SIDEBAR = "com.coloros.smartsidebar";
 
+  private static boolean globalLens() {
+    return HookEnv.on(GoogleSettings.GLOBAL) && !missing(HookEnv.application());
+  }
+
   /** The photo app shows its own Lens button when this property names it and two checks don't say "China", as on global ROMs. */
   static void installPhotos(ClassLoader cl) throws Exception {
     // shortcut: "c", its argument order and "g9z" are from photo app 17.24.84, find "isSupportLensPresent=" again after an update.
@@ -95,18 +100,18 @@ final class LensHooks {
           page,
           chain -> {
             Object[] args = chain.getArgs().toArray();
-            if (!(boolean) args[4]) args[7] = true; // 4: over the lock screen, where the app never offers Lens.
+            if (!(boolean) args[4] && globalLens()) args[7] = true; // 4: over the lock screen, where the app never offers Lens.
             return chain.proceed(args);
           });
     }
     // Whether the buttons under a photo leave Lens out, as in China.
-    HookEnv.hook(cl.loadClass("com.oplus.aiunit.vision.g9z").getDeclaredMethod("invoke"), chain -> false);
+    HookEnv.hook(cl.loadClass("com.oplus.aiunit.vision.g9z").getDeclaredMethod("invoke"), chain -> globalLens() ? false : chain.proceed());
     // The app reads it through OPPO's wrapper, which may hold an inlined copy of Android's method.
     for (String reader : new String[] {"android.os.SystemProperties", "com.oplus.wrapper.os.SystemProperties"})
       for (Method get : HookEnv.methods(Class.forName(reader), "get"))
         HookEnv.hook(
             get,
-            chain -> "ro.com.google.lens.oem_image_package".equals(chain.getArg(0)) ? GlobalHooks.PHOTOS : chain.proceed());
+            chain -> "ro.com.google.lens.oem_image_package".equals(chain.getArg(0)) && globalLens() ? GlobalHooks.PHOTOS : chain.proceed());
     HookEnv.info("Google Lens ready in photos");
   }
 
@@ -138,11 +143,13 @@ final class LensHooks {
           add.invoke(chain.getThisObject(), "google_lens");
           return result;
         });
-    HookEnv.hook(lens.getMethod("isToolAvailable"), chain -> !missing(HookEnv.application()));
+    HookEnv.hook(lens.getMethod("isToolAvailable"), chain -> HookEnv.on(GoogleSettings.CTS) && globalLens());
     HookEnv.hook(
         lens.getMethod("handle"),
         chain -> {
-          new Handler(Looper.getMainLooper()).postDelayed(SearchTrigger::invoke, 500); // At 300 the closing sidebar was still faintly in the picture.
+          new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (HookEnv.on(GoogleSettings.CTS) && globalLens()) SearchTrigger.invoke();
+          }, 500); // At 300 the closing sidebar was still faintly in the picture.
           return null;
         });
     HookEnv.info("Sidebar screen translation ready");

@@ -67,7 +67,7 @@ Good to know:
 ### Lifting China limits (내수용 제한 해제)
 
 - **Protect Google apps from the HeyTap store (HeyTap 스토어에서 Google 앱 보호)**: stops the store from disabling or hiding core Google apps.
-- **Tell apps this is a global device (앱에 글로벌판으로 알리기)**: hides the mark for Chinese Google devices from all apps except OPPO's. The model and build information stay the same. It also adds Breeno Memory to Vector's scope for [Send to Gemini](#send-to-gemini-from-breeno-memory). With it on, you also get [Quick Share](#quick-share), the **Google Lens** button in the Photos app and **screen translation (화면 번역)** in the smart sidebar. Screen translation is under **All (전체)** > **More (더 보기)** in the sidebar and opens Circle to Search; tap the translate button there.
+- **Tell apps this is a global device (앱에 글로벌판으로 알리기)**: hides the mark for Chinese Google devices from all apps except OPPO's. The model and build information stay the same. It also adds Breeno Memory to Vector's scope for [Send to Gemini](#send-to-gemini-from-breeno-memory). With it on, you also get [Quick Share](#quick-share), the **Google Lens** button in the Photos app and **screen translation (화면 번역)** in the smart sidebar. Both Lens and screen translation need an enabled Google app that can open Lens. Screen translation also needs Circle to Search turned on. It is under **All (전체)** > **More (더 보기)** in the sidebar and opens Circle to Search; tap the translate button there.
 - **Google services on the first Settings page (설정 첫 화면에 Google 서비스 표시)**: appears on the first page of Settings as soon as you turn it on.
 
 If a feature says "Not working yet (아직 동작하지 않음)", turn it off and on again. This adds the missing app to Vector's scope.
