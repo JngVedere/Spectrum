@@ -28,7 +28,7 @@ The versions that were checked are in [Tested environment](hardware.md).
 | Feature | Turning on | Turning off |
 |---|---|---|
 | Circle to Search, assistant shortcuts, Google app protection, telling apps this is a global device | Soft reboot | At once |
-| File picker, default browser, Google Play links, keeping apps in the background, power button double press, soft reboot in the power menu | Soft reboot the first time, then at once | At once |
+| File picker, default browser, Google Play links, keeping apps in the background, power button double press, soft reboot in the power menu, Split View gesture in portrait | Soft reboot the first time, then at once | At once |
 | Pen latency | Pen sensitivity at once; display timing and the performance boost need a soft reboot | At once |
 | Push notifications for closed apps, relaxed memory clean-up, keeping services on "Close all", root hiding, trusted Wi-Fi unlock | Soft reboot the first time, then at once | At once |
 | Screen-off "Hey Google" | Soft reboot if an app was added to Vector's scope, otherwise at once | At once |

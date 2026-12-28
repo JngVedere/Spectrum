@@ -83,6 +83,7 @@ final class SettingsBackup {
         ITEMS.put("power.app", new Item("doubleset", "전원 버튼 두 번 누르기 · 앱", APP, null));
         item("power.double", "doubleset", "전원 버튼 두 번 누르기"); // After the app: picking one switches it on.
         item("power.menu", "powermenuset", "전원 메뉴에서 소프트 재부팅");
+        item("split", "splitset", "세로 화면 분할 보기 제스처");
         ITEMS.put("backtap", new Item("backtapset", "뒷면 두 번 두드리기", "0|shot|media|" + APP, BackTap.OFF));
         item("penboost", "penboost", "펜 입력 중 CPU/GPU 부스트 (UAH)");
         BarOptions.ALL.forEach((key, option) -> ITEMS.put("bar." + key, new Item("barset " + key, option.name(),

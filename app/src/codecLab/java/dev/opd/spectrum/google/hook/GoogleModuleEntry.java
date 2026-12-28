@@ -55,6 +55,7 @@ public final class GoogleModuleEntry extends XposedModule {
     run("back tap", () -> BackTapHooks.install(cl));
     run("app update guard", () -> ThemeStoreHooks.installGuard(cl));
     run("file picker", () -> FilePickerHooks.install(cl));
+    run("split gesture", () -> SplitGestureHooks.install(cl));
     run("browser links", () -> BrowserHooks.install(cl));
     run("wifi unlock", () -> WifiUnlockHooks.installSystem(cl));
     run("power menu provider", () -> PowerMenuHooks.installSystem(cl));

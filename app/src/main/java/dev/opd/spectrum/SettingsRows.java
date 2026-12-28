@@ -51,7 +51,7 @@ final class SettingsRows {
             case "launcher" -> new String[]{"leftpage", "panel", "grid", "dock"};
             case "display" -> new String[]{"netflix", "theme"};
             case "audio" -> new String[]{"codecs", "earbuds"};
-            case "input" -> new String[]{"double", "powermenu", "pen"};
+            case "input" -> new String[]{"double", "powermenu", "split", "pen"};
             case "performance" -> new String[]{"keep"};
             case "system" -> new String[]{"hideroot", "ota", "entry"};
             default -> throw new IllegalArgumentException("Unknown page");
@@ -212,6 +212,8 @@ final class SettingsRows {
                 if (power.on && !has("double", "ready")) power.status(this.reboot);
                 open("double_app", tr("두 번 눌러 열 앱"), pkg.isEmpty() ? tr("열 앱을 먼저 선택하세요.") : app.apply(pkg), "input");
                 link("powermenu", R.string.power_menu_title, R.string.power_menu_help, "Power menu ready");
+                group(text.apply(R.string.split_title));
+                link("split", R.string.split_title, R.string.split_help, "Split gesture ready");
                 group(text.apply(R.string.pen_title));
                 String pens = states.getOrDefault("pen", "");
                 String chosen = pens.lines().filter(line -> line.matches("(pen|off) .+")).map(line -> app.apply(line.substring(4))).collect(Collectors.joining(", "));

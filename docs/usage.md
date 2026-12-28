@@ -334,6 +334,10 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
   - If the soft reboot fails, the menu closes and tells you. It never falls back to a full restart, so that temporary root is not lost.
   - Soft reboot does not work until you have unlocked the device once after booting.
 
+### Split View gesture in portrait (세로 화면 분할 보기 제스처)
+
+ColorOS allows the two-finger gesture for Split View in landscape only. Turn this on to use it while you hold the tablet upright as well: swipe down with two fingers from the top center of the screen, then open another app. The first app goes to the top and the second to the bottom. It does nothing on the home screen, in recent apps, or while the screen is already split. The first time you turn it on, it needs a soft reboot.
+
 ### Pen latency (펜 저지연)
 
 **Reduce writing delay in the chosen apps (선택한 앱에서 필기 중 지연 감소)** gives the apps you choose the pen sensitivity and display timing of OPPO Notes. Choosing apps turns it on, and your choice stays while it is off. Apps with an automatic refresh rate are set to 120 Hz and restored when you turn it off or take them off the list. The stroke prediction of OPPO Notes cannot be carried over. Keep the OPPO gesture app (`com.oplus.gesture`) enabled so ColorOS can reload the touch settings.
