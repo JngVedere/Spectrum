@@ -252,9 +252,9 @@ Shows the speed on one line, as KB/s and MB/s with or without decimals, or as Kb
 
 ### Notification capsules (알림 캡슐)
 
-Shows the notifications of the apps you choose as a capsule (Fluid Cloud) in the middle of the status bar, also for apps ColorOS does not support. Choose for each app whether every notification gets one or only those with progress, like downloads. **Time (표시 시간)** takes the capsule away after 5, 10 or 30 seconds without a change; the notification stays in the shade.
+Shows the notifications of the apps you choose as a capsule (Fluid Cloud) in the middle of the status bar, also for apps ColorOS does not support. Choose for each app whether every notification gets one or only those with progress, like downloads. **Time (표시 시간)** takes the capsule away after 5, 10 or 30 seconds without a change; the notification stays in the shade, and its next change brings the capsule back. Capsules ColorOS shows by itself have no time limit.
 
-The text shows in the status bar, so do not choose apps others should not see. Silent notifications, and those you turned off in ColorOS, get no capsule.
+The text shows in the status bar, so do not choose apps others should not see. Silent notifications only get one while they have progress, and those you turned off in ColorOS never do.
 
 ### Capsule look and media (캡슐 모양과 미디어)
 
