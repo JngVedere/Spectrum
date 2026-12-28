@@ -42,6 +42,9 @@ public final class GoogleSettings {
   /** Holding the power button opens the default assistant instead of Breeno. */
   public static final String POWER_KEY = PREFIX + "powerkey";
 
+  /** Tapping the home screen's page indicator opens Gemini where ColorOS would open Breeno. */
+  public static final String INDICATOR = PREFIX + "indicator";
+
   /** Stop the HeyTap app store disabling or hiding Google's core apps. */
   public static final String GUARD = PREFIX + "guard";
 
@@ -71,13 +74,14 @@ public final class GoogleSettings {
   /** Every key, in the order the page and the status output use. */
   public static final List<String> KEYS =
       Collections.unmodifiableList(
-          Arrays.asList(CTS, HOLD, DELAY, AREA, CORNER_ASSIST, HOTWORD, POWER_KEY, GUARD, GLOBAL, HOMEPAGE));
+          Arrays.asList(CTS, HOLD, DELAY, AREA, CORNER_ASSIST, HOTWORD, POWER_KEY, INDICATOR, GUARD, GLOBAL, HOMEPAGE));
 
   public static boolean isSwitch(String key) {
     return key.equals(CTS)
         || key.equals(CORNER_ASSIST)
         || key.equals(HOTWORD)
         || key.equals(POWER_KEY)
+        || key.equals(INDICATOR)
         || key.equals(GUARD)
         || key.equals(GLOBAL)
         || key.equals(HOMEPAGE);

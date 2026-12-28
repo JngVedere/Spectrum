@@ -354,15 +354,18 @@ final class WakeWordHooks {
             .putExtra("learned", learned).putExtra("started", started));
   }
 
+  /** Only opens with one of {@link HookEnv#assistantGestures} on. */
+  static void launchAssist(Context c, Bundle how) throws Exception {
+    // ColorOS drops plain requests; SystemUiHooks lets through the power button's (6) and the corner swipe's (1).
+    how.putInt("invocation_type", HookEnv.on(GoogleSettings.POWER_KEY) ? 6 : 1);
+    HookEnv.firstMethod(SearchManager.class, "launchAssist").invoke(c.getSystemService(SearchManager.class), how);
+  }
+
   private static void openAssistant(Context c) {
     try {
-      SearchManager search = c.getSystemService(SearchManager.class);
-      Method launch = HookEnv.firstMethod(SearchManager.class, "launchAssist");
       Bundle how = new Bundle();
-      // ColorOS drops plain requests; SystemUiHooks lets through the power button's (6) and the corner swipe's (1).
-      how.putInt("invocation_type", HookEnv.on(GoogleSettings.POWER_KEY) ? 6 : 1);
       how.putBoolean(ACTION, true); // AssistantHooks.installOneAnswer
-      launch.invoke(search, how);
+      launchAssist(c, how);
       HookEnv.info("wake word asked for the assistant");
     } catch (Throwable t) {
       HookEnv.error("wake word could not open the assistant", t);

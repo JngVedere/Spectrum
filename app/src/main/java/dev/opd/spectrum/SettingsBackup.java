@@ -62,6 +62,7 @@ final class SettingsBackup {
         item("google.cornerassist", "gset cornerassist", "하단 모서리 스와이프");
         item("google.hotword", "gset hotword", "Hey Google");
         item("google.powerkey", "gset powerkey", "전원 버튼 어시스턴트");
+        item("google.indicator", "gset indicator", "페이지 표시기로 Gemini 열기");
         item("google.guard", "gset guard", "Google 앱 보호");
         item("google.global", "gset global", "앱에 글로벌판으로 알리기");
         item("google.homepage", "gset homepage", "설정 첫 화면에 Google 서비스 표시");

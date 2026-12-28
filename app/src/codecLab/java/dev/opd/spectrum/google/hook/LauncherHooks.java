@@ -4,10 +4,12 @@
 package dev.opd.spectrum.google.hook;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Resources;
 import android.database.ContentObserver;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -328,6 +330,29 @@ final class LauncherHooks {
           }
         });
     HookEnv.info("Dock icon ready");
+  }
+
+  /** The page indicator is a button for Breeno or for search. Only a tap on the Breeno one opens Gemini. */
+  static void installIndicator(ClassLoader cl) throws Exception {
+    Class<?> entry = cl.loadClass("com.android.launcher3.search.IndicatorEntry"), companion = cl.loadClass(entry.getName() + "$Companion");
+    Method breeno = method(companion, "isUsingBreenoEntry");
+    Field launcher = HookEnv.field(entry, "mLauncher");
+    HookEnv.hook(
+        entry.getDeclaredMethod("startIndicatorApp", Intent.class),
+        chain -> {
+          // Other callers bring their own intent.
+          if (chain.getArg(0) != null || !HookEnv.on(GoogleSettings.INDICATOR) || !(boolean) breeno.invoke(null)) return chain.proceed();
+          try {
+            Context c = (Context) launcher.get(chain.getThisObject());
+            if (HookEnv.assistantGestures()) WakeWordHooks.launchAssist(c, new Bundle());
+            else c.startActivity(c.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard"));
+            return null;
+          } catch (Throwable t) {
+            HookEnv.error("page indicator could not open Gemini", t);
+            return chain.proceed();
+          }
+        });
+    HookEnv.info("Page indicator ready");
   }
 
   static synchronized boolean install(ClassLoader cl) {

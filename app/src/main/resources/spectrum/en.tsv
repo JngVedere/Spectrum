@@ -224,6 +224,8 @@ Bluetooth를 다시 켜면 %s번으로 옮깁니다.	Moves to place %s when Blue
 검색 실행 지연	Delay before searching
 터치 영역 넓히기	Larger touch area
 하단 모서리 스와이프	Bottom corner swipe
+페이지 표시기로 Gemini 열기	Gemini from the page indicator
+홈 화면의 ‘무엇이든 물어보세요’를 누르면 Breeno 대신 Gemini를 엽니다.	Tapping “Ask anything” on the home screen opens Gemini instead of Breeno.
 기본	Default
 위로 %s dp, 양옆 %s dp	%s dp up, %s dp to each side
  (기본)	 (default)

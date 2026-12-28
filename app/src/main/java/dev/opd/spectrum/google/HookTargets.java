@@ -55,6 +55,7 @@ public final class HookTargets {
         row("gset cts 1", SYSTEM, SYSTEMUI, LAUNCHER, GOOGLE);
         row("gset cornerassist 1", SYSTEM, SYSTEMUI, LAUNCHER);
         row("gset powerkey 1", SYSTEM, SYSTEMUI);
+        row("gset indicator 1", SYSTEM, LAUNCHER);
         row("gset (hotword|guard) 1", SYSTEM);
         // The photo app, the sidebar and Breeno Memory only get entries of the global edition or for Gemini.
         row("gset global 1", SYSTEM, GOOGLE, "com.coloros.gallery3d", "com.coloros.smartsidebar", "com.oplus.aimemory");

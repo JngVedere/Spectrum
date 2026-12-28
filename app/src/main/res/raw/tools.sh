@@ -808,7 +808,7 @@ case "$1" in
                 /^Available transports:/ { list=1 }
                 list && $1=="*" { list=0; print "transport=" $2 }'
         fi
-        for key in cts cornerassist hotword powerkey guard global homepage hold delay area; do
+        for key in cts cornerassist hotword powerkey indicator guard global homepage hold delay area; do
             value=$(getprop persist.spectrum.google.$key) || exit 37
             echo "[persist.spectrum.google.$key]: [$value]"
             case "$key" in hold|delay|area|homepage) continue ;; esac
@@ -848,7 +848,7 @@ case "$1" in
     gset)
         # codecLab Vector module switches; the hooks read them when each process starts.
         case "$2:$3" in
-            cts:[01]|cornerassist:[01]|hotword:[01]|powerkey:[01]|guard:[01]|global:[01]) ;;
+            cts:[01]|cornerassist:[01]|hotword:[01]|powerkey:[01]|indicator:[01]|guard:[01]|global:[01]) ;;
             homepage:1) vector_target com.android.settings || exit 38 ;;
             homepage:0) ;;
             hold:0|hold:1[5-9]0|hold:[2-9][0-9]0|hold:1000|delay:0|delay:[1-9]0|delay:[1-4][0-9]0|delay:500|area:[0-9]|area:1[0-6]) ;;
