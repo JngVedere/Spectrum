@@ -219,6 +219,7 @@ public final class GoogleModuleEntry extends XposedModule {
     if (param.getPackageName().equals("com.android.systemui") && HookEnv.paused(param.getApplicationInfo())) return;
     if (param.getPackageName().equals("com.android.systemui")) {
       run("wifi unlock ui", () -> WifiUnlockHooks.installSystemUi(param.getClassLoader()));
+      run("notification snooze", () -> SettingsMenuHooks.installSnooze(param.getClassLoader()));
       if ("1".equals(HookEnv.property(PowerMenuHooks.KEY)))
         run("power menu", () -> PowerMenuHooks.install(param.getClassLoader()));
       if (StatusBarHooks.wanted()) {

@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Method;
+import java.util.List;
 
 /**
  * Settings: menus the China edition contains but hides, each behind the same check for the global edition. The check is
@@ -30,7 +31,9 @@ final class SettingsMenuHooks {
     HookEnv.info("Settings menus ready");
   }
 
-  /** The switch for silent notifications in the status bar. The page sets it up as on a global ROM and only hides it at the end. */
+  private static final List<String> ROWS = List.of("hide_silence_notification_icon_enable", "key_notification_bubbles_switch", "key_delayed_switch");
+
+  /** Silent icons, bubbles and snoozing. The page sets these switches up as on a global ROM and only hides them at the end. */
   static void installNotices(ClassLoader cl) throws ReflectiveOperationException {
     Method create = cl.loadClass(NOTICES + ".fragments.main.MoreSettingFragment").getDeclaredMethod("onCreateView", LayoutInflater.class, ViewGroup.class, Bundle.class);
     Method find = cl.loadClass("androidx.preference.PreferenceFragmentCompat").getMethod("findPreference", CharSequence.class);
@@ -38,12 +41,44 @@ final class SettingsMenuHooks {
     HookEnv.hook(create, chain -> {
       Object page = chain.proceed();
       if ("1".equals(HookEnv.property(KEY))) {
-        Object row = find.invoke(chain.getThisObject(), "hide_silence_notification_icon_enable");
-        if (row != null) visible.invoke(row, true);
+        for (String key : ROWS) {
+          Object row = find.invoke(chain.getThisObject(), key);
+          if (row != null) visible.invoke(row, true);
+        }
       }
       return page;
     });
     HookEnv.info("Settings notices ready");
+  }
+
+  /**
+   * SystemUI: "Snooze" in the menu of a notification asks for the global edition besides its switch. It does so right after
+   * asking whether the notification can be dismissed; earlier questions decide on items of the China edition, which stay.
+   */
+  static void installSnooze(ClassLoader cl) throws ReflectiveOperationException {
+    ThreadLocal<Boolean> snooze = new ThreadLocal<>(); // Null outside the menu, then whether its turn has come.
+    Method global = cl.loadClass("com.oplusos.systemui.common.feature.FeatureOption").getDeclaredMethod("isExpRegion");
+    Method dismissible = cl.loadClass("com.android.systemui.statusbar.notification.row.ExpandableNotificationRow").getMethod("canViewBeDismissed");
+    Method menu = null;
+    for (Method m : cl.loadClass("com.oplus.systemui.statusbar.notification.row.menupanel.popupmenu.NotificationPopupMenuItemCreatorImpl").getDeclaredMethods())
+      if (m.getName().equals("createMenuList") && !m.isBridge()) menu = m;
+    if (menu == null) throw new NoSuchMethodException("createMenuList");
+    HookEnv.hook(global, chain -> Boolean.TRUE.equals(snooze.get()) ? Boolean.TRUE : chain.proceed());
+    HookEnv.hook(dismissible, chain -> {
+      if (snooze.get() != null) snooze.set(true);
+      return chain.proceed();
+    });
+    HookEnv.hook(menu, chain -> {
+      if (!"1".equals(HookEnv.property(KEY))) return chain.proceed();
+      snooze.set(false);
+      try {
+        return chain.proceed();
+      } finally {
+        snooze.remove();
+      }
+    });
+    HookEnv.deoptimize(menu);
+    HookEnv.info("Settings snooze ready");
   }
 
   private static void show(Executable asks) {
