@@ -31,8 +31,8 @@
     <string name="apps_hide_none">불가</string>
     <string name="background_title">메모리 및 백그라운드</string>
     <string name="background_help">기기 전체의 푸시 알림, 자동 메모리 정리, 최근 앱 ‘모두 닫기’ 동작을 조절합니다.</string>
-    <string name="background_info">기기 전체에 적용됩니다. 앱마다 정하려면 앱별 설정 탭의 ‘백그라운드’를 쓰세요.\n# 닫은 앱도 푸시 알림 받기\n- 자동 시작이 꺼진 앱도 Google 푸시가 오면 깨웁니다.\n- 최근 앱에서 카드를 밀어도 강제 종료하지 않습니다.\n- 설정에서 직접 강제 종료한 앱은 다시 열어야 알림을 받습니다.\n# 메모리 정리 완화\n여유 메모리가 1.5 GB 이상이고 예비 메모리(스왑)도 2 GB 이상 남아 있으면 자동 정리를 건너뜁니다.\n# 모두 닫기에서 서비스 유지\n최근 앱의 ‘모두 닫기’를 눌러도 메신저, VPN, 음악 같은 서비스는 남깁니다.</string>
-    <string name="background_push">닫은 앱도 푸시 알림 받기\n자동 시작을 켜지 않은 앱도 Google 푸시가 오면 깨웁니다.</string>
+    <string name="background_info">기기 전체에 적용됩니다. 앱마다 정하려면 앱별 설정 탭의 ‘백그라운드’를 쓰세요.\n# 닫은 앱도 푸시 알림 받기\n- 자동 시작이 꺼진 앱도 Google 알림 서버에서 신호가 오면 깨웁니다.\n- 최근 앱에서 카드를 밀어도 강제 종료하지 않습니다.\n- 설정에서 직접 강제 종료한 앱은 다시 열어야 알림을 받습니다.\n# 메모리 정리 완화\n여유 메모리가 1.5 GB 이상이고 예비 메모리(스왑)도 2 GB 이상 남아 있으면 자동 정리를 건너뜁니다.\n# 모두 닫기에서 서비스 유지\n최근 앱의 ‘모두 닫기’를 눌러도 메신저, VPN, 음악 같은 서비스는 남깁니다.</string>
+    <string name="background_push">닫은 앱도 푸시 알림 받기\nGoogle 알림 서버를 쓰는 앱은 자동 시작을 켜지 않아도 알림을 수신합니다.</string>
     <string name="background_relax">메모리 정리 완화\n여유 메모리가 1.5 GB 이상이면 자동 정리를 건너뜁니다.</string>
     <string name="background_services">모두 닫기에서 서비스 유지\n앱은 닫고 메신저, VPN, 음악 등의 서비스는 유지합니다.</string>
     <string name="performance">성능</string>

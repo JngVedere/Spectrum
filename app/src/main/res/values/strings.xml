@@ -31,8 +31,8 @@
     <string name="apps_hide_none">N/A</string>
     <string name="background_title">Memory and background</string>
     <string name="background_help">Adjusts push notifications, automatic memory cleaning and “Close all” in recent apps for the whole device.</string>
-    <string name="background_info">Applies to the whole device. For single apps, use “Keep alive” on the Apps tab.\n# Push notifications for closed apps\n- A Google push wakes apps even without “Auto start”.\n- Swiping a card away in recent apps no longer force stops the app.\n- An app you force stop in Settings has to be opened again to get notifications.\n# Relax memory clean-up\nSkips automatic cleaning while at least 1.5 GB of memory and 2 GB of spare memory (swap) are free.\n# Keep services on “Close all”\n“Close all” in recent apps leaves services such as messengers, VPNs and music running.</string>
-    <string name="background_push">Push notifications for closed apps\nA Google push wakes apps without auto start too.</string>
+    <string name="background_info">Applies to the whole device. For single apps, use “Keep alive” on the Apps tab.\n# Push notifications for closed apps\n- A signal from Google\'s notification server wakes apps even without “Auto start”.\n- Swiping a card away in recent apps no longer force stops the app.\n- An app you force stop in Settings has to be opened again to get notifications.\n# Relax memory clean-up\nSkips automatic cleaning while at least 1.5 GB of memory and 2 GB of spare memory (swap) are free.\n# Keep services on “Close all”\n“Close all” in recent apps leaves services such as messengers, VPNs and music running.</string>
+    <string name="background_push">Push notifications for closed apps\nApps that use Google\'s notification server get notifications without auto start.</string>
     <string name="background_relax">Relax memory clean-up\nSkips automatic cleaning while at least 1.5 GB of memory is free.</string>
     <string name="background_services">Keep services on “Close all”\nCloses the apps but keeps services such as messengers, VPNs and music.</string>
     <string name="performance">Performance</string>
