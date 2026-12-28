@@ -648,6 +648,12 @@ case "$1" in
         apk=$(pm path dev.opd.spectrum | sed -n '1s/^package://p')
         CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.NotificationCheck "$2" "$3" 2>/dev/null
         ;;
+    popups|popupset)
+        # ColorOS's own pop-up switch of each app (AppPopups.java). Prints the apps that are on.
+        case "${2-}" in *[!A-Za-z0-9_.:,]*) exit 68 ;; esac
+        apk=$(pm path dev.opd.spectrum | sed -n '1s/^package://p')
+        pm list packages -U --user 0 | CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.AppPopups "${2-}" 2>/dev/null || exit 68
+        ;;
     wifi)
         if [ "$2" != status ]; then
             cmd wifi help 2>&1 | grep -q 'force-low-latency-mode' || exit 33

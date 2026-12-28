@@ -250,6 +250,12 @@ Shows the speed on one line, as KB/s and MB/s with or without decimals, or as Kb
 | Order (순서) | Moves the chosen icon to the far left. To move several, choose the leftmost one last |
 | Icons to hide (숨길 아이콘) | Hides icons until you pull down the shade. The marks for microphone, camera and location use cannot be hidden |
 
+### App notification pop-ups (앱 알림 팝업)
+
+ColorOS has a pop-up switch for each app, and it is often off for newly installed apps, even when the app asks for pop-ups. Their notifications then only reach the shade. **Choose apps (앱 선택)** switches it for many apps at once.
+
+Only the notifications an app sends as important pop up. This is a setting of ColorOS, so it stays when you turn everything off in Spectrum or uninstall it, and it is not in the settings backup.
+
 ### Notification capsules (알림 캡슐)
 
 Shows the notifications of the apps you choose as a capsule (Fluid Cloud) in the middle of the status bar, also for apps ColorOS does not support. Choose for each app whether every notification gets one or only those with progress, like downloads. **Time (표시 시간)** takes the capsule away after 5, 10 or 30 seconds without a change; the notification stays in the shade.

@@ -87,6 +87,8 @@ final class ToolsPanel {
     private Map<String, String> barValues = BarOptions.read("");
     /** The chosen apps and their rules, also while the switch is off. */
     private Map<String, String> capsuleApps = Map.of();
+    /** The apps ColorOS lets show pop-ups, also those without an icon. */
+    private Set<String> popupApps = Set.of();
     Switch developer;
     private Button wakeWordLearn, wakeWordForget;
     private boolean wakeWordKnown, wakeWordLearned;
@@ -229,6 +231,7 @@ final class ToolsPanel {
             LinearLayout iconRow = choices(icons, "gap", tr("간격"));
             barButtons.put("order", action(iconRow, R.string.icons_title, tr("순서"), this::chooseFirstIcon));
             barButtons.put("folded", action(iconRow, R.string.icons_title, tr("숨길 아이콘"), this::chooseFolded));
+            action(Controls.row(card(R.id.barPage, R.string.app_popups_title, R.string.app_popups_help)), R.string.app_popups_title, tr("앱 선택"), this::choosePopups);
             LinearLayout capsule = card(R.id.barPage, R.string.capsule_title, R.string.capsule_help);
             capsules = toggle(capsule, tr("고른 앱의 알림을 캡슐로 표시"), on -> {
                 if (on && capsuleApps.isEmpty()) message(R.string.capsule_title, tr("먼저 앱을 선택하세요."));
@@ -419,6 +422,7 @@ final class ToolsPanel {
         if (label == R.string.percent_title) return R.string.percent_info;
         if (label == R.string.speed_title) return R.string.speed_info;
         if (label == R.string.icons_title) return R.string.icons_info;
+        if (label == R.string.app_popups_title) return R.string.app_popups_info;
         if (label == R.string.capsule_title) return R.string.capsule_info;
         if (label == R.string.capsule_look_title) return R.string.capsule_look_info;
         if (label == R.string.netflix_title) return R.string.netflix_info;
@@ -541,7 +545,7 @@ final class ToolsPanel {
             if (tab == R.id.linksTab) next.addAll(List.of(() -> picker(null), () -> browser(null), () -> market(null)));
             if (tab == R.id.launcherTab) next.addAll(List.of(() -> leftPage(null), () -> panel(null), () -> grid(null), () -> dock(null)));
             if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
-            if (tab == R.id.barTab) next.addAll(List.of(() -> bar(null, null), () -> capsule(null)));
+            if (tab == R.id.barTab) next.addAll(List.of(() -> bar(null, null), () -> popups(null), () -> capsule(null)));
             if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
             if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> pen(null)));
             if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null)));
@@ -1353,6 +1357,30 @@ final class ToolsPanel {
             }
             if (on && !state.endsWith("Status bar ready")) lines.add(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
             message(String.join("\n", lines));
+        });
+    }
+
+    /** Runs the change, if any. Both ways print the apps that are on. */
+    private void popups(String change) {
+        runOn(R.string.app_popups_title, () -> {
+            Set<String> on = AppPopups.read(root.tool(change == null ? "popups" : "popupset " + change));
+            if (on == null) throw new IOException(tr("앱 알림 팝업 설정을 확인하지 못했습니다. 다시 시도하세요."));
+            return Map.entry(on, apps().stream().filter(app -> on.contains(app.getKey())).count());
+        }, read -> {
+            popupApps = read.getKey();
+            message(tr("팝업을 켠 앱 %s개", read.getValue()));
+        });
+    }
+
+    private void choosePopups() {
+        runOn(R.string.app_popups_title, this::apps, apps -> {
+            Set<String> offered = apps.stream().map(Map.Entry::getKey).collect(Collectors.toSet()), selected = new LinkedHashSet<>(popupApps);
+            selected.retainAll(offered);
+            new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, tr("알림을 팝업으로 볼 앱"))
+                    .appPicker(appRows(apps, selected), selected, null).cancel().primary(tr("적용"), () -> {
+                        String changes = AppPopups.changes(offered, popupApps, selected);
+                        if (!changes.isEmpty()) popups(changes);
+                    }).show();
         });
     }
 
