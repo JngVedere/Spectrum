@@ -75,7 +75,7 @@ koreans() { cmd overlay list | sed -n "s/^$1 android:spectrum\.ko\.//p"; }
 vector() { /system/bin/app_process -Djava.class.path=/data/adb/modules/zygisk_vector/daemon.apk /system/bin --nice-name=VectorCli org.matrix.vector.daemon.Cli "$@" 2>/dev/null; }
 targets='system com.android.systemui com.android.launcher com.google.android.googlequicksearchbox'
 # Everything scopeadd may add: META-INF/xposed/scope.list.
-addable='system com.android.bluetooth com.android.incallui com.android.contacts com.android.mms com.android.settings com.oplus.wirelesssettings com.android.systemui com.android.launcher com.google.android.googlequicksearchbox com.netflix.mediaclient com.coloros.assistantscreen com.heytap.mydevices com.heytap.themestore com.heytap.quicksearchbox com.oplus.dmp com.oplus.ovoicemanager.wakeup com.oplus.aimemory com.coloros.operationManual com.coloros.gallery3d com.coloros.smartsidebar com.oplus.cosa'
+addable='system com.android.bluetooth com.android.incallui com.android.contacts com.android.mms com.android.settings com.oplus.wirelesssettings com.android.systemui com.android.launcher com.google.android.googlequicksearchbox com.netflix.mediaclient com.coloros.assistantscreen com.heytap.mydevices com.heytap.themestore com.heytap.quicksearchbox com.oplus.dmp com.oplus.ovoicemanager.wakeup com.oplus.aimemory com.coloros.operationManual com.coloros.gallery3d com.coloros.smartsidebar com.oplus.cosa com.oplus.notificationmanager'
 # Whether Vector answered: a table, or this line while Spectrum has no target at all.
 answered() { case "$1" in *APP_PACKAGE*|*'No records found.'*) ;; *) return 1 ;; esac; }
 # "unknown", or the hook targets Vector doesn't list for Spectrum.
@@ -562,7 +562,7 @@ case "$1" in
         am kill com.android.settings # Lists the update entry when it starts; on screen, its Spectrum page reopens what is open.
         ;;
     entry|exmenu)
-        if [ "$(getprop "persist.spectrum.$1")" = 1 ] && vector_target com.android.settings; then echo on; else echo off; fi
+        if [ "$(getprop "persist.spectrum.$1")" = 1 ] && vector_target com.android.settings && { [ "$1" = entry ] || vector_target com.oplus.notificationmanager; }; then echo on; else echo off; fi
         ;;
     entryset|exmenuset)
         key=persist.spectrum.${1%set}; ready=entry; [ "$1" = entryset ] || ready=menus
@@ -570,6 +570,7 @@ case "$1" in
             0) new= ;;
             1)
                 vector_target com.android.settings || exit 38
+                [ "$1" = entryset ] || vector_target com.oplus.notificationmanager || exit 38
                 new=1
                 ;;
             *) exit 65 ;;
@@ -577,6 +578,8 @@ case "$1" in
         setprop "$key" "$new" && [ "$(getprop "$key")" = "$new" ] || exit 65
         # The pages check the switch each time they open; only a Settings without the hook has to restart.
         [ -z "$new" ] || logged com.android.settings | grep -q "^Settings $ready ready\$" || am force-stop com.android.settings
+        # Only its pages: the other process of this app looks after the notifications.
+        if [ "$1$new" = exmenuset1 ] && pid=$(pidof com.oplus.notificationmanager:ui) && ! logged com.oplus.notificationmanager:ui | grep -q '^Settings notices ready$'; then kill "$pid"; fi
         ;;
     wifiunlock)
         echo "saved=$(getprop persist.spectrum.wifi.unlock)"

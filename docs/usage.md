@@ -79,12 +79,15 @@ If a feature says "Not working yet (아직 동작하지 않음)", turn it off an
 
 ### Global system settings (글로벌 시스템 설정)
 
-Shows two menus that are in the Settings app but hidden in the China edition.
+Shows menus that are in ColorOS but hidden in the China edition.
 
 - **App languages (앱 언어)**: choose a language for each app, in **System & updates (시스템 및 업데이트)** or in App info. Only apps that support this are listed.
 - **Installed from**: under **Other info (기타 정보)** at the bottom of App info, the store an app came from. Tap it to open the app there. Apps without a record, such as those installed with adb, do not have it.
+- **Hide silent notifications from status bar (상태 표시줄에서 무음 알림 숨기기)**: in **Notifications & Quick Settings > More settings (알림 및 빠른 설정 > 기타 설정)**. The China edition keeps this on. Switch it off and silent notifications get an icon in the status bar too, such as chats of KakaoTalk, which come as a silent group.
 
-Turning it off only hides the menus again. The languages you chose for apps stay.
+Turning it off only hides the menus again. The languages and notification settings you chose stay.
+
+If you used this option before the notification setting was added, turn it on once more: it needs one more app in Vector's scope.
 
 ### Quick Share
 
