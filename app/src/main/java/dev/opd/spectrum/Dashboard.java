@@ -293,7 +293,7 @@ final class Dashboard {
                 chosen[rows.size()] = true;
                 rows.add(row.keys().isEmpty() ? Popup.Row.heading(row.label()) : new Popup.Row(row.label(), switch (row.keys().get(0)) {
                     case "ota" -> tr("끄면 시스템이 업데이트될 수 있습니다.");
-                    case "grid" -> tr("6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다."); // The launcher itself does, as it starts.
+                    case "grid" -> tr("6x4로 되돌리고 끕니다. 다시 켜면 크기와 아이콘 위치도 돌아옵니다.");
                     default -> row.detail();
                 }));
             }
@@ -325,7 +325,7 @@ final class Dashboard {
             popup(tr("Spectrum을 삭제할까요?"))
                     .message((count == 0 ? tr("바꾼 설정이 없어 바로 삭제합니다.") : tr("바꾼 설정 %s개를 순정 상태로 되돌린 뒤 삭제합니다.", count))
                             + tr("\n- Spectrum에 저장한 설정도 지워집니다.")
-                            + (Objects.equals(values.get("grid"), target.get("grid")) ? "" : tr("\n- 홈 화면이 6x4로 돌아가고, 아이콘 위치는 돌아오지 않습니다."))
+                            + (Objects.equals(values.get("grid"), target.get("grid")) ? "" : tr("\n- 홈 화면이 6x4로 돌아갑니다."))
                             + tr("\n- 삭제한 뒤 소프트 재부팅해야 실행 중인 앱에서도 빠집니다.")
                             + (now.unread().isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", now.unread())))
                     .cancel().primary(tr("모두 끄고 삭제"), () -> all(() -> {
@@ -365,7 +365,7 @@ final class Dashboard {
         if (OTHERS.containsKey(feature)) return OTHERS.get(feature)[0];
         return switch (feature) {
             case "korean", "google.guard", "google.global", "google.homepage" -> R.id.globalTab;
-            case "google.cts", "google.hotword", "google.powerkey", "google.cornerassist", "google.hold", "google.delay", "google.area" -> R.id.googleTab;
+            case "google.cts", "google.hotword", "google.powerkey", "google.cornerassist", "google.indicator", "google.hold", "google.delay", "google.area" -> R.id.googleTab;
             case "browser", "market" -> R.id.linksTab;
             case "widgets" -> R.id.launcherTab;
             case "font", "netflix" -> R.id.displayTab;
@@ -503,6 +503,7 @@ final class Dashboard {
             integration(GoogleSettings.HOTWORD, "Hey Google", tr("음성으로 Google 어시스턴트를 호출합니다."), R.id.googleTab);
             integration(GoogleSettings.POWER_KEY, tr("전원 버튼 어시스턴트"), tr("전원 버튼을 길게 눌러 어시스턴트를 호출합니다."), R.id.googleTab);
             integration(GoogleSettings.CORNER_ASSIST, tr("하단 모서리 스와이프"), tr("하단 모서리를 밀어 어시스턴트를 호출합니다."), R.id.googleTab);
+            integration(GoogleSettings.INDICATOR, tr("페이지 표시기로 Gemini 열기"), tr("홈 화면의 ‘무엇이든 물어보세요’를 누르면 Breeno 대신 Gemini를 엽니다."), R.id.googleTab);
         }
         card(tr("Google 어시스턴트"), help(R.string.google_assist_help),
                 google == null || google.startsWith("unknown\n") ? tr("미확인") : google.startsWith("google\n") ? tr("켜짐") : tr("꺼짐"),

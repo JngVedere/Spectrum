@@ -12,8 +12,8 @@ android {
         applicationId = 'dev.opd.spectrum'
         minSdk = 34
         targetSdk = 37
-        versionCode = 12
-        versionName = '0.7.0'
+        versionCode = 13
+        versionName = '0.7.1'
     }
 
     // The lab library is already stripped by the NDK linker.

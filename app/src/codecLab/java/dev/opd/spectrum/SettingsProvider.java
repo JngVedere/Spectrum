@@ -43,6 +43,15 @@ public final class SettingsProvider extends ContentProvider {
                 }
                 return result;
             });
+            case "away", "back" -> work(() -> { // For RestartHooks.
+                Bundle result = new Bundle();
+                try {
+                    result.putBoolean("wait", root.tool(method).contains("wait"));
+                } catch (IOException failed) {
+                    result.putString("error", failed.getMessage());
+                }
+                return result;
+            });
             case "reboot" -> work(() -> {
                 Bundle result = new Bundle();
                 try {

@@ -117,6 +117,7 @@ final class SettingsRows {
                 google(GoogleSettings.HOTWORD, "Hey Google", tr("음성으로 Google 어시스턴트를 호출합니다.")).info = text.apply(R.string.assist_info);
                 Row power = google(GoogleSettings.POWER_KEY, tr("전원 버튼 어시스턴트"), tr("전원 버튼을 길게 눌러 어시스턴트를 호출합니다."));
                 Row corner = google(GoogleSettings.CORNER_ASSIST, tr("하단 모서리 스와이프"), tr("하단 모서리를 밀어 어시스턴트를 호출합니다."));
+                google(GoogleSettings.INDICATOR, tr("페이지 표시기로 Gemini 열기"), tr("홈 화면의 ‘무엇이든 물어보세요’를 누르면 Breeno 대신 Gemini를 엽니다."));
                 boolean learned = has("wakeword", "learned");
                 Row wake = part("wakeword", tr("화면 꺼짐 “Hey Google” 호출"),
                         states.containsKey("wakeword") && !learned ? tr("먼저 목소리를 등록하세요.")

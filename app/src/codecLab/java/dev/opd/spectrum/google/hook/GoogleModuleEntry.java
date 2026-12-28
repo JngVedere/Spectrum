@@ -47,6 +47,7 @@ public final class GoogleModuleEntry extends XposedModule {
     run("restart guard", () -> AppGuardHooks.installBoot(cl));
     run("system update", () -> UpdateHooks.install(cl));
     run("uninstall", () -> RemovalHooks.install(cl));
+    run("normal restart", () -> RestartHooks.install(cl));
     run("per-app refresh", () -> RefreshHooks.install(cl));
     if (Firmware.verified()) run("game interpolation", () -> GameFrameHooks.install(cl));
     run("background", () -> BackgroundHooks.install(cl));
@@ -212,6 +213,7 @@ public final class GoogleModuleEntry extends XposedModule {
       if ("1".equals(HookEnv.property(LauncherHooks.GRID)))
         run("tablet grid", () -> LauncherHooks.installGrid(param.getClassLoader()));
       run("left page", () -> DiscoverHooks.install(param.getClassLoader()));
+      if (HookEnv.on(GoogleSettings.INDICATOR)) run("page indicator", () -> LauncherHooks.installIndicator(param.getClassLoader()));
     }
     // Before the pause below: it keeps SystemUI from crashing while a phone is linked.
     if (param.getPackageName().equals("com.android.systemui"))

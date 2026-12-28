@@ -78,7 +78,7 @@
     <string name="cts_info"># Hold time\nA shorter time opens it faster, but swiping home may open it by mistake.\n# Delay before searching\nHow long it waits before opening the search screen.\n# Larger touch area\nTouches just above and beside the bar count too. A large area may overlap with buttons or the keyboard at the bottom of apps.\n# Applying it\nTime and area change right away. The switch only needs a soft reboot when you turn it on.</string>
     <string name="assist_title">Opening the assistant</string>
     <string name="assist_help">Opens the default assistant from a corner, by voice, with the screen off or with the power button.</string>
-    <string name="assist_info">Turning it on needs a soft reboot. Off applies right away.\n# “Hey Google” with the screen off (experimental)\nWhile the screen is off, OPPO\'s wake word app listens and opens the assistant.\n- Start the setup and say “헤이 구글” (hey-ee goo-geul) each time you are asked, four times in all.\n- “Power button assistant” or “Bottom corner swipe” has to be on too.\n- Similar words may set it off.\n# Your voice\n- It stays inside OPPO\'s wake word app.\n- Turning the switch off keeps it.\n- Setting it up again replaces it, and stopping halfway may delete it.</string>
+    <string name="assist_info">Turning it on needs a soft reboot. Off applies right away.\n# “Hey Google” with the screen off (experimental)\nWhile the screen is off, OPPO\'s wake word app listens and opens the assistant.\n- Start the setup and say “헤이 구글” (hey-ee goo-geul) each time you are asked, four times in all.\n- “Power button assistant” or “Bottom corner swipe” has to be on too.\n- Similar words may set it off.\n# Your voice\n- It stays inside OPPO\'s wake word app.\n- Turning the switch off keeps it.\n- Setting it up again replaces it, and stopping halfway may delete it.\n# Gemini from the page indicator\nBreeno has to be on, both the app and its switch in the home screen\'s page indicator settings. When the indicator is a search button, it still opens search.</string>
     <string name="wake_word_needs">“Power button assistant” or “Bottom corner swipe” has to be on too.</string>
     <string name="codecs">Bluetooth codecs · SSC / L2HC</string>
     <string name="lhdc">LHDC v3 allowlist</string>
@@ -103,7 +103,7 @@
     <string name="panel_warn">A change restarts the panel.</string>
     <string name="grid_title">Tablet home screen layout</string>
     <string name="grid_help">Lets you choose home screen sizes up to 10x6 instead of only 6x4.</string>
-    <string name="grid_info"># Choosing a size\nHold the home screen and choose under “Layout”. In portrait the two numbers swap.\n6x4, 6x5, 7x5, 8x4, 8x5, 8x6, 10x6\n# Turning it off\nWith another size, the home screen goes back to 6x4 by itself.</string>
+    <string name="grid_info"># Choosing a size\nHold the home screen and choose under “Layout”. In portrait the two numbers swap.\n6x4, 6x5, 7x5, 8x4, 8x5, 8x6, 10x6\n# Turning it off\nThe home screen goes back to 6x4. Turning it on again brings back the size and icon positions.\n# Normal restart\nWithout root the home screen shows as 6x4. Your own comes back after you root again and soft reboot.</string>
     <string name="grid_warn">Icons may move. The home screen restarts when you turn this on or off.</string>
     <string name="korean_title">Korean text fixes</string>
     <string name="korean_help">For Korean users: translates the Chinese and English left in the China edition into Korean and improves the stock search and the widget page.</string>

@@ -33,6 +33,7 @@ final class GoogleControls {
         toggle(assist, GoogleSettings.CORNER_ASSIST, tr("하단 모서리 스와이프"));
         toggle(assist, GoogleSettings.HOTWORD, "Hey Google");
         toggle(assist, GoogleSettings.POWER_KEY, tr("전원 버튼 어시스턴트"));
+        toggle(assist, GoogleSettings.INDICATOR, tr("페이지 표시기로 Gemini 열기"));
         toggle(box, GoogleSettings.GUARD, tr("Google 앱 보호"));
         toggle(box, GoogleSettings.GLOBAL, tr("앱에 글로벌판으로 알리기"));
         toggle(box, GoogleSettings.HOMEPAGE, tr("설정 첫 화면에 Google 서비스 표시"));
