@@ -81,7 +81,7 @@ final class ToolsPanel {
     private final Deque<Runnable> next = new ArrayDeque<>();
     private boolean ready;
     private GoogleControls integrations;
-    private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
+    private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, split, picker, browser, market, wakeWord,
             font, wifi, lhdc, phone, unlock, audio, frames, backTap, date, seconds, btNumber, count, swipe, capsules, media;
     private final Map<String, Button> barButtons = new LinkedHashMap<>();
     private Map<String, String> barValues = BarOptions.read("");
@@ -287,6 +287,8 @@ final class ToolsPanel {
             power = toggle(powerBox, activity.getString(R.string.double_title), on -> power("doubleset " + (on ? 1 : 0)));
             action(Controls.row(powerBox), R.string.power_title, tr("앱 선택"), this::choosePowerApp);
             powerMenu = toggle(powerBox, powerMenuLabel(false), on -> powerMenu("powermenuset " + (on ? 1 : 0)));
+            split = toggle(card(R.id.inputPage, R.string.split_title, R.string.split_help), tr("세로 화면에서도 제스처 사용"),
+                    on -> split("splitset " + (on ? 1 : 0)));
             LinearLayout penBox = card(R.id.inputPage, R.string.pen_title, 0);
             pen = toggle(penBox, activity.getString(R.string.pen_help), on -> {
                 if (on && pens.isEmpty()) message(R.string.pen_title, tr("먼저 앱을 선택하세요."));
@@ -355,7 +357,7 @@ final class ToolsPanel {
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
             R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
             R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title, R.string.swipe_title, R.string.capsule_title, R.string.capsule_look_title,
-            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
+            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.split_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
             R.string.hide_root_title, R.string.entry_title, R.string.exmenu_title, R.string.wifi_unlock_title);
 
     private LinearLayout card(int pageId, int label, int help) {
@@ -454,6 +456,7 @@ final class ToolsPanel {
         if (label == R.string.double_title) return R.string.double_info;
         if (label == R.string.back_tap_title) return R.string.back_tap_info;
         if (label == R.string.power_menu_title) return R.string.power_menu_info;
+        if (label == R.string.split_title) return R.string.split_info;
         if (label == R.string.dock_title) return R.string.dock_info;
         if (label == R.string.picker_title) return R.string.picker_info;
         if (label == R.string.browser_title) return R.string.browser_info;
@@ -551,7 +554,7 @@ final class ToolsPanel {
             if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
             if (tab == R.id.barTab) next.addAll(List.of(() -> bar(null, null), () -> popups(null), () -> capsule(null)));
             if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
-            if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> pen(null)));
+            if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> split(null), () -> pen(null)));
             if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null)));
             if (tab == R.id.performanceTab) next.add(() -> background(null, null, null));
             if (tab == R.id.systemTab) next.addAll(List.of(() -> hideRoot(null), () -> ota(null), () -> entry(null), () -> wifiUnlock(null, () -> {})));
@@ -1250,6 +1253,11 @@ final class ToolsPanel {
     private void picker(String change) {
         current = R.string.picker_title;
         linkStatus(picker, "picker", change, "File picker ready", tr("켰습니다. 이제 Android 기본 파일 선택기를 씁니다."));
+    }
+
+    private void split(String change) {
+        current = R.string.split_title;
+        linkStatus(split, "split", change, "Split gesture ready", tr("켰습니다. 화면 위쪽 가운데에서 두 손가락으로 쓸어내리세요."));
     }
 
     static String powerMenuLabel(boolean on) {

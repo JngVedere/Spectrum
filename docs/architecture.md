@@ -89,6 +89,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | `PenHooks` | VSync offset for chosen apps, UAH boost during pen input |
 | `BrowserHooks` | Changes the target of web links, web searches and store links. User 0 only |
 | `FilePickerHooks` | Stops file requests from being forced into OPPO's My Files |
+| `SplitGestureHooks` | In portrait on a tablet, passes the two-finger Split View gesture (mode 1 of `toggleFlexibleWindowMode`) on as the menu above an app (mode 5), which ColorOS allows there |
 | `WifiUnlockHooks` | Skips the lock screen while on a trusted Wi-Fi network. Also runs in SystemUI. `WifiUnlockPolicy` makes the decision |
 | `GlobalHooks` | Hides the `cn.google.services` feature. OPPO apps still get the real answer. Turns off ColorOS's shared feature list (`OplusFeaturesCache`) so that apps ask the system |
 | `UpdateHooks` | When a system update has been installed (`ota.other.vbmeta_digest` is filled in), pauses everything through `pause` in `SettingsProvider`. Remembers the value of an update it has finished with and does not pause for it again. Holds a restart requested by `com.oplus.ota` for up to 2 minutes until it is done. The kernel's timer runs once shutdown has started, so this happens earlier, in `PowerManagerService.reboot` |
@@ -189,6 +190,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `earbuds` | Bluetooth device pictures and icons |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
+| `split` | Split View gesture in portrait |
 | `backtap` | Double tap on the back: `shot`, `media` or a package |
 | `searchbox` | The hook part of the Korean text fixes |
 | `entry` | Spectrum in Settings |

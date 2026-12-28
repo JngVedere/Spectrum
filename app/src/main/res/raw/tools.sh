@@ -450,6 +450,14 @@ case "$1" in
         if [ "$(getprop persist.spectrum.filepicker)" = 1 ]; then echo on; else echo off; fi
         logged system_server | grep -xm1 'File picker ready' || : # Not hooked yet is no failure.
         ;;
+    split)
+        if [ "$(getprop persist.spectrum.split)" = 1 ]; then echo on; else echo off; fi
+        logged system_server | grep -xm1 'Split gesture ready' || : # Not hooked yet is no failure.
+        ;;
+    splitset)
+        case "$2" in 0) new= ;; 1) new=1 ;; *) exit 90 ;; esac
+        setprop persist.spectrum.split "$new" && [ "$(getprop persist.spectrum.split)" = "$new" ] || exit 90
+        ;;
     pickerset)
         case "$2" in 0) new= ;; 1) new=1 ;; *) exit 55 ;; esac
         setprop persist.spectrum.filepicker "$new" && [ "$(getprop persist.spectrum.filepicker)" = "$new" ] || exit 55
