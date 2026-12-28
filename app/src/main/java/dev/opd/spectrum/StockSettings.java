@@ -160,11 +160,16 @@ final class StockSettings {
     }
 
     /** Every Vector target the changes need. */
-    static Set<String> targets(Map<String, String> now, Map<String, String> target) {
+    Set<String> targets(Map<String, String> now, Map<String, String> target) {
+        return targets(now, target, KoreanApps.off(KoreanApps.skipped(context)));
+    }
+
+    /** {@code korean}: the hooks that stay off with the apps left out of the Korean texts. */
+    static Set<String> targets(Map<String, String> now, Map<String, String> target, String korean) {
         Set<String> targets = SettingsBackup.targets(now, target);
         ACTIONS.forEach((on, action) -> {
             String key = on.substring(0, on.length() - 2), value = on.substring(on.length() - 1);
-            if (value.equals(target.get(key)) && !value.equals(now.get(key))) targets.addAll(HookTargets.of(action));
+            if (value.equals(target.get(key)) && !value.equals(now.get(key))) targets.addAll(HookTargets.of(key.equals("korean") ? action + korean : action));
         });
         return targets;
     }

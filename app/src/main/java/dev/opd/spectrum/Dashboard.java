@@ -381,7 +381,7 @@ final class Dashboard {
         all(() -> {
             Map<String, String> now = stock.read().values(), target = stock.back(now);
             try {
-                root.require("scopecheck", StockSettings.targets(now, target));
+                root.require("scopecheck", stock.targets(now, target));
             } catch (MissingTargets needed) {
                 return new Resume(now, target, needed);
             }
@@ -616,7 +616,7 @@ final class Dashboard {
             StockSettings.Now now = stock.read();
             Map<String, String> target = Recommended.over(now.values(), key -> true);
             try {
-                root.require("scopecheck", StockSettings.targets(now.values(), target));
+                root.require("scopecheck", stock.targets(now.values(), target));
             } catch (MissingTargets needed) {
                 return Map.entry(now, String.join(", ", needed.names(activity)));
             }
@@ -650,7 +650,7 @@ final class Dashboard {
                         Map<String, String> target = Recommended.over(now, keys::contains);
                         changeAll(now, target, () -> {
                             try {
-                                root.require("scopecheck", StockSettings.targets(now, target));
+                                root.require("scopecheck", stock.targets(now, target));
                             } catch (MissingTargets needed) {
                                 root.addTargets(needed.targets);
                             }
