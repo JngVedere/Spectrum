@@ -29,10 +29,17 @@ set_rate() {
     service call oplusscreenmode 12 s16 "$1" i32 "$2" >/dev/null
     [ "$(rate "$1")" = "$2" ] || { setprop "$key" "$old"; return 32; }
 }
+# The process named $1. pidof also reads the kernel's file /proc/8350_reg as number 8350, which can be a thread of that process.
+process() {
+    for one in $(pidof "$1"); do
+        case "$(sed -n 's/^Tgid:[^0-9]*//p' "/proc/$one/status" 2>/dev/null)" in "$one"|'') echo "$one"; return ;; esac
+    done
+    return 1
+}
 # Hook lines of the running process $1; older processes' lines don't count.
 logged() {
     if [ "$overview" = 1 ] && [ "$1" = system_server ]; then printf '%s\n' "$system_ready"; return; fi
-    pid=$(pidof "$1") || return 0
+    pid=$(process "$1") || return 0
     cat /data/adb/lspd/log/modules_*.log 2>/dev/null | sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: //p"
 }
 # Pen apps, as saved: 1, or 2 when Spectrum also chose 120 Hz for the app. 0 keeps the choice while the switch is off.
@@ -208,7 +215,7 @@ case "$1" in
         done
         echo "slots $(getprop persist.spectrum.bt.slots)"
         # What the running Bluetooth process registered; older processes' lines don't count.
-        pid=$(pidof com.android.bluetooth) || exit 0
+        pid=$(process com.android.bluetooth) || exit 0
         cat /data/adb/lspd/log/modules_*.log 2>/dev/null |
             sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Bluetooth: ready:/loaded/p" | tail -n 1
         ;;
@@ -579,7 +586,7 @@ case "$1" in
         # The pages check the switch each time they open; only a Settings without the hook has to restart.
         [ -z "$new" ] || logged com.android.settings | grep -q "^Settings $ready ready\$" || am force-stop com.android.settings
         # Only its pages: the other process of this app looks after the notifications.
-        if [ "$1$new" = exmenuset1 ] && pid=$(pidof com.oplus.notificationmanager:ui) && ! logged com.oplus.notificationmanager:ui | grep -q '^Settings notices ready$'; then kill "$pid"; fi
+        if [ "$1$new" = exmenuset1 ] && pid=$(process com.oplus.notificationmanager:ui) && ! logged com.oplus.notificationmanager:ui | grep -q '^Settings notices ready$'; then kill "$pid"; fi
         ;;
     wifiunlock)
         echo "saved=$(getprop persist.spectrum.wifi.unlock)"
@@ -612,7 +619,7 @@ case "$1" in
     keep)
         getprop | sed -n 's/^\[persist\.spectrum\.keep\.\([A-Za-z0-9_.]*\)\]: \[1\]$/keep \1/p; s/^\[persist\.spectrum\.bg\.\([a-z]*\)\]: \[1\]$/on \1/p'
         # Which hooks the running system_server has; older boots' lines don't count.
-        pid=$(pidof system_server) || exit 44
+        pid=$(process system_server) || exit 44
         cat /data/adb/lspd/log/modules_*.log 2>/dev/null |
             sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: Background ready:/ready/p" | sort -u
         ;;
@@ -886,7 +893,7 @@ case "$1" in
             printf '%s\n' "$system_ready" | grep -Fxq 'Power double press ready' && echo ready
             return 0
         fi
-        pid=$(pidof system_server) || exit 48
+        pid=$(process system_server) || exit 48
         cat /data/adb/lspd/log/modules_*.log 2>/dev/null |
             sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: Power double press ready$/ready/p" | tail -n 1
         ;;
