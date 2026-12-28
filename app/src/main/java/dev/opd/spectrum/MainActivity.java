@@ -50,6 +50,7 @@ public final class MainActivity extends Activity {
     private AppsPanel apps;
     private ToolsPanel tools;
     private Dashboard dashboard;
+    private SettingsPanel settings;
     private LoadingState loading;
     private View actions;
     private LinearLayout screen;
@@ -110,7 +111,7 @@ public final class MainActivity extends Activity {
         tools = new ToolsPanel(this, WORK, root, openApps, apps::syncBackground, loading::tools);
         apps.onBackground(tools::syncBackground);
         tools.onHideRoot(apps::syncHideRoot);
-        new SettingsPanel(this, WORK, () -> dashboard.uninstall());
+        settings = new SettingsPanel(this, WORK, () -> dashboard.uninstall());
         dashboard = new Dashboard(this, WORK, root, state -> show(state, null), loading::dashboard);
         findViewById(R.id.softReboot).setOnClickListener(v -> askSoftReboot(""));
         check.setOnClickListener(v -> {
@@ -118,7 +119,10 @@ public final class MainActivity extends Activity {
             refresh(false, null, null);
         });
         if (developer()) showDeveloper();
-        if (savedInstanceState == null) openTab(getIntent());
+        if (savedInstanceState == null) {
+            openTab(getIntent());
+            settings.look();
+        }
         if (Updates.finished(this)) askSoftReboot(tr("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n"));
         check.performClick(); // KernelSU keeps an earlier approval, so opening the app is enough.
     }
@@ -175,6 +179,7 @@ public final class MainActivity extends Activity {
     @Override protected void onRestart() {
         super.onRestart();
         returned = true;
+        settings.look();
     }
 
     @Override protected void onStart() {
