@@ -306,6 +306,63 @@ final class AssistantHooks {
       for (Method m : pwm.getDeclaredMethods())
         if (m.getName().equals("launchAssistAction") && m.getParameterCount() == 6)
           HookEnv.hook(m, AssistantHooks::launchAssist);
+    try {
+      installQuietHold(cl);
+    } catch (Throwable t) {
+      HookEnv.error("power hold stays visible to other apps", t);
+    }
+  }
+
+  /**
+   * ColorOS writes "PowerKey:onLongPress" to the log before it opens the assistant. Apps such as
+   * OpdCTS wait for that line and call Gemini a second time, which can leave it not listening. Take
+   * the same step without the line.
+   */
+  private static void installQuietHold(ClassLoader cl) throws Exception {
+    Class<?> monitor = Class.forName("com.android.server.policy.SinglePowerKeyMonitor", false, cl);
+    Class<?> rule = Class.forName(monitor.getName() + "$OplusPowerKeyRule", false, cl);
+    Method hold = rule.getDeclaredMethod("onLongPress", long.class);
+    Field outer = null;
+    for (Field f : rule.getDeclaredFields()) if (f.getType() == monitor) outer = f;
+    Field others = HookEnv.field(monitor, "mPowerKeyMonitors");
+    Field gestures = HookEnv.field(monitor, "mGestureMonitor");
+    Field policy = HookEnv.field(monitor, "mInputExt");
+    if (outer == null || others == null || gestures == null || policy == null)
+      throw new NoSuchFieldException("SinglePowerKeyMonitor");
+    outer.setAccessible(true);
+    Field owner = outer;
+    Class<?> other = Class.forName(monitor.getName() + "$PowerKeyMonitor", false, cl);
+    Method intercept = other.getMethod("interceptOnLongPress", long.class, rule);
+    Method told = other.getMethod("onLongPress", long.class, rule);
+    intercept.setAccessible(true);
+    told.setAccessible(true);
+    Method underWater = gestures.getType().getMethod("isUnderWaterCamera");
+    Method window = policy.getType().getDeclaredMethod("getPhoneWindowManagerExt");
+    window.setAccessible(true);
+    Method speech = window.getReturnType().getMethod("sendSpeechMessage", Long.class);
+    HookEnv.hook(
+        hold,
+        chain -> {
+          if (!HookEnv.on(GoogleSettings.POWER_KEY)) return chain.proceed();
+          Object self = owner.get(chain.getThisObject());
+          Object camera = gestures.get(self);
+          if ((camera != null && Boolean.TRUE.equals(underWater.invoke(camera)))
+              || "true".equals(HookEnv.property("persist.sys.custom.enable.powerkeybroadcast")))
+            return chain.proceed();
+          Object time = chain.getArg(0);
+          List<?> list = (List<?>) others.get(self);
+          synchronized (list) {
+            // Holding the button to power off, and the security lock, come first as in ColorOS.
+            boolean taken = false;
+            for (Object o : list) taken |= (Boolean) intercept.invoke(o, time, chain.getThisObject());
+            if (taken) return null;
+            for (Object o : list) told.invoke(o, time, chain.getThisObject());
+            speech.invoke(window.invoke(policy.get(self)), time);
+          }
+          return null;
+        });
+    for (Method m : HookEnv.methods(rule, "onKeyGesture")) HookEnv.deoptimize(m);
+    HookEnv.info("power hold ready");
   }
 
   /**
