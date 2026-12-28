@@ -986,3 +986,10 @@ Spectrum을 삭제합니다.	Uninstalling Spectrum.
 번역하지 않는 앱: %s	Not translated: %s
 문구 %s개	Texts: %s
 AI 검색과 도움말 포함	with AI search and Help
+앱 목록	App list
+앱 목록을 확인하지 못했습니다. 다시 시도하세요.	Could not read the app list. Try again.
+푸시 알림을 받게 되는 앱	Apps that will get push notifications
+서비스가 유지되는 앱	Apps whose services keep running
+자동 시작이 켜진 앱과 시스템 앱은 이 옵션 없이도 알림을 받아 목록에 없습니다.	Apps with auto start and system apps are not listed because they get notifications without this option.
+지금 서비스를 실행 중인 앱입니다. 실행 상태에 따라 목록이 바뀝니다.	These apps are running a service right now. The list changes with what is running.
+지금은 해당하는 앱이 없습니다.	There are no such apps right now.

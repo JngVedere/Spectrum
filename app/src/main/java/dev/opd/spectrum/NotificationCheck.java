@@ -163,7 +163,7 @@ public final class NotificationCheck {
         }
     }
 
-    private static Object call(String service, String type, String method, Object... args) throws Exception {
+    static Object call(String service, String type, String method, Object... args) throws Exception {
         Object binder = Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, service);
         Object proxy = Class.forName(type + "$Stub").getMethod("asInterface", IBinder.class).invoke(null, binder);
         for (Method m : Class.forName(type).getMethods())

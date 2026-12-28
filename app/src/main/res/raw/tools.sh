@@ -648,6 +648,11 @@ case "$1" in
         apk=$(pm path dev.opd.spectrum | sed -n '1s/^package://p')
         CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.NotificationCheck "$2" "$3" 2>/dev/null
         ;;
+    bgapps)
+        # Which apps the background switches change (BackgroundApps.java). Changes nothing.
+        apk=$(pm path dev.opd.spectrum | sed -n '1s/^package://p')
+        pm list packages -3 --user 0 | CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.BackgroundApps 2>/dev/null || exit 88
+        ;;
     popups|popupset)
         # ColorOS's own pop-up switch of each app (AppPopups.java). Prints the apps that are on.
         case "${2-}" in *[!A-Za-z0-9_.:,]*) exit 68 ;; esac

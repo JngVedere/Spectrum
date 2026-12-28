@@ -353,6 +353,11 @@ Three switches for the whole device, off by default. To decide app by app, use *
 - **Relax memory clean-up (메모리 정리 완화)**: skips the automatic clean-up while at least 1.5 GB of memory and 2 GB of swap are free.
 - **Keep services on "Close all" (모두 닫기에서 서비스 유지)**: "Close all" in recent apps closes the apps but keeps services such as messengers, VPN and music.
 
+**App list (앱 목록)** next to a switch shows the apps it changes, whether the switch is on or off:
+
+- For push notifications: installed apps that use Google's notification server and have no auto start. Apps with auto start and system apps get them anyway, so they are not listed.
+- For services: apps with an icon that are running a service right now. The list changes with what is running.
+
 ### Low-latency Wi-Fi (Wi-Fi 저지연 모드)
 
 **Use low-latency mode (저지연 모드 사용)** requests the mode for the whole device. It may use more battery. When off, the system decides. It comes back on after a soft reboot from Spectrum, and is lost after any other kind of restart. The driver, country code and temperature limits are not changed.
