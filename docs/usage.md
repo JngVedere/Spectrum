@@ -277,7 +277,7 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 
 ### Power button (전원 버튼)
 
-- **Press twice to open an app (두 번 눌러 앱 열기)**: opens the app you chose. While it is available, a single press turns the screen off 0.2 seconds later. If you remove or disable the app, the stock action returns without losing your selection.
+- **Double press the power button (전원 버튼 두 번 누르기)**: opens the app you chose. While it is available, a single press turns the screen off 0.2 seconds later. If you remove or disable the app, the stock action returns without losing your selection.
 - **Soft reboot in the power menu (전원 메뉴에서 소프트 재부팅)**: the screen you get by holding the power button opens with **Soft reboot (소프트 재부팅)** selected, so you can slide right away. Off by default; the first time you turn it on, it needs a soft reboot.
   - Tap the circle in the middle to switch to a normal **Restart (재시작)**, and tap again to switch back. The menu always opens with **Soft reboot**.
   - If the soft reboot fails, the menu closes and tells you. It never falls back to a full restart, so that temporary root is not lost.

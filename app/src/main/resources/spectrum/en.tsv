@@ -398,9 +398,9 @@ Android 파일 선택기	Android file picker
 웹 링크를 기본 브라우저로 열기	Open web links in the default browser
 앱 링크를 Google Play로 열기	Open app links in Google Play
 테마 스토어 · 해외 스토어	Theme store · overseas store
-테마 스토어 · 중국 지역 제한 풀기	Theme store · no China region limit
+테마 스토어 · 중국 지역 제한 풀기	Theme store · lift the China region limit
 테마 스토어 · 서명 없는 테마	Theme store · unsigned themes
-테마 스토어 · 체험 만료 막기	Theme store · trials don't expire
+테마 스토어 · 체험 만료 막기	Theme store · keep trials
 테마 스토어 · 업데이트 막기	Theme store · block updates
 SSC·L2HC 위치	SSC and L2HC places
 블루투스 기기 이미지 및 아이콘	Bluetooth device pictures and icons
@@ -570,7 +570,6 @@ Bluetooth 다시 켜기	Restart Bluetooth
 먼저 원본 기기를 선택하세요.	Choose a source device first.
 원본 기기 선택	Choose source devices
 기기 이미지 및 아이콘 변경	Change device pictures and icons
-두 번 눌러 앱 열기	Press twice to open an app
 앱 선택	App selection
 먼저 앱을 선택하세요.	Choose the apps first.
 선택한 앱 %s개	Selected: %s
