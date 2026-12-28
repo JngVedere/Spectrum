@@ -5,7 +5,7 @@ if [ "$#" = 0 ]; then
         elif [ -e "$1/disable" ] || [ -e "$1/remove" ]; then echo disabled
         else echo installed; fi
     }
-    if [ -x /data/adb/ksu/bin/ksud ]; then ksu=found; else ksu=unknown; fi
+    if [ -x /data/adb/ksud ] || [ -x /data/adb/ksu/bin/ksud ]; then ksu=found; else ksu=unknown; fi
     echo "ROOT $ksu $(module /data/adb/modules/zygisksu) $(module /data/adb/modules/zygisk_vector)"
 fi
 # Any firmware of this Android. What needs the very same system file checks that file itself.
