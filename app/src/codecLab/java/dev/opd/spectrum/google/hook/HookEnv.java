@@ -309,7 +309,11 @@ public final class HookEnv {
     }
   }
 
-  /** Reports Breeno speech feature off while any Spectrum assistant or gesture feature is enabled. */
+  static boolean assistantGestures() {
+    return on(GoogleSettings.CORNER_ASSIST) || on(GoogleSettings.POWER_KEY);
+  }
+
+  /** Only the assistant shortcuts replace Breeno. Screen search uses its own service. */
   static void hookBreenoFeatureOff(ClassLoader cl) {
     for (String className :
         new String[] {
@@ -327,10 +331,7 @@ public final class HookEnv {
         hook(
             m,
             chain ->
-                (on(GoogleSettings.CTS)
-                            || on(GoogleSettings.CORNER_ASSIST)
-                            || on(GoogleSettings.POWER_KEY))
-                        && "oplus.software.speech_assist_for_breeno".equals(chain.getArg(0))
+                "oplus.software.speech_assist_for_breeno".equals(chain.getArg(0)) && assistantGestures()
                     ? Boolean.FALSE
                     : chain.proceed());
       }

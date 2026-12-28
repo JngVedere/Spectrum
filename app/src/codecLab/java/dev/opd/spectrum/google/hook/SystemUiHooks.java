@@ -7,7 +7,6 @@ package dev.opd.spectrum.google.hook;
 import android.app.ActivityManager;
 import android.app.Application;
 import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -15,14 +14,13 @@ import dev.opd.spectrum.google.GoogleSettings;
 import io.github.libxposed.api.XposedInterface;
 import java.lang.reflect.*;
 import java.util.*;
-import java.util.regex.Pattern;
 
 /**
  * SystemUI:
  *
  * <ul>
  *   <li>Restores ColorOS 17 China visible gesture-bar Circle to Search through
- *       {@link VisibleCircleBridge} and suppresses domestic Breeno/OCR long-press handlers.
+ *       {@link VisibleCircleBridge} without intercepting unrelated app or service launches.
  *   <li>Scopes {@code AssistManager.startAssist$1} + {@code FeatureOption.isExpRegion} so
  *       bottom-left / bottom-right corner inward swipes (invocation type 1) open the default
  *       digital assistant (Google / Gemini) instead of being blocked or hijacked into Circle to
@@ -61,15 +59,9 @@ final class SystemUiHooks {
     "com.oplus.systemui.navigationbar.gesture.GestureHomeHandleEventController",
   };
 
-  /** Intents ColorOS China fires on a handle long-press instead of Circle to Search. */
-  private static final Pattern OCR_INTENT =
-      Pattern.compile(
-          "(?i)(ocr|colordirect|directservice|breeno|xiaobu|screenrecogn|recognize_screen|circletosearch|circle_to_search)");
-
   private static volatile boolean installed;
   private static volatile boolean attachHooked;
   private static volatile long lastTrigger;
-  private static long installedAt;
   private static Field monitorField, innerMonitorField;
   private static Method forcePilfer, pilfer;
   private static volatile Object cachedMonitor, controller;
@@ -107,13 +99,13 @@ final class SystemUiHooks {
     Class<?> assist = HookEnv.optionalClass(cl, "com.android.systemui.assist.AssistManager");
     if (assist == null || installed) return false;
     installed = true;
-    installedAt = SystemClock.elapsedRealtime();
 
-    // Native assistant / corner-swipe / power-key gates in SystemUI.
-    HookEnv.hookBreenoFeatureOff(cl);
-    hookBreenoPowerFeatureOff(cl);
-    hookGoogleAssistantAppFeature(cl);
-    hookAssistantTutorialState(cl);
+    if (HookEnv.assistantGestures()) {
+      HookEnv.hookBreenoFeatureOff(cl);
+      hookBreenoPowerFeatureOff(cl);
+      hookGoogleAssistantAppFeature(cl);
+      hookAssistantTutorialState(cl);
+    }
     hookNativeAssistantRoute(cl, assist);
 
     if (!HookEnv.on(GoogleSettings.CTS)) return true;
@@ -166,18 +158,16 @@ final class SystemUiHooks {
     VisibleCircleBridge.install(cl, () -> fireWithoutPilfer("visible handle"));
     hookDomesticCircleBusinesses(cl);
 
-    // 3. isEnableOcrScreen: legacy gate for long-pressing the handle.
+    // 3. Leave the user's independent screen-recognition setting alone.
     try {
       Class<?> utils = HookEnv.firstClass(cl, NAVBAR_UTILS);
       if (utils != null) {
-        Set<Method> gates = new LinkedHashSet<>(HookEnv.methods(utils, "isEnableOcrScreen"));
         for (Method m : utils.getDeclaredMethods()) {
           String n = m.getName().toLowerCase(Locale.ROOT);
           if (m.getReturnType() == boolean.class
               && !Modifier.isAbstract(m.getModifiers())
-              && (n.contains("circletosearch") || n.contains("enablects"))) gates.add(m);
+              && (n.contains("circletosearch") || n.contains("enablects"))) HookEnv.hook(m, TRUE_WHEN_ON);
         }
-        for (Method m : gates) HookEnv.hook(m, TRUE_WHEN_ON);
       }
     } catch (Throwable t) {
       HookEnv.error("SystemUI long-press gate", t);
@@ -214,7 +204,6 @@ final class SystemUiHooks {
       HookEnv.error("SystemUI input monitor", t);
     }
 
-    installIntents(cl);
     return true;
   }
 
@@ -250,10 +239,7 @@ final class SystemUiHooks {
           || !HookEnv.returnsBoolean(m)) continue;
       HookEnv.hook(
           m,
-          chain ->
-              (HookEnv.on(GoogleSettings.CORNER_ASSIST) || HookEnv.on(GoogleSettings.POWER_KEY))
-                  ? Boolean.FALSE
-                  : chain.proceed());
+          chain -> HookEnv.assistantGestures() ? Boolean.FALSE : chain.proceed());
     }
   }
 
@@ -279,10 +265,7 @@ final class SystemUiHooks {
           HookEnv.hook(
               m,
               chain ->
-                  (HookEnv.on(GoogleSettings.CORNER_ASSIST)
-                              || HookEnv.on(GoogleSettings.POWER_KEY)
-                              || HookEnv.on(GoogleSettings.CTS))
-                          && GOOGLE_ASSISTANT_APP_FEATURE.equals(chain.getArg(idx))
+                  GOOGLE_ASSISTANT_APP_FEATURE.equals(chain.getArg(idx)) && HookEnv.assistantGestures()
                       ? Boolean.TRUE
                       : chain.proceed());
         }
@@ -302,9 +285,7 @@ final class SystemUiHooks {
                 m,
                 chain -> {
                   Object r = chain.proceed();
-                  if (HookEnv.on(GoogleSettings.CORNER_ASSIST)
-                      || HookEnv.on(GoogleSettings.POWER_KEY)
-                      || HookEnv.on(GoogleSettings.CTS)) {
+                  if (HookEnv.assistantGestures()) {
                     try {
                       support.setBoolean(null, true);
                     } catch (Throwable ignored) {
@@ -329,10 +310,7 @@ final class SystemUiHooks {
           if (!m.getName().equals("onChange") || Modifier.isAbstract(m.getModifiers())) continue;
           HookEnv.hook(
               m,
-              chain ->
-                  (HookEnv.on(GoogleSettings.CORNER_ASSIST) || HookEnv.on(GoogleSettings.POWER_KEY))
-                      ? null
-                      : chain.proceed());
+              chain -> HookEnv.assistantGestures() ? null : chain.proceed());
         }
       }
       Class<?> manager = HookEnv.optionalClass(cl, "com.oplus.systemui.shutdown.AssistManagerImpl");
@@ -342,8 +320,7 @@ final class SystemUiHooks {
               ctor,
               chain -> {
                 Object r = chain.proceed();
-                if (!(HookEnv.on(GoogleSettings.CORNER_ASSIST)
-                    || HookEnv.on(GoogleSettings.POWER_KEY))) return r;
+                if (!HookEnv.assistantGestures()) return r;
                 Context ctx = null;
                 if (!chain.getArgs().isEmpty() && chain.getArg(0) instanceof Context) {
                   ctx = (Context) chain.getArg(0);
@@ -489,24 +466,12 @@ final class SystemUiHooks {
       if (cls == null) continue;
       for (Method m : cls.getDeclaredMethods()) {
         if (!m.getName().equals("onLongPressed") || Modifier.isAbstract(m.getModifiers())) continue;
-        String shortName = cls.getSimpleName();
+        // Suppress only the duplicate handler for a handle press owned by our listener.
         HookEnv.hook(
             m,
-            chain -> {
-              if (!HookEnv.on(GoogleSettings.CTS) || !VisibleCircleBridge.isGestureNavigation()) {
-                return chain.proceed();
-              }
-              if (!VisibleCircleBridge.isRegistered()) {
-                Context ctx = appContext();
-                if (ctx != null) {
-                  VisibleCircleBridge.afterRecents(
-                      ctx, () -> fireWithoutPilfer("business " + shortName));
-                } else {
-                  fireWithoutPilfer("business " + shortName);
-                }
-              }
-              return null;
-            });
+            chain -> HookEnv.on(GoogleSettings.CTS) && VisibleCircleBridge.isRegistered()
+                    && VisibleCircleBridge.isGestureNavigation()
+                ? null : chain.proceed());
       }
     }
   }
@@ -550,66 +515,10 @@ final class SystemUiHooks {
     }
   }
 
-  @android.annotation.SuppressLint("PrivateApi")
-  private static void installIntents(ClassLoader cl) {
-    // ColorOS's own screen-recognition launch, replaced with Circle to Search. Only user-driven
-    // ones: starts during SystemUI's first minute are left alone.
-    try {
-      Class<?> ctx = cl.loadClass("android.app.ContextImpl");
-      for (String name :
-          new String[] {
-            "startActivity", "startActivityAsUser", "startService", "startServiceAsUser",
-            "startForegroundService", "startForegroundServiceAsUser"
-          })
-        for (Method m : HookEnv.methods(ctx, name))
-          HookEnv.hook(
-              m,
-              chain -> {
-                if (!HookEnv.on(GoogleSettings.CTS)
-                    || SystemClock.elapsedRealtime() - installedAt < 60_000L) return chain.proceed();
-                Intent intent = null;
-                for (Object a : chain.getArgs()) if (a instanceof Intent) intent = (Intent) a;
-                if (intent == null || !OCR_INTENT.matcher(describe(intent)).find())
-                  return chain.proceed();
-                HookEnv.info("replaced ColorOS intent via " + name + ": " + describe(intent));
-                fire("intent");
-                return null;
-              });
-    } catch (Throwable t) {
-      HookEnv.error("intent hooks", t);
-    }
-  }
-
-  private static void fire(String source) {
-    long now = SystemClock.elapsedRealtime();
-    if (now - lastTrigger < 800L) return;
-    lastTrigger = now;
-    trigger(source);
-  }
-
   private static void fireWithoutPilfer(String source) {
     long now = SystemClock.elapsedRealtime();
     if (now - lastTrigger < 800L) return;
     lastTrigger = now;
     SearchTrigger.schedule("SystemUI: " + source);
-  }
-
-  private static String describe(Intent i) {
-    return "action="
-        + i.getAction()
-        + " pkg="
-        + i.getPackage()
-        + " cmp="
-        + (i.getComponent() == null ? null : i.getComponent().flattenToShortString())
-        + " extras="
-        + extrasKeys(i);
-  }
-
-  private static String extrasKeys(Intent i) {
-    try {
-      return i.getExtras() == null ? "" : String.join(",", i.getExtras().keySet());
-    } catch (Throwable t) {
-      return "";
-    }
   }
 }

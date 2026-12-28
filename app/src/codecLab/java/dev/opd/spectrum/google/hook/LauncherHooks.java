@@ -371,10 +371,7 @@ final class LauncherHooks {
       if (r.geminiGate != null) {
         HookEnv.hook(
             r.geminiGate,
-            chain ->
-                (HookEnv.on(GoogleSettings.CTS) || HookEnv.on(GoogleSettings.CORNER_ASSIST))
-                    ? true
-                    : chain.proceed());
+            chain -> HookEnv.on(GoogleSettings.CORNER_ASSIST) ? true : chain.proceed());
       }
       HookEnv.hook(
           r.handleSupport,
@@ -389,8 +386,7 @@ final class LauncherHooks {
           });
       if (r.cuiSupportGate != null) HookEnv.hook(r.cuiSupportGate, TRUE_WHEN_ON);
 
-      // Replace startCircleToSearch(int type, Context) so long-press opens Circle to Search
-      // directly (instead of trying to launch disabled Breeno SpeechService).
+      // Route the gesture before ColorOS chooses a provider, regardless of Breeno's state.
       HookEnv.hook(
           r.cuiStarter,
           chain -> {
