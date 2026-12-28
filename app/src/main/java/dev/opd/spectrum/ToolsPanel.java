@@ -305,6 +305,8 @@ final class ToolsPanel {
                     if (background != null) background(key, on, text.toString().split("\n")[0]);
                 }));
             });
+            Controls.choice(cleanup.get("push"), tr("앱 목록"), () -> affected("push"));
+            Controls.choice(cleanup.get("services"), tr("앱 목록"), () -> affected("services"));
         }
         LinearLayout wifiBox = card(R.id.performancePage, R.string.wifi_title, R.string.wifi_help);
         wifi = toggle(wifiBox, tr("저지연 모드 사용"), on -> wifi(on ? "enabled" : "disabled"));
@@ -600,6 +602,36 @@ final class ToolsPanel {
                 message(R.string.background_title, missing);
             }
         });
+    }
+
+    /** Shows the apps the switch changes, whether it is on or off. */
+    private void affected(String key) {
+        if (!free(R.string.background_title)) return;
+        boolean push = key.equals("push");
+        runOn(R.string.background_title, () -> {
+            Set<String> found = BackgroundApps.read(root.tool("bgapps"), push ? "auto" : "service");
+            if (found == null) throw new IOException(tr("앱 목록을 확인하지 못했습니다. 다시 시도하세요."));
+            return push ? pushApps(found) : apps().stream().filter(app -> found.contains(app.getKey())).toList();
+        }, apps -> {
+            Popup popup = new Popup(activity, R.drawable.nav_gpu, R.color.gpu_folder, push ? tr("푸시 알림을 받게 되는 앱") : tr("서비스가 유지되는 앱"))
+                    .message((push ? tr("자동 시작이 켜진 앱과 시스템 앱은 이 옵션 없이도 알림을 받아 목록에 없습니다.")
+                            : tr("지금 서비스를 실행 중인 앱입니다. 실행 상태에 따라 목록이 바뀝니다."))
+                            + (apps.isEmpty() ? "\n" + tr("지금은 해당하는 앱이 없습니다.") : ""));
+            if (!apps.isEmpty()) popup.show(appRows(apps, Set.of()));
+            popup.primary(activity.getString(android.R.string.ok), () -> {}).show();
+        });
+    }
+
+    /** Apps with Google's push receiver that ColorOS would not wake: system apps and those with auto start are woken anyway. */
+    private List<Map.Entry<String, String>> pushApps(Set<String> auto) {
+        PackageManager pm = activity.getPackageManager();
+        Map<String, String> labels = new HashMap<>();
+        for (ResolveInfo info : pm.queryBroadcastReceivers(new Intent(BackgroundPolicy.PUSH), PackageManager.ResolveInfoFlags.of(0))) {
+            var app = info.activityInfo.applicationInfo;
+            if (BackgroundPolicy.push(BackgroundPolicy.PUSH, info.activityInfo.permission) && (app.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !auto.contains(app.packageName))
+                labels.putIfAbsent(app.packageName, app.loadLabel(pm).toString());
+        }
+        return labels.entrySet().stream().sorted(Map.Entry.comparingByValue(Collator.getInstance())).toList();
     }
 
     private void readNext() {

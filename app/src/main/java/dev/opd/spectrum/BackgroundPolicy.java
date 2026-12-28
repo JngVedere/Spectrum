@@ -60,6 +60,11 @@ public final class BackgroundPolicy {
         return reason == SWIPED || reason == CLEAR_ALL || ROOM.contains(reason);
     }
 
+    /** Whether "clear all" leaves a service running: started, in the foreground, or bound by Android itself (VPN, keyboard, accessibility). */
+    public static boolean serves(boolean started, boolean foreground, int clientLabel) {
+        return started || foreground || clientLabel != 0;
+    }
+
     /** The code in "o-stop(40)", or 0. */
     public static int reason(String text) {
         Matcher m = REASON.matcher(text == null ? "" : text);
