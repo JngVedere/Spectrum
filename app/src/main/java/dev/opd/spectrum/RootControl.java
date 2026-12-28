@@ -22,6 +22,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -32,8 +33,11 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 final class RootControl {
-    /** {@code missing} are the modules the hooks need that are off or not installed, with which of the two. */
-    record State(String modules, Map<String, String> missing, Gpu gpu, String note, int original, boolean supported) {}
+    /** What has to be done, in this order, before the hooks run. */
+    enum Step { INSTALL, REBOOT, ENABLE, NONE }
+
+    /** {@code missing} are the modules the hooks need that don't run, with why. {@code absent} of them are not installed. */
+    record State(String modules, Map<String, String> missing, Set<String> absent, Step step, Gpu gpu, String note, int original, boolean supported) {}
 
     private final Context app;
     private final SharedPreferences backup;
@@ -48,6 +52,8 @@ final class RootControl {
         return switch (value) {
             case "installed" -> tr("설치됨");
             case "disabled" -> tr("비활성");
+            case "waiting" -> tr("재부팅 필요");
+            case "off" -> tr("Spectrum 꺼짐");
             default -> tr("미감지");
         };
     }
@@ -79,6 +85,10 @@ final class RootControl {
                 + "\nZygisk Next  ·  " + module(fields[2]) + "\nVector  ·  " + module(fields[3]);
         Map<String, String> missing = new TreeMap<>(Map.of("Zygisk Next", module(fields[2]), "Vector", module(fields[3])));
         missing.values().removeIf(module("installed")::equals);
+        Set<String> absent = new TreeSet<>(missing.keySet());
+        absent.removeIf(name -> !missing.get(name).equals(module("absent")));
+        Step step = missing.isEmpty() ? Step.NONE : !absent.isEmpty() || missing.containsValue(module("disabled")) ? Step.INSTALL
+                : missing.containsValue(module("waiting")) ? Step.REBOOT : Step.ENABLE;
         String note = tr("GPU 주파수 정보를 확인하지 못해 변경을 잠갔습니다.");
         if (fields.length == 5) {
             if (fields[4].equals("unsupported")) note = tr("Android 17에서만 쓸 수 있습니다.");
@@ -89,13 +99,13 @@ final class RootControl {
                     if (original != Gpu.AUTO && !gpu.rates().contains(original)) {
                         throw new IOException(tr("저장된 복원 값이 현재 GPU와 맞지 않습니다."));
                     }
-                    return new State(modules, missing, gpu, "", original, true);
+                    return new State(modules, missing, absent, step, gpu, "", original, true);
                 } catch (IllegalArgumentException invalidTable) {
                     note = tr("지원 주파수와 현재 값이 맞지 않아 변경을 잠갔습니다.");
                 }
             }
         }
-        return new State(modules, missing, null, note, 0, fields.length == 5 && !fields[4].equals("unsupported"));
+        return new State(modules, missing, absent, step, null, note, 0, fields.length == 5 && !fields[4].equals("unsupported"));
     }
 
     void change(State state, int target) throws IOException, InterruptedException {
@@ -322,7 +332,7 @@ final class RootControl {
             try {
                 process = builder.start();
             } catch (IOException unavailable) {
-                throw new IOException(tr("su를 실행할 수 없습니다. 기존 루트 환경을 확인하세요."), unavailable);
+                throw new IOException(tr("KernelSU의 ‘슈퍼유저’에서 Spectrum을 허용하세요. 승인 창은 따로 뜨지 않습니다."), unavailable);
             }
             if (!process.waitFor(25, TimeUnit.SECONDS)) {
                 throw new IOException(tr("응답 시간이 초과되었습니다. 상태를 다시 확인하세요."));

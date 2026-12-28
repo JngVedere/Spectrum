@@ -71,7 +71,7 @@
     <string name="integrations">내수용 제한 해제</string>
     <string name="integrations_help">중국판에만 걸린 Google 기능 제한을 풉니다.</string>
     <string name="modules_title">필요한 모듈이 꺼져 있거나 없습니다</string>
-    <string name="modules_missing">이름 옆에 Zygisk Next와 Vector 표시가 있는 기능은 두 모듈이 모두 켜져 있어야 동작합니다. 표시가 없는 기능은 그대로 쓸 수 있습니다.\n# 해결 방법\n- 루트 관리자에서 두 모듈을 설치하거나 켜세요.\n- 그다음 소프트 재부팅하세요.</string>
+    <string name="modules_missing">이름 옆에 Zygisk Next와 Vector 표시가 있는 기능은 두 모듈이 모두 켜져 있어야 동작합니다. 표시가 없는 기능은 그대로 쓸 수 있습니다.\n# 설치 방법\n- 없는 모듈은 아래 버튼을 눌러 zip 파일을 받으세요.\n- KernelSU의 모듈 탭에서 설치하고, 꺼진 모듈은 켜세요.\n- Spectrum으로 돌아와 소프트 재부팅하세요.</string>
     <string name="integrations_info"># Google 앱 보호\nHeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.\n# 앱에 글로벌판으로 알리기\n중국용 기기라는 표시를 OPPO 앱을 뺀 앱에 숨깁니다. 모델과 빌드 정보는 바꾸지 않습니다. 켜고 소프트 재부팅하면 다음을 쓸 수 있습니다.\n- Quick Share\n- 사진 앱의 Quick Share·Google Lens 버튼\n- 스마트 사이드바의 화면 번역 (전체 &gt; 더 보기). Circle to Search도 켜야 합니다.\n- Gemini 앱으로 공유할 수 있을 때 Breeno Memory의 ‘Gemini로 보내기’\n# 설정 첫 화면에 Google 서비스 표시\n켜면 설정 앱 첫 화면에 바로 나옵니다.</string>
     <string name="cts_title">Circle to Search</string>
     <string name="cts_help">제스처 바를 길게 눌러 화면을 검색합니다.</string>

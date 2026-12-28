@@ -720,6 +720,7 @@ case "$1" in
         codecs=; case " $* " in *' com.android.bluetooth '*) if untargeted com.android.bluetooth; then codecs='ssc l2hc'; fi ;; esac
         for target; do set -- "$@" "$target/0"; shift; done
         vector scope add dev.opd.spectrum "$@" >/dev/null || exit 38
+        vector modules enable dev.opd.spectrum >/dev/null || exit 38
         list=$(vector scope ls dev.opd.spectrum) || exit 38
         for target; do printf '%s\n' "$list" | grep -q "^${target%/0} " || exit 38; done
         # Unset would now start codecs that were shown as off.
