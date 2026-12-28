@@ -474,7 +474,12 @@ final class Dashboard {
         }
     }
 
+    /** From the reports, once for each render: the cards ask for them many times. */
+    private Map<String, String> saved, googleValues;
+
     private void render() {
+        saved = readSaved();
+        googleValues = values.get("google") == null ? null : GoogleSettings.parseGetprop(values.get("google"));
         sections.removeAllViews();
         summary.removeAllViews();
         options.clear();
@@ -588,7 +593,7 @@ final class Dashboard {
 
     /** How many recommended options are off, or 0 while that isn't known. */
     private int unused() {
-        if (saved() == null || values.get("korean") == null || values.get("dock") == null || values.get("ota") == null) return 0;
+        if (saved == null || values.get("korean") == null || values.get("dock") == null || values.get("ota") == null) return 0;
         return (int) Recommended.OPTIONS.keySet().stream().filter(key -> !on(key)).count();
     }
 
@@ -675,7 +680,6 @@ final class Dashboard {
     }
 
     private void others() {
-        Map<String, String> saved = saved();
         for (Map.Entry<String, int[]> other : OTHERS.entrySet()) {
             String key = other.getKey();
             String badge = switch (key) {
@@ -692,7 +696,7 @@ final class Dashboard {
         options.sort(Comparator.comparingInt((Option option) -> tabs.indexOfChild(tabs.findViewById(option.tab))).thenComparing(Option::name));
     }
 
-    private Map<String, String> saved() {
+    private Map<String, String> readSaved() {
         try {
             return values.get("saved") == null ? null : SettingsBackup.read(values.get("saved"));
         } catch (IOException unreadable) {
@@ -716,10 +720,7 @@ final class Dashboard {
             case "block" -> volume.getBoolean("block", false);
             case "floor" -> gpu != null && gpu.floor() != Gpu.AUTO;
             case "ifpc" -> gpu != null && gpu.ifpc() == 0;
-            default -> {
-                Map<String, String> saved = saved();
-                yield saved != null && SettingsBackup.on(saved, feature);
-            }
+            default -> saved != null && SettingsBackup.on(saved, feature);
         };
     }
 
@@ -739,8 +740,8 @@ final class Dashboard {
 
     private void integration(String key, String name, String detail, int tab) {
         String google = values.get("google");
-        String raw = google == null ? null : GoogleSettings.parseGetprop(google).get(key);
-        String working = google == null ? null : GoogleSettings.state(key, google);
+        String raw = google == null ? null : googleValues.get(key);
+        String working = google == null ? null : GoogleSettings.state(key, google, googleValues);
         boolean paused = working != null && working.startsWith(GoogleSettings.paused());
         card(name, detail + (working == null ? "" : "\n" + working),
                 paused ? GoogleSettings.paused() : raw == null ? tr("미확인") : GoogleSettings.value(key, raw) == 1 ? tr("켜짐") : tr("꺼짐"), tab, GoogleControls.card(key),

@@ -36,6 +36,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The look of the status bar. Every option is read where it is drawn, and a broadcast from tools.sh draws the views again, so
@@ -64,9 +65,11 @@ final class StatusBarHooks {
   }
 
   static int value(String key) {
+    String saved = HookEnv.property(BarOptions.PREFIX + key);
+    if (saved.isEmpty()) return 0; // Most are, and this runs while the bar draws.
     try {
-      return Integer.parseInt(HookEnv.property(BarOptions.PREFIX + key));
-    } catch (NumberFormatException unset) {
+      return Integer.parseInt(saved);
+    } catch (NumberFormatException invalid) {
       return 0;
     }
   }
@@ -106,10 +109,27 @@ final class StatusBarHooks {
     }
   }
 
+  /** What was found before, by class and not by its name: SystemUI loads some classes more than once. */
+  private static final ClassValue<Map<String, Method>> METHODS = new ClassValue<>() {
+    @Override protected Map<String, Method> computeValue(Class<?> cls) {
+      return new ConcurrentHashMap<>();
+    }
+  };
+  private static final ClassValue<Map<String, Field>> FIELDS = new ClassValue<>() {
+    @Override protected Map<String, Field> computeValue(Class<?> cls) {
+      return new ConcurrentHashMap<>();
+    }
+  };
+
   static Method method(Class<?> cls, String name) throws NoSuchMethodException {
-    Method found = HookEnv.firstMethod(cls, name);
+    Method found = METHODS.get(cls).computeIfAbsent(name, missing -> HookEnv.firstMethod(cls, missing));
     if (found == null) throw new NoSuchMethodException(cls.getName() + "." + name);
     return found;
+  }
+
+  /** For what runs while the bar draws; null when it is missing, like HookEnv.field. */
+  private static Field field(Class<?> cls, String name) {
+    return FIELDS.get(cls).computeIfAbsent(name, missing -> HookEnv.field(cls, missing));
   }
 
   private static int id(View view, String name) {
@@ -336,7 +356,7 @@ final class StatusBarHooks {
       // shortcut: left to right only, until Spectrum speaks a language written the other way.
       if (value("clock.date") == 1 && clock.isAttachedToWindow() && clock.getLayoutDirection() == View.LAYOUT_DIRECTION_LTR) {
         date = DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd"), new Date()).toString(); // As at the top of the shade.
-        if (!room(clock, width(clock, date, HookEnv.field(clock.getClass(), "paddingEnd")) - grown.getOrDefault(clock, 0))) date = "";
+        if (!room(clock, width(clock, date, field(clock.getClass(), "paddingEnd")) - grown.getOrDefault(clock, 0))) date = "";
       }
       if (date.equals(dates.put(clock, date))) return;
       clock.requestLayout();
@@ -353,7 +373,7 @@ final class StatusBarHooks {
     side.getLocationOnScreen(at);
     if (right) {
       View icons = root.findViewById(id(clock, "statusIcons"));
-      more += Math.max(0, HookEnv.field(icons.getClass(), "mRealNeedWidth").getInt(icons) - icons.getWidth()); // Icons it cannot show now.
+      more += Math.max(0, field(icons.getClass(), "mRealNeedWidth").getInt(icons) - icons.getWidth()); // Icons it cannot show now.
       View box = (View) side.getParent().getParent();
       if (side.getWidth() + more > box.getWidth() - box.getPaddingLeft() - box.getPaddingRight()) return false;
     }
@@ -603,7 +623,7 @@ final class StatusBarHooks {
     if (!inBar(view)) return call.run();
     icons.add(view);
     List<String> mine = BarOptions.names(letters("folded"));
-    @SuppressWarnings("unchecked") Set<String> all = (Set<String>) HookEnv.field(container, "mIgnoredSlots").get(view);
+    @SuppressWarnings("unchecked") Set<String> all = (Set<String>) field(container, "mIgnoredSlots").get(view);
     mine.removeAll(all);
     all.addAll(mine);
     try {

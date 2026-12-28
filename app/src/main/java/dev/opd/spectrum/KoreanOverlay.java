@@ -56,6 +56,7 @@ public final class KoreanOverlay {
     }
 
     static String unescape(String text) {
+        if (text.indexOf('\\') < 0) return text;
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);

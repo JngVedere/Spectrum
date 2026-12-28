@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -32,13 +33,17 @@ final class SettingsBackup {
     record Result(int done, List<String> failed, Set<String> skipped) {}
 
     /** {@code values} are what tools.sh takes, {@code unset} what an unset property means, or null. */
-    private record Item(String command, String label, String values, String unset) {}
+    private record Item(String command, String label, Pattern values, String unset) {
+        Item(String command, String label, String values, String unset) { this(command, label, Pattern.compile(values), unset); }
+    }
 
     static final int MAX_BYTES = 256 * 1024;
     private static final String PREFIX = "persist.spectrum.", FORMAT = "spectrum-settings";
     private static final int VERSION = 1;
     private static final String APP = "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+";
-    private static final Map<String, String> PER_APP = Map.of("rr", "[1-4]", "pen", "[12]", "keep", "1", "hide", "[01]", "capsule", "[12]");
+    private static final Pattern PACKAGE = Pattern.compile(APP);
+    private static final Map<String, Set<String>> PER_APP = Map.of("rr", Set.of("1", "2", "3", "4"), "pen", Set.of("1", "2"), "keep", Set.of("1"),
+            "hide", Set.of("0", "1"), "capsule", Set.of("1", "2"));
     /** Removed keys that older backup files may still carry. */
     private static final Set<String> RETIRED = Set.of("qs.vertical", "gpu.reset");
     /** In the order they are applied; the last two restart the home screen. */
@@ -97,7 +102,7 @@ final class SettingsBackup {
         int dot = key.indexOf('.');
         // The length also keeps a hostile name from exhausting the regex.
         return dot > 0 && key.length() <= 255 && PER_APP.containsKey(key.substring(0, dot))
-                && key.substring(dot + 1).matches(APP) ? key.substring(dot + 1) : null;
+                && PACKAGE.matcher(key.substring(dot + 1)).matches() ? key.substring(dot + 1) : null;
     }
 
     /** rr, pen, keep or hide, or "" when the key isn't about an app. */
@@ -111,8 +116,8 @@ final class SettingsBackup {
         if (key.startsWith("bar.")) return BarOptions.valid(key.substring(4), value);
         if (key.equals("bt.slots")) return CodecSlots.valid(value);
         Item item = ITEMS.get(key);
-        if (item != null) return value.matches(item.values);
-        return app(key) != null && value.matches(PER_APP.get(kind(key)));
+        if (item != null) return item.values.matcher(value).matches();
+        return app(key) != null && PER_APP.get(kind(key)).contains(value);
     }
 
     /** The choices of a switch, which do nothing while it is off. */

@@ -10,6 +10,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * system_server: gives the chosen apps what ColorOS gives its own Notes app, an earlier frame
@@ -44,7 +45,7 @@ final class PenHooks {
         chain -> {
           Object result = chain.proceed();
           String app = (String) chain.getArg(0);
-          boolean chosen = app != null && HookEnv.property("persist.spectrum.pen." + app).matches("[12]"); // 0: chosen, but switched off.
+          boolean chosen = app != null && Set.of("1", "2").contains(HookEnv.property("persist.spectrum.pen." + app)); // 0: chosen, but switched off.
           boolean left = !Objects.equals(front, chosen ? app : null);
           front = chosen ? app : null;
           if (left) want(null);
