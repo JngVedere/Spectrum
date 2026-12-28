@@ -59,14 +59,14 @@ final class PopupList extends BaseAdapter {
         return rows.stream().filter(row -> !row.heading()).count() >= SEARCH;
     }
 
-    /** By name, description, package or heading, also among the rows not shown yet. */
+    /** Every word, in any order, in the name, description, package or heading. Also among the rows not shown yet. */
     void filter(String query) {
-        String wanted = query.trim();
+        String[] wanted = query.trim().split("[\\s·]+");
         lines.clear();
         Popup.Row group = null;
         boolean named = false; // Whether the heading of this group is there.
         List<Integer> cells = null;
-        for (int i = 0; i < (all || !wanted.isEmpty() ? rows.size() : likely); i++) {
+        for (int i = 0; i < (all || !query.isBlank() ? rows.size() : likely); i++) {
             Popup.Row row = rows.get(i);
             if (row.heading()) {
                 group = row;
@@ -74,7 +74,7 @@ final class PopupList extends BaseAdapter {
                 cells = null;
                 continue;
             }
-            if (!matches(row, wanted) && (group == null || !matches(group, wanted))) continue;
+            if (!matches(row, group, wanted)) continue;
             if (group != null && !named) {
                 lines.add(new Line(HEADING, group.title(), List.of()));
                 named = true;
@@ -82,13 +82,22 @@ final class PopupList extends BaseAdapter {
             if (cells == null || cells.size() == columns) lines.add(new Line(CELLS, null, cells = new ArrayList<>()));
             cells.add(i);
         }
+        for (int i = lines.size() - 1, shown = 0; i >= 0; i--) {
+            Line line = lines.get(i);
+            shown += line.cells.size();
+            if (line.type != HEADING) continue;
+            lines.set(i, new Line(HEADING, line.text + " " + shown, line.cells));
+            shown = 0;
+        }
         if (lines.isEmpty()) lines.add(new Line(HEADING, tr("검색 결과가 없습니다."), List.of()));
-        else if (!all && wanted.isEmpty()) lines.add(new Line(MORE, tr("다른 기기 %s개 보기", rows.size() - likely), List.of()));
+        else if (!all && query.isBlank()) lines.add(new Line(MORE, tr("다른 기기 %s개 보기", rows.size() - likely), List.of()));
         notifyDataSetChanged();
     }
 
-    private static boolean matches(Popup.Row row, String wanted) {
-        return DeviceOptions.matchesApp(row.title() + "\n" + (row.detail() == null ? "" : row.detail()), row.app() == null ? "" : row.app(), wanted, false, false);
+    private static boolean matches(Popup.Row row, Popup.Row group, String[] wanted) {
+        String text = row.title() + "\n" + (row.detail() == null ? "" : row.detail()) + "\n" + (group == null ? "" : group.title());
+        for (String word : wanted) if (!DeviceOptions.matchesApp(text, row.app() == null ? "" : row.app(), word, false, false)) return false;
+        return true;
     }
 
     /** The line this row is in. */
@@ -156,6 +165,7 @@ final class PopupList extends BaseAdapter {
         state.setText(row.state());
         state.setVisibility(row.state() == null ? View.GONE : View.VISIBLE);
         if (row.state() != null) Controls.pill(state, activity.getColor(row.tint()));
+        else if (row.tint() != 0) Controls.tint(view, activity.getColor(row.tint())); // All rows of a popup have a colour or none.
         mark.setVisibility(!view.choice ? View.GONE : row.off() ? View.INVISIBLE : View.VISIBLE);
         mark.setImageResource(view.many ? R.drawable.popup_check : R.drawable.popup_radio);
         view.setEnabled(!row.off());

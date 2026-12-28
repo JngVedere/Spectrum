@@ -31,11 +31,13 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
 | `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
 | `SettingsPanel`, `Updates`, `OpenSource` | Settings and Licenses tabs: language, app update and licenses |
+| `OptionSearch` | Lists the options of every tab by reading their cards, and opens the one picked |
 | `Lang` | Text written in the code, in the language in use |
 | `Popup`, `Controls` | The shared popup, switches, buttons and capsules |
 | `PopupList` | The rows of every popup: two columns, headings, search |
 | `Gpu` | Works out the supported clocks |
 | `NotificationCheck` | Reads and shows the notification settings of one app. Values the app cannot read are read with `app_process` |
+| `KoreanApps` | The apps left out of the translation, and the hooks that stay off with them |
 | `KoreanOverlay` | Runs through `app_process` and registers the translation overlays |
 | `VolumeKeys`, `VolumeTile` | Accessibility service and quick settings tile |
 | `google/*` | Setting names, link detection, and search and chart parsing shared by screens and hooks |

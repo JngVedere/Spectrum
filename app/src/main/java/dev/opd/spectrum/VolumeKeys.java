@@ -79,6 +79,7 @@ public final class VolumeKeys extends AccessibilityService {
         box.addView(help);
         Map<Integer, Button> choices = new HashMap<>();
         LinearLayout row = Controls.row(box);
+        row.setContentDescription(tr("미세 볼륨"));
         for (int steps : new int[]{0, 20, 50, 100, 160}) {
             if (steps > max) continue;
             choices.put(steps, Controls.button(row, steps == 0 ? tr("시스템 기본 간격") : tr("%s단계", steps),

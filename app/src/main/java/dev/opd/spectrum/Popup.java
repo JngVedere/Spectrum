@@ -35,13 +35,13 @@ import java.util.function.IntPredicate;
 /** The app's one popup, in the look of its cards: icon and title, then text, a list or a view, then the buttons. */
 final class Popup {
     /** {@code symbol} is one of the app's icons and {@code app} a package whose icon is shown; 0 and null show none. */
-    /** A row that is {@code off} shows but can't be picked. {@code state} is a capsule at its end, or null. */
+    /** A row that is {@code off} shows but can't be picked. {@code state} is a capsule at its end in the colour {@code tint}, or null; without it the row itself has the colour. */
     record Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off, String state, int tint) {
         Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off) { this(symbol, app, title, detail, off, null, 0); }
         Row(int symbol, String app, CharSequence title, CharSequence detail) { this(symbol, app, title, detail, false); }
         Row(CharSequence title, CharSequence detail) { this(0, null, title, detail); }
 
-        /** Names the rows below it. */
+        /** Names the rows below it. How many of them show comes after the name. */
         static Row heading(CharSequence title) { return new Row(-1, null, title, null, true); }
         boolean heading() { return symbol == -1; }
     }
@@ -54,6 +54,7 @@ final class Popup {
     /** With a list, for its two columns. */
     private boolean wide;
     private boolean searchable;
+    private boolean typing;
 
     Popup(Activity activity, int icon, int color, CharSequence title) {
         this.activity = activity;
@@ -215,9 +216,18 @@ final class Popup {
             int above = covered * 2 > view.getHeight() ? View.GONE : View.VISIBLE; // Leaves room for a whole row on a pad held sideways.
             ((ViewGroup) content).getChildAt(0).setVisibility(above);
             for (int i = 0; i < body.indexOfChild(search); i++) body.getChildAt(i).setVisibility(above);
+            if (typing) buttons.setVisibility(above); // Picking a row is the only answer, and Back closes it.
             content.setPaddingRelative(content.getPaddingStart(), content.getPaddingTop(), content.getPaddingEnd(), covered == 0 ? edge : covered + size(R.dimen.space_m));
             return view.onApplyWindowInsets(insets);
         });
+    }
+
+    /** Opens with the search ready to type in. */
+    Popup typing() {
+        typing = true;
+        content.findViewById(R.id.popupSearch).requestFocus();
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        return this;
     }
 
     Popup cancel() {
