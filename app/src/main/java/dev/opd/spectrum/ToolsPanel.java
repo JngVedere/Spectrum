@@ -620,7 +620,7 @@ final class ToolsPanel {
                             : tr("지금 서비스를 실행 중인 앱입니다. 실행 상태에 따라 목록이 바뀝니다."))
                             + (apps.isEmpty() ? "\n" + tr("지금은 해당하는 앱이 없습니다.") : ""));
             if (!apps.isEmpty()) popup.show(appRows(apps, Set.of()));
-            popup.primary(activity.getString(android.R.string.ok), () -> {}).show();
+            popup.primary(tr("닫기"), () -> {}).show();
         });
     }
 
