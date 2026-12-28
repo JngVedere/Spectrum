@@ -59,7 +59,7 @@ public final class HookTargets {
         // The photo app, the sidebar and Breeno Memory only get entries of the global edition or for Gemini.
         row("gset global 1", SYSTEM, GOOGLE, "com.coloros.gallery3d", "com.coloros.smartsidebar", "com.oplus.aimemory");
         row("gset homepage 1|entryset 1", SETTINGS);
-        row("exmenuset 1", SETTINGS, "com.oplus.notificationmanager");
+        row("exmenuset 1", SETTINGS, "com.oplus.notificationmanager", SYSTEMUI);
         row("koreanset 1", SYSTEM, "com.heytap.quicksearchbox", "com.oplus.dmp", PANEL, "com.coloros.operationManual", GOOGLE);
         // The same without the widget page (w), or only that page (s): KoreanApps.off.
         row("koreanset 1w", SYSTEM, "com.heytap.quicksearchbox", "com.oplus.dmp", "com.coloros.operationManual", GOOGLE);

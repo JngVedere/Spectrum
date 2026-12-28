@@ -562,7 +562,7 @@ case "$1" in
         am kill com.android.settings # Lists the update entry when it starts; on screen, its Spectrum page reopens what is open.
         ;;
     entry|exmenu)
-        if [ "$(getprop "persist.spectrum.$1")" = 1 ] && vector_target com.android.settings && { [ "$1" = entry ] || vector_target com.oplus.notificationmanager; }; then echo on; else echo off; fi
+        if [ "$(getprop "persist.spectrum.$1")" = 1 ] && vector_target com.android.settings && { [ "$1" = entry ] || { vector_target com.oplus.notificationmanager && vector_target com.android.systemui; }; }; then echo on; else echo off; fi
         ;;
     entryset|exmenuset)
         key=persist.spectrum.${1%set}; ready=entry; [ "$1" = entryset ] || ready=menus
@@ -570,7 +570,7 @@ case "$1" in
             0) new= ;;
             1)
                 vector_target com.android.settings || exit 38
-                [ "$1" = entryset ] || vector_target com.oplus.notificationmanager || exit 38
+                [ "$1" = entryset ] || { vector_target com.oplus.notificationmanager && vector_target com.android.systemui; } || exit 38
                 new=1
                 ;;
             *) exit 65 ;;
