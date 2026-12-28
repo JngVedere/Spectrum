@@ -138,7 +138,7 @@ final class AppCheck {
             // The hooked apps above are still right.
         }
         rows.sort(Comparator.comparing(row -> row.title().toString()));
-        if (!rows.isEmpty()) rows.add(0, Popup.Row.heading(tr("문구만 번역하는 앱 · 버전은 검사하지 않음")));
+        if (!rows.isEmpty()) rows.add(0, Popup.Row.heading(tr("버전을 검사하지 않는 번역 앱")));
         return rows;
     }
 

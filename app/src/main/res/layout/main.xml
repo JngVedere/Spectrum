@@ -44,6 +44,9 @@
                 </LinearLayout>
                 <LinearLayout android:id="@+id/summary" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_m" android:baselineAligned="false" />
                 <LinearLayout android:id="@+id/bulk" style="@style/Page" android:orientation="vertical" android:layout_marginTop="@dimen/space_s" />
+                <TextView android:id="@+id/optionSearch" style="@style/Copy" android:layout_marginTop="@dimen/space_s" android:minHeight="@dimen/size_touch"
+                    android:gravity="center_vertical" android:paddingHorizontal="@dimen/space_l" android:background="@drawable/popup_field" android:foreground="@drawable/tap"
+                    android:drawableStart="@drawable/search" android:drawablePadding="@dimen/space_m" android:text="@string/option_search" />
                 <LinearLayout android:id="@+id/sections" style="@style/Page" android:orientation="vertical" />
             </LinearLayout>
             <Button android:id="@+id/pageCheck" style="@style/Action" android:text="@string/check" android:visibility="gone" />

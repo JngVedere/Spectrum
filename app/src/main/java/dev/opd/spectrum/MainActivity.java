@@ -36,6 +36,12 @@ import java.util.stream.Stream;
 public final class MainActivity extends Activity {
     // Serialize checks and confirmed writes even across activity recreation.
     static final ExecutorService WORK = Executors.newSingleThreadExecutor();
+    /** Each tab with its page. */
+    static final int[][] PAGES = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
+            {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
+            {R.id.displayTab, R.id.displayPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
+            {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
+            {R.id.developerTab, R.id.developerPage}, {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
     private RootControl root;
     /** The notice about missing modules shows once each time the app starts. */
     private static boolean warned;
@@ -114,6 +120,7 @@ public final class MainActivity extends Activity {
         settings = new SettingsPanel(this, WORK, () -> dashboard.uninstall());
         dashboard = new Dashboard(this, WORK, root, state -> show(state, null), loading::dashboard);
         findViewById(R.id.softReboot).setOnClickListener(v -> askSoftReboot(""));
+        findViewById(R.id.optionSearch).setOnClickListener(v -> OptionSearch.open(this));
         check.setOnClickListener(v -> {
             readDrm();
             refresh(false, null, null);
@@ -293,14 +300,9 @@ public final class MainActivity extends Activity {
                 item.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
             }
         }
-        int[][] pages = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
-                {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
-                {R.id.displayTab, R.id.displayPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
-                {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
-                {R.id.developerTab, R.id.developerPage}, {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
         List<RadioButton> below = List.of(findViewById(R.id.settingsTab), findViewById(R.id.licensesTab)); // The scrolling tabs' group doesn't reach them.
         IntConsumer show = checked -> {
-            for (int[] page : pages) findViewById(page[1]).setVisibility(page[0] == checked ? View.VISIBLE : View.GONE);
+            for (int[] page : PAGES) findViewById(page[1]).setVisibility(page[0] == checked ? View.VISIBLE : View.GONE);
             View tab = tabs.findViewById(checked), developer = findViewById(R.id.developerTab);
             if (developer != null && checked != R.id.developerTab && !developer()) developer.setVisibility(View.GONE);
             if (tab != null) reveal(tab);

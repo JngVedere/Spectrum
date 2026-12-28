@@ -1,6 +1,7 @@
 package dev.opd.spectrum;
 
 import android.content.Context;
+import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.ScrollView;
@@ -19,6 +20,14 @@ public final class PageScroll extends ScrollView {
         View page = getChildAt(0);
         page.setPadding(page.getPaddingLeft(), height + getResources().getDimensionPixelSize(R.dimen.space_s), page.getPaddingRight(), page.getPaddingBottom());
         setFadingEdgeLength(height + fade); // Ends below the bar, so the clock stays readable over the text.
+    }
+
+    /** Puts the card at the top, below the fading edge. Doesn't depend on how much a closing keyboard still covers. */
+    void show(View card) {
+        Rect place = new Rect();
+        card.getDrawingRect(place);
+        offsetDescendantRectToMyCoords(card, place);
+        scrollTo(0, place.top - getVerticalFadingEdgeLength());
     }
 
     @Override protected float getBottomFadingEdgeStrength() {
