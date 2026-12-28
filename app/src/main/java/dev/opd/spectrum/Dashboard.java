@@ -246,7 +246,7 @@ final class Dashboard {
         return new Popup(activity, R.drawable.nav_home, R.color.system_folder, title);
     }
 
-    private void list(String badge, String label) {
+    private void list(String badge, String label, int color) {
         List<Option> found = with(badge);
         List<Popup.Row> rows = new ArrayList<>();
         List<Option> shown = new ArrayList<>(); // Null for a heading, which can't be picked.
@@ -257,7 +257,7 @@ final class Dashboard {
                 rows.add(Popup.Row.heading(tabName(page)));
                 shown.add(null);
             }
-            rows.add(new Popup.Row(option.name, option.reversed ? help(R.string.default_on) : null));
+            rows.add(new Popup.Row(0, null, option.name, option.reversed ? help(R.string.default_on) : null, false, null, color));
             shown.add(option);
         }
         popup(tr("%s %s개", label, found.size())).pick(rows, -1, index -> open(shown.get(index).tab, shown.get(index).tool))
@@ -563,9 +563,9 @@ final class Dashboard {
         }
         if (LAB) others();
         int paused = stock.remembered(key -> on(key) || stock.idle(key));
-        stat(tr("켜짐"), tr("활성"), "", activity.getColor(R.color.active));
-        stat(tr("꺼짐"), tr("꺼짐"), paused == 0 ? "" : tr(" (일시 정지 %s개)", paused), activity.getColor(R.color.inactive));
-        stat(tr("미확인"), tr("미확인"), "", activity.getColor(R.color.secondary_text));
+        stat(tr("켜짐"), tr("활성"), "", R.color.active);
+        stat(tr("꺼짐"), tr("꺼짐"), paused == 0 ? "" : tr(" (일시 정지 %s개)", paused), R.color.inactive);
+        stat(tr("미확인"), tr("미확인"), "", R.color.secondary_text);
         bulk.removeAllViews();
         if (now == null || !now.supported()) return;
         if (stock.pausedByUpdate()) {
@@ -688,7 +688,7 @@ final class Dashboard {
         box.setPadding(size(R.dimen.space_l), size(R.dimen.space_m), size(R.dimen.space_l), size(R.dimen.space_m));
         TextView value = new TextView(activity);
         value.setText(String.valueOf(number));
-        value.setTextColor(color);
+        value.setTextColor(activity.getColor(color));
         Controls.textSize(value, R.dimen.text_headline);
         box.addView(value);
         TextView caption = new TextView(activity);
@@ -700,7 +700,7 @@ final class Dashboard {
             box.setClipToOutline(true);
             box.setForeground(new RippleDrawable(activity.getColorStateList(R.color.ripple), null, new ColorDrawable(-1)));
             box.setContentDescription(tr("%s %s개%s 목록 보기", label, number, note));
-            box.setOnClickListener(v -> list(badge, label));
+            box.setOnClickListener(v -> list(badge, label, color));
         }
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
         if (summary.getChildCount() > 0) p.setMarginStart(size(R.dimen.space_s));

@@ -247,7 +247,7 @@ final class ToolsPanel {
         // 9. 버튼 및 입력
         if (lab) {
             LinearLayout powerBox = card(R.id.inputPage, R.string.power_title, R.string.power_help);
-            power = toggle(powerBox, tr("두 번 눌러 앱 열기"), on -> power("doubleset " + (on ? 1 : 0)));
+            power = toggle(powerBox, activity.getString(R.string.double_title), on -> power("doubleset " + (on ? 1 : 0)));
             action(Controls.row(powerBox), R.string.power_title, tr("앱 선택"), this::choosePowerApp);
             powerMenu = toggle(powerBox, powerMenuLabel(false), on -> powerMenu("powermenuset " + (on ? 1 : 0)));
             LinearLayout penBox = card(R.id.inputPage, R.string.pen_title, 0);

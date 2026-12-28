@@ -18,8 +18,9 @@
 
 Shows the device, build, root and module state together with the switches you use most. If you denied root access, the button beside the root state opens KernelSU, or its GitHub page if it is not installed.
 
+- **Update available (업데이트가 있습니다)**: shows when GitHub has a newer release. Spectrum looks each time you open it or come back to it, and shows nothing without internet. **Update (업데이트)** opens the release notes, where you can install it. **Ignore (무시)** hides it until the version after that.
 - **Verified · Tested · Not tested**: whether this device and firmware were ever checked. Tap it to see apps with a different version and to send a report. [Compatibility](compatibility.md) explains the marks.
-- **Active (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, and tap a feature to go to its setting.
+- **Active (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, outlined in the color of the number, and tap a feature to go to its setting.
 - **Pause all (모두 일시 정지)**: returns everything to stock and remembers what you had changed. **Resume (다시 켜기)** brings it back. Anything you changed by hand in between is left alone. If you turned on something new while paused, tap once more to pause it as well. While paused, the number of paused features is shown beside **Off (꺼짐)**.
 - **Automatic pause for system updates**: when an update has been installed, everything is paused without asking, whether you installed it yourself or it happened overnight. See [Updating](upgrading.md#before-a-system-update).
 - **Turn off all (모두 끄기)**: returns everything to stock without remembering it. It also forgets what a pause had remembered.
@@ -39,7 +40,7 @@ The Widevine level is what the device reports. It does not guarantee the playbac
 
 ### Korean text fixes (한국어 보완)
 
-Shows 9,854 Chinese and English texts left in ColorOS and OPPO apps, including Game Assistant, in Korean. They only appear when the device language is Korean. English app names are left alone, and most text that comes from the internet or sits inside pictures does not change.
+Shows 10,747 Chinese and English texts left in ColorOS and OPPO apps, including Game Assistant, in Korean. They only appear when the device language is Korean. English app names are left alone, and most text that comes from the internet or sits inside pictures does not change.
 
 Turning it on also changes the following.
 
@@ -279,7 +280,7 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 
 ### Power button (전원 버튼)
 
-- **Press twice to open an app (두 번 눌러 앱 열기)**: opens the app you chose. While it is available, a single press turns the screen off 0.2 seconds later. If you remove or disable the app, the stock action returns without losing your selection.
+- **Double press the power button (전원 버튼 두 번 누르기)**: opens the app you chose. While it is available, a single press turns the screen off 0.2 seconds later. If you remove or disable the app, the stock action returns without losing your selection.
 - **Soft reboot in the power menu (전원 메뉴에서 소프트 재부팅)**: the screen you get by holding the power button opens with **Soft reboot (소프트 재부팅)** selected, so you can slide right away. Off by default; the first time you turn it on, it needs a soft reboot.
   - Tap the circle in the middle to switch to a normal **Restart (재시작)**, and tap again to switch back. The menu always opens with **Soft reboot**.
   - If the soft reboot fails, the menu closes and tells you. It never falls back to a full restart, so that temporary root is not lost.
@@ -384,7 +385,7 @@ Hold the tablet still and tap its back twice, quickly, to take a screenshot, pla
 Below the soft reboot button.
 
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
-- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases when you tap **Check for updates (업데이트 확인)**, also for a version you ignored on the overview. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
 - **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
 
 ## Licenses (라이선스)

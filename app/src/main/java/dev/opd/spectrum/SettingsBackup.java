@@ -49,7 +49,7 @@ final class SettingsBackup {
     }
 
     static {
-        item("google.cts", "gset cts", "제스처 바 길게 누르기");
+        item("google.cts", "gset cts", "Circle to Search");
         // tools.sh takes less than GoogleSettings.valid does.
         ITEMS.put("google.hold", new Item("gset hold", "길게 누르는 시간", "0|1[5-9]0|[2-9][0-9]0|1000", "0"));
         ITEMS.put("google.delay", new Item("gset delay", "실행 지연", "0|[1-9]0|[1-4][0-9]0|500", "" + GoogleSettings.DEFAULT_DELAY_MS));
@@ -128,7 +128,7 @@ final class SettingsBackup {
 
     static String title(String feature) {
         Item item = ITEMS.get(feature);
-        return item != null ? tr(item.label) : tr("앱별 %s", kindLabel(feature));
+        return item != null ? tr(item.label) : feature.equals("pen") ? kindLabel(feature) : tr("앱별 %s", kindLabel(feature)); // The pen has a card of its own.
     }
 
     /** Whether Spectrum changes it, on this device or for any app. */

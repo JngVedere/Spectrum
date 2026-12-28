@@ -35,7 +35,7 @@ import java.util.function.IntPredicate;
 /** The app's one popup, in the look of its cards: icon and title, then text, a list or a view, then the buttons. */
 final class Popup {
     /** {@code symbol} is one of the app's icons and {@code app} a package whose icon is shown; 0 and null show none. */
-    /** A row that is {@code off} shows but can't be picked. {@code state} is a capsule at its end, or null. */
+    /** A row that is {@code off} shows but can't be picked. {@code state} is a capsule at its end in the colour {@code tint}, or null; without it the row itself has the colour. */
     record Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off, String state, int tint) {
         Row(int symbol, String app, CharSequence title, CharSequence detail, boolean off) { this(symbol, app, title, detail, off, null, 0); }
         Row(int symbol, String app, CharSequence title, CharSequence detail) { this(symbol, app, title, detail, false); }

@@ -165,6 +165,7 @@ final class PopupList extends BaseAdapter {
         state.setText(row.state());
         state.setVisibility(row.state() == null ? View.GONE : View.VISIBLE);
         if (row.state() != null) Controls.pill(state, activity.getColor(row.tint()));
+        else if (row.tint() != 0) Controls.tint(view, activity.getColor(row.tint())); // All rows of a popup have a colour or none.
         mark.setVisibility(!view.choice ? View.GONE : row.off() ? View.INVISIBLE : View.VISIBLE);
         mark.setImageResource(view.many ? R.drawable.popup_check : R.drawable.popup_radio);
         view.setEnabled(!row.off());

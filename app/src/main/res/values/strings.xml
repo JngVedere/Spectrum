@@ -148,7 +148,7 @@
     <string name="earbuds_info">OPPO shows all earbuds from other makers as headphones.\n# Device picture\nHold the device in My Devices, or change it in the Bluetooth device settings.\n# Device icon\nUsed in the Bluetooth list and the device list of widgets. Change it in the Bluetooth device settings.</string>
     <string name="power_title">Power button</string>
     <string name="power_help">Sets the double press of the power button and the soft reboot in the power menu.</string>
-    <string name="power_info"># Press twice to open an app\nOpens the app you choose. While it is on, a single press turns the screen off 0.2 seconds later.\n# Soft reboot in the power menu\n- The menu opens with “Soft reboot” selected, ready to swipe.\n- Tap the circle in the middle to switch to the normal restart, and again to switch back.\n- If it fails, it only tells you. The tablet does not restart completely.\n- The first time needs a soft reboot.\n# What is a soft reboot?\nIt only restarts Android, so temporary root stays.</string>
+    <string name="power_info"># Double press the power button\nOpens the app you choose. While it is on, a single press turns the screen off 0.2 seconds later.\n# Soft reboot in the power menu\n- The menu opens with “Soft reboot” selected, ready to swipe.\n- Tap the circle in the middle to switch to the normal restart, and again to switch back.\n- If it fails, it only tells you. The tablet does not restart completely.\n- The first time needs a soft reboot.\n# What is a soft reboot?\nIt only restarts Android, so temporary root stays.</string>
     <string name="back_tap_title">Double tap on the back</string>
     <string name="back_tap_help">Tapping the back of the tablet twice with a finger runs the action you choose.</string>
     <string name="back_tap_info">Hold the tablet still and tap its back twice, quickly.\n# When nothing happens\n- The screen is off or locked\n- The tablet is moving\n- You touched the screen just before\n# Good to know\n- A thick case can make taps harder to recognize.\n- Now and then another bump can count as a tap.\n- While it is on, the motion sensor is read as long as the screen is on, which uses a little more battery.\n- The first time needs a soft reboot. After that, changes apply right away.</string>
@@ -196,6 +196,7 @@
     <string name="language_help">Changes the language of Spectrum. What Spectrum adds to other apps and the system follows the language of the device.</string>
     <string name="language_system">System default</string>
     <string name="update_title">App update</string>
+    <string name="update_found">Update available</string>
     <string name="update_version">Current version %1$s\nBuild number %2$s</string>
     <string name="uninstall_title">Uninstall Spectrum</string>
     <string name="uninstall_help">Returns everything Spectrum changed to stock, then uninstalls it.</string>
