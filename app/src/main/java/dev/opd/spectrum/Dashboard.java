@@ -71,6 +71,7 @@ final class Dashboard {
             Map.entry("theme.local", new int[]{R.id.displayTab, R.string.theme_title}),
             Map.entry("theme.trial", new int[]{R.id.displayTab, R.string.theme_title}),
             Map.entry("theme.update", new int[]{R.id.displayTab, R.string.theme_title}),
+            Map.entry("capsule", new int[]{R.id.barTab, R.string.capsule_title}),
             Map.entry("bt.ssc", new int[]{R.id.audioTab, R.string.codecs}),
             Map.entry("bt.l2hc", new int[]{R.id.audioTab, R.string.codecs}),
             Map.entry("phone", new int[]{R.id.audioTab, R.string.bt_phone_title}),

@@ -85,7 +85,7 @@ final class SettingsRows {
                 jump("links", R.string.links, tr("파일 선택기, 기본 브라우저, Google Play"));
                 jump("launcher", R.string.launcher, tr("왼쪽 페이지, 앱 위젯, 레이아웃, 작업 표시줄"));
                 jump("display", R.string.display, tr("Netflix HDR, 테마 스토어, 글꼴"));
-                open("bar", R.string.bar, tr("시계, 배터리 숫자, 아이콘"), "bar");
+                open("bar", R.string.bar, tr("시계, 배터리 숫자, 아이콘, 알림 캡슐"), "bar");
                 jump("audio", R.string.sound, tr("Bluetooth 코덱, 블루투스 기기 이미지 및 아이콘, 볼륨 키"));
                 jump("input", R.string.input, tr("전원 버튼, 펜 저지연"));
                 jump("performance", R.string.performance, tr("백그라운드, GPU, Wi-Fi 저지연"));

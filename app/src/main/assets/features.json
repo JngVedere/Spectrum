@@ -53,6 +53,7 @@
     "배터리 숫자": ["com.android.systemui"],
     "네트워크 속도": ["com.android.systemui"],
     "상태 표시줄 아이콘": ["com.android.systemui"],
+    "알림 캡슐 (Fluid Cloud)": ["com.android.systemui"],
 
     "글로벌 시스템 설정": ["com.android.settings"],
     "설정 앱에 Spectrum 표시": ["com.android.settings"],

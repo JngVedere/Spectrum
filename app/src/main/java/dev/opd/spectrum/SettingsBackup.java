@@ -38,7 +38,7 @@ final class SettingsBackup {
     private static final String PREFIX = "persist.spectrum.", FORMAT = "spectrum-settings";
     private static final int VERSION = 1;
     private static final String APP = "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+";
-    private static final Map<String, String> PER_APP = Map.of("rr", "[1-4]", "pen", "[12]", "keep", "1", "hide", "[01]");
+    private static final Map<String, String> PER_APP = Map.of("rr", "[1-4]", "pen", "[12]", "keep", "1", "hide", "[01]", "capsule", "[12]");
     /** Removed keys that older backup files may still carry. */
     private static final Set<String> RETIRED = Set.of("qs.vertical", "gpu.reset");
     /** In the order they are applied; the last two restart the home screen. */
@@ -129,6 +129,7 @@ final class SettingsBackup {
     }
 
     static String title(String feature) {
+        if (feature.equals("capsule")) return kindLabel(feature); // It has a card of its own.
         Item item = ITEMS.get(feature);
         return item != null ? tr(item.label) : feature.equals("pen") ? kindLabel(feature) : tr("앱별 %s", kindLabel(feature)); // The pen has a card of its own.
     }
@@ -297,12 +298,14 @@ final class SettingsBackup {
             case "rr" -> tr("주사율");
             case "pen" -> tr("펜 저지연");
             case "hide" -> tr("루팅 숨기기");
+            case "capsule" -> tr("알림 캡슐");
             default -> tr("백그라운드 유지");
         };
     }
 
     private static String shown(String key, String value, UnaryOperator<String> name) {
         if (value == null) return app(key) == null ? tr("없음") : key.startsWith("rr.") ? tr("자동") : key.startsWith("hide.") ? tr("기본") : tr("끔");
+        if (key.startsWith("capsule.")) return value.equals("1") ? tr("모든 알림") : tr("진행 중인 알림");
         if (key.startsWith("bar.")) return BarOptions.label(key.substring(4), value);
         if (key.startsWith("rr.")) return DeviceOptions.HZ.get(Integer.parseInt(value)) + " Hz";
         return switch (key) {
@@ -336,6 +339,12 @@ final class SettingsBackup {
             attempt(root, "keepset " + app(key) + (target.containsKey(key) ? " 1" : " 0"), List.of(key), errors);
         for (String key : changes) if ("hide".equals(kind(key)))
             attempt(root, "hideset " + app(key) + " " + target.getOrDefault(key, "clear"), List.of(key), errors);
+        List<String> capsules = changes.stream().filter(key -> kind(key).equals("capsule")).toList();
+        if (!capsules.isEmpty()) {
+            Map<String, String> apps = new TreeMap<>();
+            target.forEach((key, value) -> { if (kind(key).equals("capsule")) apps.put(app(key), value); });
+            attempt(root, "capsuleset " + (apps.isEmpty() ? "clear" : BarOptions.apps(apps)), capsules, errors);
+        }
         List<String> pens = changes.stream().filter(key -> kind(key).equals("pen")).toList();
         List<String> rates = changes.stream().filter(key -> kind(key).equals("rr")).toList();
         // A pen app only gets a rate of its own while none is set, so changed ones leave first and return after the rates.

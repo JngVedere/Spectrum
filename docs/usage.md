@@ -250,6 +250,12 @@ Shows the speed on one line, as KB/s and MB/s with or without decimals, or as Kb
 | Order (순서) | Moves the chosen icon to the far left. To move several, choose the leftmost one last |
 | Icons to hide (숨길 아이콘) | Hides icons until you pull down the shade. The marks for microphone, camera and location use cannot be hidden |
 
+### Notification capsules (알림 캡슐)
+
+Shows the notifications of the apps you choose as a capsule (Fluid Cloud) in the middle of the status bar, also for apps ColorOS does not support. Choose for each app whether every notification gets one or only those with progress, like downloads. **Time (표시 시간)** takes the capsule away after 5, 10 or 30 seconds without a change; the notification stays in the shade.
+
+The text shows in the status bar, so do not choose apps others should not see. Silent notifications, and those you turned off in ColorOS, get no capsule.
+
 ## Audio (오디오)
 
 ### Low-latency audio per app (앱별 저지연 오디오)
