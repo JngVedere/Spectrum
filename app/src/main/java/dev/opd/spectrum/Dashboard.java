@@ -74,7 +74,7 @@ final class Dashboard {
             Map.entry("capsule", new int[]{R.id.barTab, R.string.capsule_title}),
             Map.entry("bt.ssc", new int[]{R.id.audioTab, R.string.codecs}),
             Map.entry("bt.l2hc", new int[]{R.id.audioTab, R.string.codecs}),
-            Map.entry("phone", new int[]{R.id.audioTab, R.string.bt_phone_title}),
+            Map.entry("phone", new int[]{R.id.developerTab, R.string.bt_phone_title}),
             Map.entry("earbuds", new int[]{R.id.audioTab, R.string.earbuds_title}),
             Map.entry("power.menu", new int[]{R.id.inputTab, R.string.power_title}),
             Map.entry("split", new int[]{R.id.inputTab, R.string.split_title}),
@@ -680,7 +680,17 @@ final class Dashboard {
                 }) : null);
     }
 
+    /** The phone link was on the Audio page before. Whoever uses it finds its new page without the seven taps, once. */
+    private void movedPhone() {
+        MainActivity main = (MainActivity) activity;
+        SharedPreferences seen = activity.getPreferences(Activity.MODE_PRIVATE);
+        if (values.get("btphone") == null || seen.getBoolean("phoneMoved", false)) return;
+        seen.edit().putBoolean("phoneMoved", true).apply();
+        if (!main.developer() && (on("phone") || activity.getSharedPreferences("paused", Activity.MODE_PRIVATE).contains("phone"))) main.developer(true);
+    }
+
     private void others() {
+        movedPhone();
         for (Map.Entry<String, int[]> other : OTHERS.entrySet()) {
             String key = other.getKey();
             String badge = switch (key) {

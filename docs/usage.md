@@ -305,18 +305,6 @@ Both switches only work while Bluetooth is in Vector's scope. On a new install t
 
 LHDC is a high-quality Bluetooth codec. Adds earphones that support LHDC v3 but connect with another codec, from the paired devices or by address. The list of paired devices shows only earphones and headphones at first; tap **Show other devices (다른 기기 보기)** below it for the rest. Devices are told apart by the first three bytes of the address, so an entry applies to every device that starts with the same bytes. Turn Bluetooth off and on after a change. The list is kept when you turn the switch off. A full reboot turns it off, so turn it on again with the switch.
 
-### Calls and texts from your phone (전화 문자 연동)
-
-Keep Bluetooth, System UI and the stock in-call, Contacts and Messages apps installed and enabled. You can turn the link off even when one is missing.
-
-Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported.
-
-1. Pair the phone over Bluetooth.
-2. Choose the phone under **Choose source devices (원본 기기 선택)**. Only phones, tablets and laptops are shown at first; tap **Show other devices (다른 기기 보기)** below the list for the rest. Up to four devices; a device you did not choose is not connected.
-3. Tap **Restart Bluetooth (Bluetooth 다시 켜기)** and connect the phone.
-
-To stop, turn off the switch and restart Bluetooth. The chosen devices are kept.
-
 ### Bluetooth device pictures and icons (블루투스 기기 이미지 및 아이콘)
 
 OPPO shows earphones of other brands as headphones. With this on, you can choose for each device.
@@ -414,7 +402,7 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 
 Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turning off **Use developer settings (개발자 설정 사용)** turns off every feature on this page, disables their switches and selection buttons, and removes them from the overview counts. Open another tab to hide the page.
 
-Each feature has its own switch. Turned off, it keeps its games or its action for the next time. Opening the page again does not turn anything on by itself.
+Each feature has its own switch. Turning it off keeps the selected games, back tap action or source devices for next time. Opening the page again does not turn anything on by itself.
 
 ### Game frame interpolation (게임 프레임 보간)
 
@@ -436,6 +424,20 @@ Hold the tablet still and tap its back twice, quickly, to take a screenshot, pla
 - It does nothing while the screen is off or locked, while the tablet is moving, or when you touched the screen just before.
 - A thick case can make taps harder to recognize, and now and then another bump can count as a tap.
 - While it is on, the motion sensor is read as long as the screen is on, which uses a little more battery.
+
+### Calls and texts from your phone (전화 문자 연동)
+
+This moved from **Audio** to **Developer**. If you already used it, it stays on and the page appears by itself after the update.
+
+Keep Bluetooth, System UI and the stock in-call, Contacts and Messages apps installed and enabled. You can turn the link off even when one is missing.
+
+Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported.
+
+1. Pair the phone over Bluetooth.
+2. Choose the phone under **Choose source devices (원본 기기 선택)**. Only phones, tablets and laptops are shown at first; tap **Show other devices (다른 기기 보기)** below the list for the rest. Up to four devices; a device you did not choose is not connected.
+3. Tap **Restart Bluetooth (Bluetooth 다시 켜기)** and connect the phone.
+
+To stop, turn off the link or developer settings, then restart Bluetooth. The chosen devices are kept. If the page is locked, you can restart Bluetooth under **Audio**.
 
 ## Settings (설정)
 

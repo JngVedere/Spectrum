@@ -198,8 +198,6 @@ final class SettingsRows {
                 open("bluetooth", tr("Bluetooth 다시 켜기 · 코덱 확인"), tr("연결된 코덱을 보고 바꾼 설정을 적용합니다."), "audio");
                 open("lhdc", R.string.lhdc, text.apply(R.string.lhdc_help), "audio");
                 group(tr("기기와 볼륨"));
-                Row phone = open("btphone", R.string.bt_phone_title, text.apply(R.string.bt_phone_help), "audio");
-                describe(phone, R.string.bt_phone_title, 0);
                 toggle("earbuds", R.string.earbuds_title, R.string.earbuds_help, "earbudsset").done = tr("켰습니다. 내 기기에서 기기를 길게 눌러 이미지를 고르세요.");
                 open("keys", R.string.key_title, text.apply(R.string.keys_help), "audio");
                 open("audio", R.string.audio_title, text.apply(R.string.audio_help), "apps");

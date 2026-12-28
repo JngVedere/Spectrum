@@ -984,6 +984,9 @@ Spectrum을 삭제합니다.	Uninstalling Spectrum.
 개발자 설정을 켰습니다.	Developer settings are on.
 개발자 설정까지 %s번 남았습니다.	Taps left until developer settings: %s
 개발자 설정 사용	Use developer settings
+개발자 설정을 끌까요?	Turn off developer settings?
+끄기	Turn off
+전화 문자 연동을 포함한 개발자 기능이 모두 꺼집니다. 고른 원본 기기는 남습니다.\n연동을 완전히 해제하려면 Bluetooth를 껐다 켜세요.	All developer features will turn off, including calls and texts from your phone. Your chosen devices will be kept.\nRestart Bluetooth to finish disconnecting the phone.
 두 번 두드렸을 때 할 동작	Double tap action
 두드려서 열 앱	App to open
 뒷면 두 번 두드리기	Double tap on the back
