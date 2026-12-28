@@ -10,6 +10,7 @@
     <string name="google">Google</string>
     <string name="apps_title">앱별 설정</string>
     <string name="apps_info">바꾸면 바로 적용됩니다.\n# 주사율\n‘자동’은 시스템이 정한 값을 따릅니다.\n# 저지연 오디오\n소리 지연을 줄입니다. 바꿀 때 소리가 잠시 끊기고, 일부는 재부팅해야 반영됩니다.\n# 백그라운드\nColorOS가 앱을 자동으로 정리하지 못하게 합니다.\n# 루팅 숨기기\n시스템 탭의 ‘루팅 숨기기’를 켜면 나옵니다. 기본 규칙과 다르게 할 앱만 바꾸세요.</string>
+    <string name="popup_search">검색</string>
     <string name="apps_search">앱 또는 패키지 검색</string>
     <string name="apps_filter">설정한 앱만</string>
     <string name="apps_count">%1$d / %2$d개 · 앱 이름을 누르면 알림 상태 확인</string>
