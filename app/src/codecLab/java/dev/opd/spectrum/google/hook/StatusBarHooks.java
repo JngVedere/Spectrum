@@ -311,7 +311,7 @@ final class StatusBarHooks {
       TextView view = (TextView) chain.getThisObject();
       String date = dates.getOrDefault(view, "");
       if (!date.isEmpty()) // The clock's own end padding is the gap.
-        ((Canvas) chain.getArg(0)).drawText(date, view.getWidth() - grown.getOrDefault(view, 0) + shift.getFloat(view), view.getBaseline(), view.getPaint());
+        ((Canvas) chain.getArg(0)).drawText(date, view.getWidth() - grown.getOrDefault(view, 0) + shift.getFloat(view), view.getBaseline(), paint(view));
       return result;
     });
   }
@@ -346,7 +346,23 @@ final class StatusBarHooks {
   }
 
   private static int width(TextView clock, String date, Field end) throws IllegalAccessException {
-    return (int) Math.ceil(clock.getPaint().measureText(date)) + end.getInt(clock);
+    return (int) Math.ceil(paint(clock).measureText(date)) + end.getInt(clock);
+  }
+
+  /** The paint of the clock one weight lighter: Korean letters have more strokes than digits and look bolder than the time in the same weight. Below regular it would be hard to read. */
+  private static Paint paint(TextView clock) {
+    Paint paint = new Paint(clock.getPaint());
+    part("date weight", () -> {
+      int weight = value("clock.weight");
+      if (weight > 0) paint.setTypeface(Typeface.create(Typeface.DEFAULT, Math.max(400, weight - 100), false));
+      else { // The face of ColorOS does not tell its weight, so ask where the clock gets it.
+        Object companion = field(clock.getClass().getClassLoader().loadClass("com.oplusos.systemui.common.typeface.SystemTypefaceHelper"), "Companion").get(null);
+        Object fonts = method(companion.getClass(), "getInstance").invoke(companion, clock.getContext());
+        Object stock = method(fonts.getClass(), "mapStatusCommonTextFontWeight").invoke(fonts, method(fonts.getClass(), "getCurrentFontWeight").invoke(fonts));
+        paint.setTypeface((Typeface) method(fonts.getClass(), "getDefaultTypeface").invoke(fonts, Math.max(400, (int) stock - 100)));
+      }
+    });
+    return paint;
   }
 
   /** Shows today's date, or none while it is off or would touch a capsule or the split screen button. */
