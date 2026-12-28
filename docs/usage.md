@@ -28,7 +28,7 @@ Shows the device, build, root and module state together with the switches you us
 
 Both buttons undo everything Spectrum changed, including what the overview does not show: Bluetooth codecs, LHDC v3, Wi-Fi, font, GPU, and refresh rate, background, pen and low-latency audio per app. You see the list first, and whatever you untick stays as it is. Soft reboot to apply all of it.
 
-- **Tablet home screen layout** puts the home screen back to 6x4 and turns off. Turning it on again does not bring back the size or the icon positions.
+- **Tablet home screen layout** puts the home screen back to 6x4 and turns off. Turning it on again brings back the size and the icon positions.
 - **Block system updates** is turned off too, so the system may update. Untick it to keep updates blocked.
 - Registered Wi-Fi networks and phones, the LHDC list, the font file and your voice are kept even after **Turn off all**, so you can turn them on again with their switches.
 - The Vector module, the accessibility permission and the apps you installed are not touched.
@@ -191,7 +191,16 @@ Widgets that need a setup screen when added are not listed. Newly installed apps
 Turn it on, long-press the home screen and choose a size under **Layout (레이아웃)**: `6x4`, `6x5`, `7x5`, `8x4`, `8x5`, `8x6` or `10x6`. `8x6` and `10x6` use smaller icons so that names still fit.
 
 > [!WARNING]
-> Changing the size moves your icons, and going back to 6x4 does not restore the old arrangement. If you turn this off while using another size, the home screen returns to 6x4 by itself.
+> Changing the size moves your icons, and choosing 6x4 there does not restore the old arrangement.
+
+Larger layouts need Spectrum's hook, so Spectrum keeps two home screens: the 6x4 one from before you turned this on, and your larger one.
+
+- **Turning this off** brings back the 6x4 one. Turning it on again brings back the larger one.
+- **A normal restart or turning the device off** puts the 6x4 one in place first, which holds the restart for up to 8 seconds. Once you have root again and soft rebooted, your larger one comes back by itself within a minute after unlocking. What you changed on the 6x4 one meanwhile is kept for the next time.
+- **Without notice**, as with a forced power-off or `adb reboot`, ColorOS rearranges the icons for 6x4 until then. What comes back is the larger home screen as it was after the last soft reboot.
+- If you upgraded from a version without this, there is no 6x4 copy yet, so ColorOS rearranges the icons the first time. The larger one still comes back.
+
+The Google Quick Share tile that ColorOS drops from quick settings after a normal restart comes back in the same way while [the global edition](#globalization-글로벌화) is on.
 
 ### App search icon in the taskbar (작업 표시줄 앱 검색 아이콘)
 

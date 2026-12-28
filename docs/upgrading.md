@@ -13,7 +13,7 @@ An APK with a different signature cannot be installed over the old one. If you h
 > [!WARNING]
 > Spectrum is not locked after an update, so the features you turned on [apply to the new firmware as they are](compatibility.md). Undoing them may not work on the new firmware, so turn them off **before you update**.
 
-**Automatic pause:** within 30 seconds after an update has been installed, Spectrum returns every feature to stock and remembers what was on. If the update app wants to restart right away, it is held for up to 2 minutes. If a feature could not be turned off, you are told, so check before you restart. After restarting into the new version, **Resume (다시 켜기)** on the overview brings everything back. If you resume before that, Spectrum does not pause again by itself for the same update, except when you tap the restart button in the update app. The home screen goes back to 6x4 and the icon positions are not restored.
+**Automatic pause:** within 30 seconds after an update has been installed, Spectrum returns every feature to stock and remembers what was on. If the update app wants to restart right away, it is held for up to 2 minutes. If a feature could not be turned off, you are told, so check before you restart. After restarting into the new version, **Resume (다시 켜기)** on the overview brings everything back. If you resume before that, Spectrum does not pause again by itself for the same update, except when you tap the restart button in the update app. The home screen goes back to 6x4 until you resume.
 
 It does not work by itself in these cases, so do it by hand: Vector or root is off, you have not unlocked the device since it booted, you restarted from the power menu within 30 seconds after the install finished, or you install from a computer or recovery.
 
@@ -41,7 +41,7 @@ To do it by hand:
 3. Use **Restore the original value (원래 값으로 복원)** for the GPU.
 4. Uninstall Spectrum and soft reboot.
 
-A font file you chose and the LHDC v3 list stay unused in `/data/adb/spectrum-overlays`. You can delete that folder after a full reboot.
+A font file you chose and the LHDC v3 list stay unused in `/data/adb/spectrum-overlays`. You can delete that folder after a full reboot. The copies of your home screens stay in `/data/adb/spectrum-home`, which you can delete too.
 
 The preparation script for soft reboots, `/data/adb/emulated-soft-reboot.d/spectrum.sh`, stays. It also helps when other tools soft reboot, but you can delete it if you do not need it.
 

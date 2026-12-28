@@ -119,7 +119,7 @@ Vector 대상을 추가했습니다. 소프트 재부팅하면 동작합니다.\
 일시 정지한 항목만 남아 있습니다. ‘다시 켜기’로 되돌릴 수 있습니다.	Only paused items are left. “Resume” restores them.
 Spectrum이 바꾼 설정이 없습니다.	Spectrum has not changed any setting.
 끄면 시스템이 업데이트될 수 있습니다.	The system can update once this is off.
-6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다.	Goes back to 6x4 and turns off. Turning it on again does not restore the size or icon positions.
+6x4로 되돌리고 끕니다. 다시 켜면 크기와 아이콘 위치도 돌아옵니다.	Goes back to 6x4 and turns off. Turning it on again also restores the size and icon positions.
 추천 옵션 %s개 중 아직 쓰지 않는 %s개를 목록에서 확인하고 한 번에 적용합니다.	Of %s recommended options, %s are not in use yet. Check the list and apply them in one go.
 추천 옵션 %s개 중 아직 쓰지 않는 것을 목록에서 확인하고 한 번에 적용합니다.	Of %s recommended options, check those not in use yet and apply them in one go.
 숨기기	Hide
@@ -969,7 +969,8 @@ Spectrum을 삭제할까요?	Uninstall Spectrum?
 바꾼 설정이 없어 바로 삭제합니다.	Nothing is changed, so it is uninstalled right away.
 바꾼 설정 %s개를 순정 상태로 되돌린 뒤 삭제합니다.	Returns %s changed settings to stock, then uninstalls Spectrum.
 \n- Spectrum에 저장한 설정도 지워집니다.	\n- Settings saved in Spectrum are deleted too.
-\n- 홈 화면이 6x4로 돌아가고, 아이콘 위치는 돌아오지 않습니다.	\n- The home screen goes back to 6x4 and your icon positions are not restored.
+\n- 홈 화면이 6x4로 돌아갑니다.	\n- The home screen goes back to 6x4.
+홈 화면을 저장한 뒤 재시작하거나 전원을 끕니다.	Saving the home screen, then restarting or turning off.
 \n- 삭제한 뒤 소프트 재부팅해야 실행 중인 앱에서도 빠집니다.	\n- Soft reboot afterwards to remove it from running apps too.
 Spectrum을 삭제합니다.	Uninstalling Spectrum.
 삭제하지 않았습니다	Not uninstalled

@@ -115,7 +115,9 @@ opaque() {
     cmd appops set --user 0 com.google.android.googlequicksearchbox SYSTEM_APPLICATION_OVERLAY "$mode" >/dev/null
 }
 # Whether SystemUI runs without hooks after repeated crashes, from its own folder (CrashGuard.java).
-guard=/data/user_de/0/com.android.systemui/spectrum_guard
+# Android hides the folders of other apps from an app, and its root shell too. Those of init's view are all there.
+device_data=/proc/1/root/data/user_de/0
+guard=$device_data/com.android.systemui/spectrum_guard
 guards() {
     sed -nE '1s#^/[^ ]+ [0-9]+$#paused=systemui#p; 1s#^retry [0-9]+$#retry=systemui#p' "$guard" 2>/dev/null || :
 }
@@ -170,6 +172,85 @@ left_page() {
     left_choice
     switch=$(settings --user 0 get secure disable_assistant_screen) || exit 63
     case "$switch" in 0|null|'') ;; *) page=none ;; esac
+}
+# Larger home screens need the hook. Without it, as after a normal restart, the launcher squeezes them into 6x4 for good and deletes what
+# has no room. So a copy of both is kept, "big" and "stock" (6x4), and the one that fits is put in place while the launcher is frozen.
+homes=/data/adb/spectrum-home
+home=$device_data/com.android.launcher
+switches=com.android.launcher_unique_shared_prefs.xml
+home_files='databases/launcher.db databases/launcher.db-journal shared_prefs/com.android.launcher_unique_shared_prefs.xml shared_prefs/com.android.launcher3.prefs.xml'
+boot_id() { cat /proc/sys/kernel/random/boot_id; }
+home_size() { echo "$(settings get system layout_cellcount_x) $(settings get system layout_cellcount_y)"; }
+big_home() { case "$(home_size)" in '6 4'|'4 6'|' '|*null*) return 1 ;; esac; }
+freeze() { for pid in $(pidof com.android.launcher); do kill -"${1:-STOP}" "$pid"; done; }
+# Keeps the home as it is now. The launcher goes on.
+home_copy() { freeze; copied=; home_save "$1" || copied=no; freeze CONT; [ -z "$copied" ]; }
+# Puts home $2 in place of the present one, which is kept as $1. The launcher only ends if there was something to change.
+home_swap() {
+    freeze
+    if ! home_save "$1"; then freeze CONT; return 1; fi
+    swapped=; home_load "$2" "$1" || { swapped=no; home_load "$1" "$1"; }
+    am force-stop com.android.launcher
+    [ -z "$swapped" ]
+}
+# settings itself may not write to a file in /data/adb.
+home_save() {
+    rm -rf "${homes:?}/new"; mkdir -p "$homes/new" && chmod 700 "$homes" || return 1
+    for file in $home_files; do
+        if [ -f "$home/$file" ]; then cat "$home/$file"; fi > "$homes/new/${file##*/}" || return 1
+    done
+    [ -s "$homes/new/launcher.db" ] && echo "$(settings get secure launcher_layout_parameter)" > "$homes/new/layout" && home_size > "$homes/new/size" &&
+        boot_id > "$homes/new/boot" && rm -rf "${homes:?}/$1" && mv "$homes/new" "$homes/$1"
+}
+restore_setting() { if [ "$3" = null ]; then settings delete "$1" "$2" >/dev/null; else settings put "$1" "$2" "$3"; fi; }
+# The launcher keeps its switches in the same file as the layout. Home $1 gets those of home $2, which was in use last.
+home_prefs() {
+    awk '/^ *<boolean name="(is|enable)_/ { split($0, part, "\""); name=part[2] } !/^ *<boolean name="(is|enable)_/ { name="" }
+        NR == FNR { if (name != "") now[name]=$0; next }
+        name in now { print now[name]; delete now[name]; next }
+        /^<\/map>/ { for (name in now) print now[name] }
+        { print }' "$homes/$2/$switches" "$homes/$1/$switches" > "$homes/switches" && grep -q '^</map>' "$homes/switches" &&
+        cat "$homes/switches" > "$homes/$1/$switches"
+    rm -f "$homes/switches"
+}
+home_load() {
+    [ -s "$homes/$1/launcher.db" ] && read -r x y < "$homes/$1/size" || return 1
+    home_prefs "$1" "$2"
+    for file in $home_files; do
+        [ ! -f "$home/$file" ] || cat "$homes/$1/${file##*/}" > "$home/$file" || return 1
+    done
+    restore_setting system layout_cellcount_x "$x" && restore_setting system layout_cellcount_y "$y" &&
+        restore_setting secure launcher_layout_parameter "$(cat "$homes/$1/layout")" && boot_id > "$homes/$1/boot"
+}
+# A small home since this very start is the user's choice, so an older big one must not come back.
+drop_big() { [ ! -d "$homes/big" ] || [ "$(cat "$homes/big/boot")" != "$(boot_id)" ] || rm -rf "${homes:?}/big"; }
+home_out() {
+    if ! big_home; then drop_big; return; fi
+    # Without a 6x4 copy the launcher makes one from the big home, as it always did.
+    if [ -d "$homes/stock" ]; then home_swap big stock; else home_copy big; fi || return 1
+    echo out > "$homes/big/boot"
+}
+# Without the hook of the global edition Google switches its Quick Share tile off, and quick settings drop it.
+share=com.google.android.gms/.nearby.sharing.SharingTileService
+tiles() { settings get secure sysui_qs_tiles; }
+tiles_save() { # "wait" while the tile is still to come back.
+    now=$(tiles)
+    case "$now" in *"custom($share)"*) mkdir -p "$homes" && chmod 700 "$homes" && { boot_id; echo "$now"; } > "$homes/tiles"; return ;; esac
+    [ -f "$homes/tiles" ] || return 0
+    if [ "$(sed -n 1p "$homes/tiles")" = "$(boot_id)" ]; then rm -f "$homes/tiles"; return; fi # Removed by the user.
+    echo wait
+}
+tiles_back() {
+    [ "$(tiles_save)" = wait ] && [ "$(getprop persist.spectrum.google.global)" = 1 ] || return 0
+    cmd package query-services --components --user 0 -a android.service.quicksettings.action.QS_TILE -p com.google.android.gms |
+        grep -q 'SharingTileService$' || { echo wait; return; }
+    old=$(sed -n 2p "$homes/tiles")
+    if [ "$(echo "$old" | sed "s|,custom($share)||; s|^custom($share),||")" = "$(tiles)" ]; then
+        cmd statusbar set-tiles "$old" >/dev/null || : # In its old place.
+        sleep 1
+    fi
+    case "$(tiles)" in *"custom($share)"*) ;; *) cmd statusbar add-tile "$share" >/dev/null; sleep 1 ;; esac
+    tiles_save
 }
 tool() {
 case "$1" in
@@ -523,8 +604,28 @@ case "$1" in
                 ;;
             *) exit 56 ;;
         esac
+        old=$(getprop persist.spectrum.grid)
         setprop persist.spectrum.grid "$new" && [ "$(getprop persist.spectrum.grid)" = "$new" ] || exit 56
+        # The other home is a bonus: the switch works without it.
+        case "$old:$new" in
+            1:) home_out || : ;;
+            :1) if [ -d "$homes/big" ]; then home_swap stock big; else home_copy stock; fi || : ;;
+        esac
         am force-stop com.android.launcher # It reads the tablet grid flag when it starts.
+        ;;
+    away) # Android is about to restart or turn off for real (RestartHooks.java).
+        tiles_save >/dev/null || :
+        [ "$(getprop persist.spectrum.grid)" = 1 ] || exit 0
+        home_out || exit 56
+        ;;
+    back) # After each start with hooks. Prints "wait" while something can't come back yet.
+        tiles_back
+        [ "$(getprop persist.spectrum.grid)" = 1 ] || exit 0
+        if big_home; then home_copy big || exit 56; exit 0; fi # Also for a restart that nobody announces.
+        drop_big
+        if [ ! -d "$homes/big" ]; then home_copy stock || exit 56
+        elif logged com.android.launcher | grep -q '^Tablet grid ready$'; then home_swap stock big || exit 56
+        else echo wait; fi
         ;;
     korean)
         overlays=$(cmd overlay list) || exit 58

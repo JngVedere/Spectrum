@@ -103,7 +103,7 @@
     <string name="panel_warn">A change restarts the panel.</string>
     <string name="grid_title">Tablet home screen layout</string>
     <string name="grid_help">Lets you choose home screen sizes up to 10x6 instead of only 6x4.</string>
-    <string name="grid_info"># Choosing a size\nHold the home screen and choose under “Layout”. In portrait the two numbers swap.\n6x4, 6x5, 7x5, 8x4, 8x5, 8x6, 10x6\n# Turning it off\nWith another size, the home screen goes back to 6x4 by itself.</string>
+    <string name="grid_info"># Choosing a size\nHold the home screen and choose under “Layout”. In portrait the two numbers swap.\n6x4, 6x5, 7x5, 8x4, 8x5, 8x6, 10x6\n# Turning it off\nThe home screen goes back to 6x4. Turning it on again brings back the size and icon positions.\n# Normal restart\nWithout root the home screen shows as 6x4. Your own comes back after you root again and soft reboot.</string>
     <string name="grid_warn">Icons may move. The home screen restarts when you turn this on or off.</string>
     <string name="korean_title">Korean text fixes</string>
     <string name="korean_help">For Korean users: translates the Chinese and English left in the China edition into Korean and improves the stock search and the widget page.</string>
