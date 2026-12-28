@@ -42,7 +42,7 @@ final class RefreshHooks {
     Matcher m = PACKAGE.matcher(reason);
     while (m.find()) {
       String value = HookEnv.property("persist.spectrum.rr." + m.group(1));
-      if (value.matches("[1-4]")) return value.charAt(0) - '0';
+      if (value.length() == 1 && value.charAt(0) >= '1' && value.charAt(0) <= '4') return value.charAt(0) - '0';
     }
     return 0;
   }

@@ -26,6 +26,8 @@ public final class BackgroundPolicy {
     private static final String GOOGLE = "com.google.android.googlequicksearchbox";
     private static final Pattern REASON = Pattern.compile("^o-(?:kill|stop)\\((\\d{1,6})\\)");
 
+    private static final Pattern AVAILABLE = kb("MemAvailable"), SWAP = kb("SwapFree");
+
     /**
      * @param keep the user chose to keep this app
      * @param services "clear all" should leave running services alone; always so for kept apps
@@ -66,11 +68,15 @@ public final class BackgroundPolicy {
 
     /** 1.5 GB available and 2 GB of swap left; below either, ColorOS cleans up as usual. */
     public static boolean roomy(String meminfo) {
-        return kb("MemAvailable", meminfo) >= 1536 * 1024 && kb("SwapFree", meminfo) >= 2048 * 1024;
+        return kb(AVAILABLE, meminfo) >= 1536 * 1024 && kb(SWAP, meminfo) >= 2048 * 1024;
     }
 
-    private static long kb(String key, String meminfo) {
-        Matcher m = Pattern.compile("(?m)^" + key + ":\\s+(\\d{1,12}) kB$").matcher(meminfo);
+    private static Pattern kb(String key) {
+        return Pattern.compile("(?m)^" + key + ":\\s+(\\d{1,12}) kB$");
+    }
+
+    private static long kb(Pattern line, String meminfo) {
+        Matcher m = line.matcher(meminfo);
         return m.find() ? Long.parseLong(m.group(1)) : 0;
     }
 }

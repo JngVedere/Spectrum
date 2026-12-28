@@ -326,7 +326,7 @@ final class SettingsRows {
         row.enabled = raw.containsKey(key);
         row.on = GoogleSettings.value(key, raw.get(key)) == 1;
         row.summary = help;
-        String working = GoogleSettings.state(key, report);
+        String working = GoogleSettings.state(key, report, raw);
         if (!tr("동작 중").equals(working)) row.status(working);
         return row;
     }

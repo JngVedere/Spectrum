@@ -3,6 +3,7 @@ package dev.opd.spectrum.google;
 import static dev.opd.spectrum.Lang.tr;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 /**
  * Which Vector targets a root action needs, from what the hooks do (GoogleModuleEntry, BtCodecs). tools.sh compares them
@@ -19,10 +20,10 @@ public final class HookTargets {
 
     /** Every target in META-INF/xposed/scope.list, with a name for the ones whose label Spectrum can't see. */
     public static final Map<String, String> ALL = new LinkedHashMap<>();
-    private static final Map<String, List<String>> ROWS = new LinkedHashMap<>();
+    private static final Map<Pattern, List<String>> ROWS = new LinkedHashMap<>();
 
     private static void row(String action, String... targets) {
-        ROWS.put(action, List.of(targets));
+        ROWS.put(Pattern.compile(action), List.of(targets));
     }
 
     static {
@@ -79,8 +80,8 @@ public final class HookTargets {
     }
 
     public static Set<String> of(String action) {
-        for (Map.Entry<String, List<String>> row : ROWS.entrySet())
-            if (action.matches(row.getKey())) return new LinkedHashSet<>(row.getValue());
+        for (Map.Entry<Pattern, List<String>> row : ROWS.entrySet())
+            if (row.getKey().matcher(action).matches()) return new LinkedHashSet<>(row.getValue());
         return Set.of();
     }
 
