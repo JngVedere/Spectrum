@@ -72,29 +72,36 @@ final class UpdateHooks {
 
   /** Null once everything is off. On WORKER only. Must not throw: that would end the watch. */
   static String failure(String update) {
+    Bundle result = ask("pause", update);
+    changed += result.getInt("count");
+    if (result.getString("error") == null) HookEnv.info("paused everything: " + result.getInt("count"));
+    return result.getString("error");
+  }
+
+  /** The app's answer, with "error" if something went wrong. On WORKER only. Doesn't throw. */
+  static Bundle ask(String method, String arg) {
     PowerManager.WakeLock awake = null;
+    Bundle result = null;
+    String error = "no answer";
     try {
       Context context = HookEnv.systemContext();
-      awake = context.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "spectrum:update");
+      awake = context.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "spectrum:" + method);
       awake.acquire(LIMIT_S * 1000L);
       // Unstable: a stable one would take this process down with the app.
       try (ContentProviderClient app = context.getContentResolver().acquireUnstableContentProviderClient("dev.opd.spectrum.settings")) {
-        Bundle result = app == null ? null : app.call("pause", update, null);
-        if (result != null) changed += result.getInt("count");
-        String error = result == null ? "no answer" : result.getString("error");
-        if (error != null) {
-          HookEnv.info("pause failed: " + error);
-          return error;
-        }
-        HookEnv.info("paused everything: " + result.getInt("count"));
-        return null;
+        result = app == null ? null : app.call(method, arg, null);
+        if (result != null) error = result.getString("error");
       }
     } catch (Throwable t) {
-      HookEnv.error("pause failed", t);
-      return t.toString();
+      HookEnv.error(method + " failed", t);
+      error = t.toString();
     } finally {
       if (awake != null && awake.isHeld()) awake.release();
     }
+    if (result == null) result = new Bundle();
+    if (error != null) HookEnv.info(method + " failed: " + error);
+    result.putString("error", error);
+    return result;
   }
 
   private static boolean fromUpdater(int uid) {

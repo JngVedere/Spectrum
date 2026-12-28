@@ -293,7 +293,7 @@ final class Dashboard {
                 chosen[rows.size()] = true;
                 rows.add(row.keys().isEmpty() ? Popup.Row.heading(row.label()) : new Popup.Row(row.label(), switch (row.keys().get(0)) {
                     case "ota" -> tr("끄면 시스템이 업데이트될 수 있습니다.");
-                    case "grid" -> tr("6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다."); // The launcher itself does, as it starts.
+                    case "grid" -> tr("6x4로 되돌리고 끕니다. 다시 켜면 크기와 아이콘 위치도 돌아옵니다.");
                     default -> row.detail();
                 }));
             }
@@ -325,7 +325,7 @@ final class Dashboard {
             popup(tr("Spectrum을 삭제할까요?"))
                     .message((count == 0 ? tr("바꾼 설정이 없어 바로 삭제합니다.") : tr("바꾼 설정 %s개를 순정 상태로 되돌린 뒤 삭제합니다.", count))
                             + tr("\n- Spectrum에 저장한 설정도 지워집니다.")
-                            + (Objects.equals(values.get("grid"), target.get("grid")) ? "" : tr("\n- 홈 화면이 6x4로 돌아가고, 아이콘 위치는 돌아오지 않습니다."))
+                            + (Objects.equals(values.get("grid"), target.get("grid")) ? "" : tr("\n- 홈 화면이 6x4로 돌아갑니다."))
                             + tr("\n- 삭제한 뒤 소프트 재부팅해야 실행 중인 앱에서도 빠집니다.")
                             + (now.unread().isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", now.unread())))
                     .cancel().primary(tr("모두 끄고 삭제"), () -> all(() -> {
