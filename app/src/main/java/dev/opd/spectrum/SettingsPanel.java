@@ -41,10 +41,14 @@ final class SettingsPanel {
     private int taps;
     private Toast told;
 
-    SettingsPanel(MainActivity activity, Executor worker, Runnable uninstall) {
+    SettingsPanel(MainActivity activity, Executor worker, Runnable recommend, Runnable uninstall) {
         this.activity = activity;
         this.worker = worker;
         language();
+        if (activity.findViewById(R.id.globalTab) != null) { // Its options only exist in the codecLab build.
+            View options = card(R.id.settingsPage, R.string.recommend_title, tr("추천 옵션 %s개 중 아직 쓰지 않는 것을 목록에서 확인하고 한 번에 적용합니다.", Recommended.OPTIONS.size()));
+            Controls.button(Controls.row(options.findViewById(R.id.toolControls)), activity.getString(R.string.recommend_use), recommend);
+        }
         View update = card(R.id.settingsPage, R.string.update_title, "");
         TextView version = update.findViewById(R.id.toolHelp);
         version.setTextAppearance(R.style.Copy_Title_Item);
