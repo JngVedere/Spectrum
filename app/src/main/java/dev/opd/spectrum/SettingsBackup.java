@@ -107,6 +107,9 @@ final class SettingsBackup {
 
     static boolean valid(String key, String value) {
         if (value.length() > 255) return false;
+        // These two also refuse the same icon or place twice, as the root action does.
+        if (key.startsWith("bar.")) return BarOptions.valid(key.substring(4), value);
+        if (key.equals("bt.slots")) return CodecSlots.valid(value);
         Item item = ITEMS.get(key);
         if (item != null) return value.matches(item.values);
         return app(key) != null && value.matches(PER_APP.get(kind(key)));
@@ -274,7 +277,18 @@ final class SettingsBackup {
         Set<String> targets = new LinkedHashSet<>();
         for (String key : changes(now, target)) if (ITEMS.containsKey(key))
             targets.addAll(HookTargets.of(ITEMS.get(key).command + " " + target.get(key)));
+        // The other app settings only need the system, which is added without asking.
+        String capsules = capsules(now, target);
+        if (capsules != null) targets.addAll(HookTargets.of(capsules));
         return targets;
+    }
+
+    /** The action for the apps with a capsule, which always takes the whole list, or null while it stays the same. */
+    private static String capsules(Map<String, String> now, Map<String, String> target) {
+        if (changes(now, target).stream().noneMatch(key -> kind(key).equals("capsule"))) return null;
+        Map<String, String> apps = new TreeMap<>();
+        target.forEach((key, value) -> { if (kind(key).equals("capsule")) apps.put(app(key), value); });
+        return "capsuleset " + (apps.isEmpty() ? "clear" : BarOptions.apps(apps));
     }
 
     /** The name of the switch a root action belongs to, or null if it isn't in the settings file. */
@@ -339,12 +353,8 @@ final class SettingsBackup {
             attempt(root, "keepset " + app(key) + (target.containsKey(key) ? " 1" : " 0"), List.of(key), errors);
         for (String key : changes) if ("hide".equals(kind(key)))
             attempt(root, "hideset " + app(key) + " " + target.getOrDefault(key, "clear"), List.of(key), errors);
-        List<String> capsules = changes.stream().filter(key -> kind(key).equals("capsule")).toList();
-        if (!capsules.isEmpty()) {
-            Map<String, String> apps = new TreeMap<>();
-            target.forEach((key, value) -> { if (kind(key).equals("capsule")) apps.put(app(key), value); });
-            attempt(root, "capsuleset " + (apps.isEmpty() ? "clear" : BarOptions.apps(apps)), capsules, errors);
-        }
+        String capsules = capsules(now, target);
+        if (capsules != null) attempt(root, capsules, changes.stream().filter(key -> kind(key).equals("capsule")).toList(), errors);
         List<String> pens = changes.stream().filter(key -> kind(key).equals("pen")).toList();
         List<String> rates = changes.stream().filter(key -> kind(key).equals("rr")).toList();
         // A pen app only gets a rate of its own while none is set, so changed ones leave first and return after the rates.

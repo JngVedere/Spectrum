@@ -380,7 +380,7 @@ Skips the lock screen while connected to a registered Wi-Fi network. After a reb
 
 Saves Spectrum's settings to a JSON file and loads them again. When loading, it first shows what would change, and changes it only when you tap **Apply (적용)**.
 
-- Per-app settings (refresh rate, pen latency, background, root hiding exceptions) become exactly what the file says. Apps that are not in the file are turned off or go back to the default rule, and apps that are not installed are skipped.
+- Per-app settings (refresh rate, pen latency, background, root hiding exceptions, notification capsules) become exactly what the file says. Apps that are not in the file are turned off or go back to the default rule, and apps that are not installed are skipped.
 - A single unknown entry or invalid value makes Spectrum reject the whole file.
 - **Undo (되돌리기)** goes back to the settings from just before the last import.
 - Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi, game frame interpolation.
