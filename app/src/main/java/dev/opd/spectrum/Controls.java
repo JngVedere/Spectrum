@@ -168,6 +168,15 @@ final class Controls {
         view.setBackground(shape);
     }
 
+    /** A row outlined in a colour, on a faint fill of the same colour. */
+    static void tint(View view, int color) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setCornerRadius(size(view, R.dimen.corner_inner));
+        shape.setColor(ColorStateList.valueOf(color).withAlpha(32));
+        shape.setStroke(size(view, R.dimen.stroke), color);
+        view.setBackground(new android.graphics.drawable.RippleDrawable(view.getContext().getColorStateList(R.color.ripple), shape, null));
+    }
+
     /** Capsules after the title and its (i), naming the modules the option needs. */
     static void modules(LinearLayout row, String... names) {
         for (String name : names) {
