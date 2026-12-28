@@ -72,7 +72,8 @@ korean() {
     CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.KoreanOverlay "$@" >/dev/null 2>&1
 }
 koreans() { cmd overlay list | sed -n "s/^$1 android:spectrum\.ko\.//p"; }
-vector() { /system/bin/app_process -Djava.class.path=/data/adb/modules/zygisk_vector/daemon.apk /system/bin --nice-name=VectorCli org.matrix.vector.daemon.Cli "$@" 2>/dev/null; }
+vector_apk=/data/adb/modules/zygisk_vector/daemon.apk # A zip that waits for the restart has none yet.
+vector() { [ -e "$vector_apk" ] && /system/bin/app_process -Djava.class.path=$vector_apk /system/bin --nice-name=VectorCli org.matrix.vector.daemon.Cli "$@" 2>/dev/null; }
 targets='system com.android.systemui com.android.launcher com.google.android.googlequicksearchbox'
 # Everything scopeadd may add: META-INF/xposed/scope.list.
 addable='system com.android.bluetooth com.android.incallui com.android.contacts com.android.mms com.android.settings com.oplus.wirelesssettings com.android.systemui com.android.launcher com.google.android.googlequicksearchbox com.netflix.mediaclient com.coloros.assistantscreen com.heytap.mydevices com.heytap.themestore com.heytap.quicksearchbox com.oplus.dmp com.oplus.ovoicemanager.wakeup com.oplus.aimemory com.coloros.operationManual com.coloros.gallery3d com.coloros.smartsidebar com.oplus.cosa com.oplus.notificationmanager'
@@ -126,8 +127,9 @@ vector_target() {
         listed | grep -q "^$1 "
     fi
 }
-# Vector says it is no target. No answer isn't a no.
+# Vector says it is no target, or isn't there. No answer isn't a no.
 untargeted() {
+    [ -e "$vector_apk" ] || return 0
     if [ "$overview" = 1 ]; then list=$scope_list; else list=$(vector scope ls dev.opd.spectrum) || list=; fi
     answered "$list" && ! printf '%s\n' "$list" | grep -q "^$1 "
 }
@@ -135,7 +137,8 @@ untargeted() {
 # the user has to agree to those first. Only "system", the basic target, is added without asking.
 require() {
     list=$(listed) || list=
-    answered "$list" || return 0 # Setters that can't do without a target still check it themselves.
+    # Saved now, an option would look on without doing anything. Only the Korean texts and a refresh rate work without a hook.
+    answered "$list" || case "$1" in koreanset|rate) return 0 ;; *) exit 89 ;; esac
     known_list=$list
     base=; missing=
     for target in $need; do

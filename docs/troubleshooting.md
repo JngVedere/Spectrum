@@ -77,6 +77,7 @@ If another tool restarted Android, Vector's old compiler mount is left behind. I
 |---|---|
 | Could not get root access (루트 권한을 확인하지 못했습니다) | Tap **Open KernelSU (KernelSU 열기)** on the overview, allow Spectrum there and come back |
 | Allow Spectrum under Superuser in KernelSU… (KernelSU의 ‘슈퍼유저’에서 Spectrum을 허용하세요…) | The same. KernelSU does not ask by itself |
+| This can't be turned on because Vector is not running… (Vector가 실행되고 있지 않아 켤 수 없습니다…) | Do what the button beside the root state on the overview says |
 | Only works on Android 17 (Android 17에서만 쓸 수 있습니다) | Other Android versions are not supported. See [Compatibility](compatibility.md) |
 | The boot session or GPU settings changed (부팅 세션 또는 GPU 설정이 변경되었습니다) | Read the values again and retry. Turn off any other GPU tool |
 | Another tool changed the audio policy (다른 도구에서 오디오 정책을 바꿨습니다) | Undo it in that tool first. Spectrum does not overwrite it |
