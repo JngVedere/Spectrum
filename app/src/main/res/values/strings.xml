@@ -71,7 +71,7 @@
     <string name="integrations">Lifting China limits</string>
     <string name="integrations_help">Lifts the limits on Google features that only the China edition has.</string>
     <string name="modules_title">A required module is off or missing</string>
-    <string name="modules_missing">Features marked with Zygisk Next and Vector beside their name need both modules to be on. Features without the marks work as they are.\n# How to fix it\n- Install both modules or turn them on in your root manager.\n- Then do a soft reboot.</string>
+    <string name="modules_missing">Features marked with Zygisk Next and Vector beside their name need both modules to be on. Features without the marks work as they are.\n# How to install\n- Tap a button below to get the zip file of a module that is missing.\n- Install it on the Module tab of KernelSU, and turn on a module that is off.\n- Come back to Spectrum and do a soft reboot.</string>
     <string name="integrations_info"># Protect Google apps\nKeeps the HeyTap store from disabling or hiding Google apps.\n# Tell apps this is a global device\nHides the mark of a device for China from all apps except OPPO\'s. The model and build stay as they are. Turn it on and do a soft reboot to get these:\n- Quick Share\n- The Quick Share and Google Lens buttons in the Photos app\n- Screen translation in the Smart Sidebar (All &gt; More). It needs Circle to Search too.\n- “Send to Gemini” in Breeno Memory when the Gemini app can receive shares\n# Google services on the first Settings page\nShows them right on the first page of the Settings app.</string>
     <string name="cts_title">Circle to Search</string>
     <string name="cts_help">Hold the gesture bar to search the screen.</string>

@@ -588,7 +588,7 @@ final class Dashboard {
         Controls.button(buttons, tr("모두 일시 정지"), () -> offAll(true)).setEnabled(idle);
         Controls.button(buttons, tr("모두 끄기"), () -> offAll(false)).setEnabled(idle);
         int unused = unused();
-        if (unused > 0 && !stock.paused() && !Recommended.hidden(activity)) offerRecommended(unused, idle); // Paused, "resume" comes first.
+        if (unused > 0 && state.step() == RootControl.Step.NONE && !stock.paused() && !Recommended.hidden(activity)) offerRecommended(unused, idle); // Paused, "resume" comes first.
     }
 
     /** How many recommended options are off, or 0 while that isn't known. */

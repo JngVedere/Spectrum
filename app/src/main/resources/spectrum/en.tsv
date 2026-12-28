@@ -240,6 +240,14 @@ GPU 설정 변경 중…	Changing the GPU setting…
 루트 확인 실패	Root check failed
 KernelSU 열기	Open KernelSU
 KernelSU 받기	Get KernelSU
+설치 방법	How to install
+%s 받기	Get %s
+소프트 재부팅이 필요합니다	A soft reboot is needed
+모듈은 설치됐지만 아직 실행되지 않았습니다.	The modules are installed but not running yet.
+Vector에서 Spectrum이 꺼져 있습니다	Spectrum is off in Vector
+켜고 소프트 재부팅하면 기능을 쓸 수 있습니다.	Turn it on and soft reboot to use the features.
+Vector에서 Spectrum을 켰습니다. 소프트 재부팅하면 동작합니다.\n\n	Turned Spectrum on in Vector. It works after a soft reboot.\n\n
+Spectrum 꺼짐	Spectrum off
 변경 결과 확인 필요	Check the result
 루트와 기기 상태를 다시 확인하세요.	Check root and the state of the device again.
 루트 권한 승인됨	Root access granted
@@ -337,7 +345,7 @@ Android 17에서만 쓸 수 있습니다.	Only works on Android 17.
 Google 설정을 다시 읽은 값이 다릅니다. 새로고침하세요.	The Google setting reads back differently. Refresh.
 파일 또는 주소 형식이 맞지 않습니다.	The file or address has the wrong format.
 임시 파일 상태를 확인하지 못했습니다.	Could not check the temporary files.
-su를 실행할 수 없습니다. 기존 루트 환경을 확인하세요.	Could not run su. Check your root setup.
+KernelSU의 ‘슈퍼유저’에서 Spectrum을 허용하세요. 승인 창은 따로 뜨지 않습니다.	Allow Spectrum under Superuser in KernelSU. It does not ask by itself.
 응답 시간이 초과되었습니다. 상태를 다시 확인하세요.	Timed out. Check the state again.
 정책 파일이 너무 큽니다.	The policy file is too large.
 GPU 상태가 지원 조건과 다릅니다.	The GPU is not in a supported state.

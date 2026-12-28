@@ -56,8 +56,8 @@ Without Vector and Zygisk Next, these still work: system font, low-latency audio
 ## Getting started
 
 1. Install the APK from [Releases](https://github.com/JngVedere/Spectrum/releases/latest) and open Spectrum.
-2. Allow the root request.
-3. Turn on the Spectrum module in the Vector manager.
+2. Allow Spectrum under Superuser in KernelSU.
+3. Follow the button on the overview: it helps you install Zygisk Next and Vector and turns Spectrum on in Vector.
 4. Turn on the features you want. If an app has to be added to Vector's scope, Spectrum asks first and adds it when you **Accept**.
 5. Tap **Soft reboot**.
 

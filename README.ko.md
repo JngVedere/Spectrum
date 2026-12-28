@@ -56,8 +56,8 @@ Vector와 Zygisk Next가 없어도 시스템 글꼴, 저지연 오디오, 미디
 ## 시작하기
 
 1. [릴리스](https://github.com/JngVedere/Spectrum/releases/latest)의 APK를 설치하고 Spectrum을 엽니다.
-2. 루트 권한 요청을 허용합니다.
-3. Vector 관리자에서 Spectrum 모듈을 켭니다.
+2. KernelSU의 슈퍼유저 탭에서 Spectrum을 허용합니다.
+3. 개요의 버튼을 따라 합니다. Zygisk Next와 Vector 설치를 안내하고, Vector에서 Spectrum을 켜 줍니다.
 4. 원하는 기능을 켭니다. Vector 대상에 추가할 앱이 있으면 물어보며, **수락**하면 추가합니다.
 5. **소프트 재부팅**을 누릅니다.
 
