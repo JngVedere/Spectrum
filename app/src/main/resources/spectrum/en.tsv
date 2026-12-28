@@ -459,6 +459,7 @@ Spectrum 설정 파일이 아닙니다.	This is not a Spectrum settings file.
 네트워크 속도 · 표시 방식	Network speed · format
 Bluetooth 배터리 숫자	Bluetooth battery number
 가려진 알림 개수	Number of hidden notifications
+알림 · 어느 쪽으로 밀어도 지우기	Notifications · clear with a swipe either way
 상태 표시줄 아이콘 · 간격	Status bar icons · space
 상태 표시줄 아이콘 · 순서	Status bar icons · order
 상태 표시줄 아이콘 · 숨길 아이콘	Status bar icons · icons to hide
@@ -509,6 +510,7 @@ Bluetooth 배터리 숫자	Bluetooth battery number
 표시 방식	Format
 Bluetooth 배터리를 숫자로 표시	Show Bluetooth battery as a number
 가려진 알림 개수 표시	Show the number of hidden notifications
+어느 쪽으로 밀어도 지우기	Clear with a swipe either way
 간격	Space
 순서	Order
 숨길 아이콘	Icons to hide
