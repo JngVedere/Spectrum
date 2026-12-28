@@ -35,6 +35,8 @@ final class CapsuleHooks {
       return size() > 200;
     }
   };
+  /** The notifications that only have a capsule because of Spectrum. The time limit leaves ColorOS's own capsules alone. */
+  private static final Set<Object> ours = Collections.newSetFromMap(new WeakHashMap<>());
   /** The copy of ColorOS's plugin whose capsule is in the bar; SystemUI loads more than one. */
   private static ClassLoader plugin;
 
@@ -48,10 +50,10 @@ final class CapsuleHooks {
   private static void apps(ClassLoader cl) throws Exception {
     Class<?> filter = cl.loadClass(ALERT + "OplusLiveAlertFilterByPlugin"), store = cl.loadClass(ALERT + "OplusLiveAlertNotificationsRepository");
     HookEnv.hook(StatusBarHooks.method(filter, "filterEntry"), chain -> {
-      Object stock = chain.proceed();
-      // ColorOS asks again after other changes, also about the ones it chose itself.
-      if (timeIsUp(sbn(chain.getArg(0)))) return 0;
-      return (int) stock == 0 && wanted(chain.getArg(0)) ? STATUS_BAR : stock;
+      Object stock = chain.proceed(), entry = chain.getArg(0);
+      boolean mine = (int) stock == 0 && wanted(entry);
+      if (mine) ours.add(entry); else ours.remove(entry);
+      return mine ? STATUS_BAR : stock;
     });
     Method remove = StatusBarHooks.method(store, "access$removeLiveAlert");
     Handler main = new Handler(Looper.getMainLooper());
@@ -87,7 +89,7 @@ final class CapsuleHooks {
     if ((post.flags & Notification.FLAG_GROUP_SUMMARY) != 0 || template.endsWith("MediaStyle")) return false;
     boolean progress = extras.getInt(Notification.EXTRA_PROGRESS_MAX) > 0 || extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)
         || template.endsWith("ProgressStyle");
-    // Silent ones, like "running in the background", would never leave the bar.
+    // Silent ones, like "running in the background", would never leave the bar. Most downloads are silent too, so progress is enough.
     int importance = (int) StatusBarHooks.method(entry.getClass(), "getImportance").invoke(entry);
     return progress || rule.equals("1") && importance >= 3;
   }
@@ -95,11 +97,11 @@ final class CapsuleHooks {
   /** Takes the capsule away after the chosen time, if it is Spectrum's and nothing new arrived. */
   private static void later(Handler main, Method remove, Object store, Object entry) throws ReflectiveOperationException {
     int seconds = StatusBarHooks.value("capsule.time");
-    if (seconds == 0 || !wanted(entry)) return;
+    if (seconds == 0 || !ours.contains(entry) || !wanted(entry)) return;
     StatusBarNotification shown = sbn(entry);
     main.postDelayed(() -> StatusBarHooks.part("capsule time", () -> {
       StatusBarNotification now = sbn(entry);
-      if (now.getPostTime() != shown.getPostTime() || !wanted(entry)) return;
+      if (now.getPostTime() != shown.getPostTime() || StatusBarHooks.value("capsule.time") == 0 || !ours.contains(entry) || !wanted(entry)) return;
       over.put(now.getKey(), now.getPostTime());
       remove.invoke(null, store, entry);
     }), seconds * 1000L);
