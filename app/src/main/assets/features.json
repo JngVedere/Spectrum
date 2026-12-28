@@ -53,6 +53,7 @@
     "배터리 숫자": ["com.android.systemui"],
     "네트워크 속도": ["com.android.systemui"],
     "상태 표시줄 아이콘": ["com.android.systemui"],
+    "알림 밀어서 지우기": ["com.android.systemui"],
     "알림 캡슐 (Fluid Cloud)": ["com.android.systemui"],
     "캡슐 모양과 미디어": ["com.android.systemui"],
 

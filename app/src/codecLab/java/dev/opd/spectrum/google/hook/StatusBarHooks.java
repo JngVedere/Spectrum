@@ -92,6 +92,7 @@ final class StatusBarHooks {
     part("network speed", () -> speed(cl));
     part("Bluetooth number", () -> bluetooth(cl));
     part("notification count", () -> count(cl));
+    part("notification swipe", () -> swipe(cl));
     part("icons", () -> icons(cl));
     HookEnv.info("Status bar ready");
   }
@@ -546,6 +547,32 @@ final class StatusBarHooks {
   }
 
   // ---- Notifications ----
+
+  /**
+   * Clears a notification swiped either way: the direction with the buttons is answered like the other one, for the cards of
+   * capsules too. The buttons are not made either, which SystemUI leaves out by itself where it takes the device for global.
+   */
+  private static void swipe(ClassLoader cl) throws Exception {
+    ThreadLocal<Boolean> asking = new ThreadLocal<>();
+    String rows = "notification.row.", oplus = "com.oplus.systemui.";
+    HookEnv.hook(method(cl.loadClass(oplus + rows + "swipe.OplusSwipeHelperExImpl"), "shouldNotShowMenuExt"), chain -> value("swipe") == 1 ? Boolean.TRUE : chain.proceed());
+    HookEnv.hook(method(cl.loadClass(oplus + "statusbar.notification.stack.NotificationStackScrollLayoutControllerExtImpl"), "canChildBeDismissedInDirectionOverride"),
+        chain -> value("swipe") == 1 && chain.getArg(0) instanceof View row ? chain.proceed(new Object[]{row, row.getLayoutDirection() != View.LAYOUT_DIRECTION_RTL}) : chain.proceed());
+    HookEnv.hook(cl.loadClass("com.oplusos.systemui.common.feature.FeatureOption").getDeclaredMethod("isExpRegion"),
+        chain -> asking.get() != null ? Boolean.TRUE : chain.proceed());
+    for (Method asks : new Method[]{method(cl.loadClass(oplus + rows + "NotificationMenuRowExtImpl"), "createMenuViewsExt"), method(cl.loadClass(BAR + rows + "NotificationMenuRow"), "onTouchMove")}) {
+      HookEnv.hook(asks, chain -> {
+        if (value("swipe") != 1) return chain.proceed();
+        asking.set(true);
+        try {
+          return chain.proceed();
+        } finally {
+          asking.remove();
+        }
+      });
+      HookEnv.deoptimize(asks); // The question is short enough to be compiled into them.
+    }
+  }
 
   private static void count(ClassLoader cl) throws Exception {
     Class<?> box = cl.loadClass(BAR + "phone.NotificationIconContainer"), icon = cl.loadClass(BAR + "StatusBarIconView");

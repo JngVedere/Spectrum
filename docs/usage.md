@@ -261,6 +261,10 @@ ColorOS has a pop-up switch for each app, and it is often off for newly installe
 
 Only the notifications an app sends as important pop up. This is a setting of ColorOS, so it stays when you turn everything off in Spectrum or uninstall it, and it is not in the settings backup.
 
+### Swipe to clear notifications (알림 밀어서 지우기)
+
+In the China edition one direction clears a notification and the other shows buttons for its settings and for deleting it. **Clear with a swipe either way (어느 쪽으로 밀어도 지우기)** clears it in both directions, like the global edition, and the buttons no longer show.
+
 ### Notification capsules (알림 캡슐)
 
 Shows the notifications of the apps you choose as a capsule (Fluid Cloud) in the middle of the status bar, also for apps ColorOS does not support. Choose for each app whether every notification gets one or only those with progress, like downloads. **Time (표시 시간)** takes the capsule away after 5, 10 or 30 seconds without a change; the notification stays in the shade, and its next change brings the capsule back. Capsules ColorOS shows by itself have no time limit.
