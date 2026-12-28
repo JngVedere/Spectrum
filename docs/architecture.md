@@ -103,6 +103,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 |---|---|---|
 | SystemUI | `SystemUiHooks`, `VisibleCircleBridge` | Gesture bar and corner gestures |
 | SystemUI | `PowerMenuHooks` | Makes soft reboot the default when the power menu opens, and switches to a normal restart when the circle is tapped (`CircleTap`). Sliding, authentication and animations stay stock; only the final `GlobalActionsComponent.reboot` is replaced with `reboot` in `SettingsProvider`, and only when it comes from a power menu with soft reboot selected. Also lifts the block in `system_server` that keeps SystemUI from starting `SettingsProvider` |
+| SystemUI | `StatusBarHooks` | Status bar clock, battery number, network speed, icons and the number of hidden notifications. Installed only if an option was set when SystemUI started. Later changes arrive with the `dev.opd.spectrum.BAR` broadcast (senders need `STATUS_BAR_SERVICE`). The order of the icons is read once, in the constructor of `StatusBarIconList` |
 | Launcher | `LauncherHooks`, `LauncherDexScanner` | Circle to Search, layouts, hold time and area, the dock, and keeping the top line and search button of every layout where the stock 6x4 has them. Finds renamed code by its DEX structure |
 | Launcher | `DiscoverHooks` | Connects the left page to Google Discover |
 | Launcher | `LeftPageSettingsHooks` | Brings back the hidden left page list in the stock home screen settings and removes the switch AssistantScreen adds. Restarts the launcher after you leave that screen if the page changed hands |
@@ -182,6 +183,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `theme.english`, `theme.region`, `theme.local`, `theme.trial`, `theme.update` | Theme store |
 | `exmenu` | Global system settings: the hidden Settings menus |
 | `filepicker`, `browser`, `market` | Default apps |
+| `bar.*` | Status bar. The names and values are in `BarOptions`; empty or `0` is stock |
 | `earbuds` | Bluetooth device pictures and icons |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |

@@ -55,7 +55,7 @@ final class Dashboard {
     private static final String[] REPORTS = {"google", "netflix", "panel", "double", "browser", "market", "korean", "ota",
             "saved", "wakeword", "dock", "btphone", "wifiunlock", "ofrc"};
     /** The features without a card, and where they are. The cards only show a selection; the numbers above them count everything. */
-    static final Map<String, int[]> OTHERS = Map.ofEntries(
+    static final Map<String, int[]> OTHERS = new HashMap<>(Map.ofEntries(
             Map.entry("wakeword", new int[]{R.id.googleTab, R.string.assist_title}),
             Map.entry("rr", new int[]{R.id.appsTab, R.string.display_rates}),
             Map.entry("ofrc", new int[]{R.id.developerTab, R.string.ofrc_title}),
@@ -84,7 +84,10 @@ final class Dashboard {
             Map.entry("bg.services", new int[]{R.id.performanceTab, R.string.background_title}),
             Map.entry("hideroot", new int[]{R.id.systemTab, R.string.hide_root_title}),
             Map.entry("entry", new int[]{R.id.systemTab, R.string.entry_title}),
-            Map.entry("unlock", new int[]{R.id.systemTab, R.string.wifi_unlock_title}));
+            Map.entry("unlock", new int[]{R.id.systemTab, R.string.wifi_unlock_title})));
+    static {
+        for (String key : BarOptions.keys()) OTHERS.put("bar." + key, new int[]{R.id.barTab, ToolsPanel.barCard(key)});
+    }
     /** By tool action; null or missing while unknown. */
     private Map<String, String> values = Map.of();
     private RootControl.State state;

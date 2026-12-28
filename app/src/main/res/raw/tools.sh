@@ -408,6 +408,16 @@ case "$1" in
         case "$2" in 0) new= ;; 1) new=1; vector_target com.android.systemui || exit 38 ;; *) exit 71 ;; esac
         setprop persist.spectrum.power.menu "$new" && [ "$(getprop persist.spectrum.power.menu)" = "$new" ] || exit 71
         ;;
+    bar)
+        getprop | sed -n 's/^\[persist\.spectrum\.bar\.\([a-z.]*\)\]: \[\([0-9A-N]\{1,14\}\)\]$/\1=\2/p'
+        logged com.android.systemui | grep -xm1 'Status bar ready' || : # Only hooked when something is on as SystemUI starts.
+        ;;
+    barset)
+        case "$2" in ''|*[!a-z.]*) exit 76 ;; esac
+        case "$3" in 0) new= ;; ''|*[!0-9A-N]*) exit 76 ;; *) new=$3; vector_target com.android.systemui || exit 38 ;; esac
+        setprop "persist.spectrum.bar.$2" "$new" && [ "$(getprop "persist.spectrum.bar.$2")" = "$new" ] || exit 76
+        am broadcast --user 0 -a dev.opd.spectrum.BAR -p com.android.systemui >/dev/null || : # Draws it again at once.
+        ;;
     picker)
         if [ "$(getprop persist.spectrum.filepicker)" = 1 ]; then echo on; else echo off; fi
         logged system_server | grep -xm1 'File picker ready' || : # Not hooked yet is no failure.

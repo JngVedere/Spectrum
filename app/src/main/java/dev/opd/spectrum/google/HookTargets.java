@@ -64,6 +64,7 @@ public final class HookTargets {
         row("panelset 1", PANEL);
         row("leftset google|gridset 1|dockset 0", LAUNCHER); // 0 hides the icon, which takes the hook.
         row("powermenuset 1|wifiunlockset (?!clear).+", SYSTEM, SYSTEMUI);
+        row("barset \\S+ (?!0$).+", SYSTEMUI);
         row("ofrcset (?!clear).+", SYSTEM, "com.oplus.cosa");
         row("nfset (?!0).+", "com.netflix.mediaclient");
         row("themeset update 1", SYSTEM, "com.heytap.themestore");

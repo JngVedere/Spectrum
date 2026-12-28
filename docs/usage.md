@@ -12,7 +12,7 @@
 - **Soft reboot (소프트 재부팅)** is always at the bottom of the menu.
 - Most switches can also be changed under **Spectrum** at the top of ColorOS **Settings → System & updates (시스템 및 업데이트)**, if [Spectrum in Settings](#spectrum-in-settings-설정-앱에-spectrum-표시) is on. Features that need their own screen, such as app lists, open the Spectrum app.
 
-[Overview](#overview-개요) · [Globalization](#globalization-글로벌화) · [Google](#google) · [Apps](#apps-앱별-설정) · [Default apps](#default-apps-기본-앱) · [Home screen](#home-screen-홈-화면) · [Display](#display-화면-및-테마) · [Audio](#audio-오디오) · [Input](#input-버튼-및-입력) · [Performance](#performance-성능) · [System](#system-시스템) · [Settings](#settings-설정)
+[Overview](#overview-개요) · [Globalization](#globalization-글로벌화) · [Google](#google) · [Apps](#apps-앱별-설정) · [Default apps](#default-apps-기본-앱) · [Home screen](#home-screen-홈-화면) · [Display](#display-화면-및-테마) · [Status bar](#status-bar-상태-표시줄) · [Audio](#audio-오디오) · [Input](#input-버튼-및-입력) · [Performance](#performance-성능) · [System](#system-시스템) · [Settings](#settings-설정)
 
 ## Overview (개요)
 
@@ -227,6 +227,28 @@ Netflix's servers decide whether you get HDR. Clearing the data also deletes dow
 | Block theme store updates (테마 스토어 업데이트 막기) | Keeps a store update from undoing the features above |
 
 All are off by default, and changing one closes the theme store.
+
+## Status bar (상태 표시줄)
+
+Everything here is stock until you change it. The first change needs a soft reboot; after that, changes show at once. Only the order of the icons needs a soft reboot every time.
+
+### Clock and battery number (시계, 배터리 숫자)
+
+Changes their size, weight and side. **Always show seconds (초 항상 표시)** keeps the seconds on; the ones ColorOS shows after a long press on the clock go off after 5 minutes. The clock can go to the left or the right, not to the middle, where the capsules and the split screen button are. The clock and battery number in the notification shade stay as they are.
+
+### Network speed (네트워크 속도)
+
+Shows the speed on one line, as KB/s and MB/s with or without decimals, or as Kbps and Mbps. The live network speed has to be on in the ColorOS settings.
+
+### Status bar icons (상태 표시줄 아이콘)
+
+| Setting | What it does |
+|---|---|
+| Show Bluetooth battery as a number (Bluetooth 배터리를 숫자로 표시) | Replaces the small bar with a percentage, for devices that report their battery |
+| Show the number of hidden notifications (가려진 알림 개수 표시) | Shows `+3` instead of the dot when not all notification icons fit |
+| Space (간격) | Puts more space between the icons |
+| Order (순서) | Moves the chosen icon to the far left. To move several, choose the leftmost one last |
+| Icons to hide (숨길 아이콘) | Hides icons until you pull down the shade. The marks for microphone, camera and location use cannot be hidden |
 
 ## Audio (오디오)
 
