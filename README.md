@@ -37,10 +37,11 @@ Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For Col
 | [Home screen](docs/usage.md#home-screen-홈-화면) | Choice of left page, ordinary app widgets, layouts up to 10x6, app search icon |
 | [Display](docs/usage.md#display-화면-및-테마) | System font, Netflix HDR, theme store |
 | [Status bar](docs/usage.md#status-bar-상태-표시줄) | Clock, battery number, network speed, icons, notification capsules (Fluid Cloud) |
-| [Audio](docs/usage.md#audio-오디오) | Volume keys, SSC and L2HC codecs, LHDC v3 allowlist, calls and texts from your phone, device pictures and icons |
+| [Audio](docs/usage.md#audio-오디오) | Volume keys, SSC and L2HC codecs, LHDC v3 allowlist, device pictures and icons |
 | [Input](docs/usage.md#input-버튼-및-입력) | Power button, Split View gesture in portrait, pen latency, controller rumble test |
 | [Performance](docs/usage.md#performance-성능) | Minimum GPU clock, keeping apps in the background, low-latency Wi-Fi |
 | [System](docs/usage.md#system-시스템) | Root hiding, blocking system updates, Spectrum in Settings, trusted Wi-Fi unlock, settings backup |
+| [Developer](docs/usage.md#developer-개발자-설정) (hidden) | Game frame interpolation, back tap, calls and texts from your phone |
 | [Settings](docs/usage.md#settings-설정) | Language, app updates |
 | [Licenses](docs/usage.md#licenses-라이선스) | Open source licenses |
 

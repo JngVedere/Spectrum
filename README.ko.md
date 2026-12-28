@@ -37,10 +37,11 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 | [홈 화면](docs/usage.md#home-screen-홈-화면) | 왼쪽 페이지 선택, 일반 앱 위젯, 10x6까지 레이아웃, 앱 검색 아이콘 |
 | [화면 및 테마](docs/usage.md#display-화면-및-테마) | 시스템 글꼴, Netflix HDR, 테마 스토어 |
 | [상태 표시줄](docs/usage.md#status-bar-상태-표시줄) | 시계, 배터리 숫자, 네트워크 속도, 아이콘, 알림 캡슐 (Fluid Cloud) |
-| [오디오](docs/usage.md#audio-오디오) | 볼륨 키, SSC·L2HC 코덱, LHDC v3 허용 목록, 전화 문자 연동, 기기 이미지와 아이콘 |
+| [오디오](docs/usage.md#audio-오디오) | 볼륨 키, SSC·L2HC 코덱, LHDC v3 허용 목록, 기기 이미지와 아이콘 |
 | [버튼 및 입력](docs/usage.md#input-버튼-및-입력) | 전원 버튼, 세로 화면 분할 보기 제스처, 펜 저지연, 컨트롤러 진동 시험 |
 | [성능](docs/usage.md#performance-성능) | GPU 최소 클럭, 백그라운드 유지, Wi-Fi 저지연 |
 | [시스템](docs/usage.md#system-시스템) | 루팅 숨기기, 시스템 업데이트 막기, 설정 앱에 표시, 신뢰 Wi-Fi 잠금 해제, 설정 백업 |
+| [개발자 설정](docs/usage.md#developer-개발자-설정) (숨김) | 게임 프레임 보간, 뒷면 두 번 두드리기, 전화 문자 연동 |
 | [설정](docs/usage.md#settings-설정) | 언어, 앱 업데이트 |
 | [라이선스](docs/usage.md#licenses-라이선스) | 오픈소스 라이선스 |
 

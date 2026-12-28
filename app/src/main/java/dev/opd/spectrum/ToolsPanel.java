@@ -99,6 +99,7 @@ final class ToolsPanel {
     private Set<String> background;
     private List<String> wifiUnlockTokens = List.of();
     private List<String> btPhoneTokens = List.of();
+    private boolean phoneKnown;
     /** The LHDC v3 list, also while it is off. */
     private String lhdcList = "";
     private boolean fontSaved;
@@ -246,7 +247,7 @@ final class ToolsPanel {
             media = toggle(look, tr("일시정지해도 미디어 캡슐 유지"), on -> bar("capsule.media", on ? "1" : "0"));
             choices(look, "capsule.corner", tr("모서리"), "capsule.border", tr("테두리"), "capsule.width", tr("너비"));
         }
-        // 8. 오디오 (기존 오디오 + Bluetooth 전체)
+        // 8. 오디오
         LinearLayout audioBox = card(R.id.audioPage, R.string.audio_title, R.string.audio_help);
         audio = toggle(audioBox, tr("고른 앱에 저지연 오디오 허용"), this::audio);
         action(Controls.row(audioBox), R.string.audio_title, activity.getString(R.string.audio_apps), openApps);
@@ -270,14 +271,6 @@ final class ToolsPanel {
         action(lhdcRow, R.string.lhdc, tr("페어링 목록에서 추가"), this::requestDevices);
         action(lhdcRow, R.string.lhdc, tr("주소 직접 입력"), () -> prefixDialog(lhdcList));
         if (lab) {
-            LinearLayout phoneBox = card(R.id.audioPage, R.string.bt_phone_title, R.string.bt_phone_help);
-            phone = toggle(phoneBox, tr("전화 문자 연동 사용"), on -> {
-                if (on && btPhoneTokens.isEmpty()) message(R.string.bt_phone_title, tr("먼저 원본 기기를 선택하세요."));
-                else btPhone(() -> KeptList.PHONE.set(activity, root, on));
-            });
-            LinearLayout phoneRow = Controls.row(phoneBox);
-            action(phoneRow, R.string.bt_phone_title, tr("원본 기기 선택"), this::requestPhoneLinkDevices);
-            action(phoneRow, R.string.bt_phone_title, tr("Bluetooth 다시 켜기"), this::confirmRestart);
             earbuds = toggle(card(R.id.audioPage, R.string.earbuds_title, R.string.earbuds_help), tr("기기 이미지 및 아이콘 변경"),
                     on -> earbuds("earbudsset " + (on ? 1 : 0)));
         }
@@ -348,6 +341,14 @@ final class ToolsPanel {
             LinearLayout tapBox = card(R.id.developerPage, R.string.back_tap_title, R.string.back_tap_help);
             backTap = toggle(tapBox, tr("뒷면 두드리기 사용"), on -> backTap(() -> KeptList.TAP.set(activity, root, on)));
             action(Controls.row(tapBox), R.string.back_tap_title, tr("동작 선택"), this::chooseBackTap);
+            LinearLayout phoneBox = card(R.id.developerPage, R.string.bt_phone_title, R.string.bt_phone_help);
+            phone = toggle(phoneBox, tr("전화 문자 연동 사용"), on -> {
+                if (on && btPhoneTokens.isEmpty()) message(R.string.bt_phone_title, tr("먼저 원본 기기를 선택하세요."));
+                else btPhone(() -> KeptList.PHONE.set(activity, root, on));
+            });
+            LinearLayout phoneRow = Controls.row(phoneBox);
+            action(phoneRow, R.string.bt_phone_title, tr("원본 기기 선택"), this::requestPhoneLinkDevices);
+            action(phoneRow, R.string.bt_phone_title, tr("Bluetooth 다시 켜기"), this::confirmRestart);
         }
         setReady(false);
     }
@@ -402,17 +403,34 @@ final class ToolsPanel {
             enable();
             return;
         }
+        if (!phoneKnown || phone.isChecked() || activity.getSharedPreferences("paused", Context.MODE_PRIVATE).contains("phone")) {
+            new Popup(activity, R.drawable.nav_developer, R.color.system_folder, tr("개발자 설정을 끌까요?"))
+                    .message(tr("전화 문자 연동을 포함한 개발자 기능이 모두 꺼집니다. 고른 원본 기기는 남습니다.\n연동을 완전히 해제하려면 Bluetooth를 껐다 켜세요."))
+                    .cancel().primary(tr("끄기"), () -> tap(developer, this::disableDeveloper)).show();
+        } else disableDeveloper();
+    }
+
+    private void disableDeveloper() {
         runOn(R.string.developer, () -> {
-            KeptList.GAMES.set(activity, root, false);
-            KeptList.TAP.set(activity, root, false);
-            StockSettings.forget(activity, "ofrc", "backtap");
+            try {
+                KeptList.GAMES.set(activity, root, false);
+                KeptList.TAP.set(activity, root, false);
+                KeptList.PHONE.set(activity, root, false);
+            } catch (IOException failure) {
+                return failure; // An earlier switch may already be off. Read all three back.
+            }
+            StockSettings.forget(activity, "ofrc", "backtap", "phone");
             activity.developer(false);
             return null;
-        }, done -> {
-            developer.setChecked(false);
-            if (selectedTab != R.id.developerTab) activity.findViewById(R.id.developerTab).setVisibility(View.GONE);
+        }, failure -> {
+            if (failure != null) message(failure.getMessage() != null ? failure.getMessage() : tr("작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요."));
+            else {
+                developer.setChecked(false);
+                if (selectedTab != R.id.developerTab) activity.findViewById(R.id.developerTab).setVisibility(View.GONE);
+            }
             games(null);
             backTap(null);
+            btPhone(null);
         });
     }
 
@@ -553,9 +571,9 @@ final class ToolsPanel {
             if (tab == R.id.launcherTab) next.addAll(List.of(() -> leftPage(null), () -> panel(null), () -> grid(null), () -> dock(null)));
             if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
             if (tab == R.id.barTab) next.addAll(List.of(() -> bar(null, null), () -> popups(null), () -> capsule(null)));
-            if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
+            if (tab == R.id.audioTab) next.add(() -> earbuds(null));
             if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> split(null), () -> pen(null)));
-            if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null)));
+            if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null), () -> btPhone(null)));
             if (tab == R.id.performanceTab) next.add(() -> background(null, null, null));
             if (tab == R.id.systemTab) next.addAll(List.of(() -> hideRoot(null), () -> ota(null), () -> entry(null), () -> wifiUnlock(null, () -> {})));
         }
@@ -712,11 +730,12 @@ final class ToolsPanel {
 
     private boolean free(int label) {
         if (!ready || reading != 0 || working.contains(cards.get(label))) return false;
-        if (label == R.string.ofrc_title || label == R.string.back_tap_title)
+        if (label == R.string.ofrc_title || label == R.string.back_tap_title || label == R.string.bt_phone_title)
             return activity.developer() && !working.contains(developer);
         if (label == R.string.developer) // Don't switch off while a picker is opening or a change is pending.
-            return !working.contains(frames) && !working.contains(backTap)
-                    && !working.contains(cards.get(R.string.ofrc_title)) && !working.contains(cards.get(R.string.back_tap_title));
+            return !working.contains(frames) && !working.contains(backTap) && !working.contains(phone)
+                    && !working.contains(cards.get(R.string.ofrc_title)) && !working.contains(cards.get(R.string.back_tap_title))
+                    && !working.contains(cards.get(R.string.bt_phone_title));
         return true;
     }
 
@@ -855,9 +874,13 @@ final class ToolsPanel {
     }
 
     private void confirmRestart() {
+        int card = current;
         new Popup(activity, R.drawable.dev_bluetooth, R.color.audio_folder, tr("Bluetooth 다시 켜기"))
                 .message(tr("- 연결된 이어폰, 키보드, 펜이 잠시 끊깁니다.\n- 소리가 태블릿 스피커로 나올 수 있습니다."))
-                .cancel().primary(tr("다시 켜기"), () -> bluetooth("btrestart")).show();
+                .cancel().primary(tr("다시 켜기"), () -> {
+                    if (card == R.string.bt_phone_title) btPhone(() -> root.tool("btrestart"));
+                    else bluetooth("btrestart");
+                }).show();
     }
 
     /** Runs the change, if any, then reads everything back. */
@@ -880,7 +903,6 @@ final class ToolsPanel {
                 control.setChecked(DeviceOptions.codecOn(key, codecReport));
             });
             slots.forEach((key, button) -> button.setText(slotTitle(key)));
-            if ("btrestart".equals(change) && cards.containsKey(R.string.bt_phone_title)) btPhone(null);
         });
     }
 
@@ -1469,6 +1491,7 @@ final class ToolsPanel {
     /** Runs the change, if any, then reads the list back. */
     private void btPhone(Step change) {
         current = R.string.bt_phone_title;
+        phoneKnown = false;
         List<String> before = btPhoneTokens;
         run(() -> {
             if (change != null) change.run();
@@ -1476,6 +1499,7 @@ final class ToolsPanel {
         }, state -> {
             String used = KeptList.used(state);
             boolean on = !used.isEmpty();
+            phoneKnown = true;
             phone.setChecked(on);
             btPhoneTokens = PhoneLinkPolicy.parseTokens(on ? used : KeptList.PHONE.kept(activity));
             boolean loaded = state.contains("Phone link ready");
@@ -1807,6 +1831,7 @@ final class ToolsPanel {
     }
 
     private void pickPhoneLinkDevices() {
+        if (!activity.developer()) return;
         current = R.string.bt_phone_title;
         if (activity.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
             message(tr("Bluetooth 기기 목록 권한이 필요합니다."));

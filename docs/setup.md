@@ -39,7 +39,7 @@ The versions that were checked are in [Tested environment](hardware.md).
 | Blocking theme store updates | Soft reboot the first time, then at once | At once |
 | Korean text fixes | At once, and the home screen restarts by itself; the notification shade and quick settings need a soft reboot | Same |
 | SSC and L2HC | **Restart Bluetooth (Bluetooth 다시 켜기)** | Same |
-| Calls and texts from your phone | Soft reboot the first time, then **Restart Bluetooth** | **Restart Bluetooth** |
+| Calls and texts from your phone ([Developer](usage.md#developer-개발자-설정)) | Soft reboot the first time, then **Restart Bluetooth** | **Restart Bluetooth** |
 | System font | Soft reboot | Soft reboot |
 
 ## Using it together with Ember
