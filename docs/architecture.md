@@ -174,7 +174,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `hideroot`, `hide.<package>` | Root hiding. `hide.*` is saved only for apps that differ from the default rule (`1` hidden, `0` visible) |
 | `pen.<package>`, `penboost` | Pen. `2` means Spectrum also changed the refresh rate, `0` that the app stays chosen while the switch is off |
 | `google.cts`, `google.hold`, `google.delay`, `google.area` | Circle to Search |
-| `google.cornerassist`, `google.hotword`, `google.powerkey` | Opening the assistant |
+| `google.cornerassist`, `google.hotword`, `google.powerkey`, `google.indicator` | Opening the assistant |
 | `google.guard`, `google.global`, `google.homepage` | Lifting China limits |
 | `google.wakeup` | The original value of the power button setting |
 | `wakeword` | Screen-off "Hey Google" (`1` registered and on, `0` registered and off, empty not registered). Not in the settings file |

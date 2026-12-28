@@ -126,6 +126,9 @@ Long-press the gesture bar to search the screen. Three sliders adjust it, and ch
   - To remove it completely, tap **Clear registered voice (등록한 목소리 지우기)** and confirm.
   - Either **Power button assistant** or **Bottom corner swipe** has to be on.
 - **Power button assistant (전원 버튼 어시스턴트)**: holding the power button opens the default assistant instead of Breeno.
+- **Gemini from the page indicator (페이지 표시기로 Gemini 열기)**: tapping "Ask anything" at the bottom of the home screen opens Gemini instead of Breeno.
+  - Breeno and its button in the home screen's page indicator settings have to stay on. With Breeno disabled, ColorOS turns the button into its search, which this switch leaves alone.
+  - With neither **Power button assistant** nor **Bottom corner swipe** on, it opens the Gemini app instead of the overlay.
 
 ### Google · Gemini
 
