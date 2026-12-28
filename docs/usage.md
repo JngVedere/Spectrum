@@ -256,6 +256,10 @@ Shows the notifications of the apps you choose as a capsule (Fluid Cloud) in the
 
 The text shows in the status bar, so do not choose apps others should not see. Silent notifications, and those you turned off in ColorOS, get no capsule.
 
+### Capsule look and media (캡슐 모양과 미디어)
+
+Changes the corners, border and width of every capsule, including the ones ColorOS shows itself. **Keep the media capsule while paused (일시정지해도 미디어 캡슐 유지)** stops it from leaving 5 seconds after a pause.
+
 ## Audio (오디오)
 
 ### Low-latency audio per app (앱별 저지연 오디오)

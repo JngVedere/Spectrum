@@ -143,6 +143,7 @@ final class StatusBarHooks {
     redrawBluetooth();
     for (View container : List.copyOf(icons)) container.requestLayout();
     for (View container : List.copyOf(notices)) container.requestLayout();
+    CapsuleHooks.refresh();
   }
 
   /** The text at this share of its stock size and in this weight; 0 is stock. Safe to call again and after the system set its own size or font. */

@@ -462,6 +462,10 @@ Bluetooth 배터리 숫자	Bluetooth battery number
 상태 표시줄 아이콘 · 순서	Status bar icons · order
 상태 표시줄 아이콘 · 숨길 아이콘	Status bar icons · icons to hide
 알림 캡슐 · 표시 시간	Notification capsules · time
+미디어 캡슐 유지	Keep the media capsule
+캡슐 · 모서리	Capsule · corners
+캡슐 · 테두리	Capsule · border
+캡슐 · 너비	Capsule · width
 알림 캡슐	Notification capsules
 작게	Small
 크게	Large
@@ -482,6 +486,12 @@ Bluetooth 배터리 숫자	Bluetooth battery number
 5초	5 seconds
 10초	10 seconds
 30초	30 seconds
+둥글게 (기본)	Round (default)
+조금 둥글게	Slightly round
+각지게	Square
+자동 (기본)	Automatic (default)
+항상	Always
+좁게	Narrow
 알람	Alarm
 네트워크 속도	Network speed
 핫스팟	Hotspot
@@ -504,6 +514,10 @@ Bluetooth 배터리를 숫자로 표시	Show Bluetooth battery as a number
 모든 알림을 볼 앱	Apps for every notification
 진행률만 볼 앱	Apps for progress only
 표시 시간	Time
+일시정지해도 미디어 캡슐 유지	Keep the media capsule while paused
+모서리	Corners
+테두리	Border
+너비	Width
 맨 왼쪽부터 · 	From the left · 
 숨김 · 	Hidden · 
 모든 알림 · 	Every notification · 

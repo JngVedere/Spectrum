@@ -174,6 +174,9 @@
     <string name="capsule_title">Notification capsules (Fluid Cloud)</string>
     <string name="capsule_help">Shows the notifications of chosen apps as a capsule in the middle of the status bar, also for apps ColorOS does not support.</string>
     <string name="capsule_info"># One rule for each app\n- Every notification: all of them except silent ones.\n- Progress only: just those with progress, like downloads.\n# What changes\n- A notification with a capsule does not also pop up on the screen.\n- The display time starts again each time the notification changes, so a running download stays until it is done.\n- Its text shows in the status bar. Do not choose apps others should not see.\n# What does not change\n- The notifications in the shade and on the lock screen stay as they are.\n- Notifications turned off in the ColorOS settings or hidden by Do Not Disturb get no capsule. To leave out one kind, turn it off in the ColorOS notification settings.\n# Taking effect\nThe first time needs a soft reboot.</string>
+    <string name="capsule_look_title">Capsule look and media</string>
+    <string name="capsule_look_help">Changes the look of all capsules, including the ones ColorOS shows itself.</string>
+    <string name="capsule_look_info">- The capsule leaves 5 seconds after you pause music. With this on it stays until you clear the music from the notifications.\n- The card a tap opens does not change.\n- The first time needs a soft reboot.</string>
     <string name="font_title">System font</string>
     <string name="key_title">Media volume keys</string>
     <string name="block_up">Block volume up</string>
