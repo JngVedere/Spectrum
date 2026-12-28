@@ -34,6 +34,7 @@ public final class HookTargets {
         ALL.put("com.android.mms", "메시지");
         ALL.put(SETTINGS, "설정");
         ALL.put(WIRELESS, "Bluetooth 설정");
+        ALL.put("com.oplus.notificationmanager", "알림 관리");
         ALL.put(SYSTEMUI, "시스템 UI");
         ALL.put(LAUNCHER, "홈 화면");
         ALL.put(GOOGLE, "Google");
@@ -57,7 +58,8 @@ public final class HookTargets {
         row("gset (hotword|guard) 1", SYSTEM);
         // The photo app, the sidebar and Breeno Memory only get entries of the global edition or for Gemini.
         row("gset global 1", SYSTEM, GOOGLE, "com.coloros.gallery3d", "com.coloros.smartsidebar", "com.oplus.aimemory");
-        row("gset homepage 1|(entry|exmenu)set 1", SETTINGS);
+        row("gset homepage 1|entryset 1", SETTINGS);
+        row("exmenuset 1", SETTINGS, "com.oplus.notificationmanager");
         row("koreanset 1", SYSTEM, "com.heytap.quicksearchbox", "com.oplus.dmp", PANEL, "com.coloros.operationManual", GOOGLE);
         // The same without the widget page (w), or only that page (s): KoreanApps.off.
         row("koreanset 1w", SYSTEM, "com.heytap.quicksearchbox", "com.oplus.dmp", "com.coloros.operationManual", GOOGLE);

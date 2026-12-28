@@ -16,6 +16,9 @@
     {"package": "com.android.settings", "versions": [
       {"code": 17000000, "name": "17.0.0", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["BtCodecs", "GlobalHooks", "SettingsPageHooks", "SettingsMenuHooks"]}
     ]},
+    {"package": "com.oplus.notificationmanager", "versions": [
+      {"code": 17100020, "name": "17.100.020", "status": "untested", "date": "2026-12-28", "hook": "name", "classes": ["SettingsMenuHooks"]}
+    ]},
     {"package": "com.oplus.wirelesssettings", "versions": [
       {"code": 17006006, "name": "17.6.6", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["BtCodecs", "DevicePictureHooks"], "pinned": ["com.oplus.wirelesssettings.bluetooth.B"]}
     ]},

@@ -115,7 +115,7 @@
     <string name="ota_warn">보안 업데이트도 받지 않습니다.</string>
     <string name="exmenu_title">글로벌 시스템 설정</string>
     <string name="exmenu_help">중국판 설정 앱이 숨긴 메뉴를 보여 줍니다.</string>
-    <string name="exmenu_info">두 메뉴는 설정 앱에 이미 있고, 중국판에서만 숨겨져 있습니다.\n- 앱 언어: 앱마다 다른 언어를 고릅니다. ‘시스템 및 업데이트’와 앱 정보에 나옵니다.\n- 설치 출처: 앱 정보 아래쪽 ‘기타 정보’에서 어느 스토어로 설치했는지 보여 줍니다. 기록이 없는 앱에는 나오지 않습니다.\n# 끌 때\n메뉴만 다시 숨겨지고, 앱마다 고른 언어는 그대로 남습니다.</string>
+    <string name="exmenu_info">모두 ColorOS에 이미 있고, 중국판에서만 숨겨져 있습니다.\n- 앱 언어: 앱마다 다른 언어를 고릅니다. ‘시스템 및 업데이트’와 앱 정보에 나옵니다.\n- 설치 출처: 앱 정보 아래쪽 ‘기타 정보’에서 어느 스토어로 설치했는지 보여 줍니다. 기록이 없는 앱에는 나오지 않습니다.\n- 상태 표시줄에서 무음 알림 숨기기: ‘알림 및 빠른 설정’의 ‘기타 설정’에 나옵니다. 끄면 무음 알림도 상태 표시줄에 아이콘이 나옵니다.\n# 끌 때\n메뉴만 다시 숨겨지고, 고른 언어와 알림 설정은 그대로 남습니다.</string>
     <string name="entry_title">설정 앱에 Spectrum 표시</string>
     <string name="entry_help">설정 앱의 ‘시스템 및 업데이트’ 맨 위에 Spectrum을 추가합니다.</string>
     <string name="entry_info">항목을 누르면 설정 앱 안에서 Spectrum 기능을 켜고 끌 수 있습니다.\n- 앱이나 파일을 골라야 하는 기능은 Spectrum 앱에서 열립니다.\n- 설정 검색에는 나오지 않습니다.\n- 끄거나 Spectrum을 지우면 항목이 사라집니다.\n- Spectrum 앱 아이콘은 그대로 있습니다.</string>

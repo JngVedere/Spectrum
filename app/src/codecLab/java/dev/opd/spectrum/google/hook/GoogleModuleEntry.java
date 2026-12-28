@@ -104,6 +104,10 @@ public final class GoogleModuleEntry extends XposedModule {
       run("Settings menus", () -> SettingsMenuHooks.install(param.getClassLoader()));
       return;
     }
+    if (param.getPackageName().equals(SettingsMenuHooks.NOTICES)) {
+      run("Settings notices", () -> SettingsMenuHooks.installNotices(param.getClassLoader()));
+      return;
+    }
     if (param.getPackageName().equals(PhoneLinkHooks.PKG)) {
       if (!PhoneLinkPolicy.parseTokens(HookEnv.property(PhoneLinkPolicy.KEY)).isEmpty()) {
         run("phone link", () -> PhoneLinkHooks.install(param.getClassLoader()));
