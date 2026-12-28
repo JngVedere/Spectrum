@@ -513,6 +513,9 @@ Bluetooth 배터리를 숫자로 표시	Show Bluetooth battery as a number
 순서	Order
 숨길 아이콘	Icons to hide
 고른 앱의 알림을 캡슐로 표시	Show notifications of chosen apps as a capsule
+알림을 팝업으로 볼 앱	Apps whose notifications pop up
+팝업을 켠 앱 %s개	Apps with pop-ups: %s
+앱 알림 팝업 설정을 확인하지 못했습니다. 다시 시도하세요.	Could not confirm the app pop-up setting. Try again.
 모든 알림을 볼 앱	Apps for every notification
 진행률만 볼 앱	Apps for progress only
 표시 시간	Time
