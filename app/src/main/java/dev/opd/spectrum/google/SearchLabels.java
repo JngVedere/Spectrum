@@ -141,8 +141,8 @@ public final class SearchLabels {
 
     /** Null when the text stays as it is. */
     public static String label(String text) {
-        Matcher mini = MINI.matcher(text);
-        if (mini.matches()) {
+        Matcher mini = text.startsWith("微信小程序") ? MINI.matcher(text) : null; // Every text of the search app comes through here.
+        if (mini != null && mini.matches()) {
             return "WeChat 미니 프로그램"
                     + (mini.group(1) == null ? "" : " · " + mini.group(1) + mini.group(2).replace('万', '만') + "명 사용");
         }

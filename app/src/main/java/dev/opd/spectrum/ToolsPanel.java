@@ -45,6 +45,7 @@ import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 final class ToolsPanel {
     static final int FONT_REQUEST = 21, BT_REQUEST = 22, LENS_REQUEST = 23, SAVE_REQUEST = 24, LOAD_REQUEST = 25, PHONE_REQUEST = 26;
@@ -80,8 +81,14 @@ final class ToolsPanel {
     private final Deque<Runnable> next = new ArrayDeque<>();
     private boolean ready;
     private GoogleControls integrations;
-    private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, picker, browser, market, wakeWord,
-            font, wifi, lhdc, phone, unlock, audio, frames, backTap;
+    private Switch pen, netflix, panel, grid, korean, ota, entry, exMenu, hideRoot, power, earbuds, boost, dock, powerMenu, split, picker, browser, market, wakeWord,
+            font, wifi, lhdc, phone, unlock, audio, frames, backTap, date, seconds, btNumber, count, swipe, capsules, media;
+    private final Map<String, Button> barButtons = new LinkedHashMap<>();
+    private Map<String, String> barValues = BarOptions.read("");
+    /** The chosen apps and their rules, also while the switch is off. */
+    private Map<String, String> capsuleApps = Map.of();
+    /** The apps ColorOS lets show pop-ups, also those without an icon. */
+    private Set<String> popupApps = Set.of();
     Switch developer;
     private Button wakeWordLearn, wakeWordForget;
     private boolean wakeWordKnown, wakeWordLearned;
@@ -92,11 +99,13 @@ final class ToolsPanel {
     private Set<String> background;
     private List<String> wifiUnlockTokens = List.of();
     private List<String> btPhoneTokens = List.of();
+    private boolean phoneKnown;
     /** The LHDC v3 list, also while it is off. */
     private String lhdcList = "";
     private boolean fontSaved;
     private final AudioStore audioStore;
     private String doubleApp = "", doubleStatus = "", powerMenuStatus = "";
+    private final Map<String, String> barNames = new LinkedHashMap<>();
     private Popup lesson;
     private Runnable picked;
 
@@ -113,7 +122,12 @@ final class ToolsPanel {
         // 2. 글로벌화 & 3. Google
         if (lab) {
             korean = toggle(card(R.id.globalPage, R.string.korean_title, R.string.korean_help), tr("남은 중국어·영어 번역"),
-                    on -> korean("koreanset " + (on ? 1 : 0)));
+                    on -> korean(() -> root.tool("koreanset " + (on ? 1 : 0))));
+            Controls.choice(korean, tr("앱 선택"), () -> {
+                if (!free(R.string.korean_title)) return;
+                current = R.string.korean_title;
+                chooseKoreanApps();
+            });
             LinearLayout cts = card(R.id.googlePage, R.string.cts_title, R.string.cts_help),
                     assist = card(R.id.googlePage, R.string.assist_title, R.string.assist_help),
                     box = card(R.id.globalPage, R.string.integrations, R.string.integrations_help);
@@ -204,7 +218,36 @@ final class ToolsPanel {
                     {"update", tr("테마 스토어 업데이트 막기\n스토어 앱이 스스로 업데이트하지 못하게 합니다.")}})
                 themes.put(row[0], toggle(theme, row[1], on -> theme("themeset " + row[0] + (on ? " 1" : " 0"))));
         }
-        // 8. 오디오 (기존 오디오 + Bluetooth 전체)
+        // 상태 표시줄
+        if (lab) {
+            LinearLayout clock = card(R.id.barPage, R.string.clock_title, R.string.clock_help);
+            date = toggle(clock, tr("날짜 표시"), on -> bar("clock.date", on ? "1" : "0"));
+            seconds = toggle(clock, tr("초 항상 표시"), on -> bar("clock.seconds", on ? "1" : "0"));
+            choices(clock, "clock.size", tr("크기"), "clock.weight", tr("굵기"), "clock.side", tr("위치"));
+            choices(card(R.id.barPage, R.string.percent_title, R.string.percent_help), "battery.size", tr("크기"), "battery.weight", tr("굵기"), "battery.side", tr("위치"));
+            choices(card(R.id.barPage, R.string.speed_title, R.string.speed_help), "speed", tr("표시 방식"));
+            LinearLayout icons = card(R.id.barPage, R.string.icons_title, R.string.icons_help);
+            btNumber = toggle(icons, tr("Bluetooth 배터리를 숫자로 표시"), on -> bar("bt", on ? "1" : "0"));
+            count = toggle(icons, tr("가려진 알림 개수 표시"), on -> bar("count", on ? "1" : "0"));
+            LinearLayout iconRow = choices(icons, "gap", tr("간격"));
+            barButtons.put("order", action(iconRow, R.string.icons_title, tr("순서"), this::chooseFirstIcon));
+            barButtons.put("folded", action(iconRow, R.string.icons_title, tr("숨길 아이콘"), this::chooseFolded));
+            action(Controls.row(card(R.id.barPage, R.string.app_popups_title, R.string.app_popups_help)), R.string.app_popups_title, tr("앱 선택"), this::choosePopups);
+            swipe = toggle(card(R.id.barPage, R.string.swipe_title, R.string.swipe_help), tr("어느 쪽으로 밀어도 지우기"), on -> bar("swipe", on ? "1" : "0"));
+            LinearLayout capsule = card(R.id.barPage, R.string.capsule_title, R.string.capsule_help);
+            capsules = toggle(capsule, tr("고른 앱의 알림을 캡슐로 표시"), on -> {
+                if (on && capsuleApps.isEmpty()) message(R.string.capsule_title, tr("먼저 앱을 선택하세요."));
+                else capsule(() -> KeptList.CAPSULES.set(activity, root, on));
+            });
+            LinearLayout capsuleRow = Controls.row(capsule);
+            action(capsuleRow, R.string.capsule_title, tr("모든 알림을 볼 앱"), () -> chooseCapsules("1"));
+            action(capsuleRow, R.string.capsule_title, tr("진행률만 볼 앱"), () -> chooseCapsules("2"));
+            choices(capsule, "capsule.time", tr("표시 시간"));
+            LinearLayout look = card(R.id.barPage, R.string.capsule_look_title, R.string.capsule_look_help);
+            media = toggle(look, tr("일시정지해도 미디어 캡슐 유지"), on -> bar("capsule.media", on ? "1" : "0"));
+            choices(look, "capsule.corner", tr("모서리"), "capsule.border", tr("테두리"), "capsule.width", tr("너비"));
+        }
+        // 8. 오디오
         LinearLayout audioBox = card(R.id.audioPage, R.string.audio_title, R.string.audio_help);
         audio = toggle(audioBox, tr("고른 앱에 저지연 오디오 허용"), this::audio);
         action(Controls.row(audioBox), R.string.audio_title, activity.getString(R.string.audio_apps), openApps);
@@ -228,23 +271,17 @@ final class ToolsPanel {
         action(lhdcRow, R.string.lhdc, tr("페어링 목록에서 추가"), this::requestDevices);
         action(lhdcRow, R.string.lhdc, tr("주소 직접 입력"), () -> prefixDialog(lhdcList));
         if (lab) {
-            LinearLayout phoneBox = card(R.id.audioPage, R.string.bt_phone_title, R.string.bt_phone_help);
-            phone = toggle(phoneBox, tr("전화 문자 연동 사용"), on -> {
-                if (on && btPhoneTokens.isEmpty()) message(R.string.bt_phone_title, tr("먼저 원본 기기를 선택하세요."));
-                else btPhone(() -> KeptList.PHONE.set(activity, root, on));
-            });
-            LinearLayout phoneRow = Controls.row(phoneBox);
-            action(phoneRow, R.string.bt_phone_title, tr("원본 기기 선택"), this::requestPhoneLinkDevices);
-            action(phoneRow, R.string.bt_phone_title, tr("Bluetooth 다시 켜기"), this::confirmRestart);
             earbuds = toggle(card(R.id.audioPage, R.string.earbuds_title, R.string.earbuds_help), tr("기기 이미지 및 아이콘 변경"),
                     on -> earbuds("earbudsset " + (on ? 1 : 0)));
         }
         // 9. 버튼 및 입력
         if (lab) {
             LinearLayout powerBox = card(R.id.inputPage, R.string.power_title, R.string.power_help);
-            power = toggle(powerBox, tr("두 번 눌러 앱 열기"), on -> power("doubleset " + (on ? 1 : 0)));
+            power = toggle(powerBox, activity.getString(R.string.double_title), on -> power("doubleset " + (on ? 1 : 0)));
             action(Controls.row(powerBox), R.string.power_title, tr("앱 선택"), this::choosePowerApp);
             powerMenu = toggle(powerBox, powerMenuLabel(false), on -> powerMenu("powermenuset " + (on ? 1 : 0)));
+            split = toggle(card(R.id.inputPage, R.string.split_title, R.string.split_help), tr("세로 화면에서도 제스처 사용"),
+                    on -> split("splitset " + (on ? 1 : 0)));
             LinearLayout penBox = card(R.id.inputPage, R.string.pen_title, 0);
             pen = toggle(penBox, activity.getString(R.string.pen_help), on -> {
                 if (on && pens.isEmpty()) message(R.string.pen_title, tr("먼저 앱을 선택하세요."));
@@ -264,6 +301,8 @@ final class ToolsPanel {
                     if (background != null) background(key, on, text.toString().split("\n")[0]);
                 }));
             });
+            Controls.choice(cleanup.get("push"), tr("앱 목록"), () -> affected("push"));
+            Controls.choice(cleanup.get("services"), tr("앱 목록"), () -> affected("services"));
         }
         LinearLayout wifiBox = card(R.id.performancePage, R.string.wifi_title, R.string.wifi_help);
         wifi = toggle(wifiBox, tr("저지연 모드 사용"), on -> wifi(on ? "enabled" : "disabled"));
@@ -302,6 +341,14 @@ final class ToolsPanel {
             LinearLayout tapBox = card(R.id.developerPage, R.string.back_tap_title, R.string.back_tap_help);
             backTap = toggle(tapBox, tr("뒷면 두드리기 사용"), on -> backTap(() -> KeptList.TAP.set(activity, root, on)));
             action(Controls.row(tapBox), R.string.back_tap_title, tr("동작 선택"), this::chooseBackTap);
+            LinearLayout phoneBox = card(R.id.developerPage, R.string.bt_phone_title, R.string.bt_phone_help);
+            phone = toggle(phoneBox, tr("전화 문자 연동 사용"), on -> {
+                if (on && btPhoneTokens.isEmpty()) message(R.string.bt_phone_title, tr("먼저 원본 기기를 선택하세요."));
+                else btPhone(() -> KeptList.PHONE.set(activity, root, on));
+            });
+            LinearLayout phoneRow = Controls.row(phoneBox);
+            action(phoneRow, R.string.bt_phone_title, tr("원본 기기 선택"), this::requestPhoneLinkDevices);
+            action(phoneRow, R.string.bt_phone_title, tr("Bluetooth 다시 켜기"), this::confirmRestart);
         }
         setReady(false);
     }
@@ -310,7 +357,8 @@ final class ToolsPanel {
     private static final Set<Integer> HOOKED = Set.of(R.string.korean_title, R.string.cts_title, R.string.assist_title, R.string.integrations,
             R.string.picker_title, R.string.browser_title, R.string.market_title, R.string.left_page_title, R.string.panel_title,
             R.string.grid_title, R.string.dock_title, R.string.display_rates, R.string.ofrc_title, R.string.netflix_title, R.string.theme_title, R.string.codecs,
-            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
+            R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title, R.string.swipe_title, R.string.capsule_title, R.string.capsule_look_title,
+            R.string.bt_phone_title, R.string.earbuds_title, R.string.power_title, R.string.split_title, R.string.back_tap_title, R.string.pen_title, R.string.background_title,
             R.string.hide_root_title, R.string.entry_title, R.string.exmenu_title, R.string.wifi_unlock_title);
 
     private LinearLayout card(int pageId, int label, int help) {
@@ -355,17 +403,34 @@ final class ToolsPanel {
             enable();
             return;
         }
+        if (!phoneKnown || phone.isChecked() || activity.getSharedPreferences("paused", Context.MODE_PRIVATE).contains("phone")) {
+            new Popup(activity, R.drawable.nav_developer, R.color.system_folder, tr("개발자 설정을 끌까요?"))
+                    .message(tr("전화 문자 연동을 포함한 개발자 기능이 모두 꺼집니다. 고른 원본 기기는 남습니다.\n연동을 완전히 해제하려면 Bluetooth를 껐다 켜세요."))
+                    .cancel().primary(tr("끄기"), () -> tap(developer, this::disableDeveloper)).show();
+        } else disableDeveloper();
+    }
+
+    private void disableDeveloper() {
         runOn(R.string.developer, () -> {
-            KeptList.GAMES.set(activity, root, false);
-            KeptList.TAP.set(activity, root, false);
-            StockSettings.forget(activity, "ofrc", "backtap");
+            try {
+                KeptList.GAMES.set(activity, root, false);
+                KeptList.TAP.set(activity, root, false);
+                KeptList.PHONE.set(activity, root, false);
+            } catch (IOException failure) {
+                return failure; // An earlier switch may already be off. Read all three back.
+            }
+            StockSettings.forget(activity, "ofrc", "backtap", "phone");
             activity.developer(false);
             return null;
-        }, done -> {
-            developer.setChecked(false);
-            if (selectedTab != R.id.developerTab) activity.findViewById(R.id.developerTab).setVisibility(View.GONE);
+        }, failure -> {
+            if (failure != null) message(failure.getMessage() != null ? failure.getMessage() : tr("작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요."));
+            else {
+                developer.setChecked(false);
+                if (selectedTab != R.id.developerTab) activity.findViewById(R.id.developerTab).setVisibility(View.GONE);
+            }
             games(null);
             backTap(null);
+            btPhone(null);
         });
     }
 
@@ -376,6 +441,14 @@ final class ToolsPanel {
         if (label == R.string.display_rates) return R.string.rates_info;
         if (label == R.string.ofrc_title) return R.string.ofrc_info;
         if (label == R.string.font_title) return R.string.font_info;
+        if (label == R.string.clock_title) return R.string.clock_info;
+        if (label == R.string.percent_title) return R.string.percent_info;
+        if (label == R.string.speed_title) return R.string.speed_info;
+        if (label == R.string.icons_title) return R.string.icons_info;
+        if (label == R.string.app_popups_title) return R.string.app_popups_info;
+        if (label == R.string.swipe_title) return R.string.swipe_info;
+        if (label == R.string.capsule_title) return R.string.capsule_info;
+        if (label == R.string.capsule_look_title) return R.string.capsule_look_info;
         if (label == R.string.netflix_title) return R.string.netflix_info;
         if (label == R.string.left_page_title) return R.string.left_page_info;
         if (label == R.string.panel_title) return R.string.panel_info;
@@ -401,6 +474,7 @@ final class ToolsPanel {
         if (label == R.string.double_title) return R.string.double_info;
         if (label == R.string.back_tap_title) return R.string.back_tap_info;
         if (label == R.string.power_menu_title) return R.string.power_menu_info;
+        if (label == R.string.split_title) return R.string.split_info;
         if (label == R.string.dock_title) return R.string.dock_info;
         if (label == R.string.picker_title) return R.string.picker_info;
         if (label == R.string.browser_title) return R.string.browser_info;
@@ -496,9 +570,10 @@ final class ToolsPanel {
             if (tab == R.id.linksTab) next.addAll(List.of(() -> picker(null), () -> browser(null), () -> market(null)));
             if (tab == R.id.launcherTab) next.addAll(List.of(() -> leftPage(null), () -> panel(null), () -> grid(null), () -> dock(null)));
             if (tab == R.id.displayTab) next.addAll(List.of(() -> netflix(null), () -> theme(null)));
-            if (tab == R.id.audioTab) next.addAll(List.of(() -> btPhone(null), () -> earbuds(null)));
-            if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> pen(null)));
-            if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null)));
+            if (tab == R.id.barTab) next.addAll(List.of(() -> bar(null, null), () -> popups(null), () -> capsule(null)));
+            if (tab == R.id.audioTab) next.add(() -> earbuds(null));
+            if (tab == R.id.inputTab) next.addAll(List.of(() -> power(null), () -> powerMenu(null), () -> split(null), () -> pen(null)));
+            if (tab == R.id.developerTab) next.addAll(List.of(() -> games(null), () -> backTap(null), () -> btPhone(null)));
             if (tab == R.id.performanceTab) next.add(() -> background(null, null, null));
             if (tab == R.id.systemTab) next.addAll(List.of(() -> hideRoot(null), () -> ota(null), () -> entry(null), () -> wifiUnlock(null, () -> {})));
         }
@@ -550,6 +625,36 @@ final class ToolsPanel {
                 message(R.string.background_title, missing);
             }
         });
+    }
+
+    /** Shows the apps the switch changes, whether it is on or off. */
+    private void affected(String key) {
+        if (!free(R.string.background_title)) return;
+        boolean push = key.equals("push");
+        runOn(R.string.background_title, () -> {
+            Set<String> found = BackgroundApps.read(root.tool("bgapps"), push ? "auto" : "service");
+            if (found == null) throw new IOException(tr("앱 목록을 확인하지 못했습니다. 다시 시도하세요."));
+            return push ? pushApps(found) : apps().stream().filter(app -> found.contains(app.getKey())).toList();
+        }, apps -> {
+            Popup popup = new Popup(activity, R.drawable.nav_gpu, R.color.gpu_folder, push ? tr("푸시 알림을 받게 되는 앱") : tr("서비스가 유지되는 앱"))
+                    .message((push ? tr("자동 시작이 켜진 앱과 시스템 앱은 이 옵션 없이도 알림을 받아 목록에 없습니다.")
+                            : tr("지금 서비스를 실행 중인 앱입니다. 실행 상태에 따라 목록이 바뀝니다."))
+                            + (apps.isEmpty() ? "\n" + tr("지금은 해당하는 앱이 없습니다.") : ""));
+            if (!apps.isEmpty()) popup.show(appRows(apps, Set.of()));
+            popup.primary(tr("닫기"), () -> {}).show();
+        });
+    }
+
+    /** Apps with Google's push receiver that ColorOS would not wake: system apps and those with auto start are woken anyway. */
+    private List<Map.Entry<String, String>> pushApps(Set<String> auto) {
+        PackageManager pm = activity.getPackageManager();
+        Map<String, String> labels = new HashMap<>();
+        for (ResolveInfo info : pm.queryBroadcastReceivers(new Intent(BackgroundPolicy.PUSH), PackageManager.ResolveInfoFlags.of(0))) {
+            var app = info.activityInfo.applicationInfo;
+            if (BackgroundPolicy.push(BackgroundPolicy.PUSH, info.activityInfo.permission) && (app.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !auto.contains(app.packageName))
+                labels.putIfAbsent(app.packageName, app.loadLabel(pm).toString());
+        }
+        return labels.entrySet().stream().sorted(Map.Entry.comparingByValue(Collator.getInstance())).toList();
     }
 
     private void readNext() {
@@ -625,11 +730,12 @@ final class ToolsPanel {
 
     private boolean free(int label) {
         if (!ready || reading != 0 || working.contains(cards.get(label))) return false;
-        if (label == R.string.ofrc_title || label == R.string.back_tap_title)
+        if (label == R.string.ofrc_title || label == R.string.back_tap_title || label == R.string.bt_phone_title)
             return activity.developer() && !working.contains(developer);
         if (label == R.string.developer) // Don't switch off while a picker is opening or a change is pending.
-            return !working.contains(frames) && !working.contains(backTap)
-                    && !working.contains(cards.get(R.string.ofrc_title)) && !working.contains(cards.get(R.string.back_tap_title));
+            return !working.contains(frames) && !working.contains(backTap) && !working.contains(phone)
+                    && !working.contains(cards.get(R.string.ofrc_title)) && !working.contains(cards.get(R.string.back_tap_title))
+                    && !working.contains(cards.get(R.string.bt_phone_title));
         return true;
     }
 
@@ -768,9 +874,13 @@ final class ToolsPanel {
     }
 
     private void confirmRestart() {
+        int card = current;
         new Popup(activity, R.drawable.dev_bluetooth, R.color.audio_folder, tr("Bluetooth 다시 켜기"))
                 .message(tr("- 연결된 이어폰, 키보드, 펜이 잠시 끊깁니다.\n- 소리가 태블릿 스피커로 나올 수 있습니다."))
-                .cancel().primary(tr("다시 켜기"), () -> bluetooth("btrestart")).show();
+                .cancel().primary(tr("다시 켜기"), () -> {
+                    if (card == R.string.bt_phone_title) btPhone(() -> root.tool("btrestart"));
+                    else bluetooth("btrestart");
+                }).show();
     }
 
     /** Runs the change, if any, then reads everything back. */
@@ -793,7 +903,6 @@ final class ToolsPanel {
                 control.setChecked(DeviceOptions.codecOn(key, codecReport));
             });
             slots.forEach((key, button) -> button.setText(slotTitle(key)));
-            if ("btrestart".equals(change) && cards.containsKey(R.string.bt_phone_title)) btPhone(null);
         });
     }
 
@@ -926,16 +1035,61 @@ final class ToolsPanel {
     }
 
     /** Runs the change, if any, then reads the switch back. */
-    private void korean(String change) {
+    private void korean(Step change) {
         current = R.string.korean_title;
         run(() -> {
-            if (change != null) root.tool(change);
+            if (change != null) change.run();
             return List.of(root.tool("korean").split("\n"));
         }, lines -> {
             boolean on = lines.contains("on");
             korean.setChecked(on);
             message((change == null ? "" : (on ? tr("켰습니다.") : tr("껐습니다.")) + tr(" 알림 서랍과 빠른 설정까지 모두 바꾸려면 소프트 재부팅하세요.\n"))
-                    .concat(on && !lines.contains("search") ? tr("OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확인한 뒤 껐다 켜세요.") : "").trim());
+                    .concat(on && !lines.contains("search") ? tr("OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확인한 뒤 껐다 켜세요.") + "\n" : "")
+                    .concat(koreanSkipped()).trim());
+        });
+    }
+
+    private String koreanSkipped() {
+        String names = String.join(", ", KoreanApps.skipped(activity).stream().map(this::koreanName).sorted(Collator.getInstance()).toList());
+        return names.isEmpty() ? "" : tr("번역하지 않는 앱: %s", names);
+    }
+
+    /** Spectrum's own name for an app where it has one, as elsewhere in the app. */
+    private String koreanName(String pkg) {
+        String name = HookTargets.ALL.get(pkg);
+        return name == null ? label(activity, pkg) : tr(name);
+    }
+
+    private void chooseKoreanApps() {
+        run(() -> {
+            List<Popup.Row> rows = new ArrayList<>();
+            KoreanApps.texts(root.script(R.raw.korean)).forEach((pkg, texts) -> {
+                if (AppCheck.present(activity, pkg)) rows.add(new Popup.Row(0, pkg, koreanName(pkg), KoreanApps.detail(pkg, texts)));
+            });
+            rows.sort(Comparator.comparing((Popup.Row row) -> row.title().toString(), Collator.getInstance()));
+            return rows;
+        }, rows -> {
+            Set<String> before = KoreanApps.skipped(activity), selected = new HashSet<>();
+            for (Popup.Row row : rows) if (!before.contains(row.app())) selected.add(row.app());
+            new Popup(activity, R.drawable.nav_global, R.color.global_folder, tr("번역할 앱"))
+                    .appPicker(rows, selected, null).cancel().primary(tr("적용"), () -> {
+                        if (selected.isEmpty()) { // The choice stays for the next time.
+                            korean(() -> root.tool("koreanset 0"));
+                            return;
+                        }
+                        Set<String> skipped = new HashSet<>(before); // Also the apps that aren't installed now.
+                        for (Popup.Row row : rows) if (selected.contains(row.app())) skipped.remove(row.app()); else skipped.add(row.app());
+                        if (korean.isChecked() && skipped.equals(before)) return;
+                        korean(() -> {
+                            KoreanApps.skip(activity, skipped);
+                            try {
+                                root.tool("koreanset 1");
+                            } catch (IOException failed) {
+                                KoreanApps.skip(activity, before);
+                                throw failed;
+                            }
+                        });
+                    }).show();
         });
     }
 
@@ -1123,6 +1277,11 @@ final class ToolsPanel {
         linkStatus(picker, "picker", change, "File picker ready", tr("켰습니다. 이제 Android 기본 파일 선택기를 씁니다."));
     }
 
+    private void split(String change) {
+        current = R.string.split_title;
+        linkStatus(split, "split", change, "Split gesture ready", tr("켰습니다. 화면 위쪽 가운데에서 두 손가락으로 쓸어내리세요."));
+    }
+
     static String powerMenuLabel(boolean on) {
         return on ? tr("전원 메뉴에서 소프트 재부팅\n원을 누르면 일반 재시작으로 바뀝니다.") : tr("전원 메뉴에서 소프트 재부팅");
     }
@@ -1168,6 +1327,143 @@ final class ToolsPanel {
         });
     }
 
+    /** The card a status bar option is on. */
+    static int barCard(String key) {
+        return key.equals("speed") ? R.string.speed_title : key.equals("swipe") ? R.string.swipe_title : key.startsWith("clock.") ? R.string.clock_title : key.startsWith("battery.") ? R.string.percent_title
+                : key.equals("capsule.time") ? R.string.capsule_title : key.startsWith("capsule.") ? R.string.capsule_look_title : R.string.icons_title;
+    }
+
+    /** One row of buttons, each with its name and present value; a tap offers the others. */
+    private LinearLayout choices(LinearLayout box, String... keysAndNames) {
+        LinearLayout row = Controls.row(box);
+        for (int i = 0; i < keysAndNames.length; i += 2) {
+            String key = keysAndNames[i], name = keysAndNames[i + 1];
+            barNames.put(key, name);
+            barButtons.put(key, action(row, barCard(key), name, () -> {
+                List<String> values = List.copyOf(BarOptions.ALL.get(key).values().keySet());
+                new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, tr(BarOptions.ALL.get(key).name()))
+                        .pick(values.stream().map(value -> new Popup.Row(BarOptions.label(key, value), null)).toList(),
+                                values.indexOf(barValues.get(key)), index -> bar(key, values.get(index))).cancel().show();
+            }));
+        }
+        return row;
+    }
+
+    /** Changes one option, if any, then reads them all back. */
+    private void bar(String key, String value) {
+        current = key == null ? R.string.clock_title : barCard(key);
+        run(() -> {
+            if (key != null) root.tool("barset " + key + " " + value);
+            return root.tool("bar");
+        }, report -> {
+            barValues = BarOptions.read(report);
+            date.setChecked(barValues.get("clock.date").equals("1"));
+            seconds.setChecked(barValues.get("clock.seconds").equals("1"));
+            btNumber.setChecked(barValues.get("bt").equals("1"));
+            count.setChecked(barValues.get("count").equals("1"));
+            swipe.setChecked(barValues.get("swipe").equals("1"));
+            media.setChecked(barValues.get("capsule.media").equals("1"));
+            barNames.forEach((option, name) -> barButtons.get(option).setText(name + "\n" + BarOptions.label(option, barValues.get(option))));
+            boolean ready = report.endsWith("Status bar ready");
+            for (int card : List.of(R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title, R.string.swipe_title, R.string.capsule_look_title)) {
+                boolean on = barValues.entrySet().stream().anyMatch(option -> barCard(option.getKey()) == card && !option.getValue().equals("0"));
+                List<String> lines = new ArrayList<>();
+                if (card == R.string.icons_title) for (String list : List.of("order", "folded"))
+                    if (!barValues.get(list).equals("0")) lines.add((list.equals("order") ? tr("맨 왼쪽부터 · ") : tr("숨김 · ")) + BarOptions.label(list, barValues.get(list)));
+                if (on && !ready) lines.add(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
+                else if (key != null && card == barCard(key)) lines.add(key.equals("order") ? tr("저장했습니다. 순서는 소프트 재부팅하면 바뀝니다.") : tr("적용했습니다."));
+                message(card, String.join("\n", lines));
+            }
+            if ("capsule.time".equals(key)) message(R.string.capsule_title, tr("적용했습니다."));
+        });
+    }
+
+    /** Sends one icon to the front; doing so for several, last one first, gives any order. */
+    private void chooseFirstIcon() {
+        List<Character> letters = List.copyOf(BarOptions.slotNames().keySet());
+        String order = barValues.get("order");
+        Popup popup = new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, tr("맨 왼쪽으로 보낼 아이콘"))
+                .message(order.equals("0") ? tr("고른 아이콘이 맨 왼쪽으로 갑니다.") : tr("지금 순서 · %s", BarOptions.label("order", order)))
+                .pick(letters.stream().map(letter -> new Popup.Row(BarOptions.label("order", "" + letter), null)).toList(),
+                        order.equals("0") ? letters.size() : letters.indexOf(order.charAt(0)), index -> bar("order", BarOptions.first(order, letters.get(index)))).cancel();
+        if (!order.equals("0")) popup.button(tr("기본 순서"), () -> bar("order", "0"));
+        popup.show();
+    }
+
+    private void chooseFolded() {
+        List<Character> letters = List.copyOf(BarOptions.slotNames().keySet());
+        boolean[] on = new boolean[letters.size()];
+        for (int i = 0; i < on.length; i++) on[i] = barValues.get("folded").indexOf(letters.get(i)) >= 0;
+        new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, tr("상태 표시줄에서 숨길 아이콘"))
+                .message(tr("알림창을 내리면 숨긴 아이콘도 보입니다."))
+                .choose(letters.stream().map(letter -> new Popup.Row(BarOptions.label("folded", "" + letter), null)).toList(), on).cancel()
+                .primary(tr("적용"), () -> {
+                    StringBuilder folded = new StringBuilder();
+                    for (int i = 0; i < on.length; i++) if (on[i]) folded.append(letters.get(i));
+                    bar("folded", folded.length() == 0 ? "0" : folded.toString());
+                }).show();
+    }
+
+    /** Runs the change, if any, then reads the list back. */
+    private void capsule(Step change) {
+        current = R.string.capsule_title;
+        run(() -> {
+            if (change != null) change.run();
+            return root.tool("capsule");
+        }, state -> {
+            String used = KeptList.used(state);
+            boolean on = !used.isEmpty();
+            capsules.setChecked(on);
+            capsuleApps = BarOptions.apps(on ? used : KeptList.CAPSULES.kept(activity));
+            List<String> lines = new ArrayList<>();
+            for (String rule : List.of("1", "2")) {
+                String names = capsuleApps.keySet().stream().filter(app -> rule.equals(capsuleApps.get(app))).map(app -> label(activity, app)).collect(Collectors.joining(", "));
+                if (!names.isEmpty()) lines.add((rule.equals("1") ? tr("모든 알림 · ") : tr("진행률만 · ")) + names);
+            }
+            if (on && !state.endsWith("Status bar ready")) lines.add(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
+            message(String.join("\n", lines));
+        });
+    }
+
+    /** Runs the change, if any. Both ways print the apps that are on. */
+    private void popups(String change) {
+        runOn(R.string.app_popups_title, () -> {
+            Set<String> on = AppPopups.read(root.tool(change == null ? "popups" : "popupset " + change));
+            if (on == null) throw new IOException(tr("앱 알림 팝업 설정을 확인하지 못했습니다. 다시 시도하세요."));
+            return Map.entry(on, apps().stream().filter(app -> on.contains(app.getKey())).count());
+        }, read -> {
+            popupApps = read.getKey();
+            message(tr("팝업을 켠 앱 %s개", read.getValue()));
+        });
+    }
+
+    private void choosePopups() {
+        runOn(R.string.app_popups_title, this::apps, apps -> {
+            Set<String> offered = apps.stream().map(Map.Entry::getKey).collect(Collectors.toSet()), selected = new LinkedHashSet<>(popupApps);
+            selected.retainAll(offered);
+            new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, tr("알림을 팝업으로 볼 앱"))
+                    .appPicker(appRows(apps, selected), selected, null).cancel().primary(tr("적용"), () -> {
+                        String changes = AppPopups.changes(offered, popupApps, selected);
+                        if (!changes.isEmpty()) popups(changes);
+                    }).show();
+        });
+    }
+
+    /** An app has one rule, so choosing it here takes it out of the other list. */
+    private void chooseCapsules(String rule) {
+        run(this::apps, apps -> {
+            Set<String> selected = capsuleApps.keySet().stream().filter(app -> rule.equals(capsuleApps.get(app))).collect(Collectors.toCollection(LinkedHashSet::new));
+            for (String app : selected) if (apps.stream().noneMatch(e -> e.getKey().equals(app))) apps.add(Map.entry(app, label(activity, app)));
+            new Popup(activity, R.drawable.nav_bar, R.color.bar_folder, rule.equals("1") ? tr("모든 알림을 캡슐로 볼 앱") : tr("진행률 알림만 캡슐로 볼 앱"))
+                    .appPicker(appRows(apps, selected), selected, null).cancel().primary(tr("적용"), () -> {
+                        Map<String, String> next = new TreeMap<>(capsuleApps);
+                        next.values().removeIf(rule::equals);
+                        selected.forEach(app -> next.put(app, rule));
+                        capsule(() -> KeptList.CAPSULES.use(activity, root, BarOptions.apps(next)));
+                    }).show();
+        });
+    }
+
     private void browser(String change) {
         current = R.string.browser_title;
         linkStatus(browser, "browser", change, "Browser links ready", tr("켰습니다. 웹 링크가 기본 브라우저로 열립니다."));
@@ -1195,6 +1491,7 @@ final class ToolsPanel {
     /** Runs the change, if any, then reads the list back. */
     private void btPhone(Step change) {
         current = R.string.bt_phone_title;
+        phoneKnown = false;
         List<String> before = btPhoneTokens;
         run(() -> {
             if (change != null) change.run();
@@ -1202,6 +1499,7 @@ final class ToolsPanel {
         }, state -> {
             String used = KeptList.used(state);
             boolean on = !used.isEmpty();
+            phoneKnown = true;
             phone.setChecked(on);
             btPhoneTokens = PhoneLinkPolicy.parseTokens(on ? used : KeptList.PHONE.kept(activity));
             boolean loaded = state.contains("Phone link ready");
@@ -1533,6 +1831,7 @@ final class ToolsPanel {
     }
 
     private void pickPhoneLinkDevices() {
+        if (!activity.developer()) return;
         current = R.string.bt_phone_title;
         if (activity.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
             message(tr("Bluetooth 기기 목록 권한이 필요합니다."));

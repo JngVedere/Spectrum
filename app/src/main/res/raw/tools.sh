@@ -29,14 +29,23 @@ set_rate() {
     service call oplusscreenmode 12 s16 "$1" i32 "$2" >/dev/null
     [ "$(rate "$1")" = "$2" ] || { setprop "$key" "$old"; return 32; }
 }
+# The process named $1. pidof also reads the kernel's file /proc/8350_reg as number 8350, which can be a thread of that process.
+process() {
+    for one in $(pidof "$1"); do
+        case "$(sed -n 's/^Tgid:[^0-9]*//p' "/proc/$one/status" 2>/dev/null)" in "$one"|'') echo "$one"; return ;; esac
+    done
+    return 1
+}
 # Hook lines of the running process $1; older processes' lines don't count.
 logged() {
     if [ "$overview" = 1 ] && [ "$1" = system_server ]; then printf '%s\n' "$system_ready"; return; fi
-    pid=$(pidof "$1") || return 0
+    pid=$(process "$1") || return 0
     cat /data/adb/lspd/log/modules_*.log 2>/dev/null | sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: //p"
 }
 # Pen apps, as saved: 1, or 2 when Spectrum also chose 120 Hz for the app. 0 keeps the choice while the switch is off.
 pens() { getprop | sed -n 's/^\[persist\.spectrum\.pen\.\([A-Za-z0-9_.]*\)\]: \[['"${1:-12}"']\]$/\1/p'; }
+# Apps whose notifications get a capsule: "a.b:1" for all of them, "a.b:2" for the ones with progress.
+capsules() { getprop | sed -n 's/^\[persist\.spectrum\.capsule\.\([A-Za-z0-9_.]*\)\]: \[\([12]\)\]$/\1:\2/p' | LC_ALL=C sort; }
 # Apps outside ColorX's list, in Java's order.
 frame_apps() { getprop | sed -n 's/^\[persist\.spectrum\.ofrc\.app\.\([A-Za-z0-9_.]*\)\]: \[1\]$/\1/p' | LC_ALL=C sort; }
 # Only the updated ColorX app: the one in the read-only system stays untouched.
@@ -70,10 +79,11 @@ korean() {
     CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.KoreanOverlay "$@" >/dev/null 2>&1
 }
 koreans() { cmd overlay list | sed -n "s/^$1 android:spectrum\.ko\.//p"; }
-vector() { /system/bin/app_process -Djava.class.path=/data/adb/modules/zygisk_vector/daemon.apk /system/bin --nice-name=VectorCli org.matrix.vector.daemon.Cli "$@" 2>/dev/null; }
+vector_apk=/data/adb/modules/zygisk_vector/daemon.apk # A zip that waits for the restart has none yet.
+vector() { [ -e "$vector_apk" ] && /system/bin/app_process -Djava.class.path=$vector_apk /system/bin --nice-name=VectorCli org.matrix.vector.daemon.Cli "$@" 2>/dev/null; }
 targets='system com.android.systemui com.android.launcher com.google.android.googlequicksearchbox'
 # Everything scopeadd may add: META-INF/xposed/scope.list.
-addable='system com.android.bluetooth com.android.incallui com.android.contacts com.android.mms com.android.settings com.oplus.wirelesssettings com.android.systemui com.android.launcher com.google.android.googlequicksearchbox com.netflix.mediaclient com.coloros.assistantscreen com.heytap.mydevices com.heytap.themestore com.heytap.quicksearchbox com.oplus.dmp com.oplus.ovoicemanager.wakeup com.oplus.aimemory com.coloros.operationManual com.coloros.gallery3d com.coloros.smartsidebar com.oplus.cosa'
+addable='system com.android.bluetooth com.android.incallui com.android.contacts com.android.mms com.android.settings com.oplus.wirelesssettings com.android.systemui com.android.launcher com.google.android.googlequicksearchbox com.netflix.mediaclient com.coloros.assistantscreen com.heytap.mydevices com.heytap.themestore com.heytap.quicksearchbox com.oplus.dmp com.oplus.ovoicemanager.wakeup com.oplus.aimemory com.coloros.operationManual com.coloros.gallery3d com.coloros.smartsidebar com.oplus.cosa com.oplus.notificationmanager'
 # Whether Vector answered: a table, or this line while Spectrum has no target at all.
 answered() { case "$1" in *APP_PACKAGE*|*'No records found.'*) ;; *) return 1 ;; esac; }
 # "unknown", or the hook targets Vector doesn't list for Spectrum.
@@ -124,8 +134,9 @@ vector_target() {
         listed | grep -q "^$1 "
     fi
 }
-# Vector says it is no target. No answer isn't a no.
+# Vector says it is no target, or isn't there. No answer isn't a no.
 untargeted() {
+    [ -e "$vector_apk" ] || return 0
     if [ "$overview" = 1 ]; then list=$scope_list; else list=$(vector scope ls dev.opd.spectrum) || list=; fi
     answered "$list" && ! printf '%s\n' "$list" | grep -q "^$1 "
 }
@@ -133,7 +144,8 @@ untargeted() {
 # the user has to agree to those first. Only "system", the basic target, is added without asking.
 require() {
     list=$(listed) || list=
-    answered "$list" || return 0 # Setters that can't do without a target still check it themselves.
+    # Saved now, an option would look on without doing anything. Only the Korean texts and a refresh rate work without a hook.
+    answered "$list" || case "$1" in koreanset|rate) return 0 ;; *) exit 89 ;; esac
     known_list=$list
     base=; missing=
     for target in $need; do
@@ -206,7 +218,7 @@ case "$1" in
         done
         echo "slots $(getprop persist.spectrum.bt.slots)"
         # What the running Bluetooth process registered; older processes' lines don't count.
-        pid=$(pidof com.android.bluetooth) || exit 0
+        pid=$(process com.android.bluetooth) || exit 0
         cat /data/adb/lspd/log/modules_*.log 2>/dev/null |
             sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Bluetooth: ready:/loaded/p" | tail -n 1
         ;;
@@ -408,9 +420,43 @@ case "$1" in
         case "$2" in 0) new= ;; 1) new=1; vector_target com.android.systemui || exit 38 ;; *) exit 71 ;; esac
         setprop persist.spectrum.power.menu "$new" && [ "$(getprop persist.spectrum.power.menu)" = "$new" ] || exit 71
         ;;
+    bar)
+        getprop | sed -n 's/^\[persist\.spectrum\.bar\.\([a-z.]*\)\]: \[\([0-9A-N]\{1,14\}\)\]$/\1=\2/p'
+        logged com.android.systemui | grep -xm1 'Status bar ready' || : # Only hooked when something is on as SystemUI starts.
+        ;;
+    barset)
+        case "$2" in ''|*[!a-z.]*) exit 76 ;; esac
+        case "$3" in 0) new= ;; ''|*[!0-9A-N]*) exit 76 ;; *) new=$3; vector_target com.android.systemui || exit 38 ;; esac
+        setprop "persist.spectrum.bar.$2" "$new" && [ "$(getprop "persist.spectrum.bar.$2")" = "$new" ] || exit 76
+        am broadcast --user 0 -a dev.opd.spectrum.BAR -p com.android.systemui >/dev/null || : # Draws it again at once.
+        ;;
+    capsule)
+        printf 'saved=%s\n' "$(capsules | paste -sd, -)"
+        logged com.android.systemui | grep -xm1 'Status bar ready' || :
+        ;;
+    capsuleset)
+        # App names ("a.b:1") each in a property of its own: one property is too short for the list.
+        apps=$2; [ "$apps" = clear ] && apps=
+        case "$apps" in *[!A-Za-z0-9_.:,]*) exit 76 ;; esac
+        [ -z "$apps" ] || vector_target com.android.systemui || exit 38
+        for app in $(capsules); do
+            case ",$apps," in *",$app,"*) ;; *) setprop "persist.spectrum.capsule.${app%:*}" '' || exit 76 ;; esac
+        done
+        for app in $(printf %s "$apps" | tr , ' '); do setprop "persist.spectrum.capsule.${app%:*}" "${app##*:}" || exit 76; done
+        setprop persist.spectrum.capsules "${apps:+1}" # Says whether SystemUI needs the hooks.
+        [ "$(capsules)" = "$(printf %s "$apps" | tr , '\n' | LC_ALL=C sort)" ] || exit 76
+        ;;
     picker)
         if [ "$(getprop persist.spectrum.filepicker)" = 1 ]; then echo on; else echo off; fi
         logged system_server | grep -xm1 'File picker ready' || : # Not hooked yet is no failure.
+        ;;
+    split)
+        if [ "$(getprop persist.spectrum.split)" = 1 ]; then echo on; else echo off; fi
+        logged system_server | grep -xm1 'Split gesture ready' || : # Not hooked yet is no failure.
+        ;;
+    splitset)
+        case "$2" in 0) new= ;; 1) new=1 ;; *) exit 90 ;; esac
+        setprop persist.spectrum.split "$new" && [ "$(getprop persist.spectrum.split)" = "$new" ] || exit 90
         ;;
     pickerset)
         case "$2" in 0) new= ;; 1) new=1 ;; *) exit 55 ;; esac
@@ -483,15 +529,28 @@ case "$1" in
     korean)
         overlays=$(cmd overlay list) || exit 58
         if printf '%s\n' "$overlays" | grep -q '^\[x\] android:spectrum\.ko\.'; then echo on; else echo off; fi
-        { [ "$overview" = 1 ] && [ -z "$scope_list" ]; } || [ "$(getprop persist.spectrum.searchbox)" != 1 ] || ! vector_target "$finder" || echo search
+        case "$(getprop persist.spectrum.searchbox)" in
+            1*s*) echo search ;; # Left out by the user, so nothing is missing.
+            1*) { [ "$overview" = 1 ] && [ -z "$scope_list" ]; } || ! vector_target "$finder" || echo search ;;
+        esac
         ;;
     koreanset)
         failed=
         case "$2" in
             0) ;;
-            1) # The list arrives on stdin.
-                korean on $(pm list packages | sed 's/^package://') && [ -n "$(koreans '\[x\]')" ] &&
-                    [ "$(koreans '\[x\]')" = "$(koreans '...')" ] || failed=1
+            1|1s|1w|1sw) # The list of the chosen apps arrives on stdin; the letters are the hooks left out (KoreanApps).
+                list=$(mktemp) && cat > "$list" || exit 58 # Too long for an argument: printf isn't built into the pad's shell.
+                chosen=$(sed -n 's/^@//p' "$list")
+                [ -n "$chosen" ] && korean on $(pm list packages | sed 's/^package://') < "$list" && [ -n "$(koreans '\[x\]')" ] || failed=1
+                rm -f "${list:?}"
+                [ -n "$chosen" ] || exit 58 # Without a list every app would count as left out.
+                left=
+                for name in $(koreans '...'); do printf '%s\n' "$chosen" | grep -Fxq "${name%.part[0-9]*}" || left="$left $name"; done
+                if [ -n "$left" ]; then
+                    korean off $left || failed=1
+                    for name in $left; do rm -f "${frro:?}"/*android-spectrum.ko."${name:?}"-*; done
+                fi
+                [ "$(koreans '\[x\]')" = "$(koreans '...')" ] || failed=1
                 ;;
             *) exit 58 ;;
         esac
@@ -502,7 +561,7 @@ case "$1" in
         fi
         # The search app also has Chinese outside its resources; a hook replaces that when the app starts.
         new=
-        if [ "$2" = 1 ] && [ -z "$failed" ]; then new=1; fi
+        if [ "$2" != 0 ] && [ -z "$failed" ]; then new=$2; fi
         setprop persist.spectrum.searchbox "$new" || failed=1
         # These keep running with the old text.
         am kill com.android.settings # Not while it is on screen: its own Spectrum page reopens what is open.
@@ -521,7 +580,7 @@ case "$1" in
         am kill com.android.settings # Lists the update entry when it starts; on screen, its Spectrum page reopens what is open.
         ;;
     entry|exmenu)
-        if [ "$(getprop "persist.spectrum.$1")" = 1 ] && vector_target com.android.settings; then echo on; else echo off; fi
+        if [ "$(getprop "persist.spectrum.$1")" = 1 ] && vector_target com.android.settings && { [ "$1" = entry ] || { vector_target com.oplus.notificationmanager && vector_target com.android.systemui; }; }; then echo on; else echo off; fi
         ;;
     entryset|exmenuset)
         key=persist.spectrum.${1%set}; ready=entry; [ "$1" = entryset ] || ready=menus
@@ -529,6 +588,7 @@ case "$1" in
             0) new= ;;
             1)
                 vector_target com.android.settings || exit 38
+                [ "$1" = entryset ] || { vector_target com.oplus.notificationmanager && vector_target com.android.systemui; } || exit 38
                 new=1
                 ;;
             *) exit 65 ;;
@@ -536,6 +596,8 @@ case "$1" in
         setprop "$key" "$new" && [ "$(getprop "$key")" = "$new" ] || exit 65
         # The pages check the switch each time they open; only a Settings without the hook has to restart.
         [ -z "$new" ] || logged com.android.settings | grep -q "^Settings $ready ready\$" || am force-stop com.android.settings
+        # Only its pages: the other process of this app looks after the notifications.
+        if [ "$1$new" = exmenuset1 ] && pid=$(process com.oplus.notificationmanager:ui) && ! logged com.oplus.notificationmanager:ui | grep -q '^Settings notices ready$'; then kill "$pid"; fi
         ;;
     wifiunlock)
         echo "saved=$(getprop persist.spectrum.wifi.unlock)"
@@ -568,7 +630,7 @@ case "$1" in
     keep)
         getprop | sed -n 's/^\[persist\.spectrum\.keep\.\([A-Za-z0-9_.]*\)\]: \[1\]$/keep \1/p; s/^\[persist\.spectrum\.bg\.\([a-z]*\)\]: \[1\]$/on \1/p'
         # Which hooks the running system_server has; older boots' lines don't count.
-        pid=$(pidof system_server) || exit 44
+        pid=$(process system_server) || exit 44
         cat /data/adb/lspd/log/modules_*.log 2>/dev/null |
             sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: Background ready:/ready/p" | sort -u
         ;;
@@ -606,6 +668,17 @@ case "$1" in
         case "$3" in ''|*[!0-9]*) exit 66 ;; esac
         apk=$(pm path dev.opd.spectrum | sed -n '1s/^package://p')
         CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.NotificationCheck "$2" "$3" 2>/dev/null
+        ;;
+    bgapps)
+        # Which apps the background switches change (BackgroundApps.java). Changes nothing.
+        apk=$(pm path dev.opd.spectrum | sed -n '1s/^package://p')
+        pm list packages -3 --user 0 | CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.BackgroundApps 2>/dev/null || exit 88
+        ;;
+    popups|popupset)
+        # ColorOS's own pop-up switch of each app (AppPopups.java). Prints the apps that are on.
+        case "${2-}" in *[!A-Za-z0-9_.:,]*) exit 68 ;; esac
+        apk=$(pm path dev.opd.spectrum | sed -n '1s/^package://p')
+        pm list packages -U --user 0 | CLASSPATH=$apk app_process /system/bin dev.opd.spectrum.AppPopups "${2-}" 2>/dev/null || exit 68
         ;;
     wifi)
         if [ "$2" != status ]; then
@@ -665,6 +738,7 @@ case "$1" in
         codecs=; case " $* " in *' com.android.bluetooth '*) if untargeted com.android.bluetooth; then codecs='ssc l2hc'; fi ;; esac
         for target; do set -- "$@" "$target/0"; shift; done
         vector scope add dev.opd.spectrum "$@" >/dev/null || exit 38
+        vector modules enable dev.opd.spectrum >/dev/null || exit 38
         list=$(vector scope ls dev.opd.spectrum) || exit 38
         for target; do printf '%s\n' "$list" | grep -q "^${target%/0} " || exit 38; done
         # Unset would now start codecs that were shown as off.
@@ -747,7 +821,7 @@ case "$1" in
         setprop persist.spectrum.widgets "$new" && [ "$(getprop persist.spectrum.widgets)" = "$new" ] || exit 49
         if [ -z "$new" ]; then
             # The Korean switch has a hook there too.
-            [ "$(getprop persist.spectrum.searchbox)" = 1 ] || vector scope rm dev.opd.spectrum "$panel/0" >/dev/null
+            case "$(getprop persist.spectrum.searchbox)" in 1|1s) ;; *) vector scope rm dev.opd.spectrum "$panel/0" >/dev/null ;; esac
             appwidget revokebind --package "$panel" --user 0 >/dev/null
         fi
         am force-stop "$panel" # The card list is read when the panel starts.
@@ -831,7 +905,7 @@ case "$1" in
             printf '%s\n' "$system_ready" | grep -Fxq 'Power double press ready' && echo ready
             return 0
         fi
-        pid=$(pidof system_server) || exit 48
+        pid=$(process system_server) || exit 48
         cat /data/adb/lspd/log/modules_*.log 2>/dev/null |
             sed -n "s/^.*: *$pid: .*dev\.opd\.spectrum: Google: Power double press ready$/ready/p" | tail -n 1
         ;;

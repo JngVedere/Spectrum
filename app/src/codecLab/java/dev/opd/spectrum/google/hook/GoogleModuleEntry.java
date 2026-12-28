@@ -55,6 +55,7 @@ public final class GoogleModuleEntry extends XposedModule {
     run("back tap", () -> BackTapHooks.install(cl));
     run("app update guard", () -> ThemeStoreHooks.installGuard(cl));
     run("file picker", () -> FilePickerHooks.install(cl));
+    run("split gesture", () -> SplitGestureHooks.install(cl));
     run("browser links", () -> BrowserHooks.install(cl));
     run("wifi unlock", () -> WifiUnlockHooks.installSystem(cl));
     run("power menu provider", () -> PowerMenuHooks.installSystem(cl));
@@ -104,6 +105,10 @@ public final class GoogleModuleEntry extends XposedModule {
       run("Settings menus", () -> SettingsMenuHooks.install(param.getClassLoader()));
       return;
     }
+    if (param.getPackageName().equals(SettingsMenuHooks.NOTICES)) {
+      run("Settings notices", () -> SettingsMenuHooks.installNotices(param.getClassLoader()));
+      return;
+    }
     if (param.getPackageName().equals(PhoneLinkHooks.PKG)) {
       if (!PhoneLinkPolicy.parseTokens(HookEnv.property(PhoneLinkPolicy.KEY)).isEmpty()) {
         run("phone link", () -> PhoneLinkHooks.install(param.getClassLoader()));
@@ -141,7 +146,7 @@ public final class GoogleModuleEntry extends XposedModule {
       return;
     }
     if (param.getPackageName().equals(PanelWidgetHooks.PANEL)) {
-      boolean widgets = "1".equals(HookEnv.property("persist.spectrum.widgets")), korean = "1".equals(HookEnv.property(SearchHooks.BOX));
+      boolean widgets = "1".equals(HookEnv.property("persist.spectrum.widgets")), korean = SearchHooks.korean('w');
       if (widgets || korean) run("panel cards", () -> PanelWidgetHooks.install(param.getClassLoader(), widgets, korean));
       if (korean) {
         run("panel Google Lens button", () -> LensHooks.installPanel(param.getClassLoader()));
@@ -164,7 +169,7 @@ public final class GoogleModuleEntry extends XposedModule {
       return;
     }
     if (param.getPackageName().equals(SearchHooks.STOCK)) {
-      if ("1".equals(HookEnv.property(SearchHooks.BOX))) {
+      if (SearchHooks.korean('s')) {
         run("search box", () -> SearchHooks.install(param.getClassLoader()));
         run("Play search", () -> PlaySearchHooks.install(param.getClassLoader()));
         run("Google Calendar search", () -> CalendarSearchHooks.install(param.getClassLoader()));
@@ -176,11 +181,11 @@ public final class GoogleModuleEntry extends XposedModule {
       return;
     }
     if (param.getPackageName().equals(AiSearchHooks.APP)) {
-      if ("1".equals(HookEnv.property(SearchHooks.BOX))) run("AI Search language", () -> AiSearchHooks.install(param.getClassLoader()));
+      if (SearchHooks.korean('s')) run("AI Search language", () -> AiSearchHooks.install(param.getClassLoader()));
       return;
     }
     if (param.getPackageName().equals(HelpHooks.APP)) {
-      if ("1".equals(HookEnv.property(SearchHooks.BOX))) run("help pages", () -> HelpHooks.install(param.getClassLoader()));
+      if (SearchHooks.korean('s')) run("help pages", () -> HelpHooks.install(param.getClassLoader()));
       return;
     }
     if (param.getPackageName().equals(WakeWordHooks.APP)) {
@@ -215,10 +220,15 @@ public final class GoogleModuleEntry extends XposedModule {
     if (param.getPackageName().equals("com.android.systemui") && HookEnv.paused(param.getApplicationInfo())) return;
     if (param.getPackageName().equals("com.android.systemui")) {
       run("wifi unlock ui", () -> WifiUnlockHooks.installSystemUi(param.getClassLoader()));
+      run("notification snooze", () -> SettingsMenuHooks.installSnooze(param.getClassLoader()));
       if ("1".equals(HookEnv.property(PowerMenuHooks.KEY)))
         run("power menu", () -> PowerMenuHooks.install(param.getClassLoader()));
+      if (StatusBarHooks.wanted()) {
+        run("capsules", () -> CapsuleHooks.install(param.getClassLoader()));
+        run("status bar", () -> StatusBarHooks.install(param.getClassLoader()));
+      }
     }
-    if (param.getPackageName().equals(ContextualSearchHooks.GSA) && ("1".equals(HookEnv.property(SearchHooks.BOX)) || HookEnv.on(GoogleSettings.GLOBAL)))
+    if (param.getPackageName().equals(ContextualSearchHooks.GSA) && (SearchHooks.korean('s') || SearchHooks.korean('w') || HookEnv.on(GoogleSettings.GLOBAL)))
       run("Google Lens links", LensHooks::installLinks);
     boolean cts = HookEnv.on(GoogleSettings.CTS);
     boolean corner = HookEnv.on(GoogleSettings.CORNER_ASSIST);

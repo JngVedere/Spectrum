@@ -1,5 +1,6 @@
 # Adapted from Ember (GPL-3.0-only). Restarts Android's userspace; the kernel and a temporary root stay.
-ksud=/data/adb/ksud
+# Some KernelSU forks only have the second one.
+for ksud in /data/adb/ksud /data/adb/ksu/bin/ksud; do [ ! -x "$ksud" ] || break; done
 busybox=/data/adb/ksu/bin/busybox
 [ -x "$ksud" ] && "$ksud" help soft-reboot >/dev/null 2>&1 || exit 39
 # ksud skips its soft reboot with exit 0 when a late-loaded kernel module has another UAPI version.
@@ -62,8 +63,8 @@ done
 setsid sh -c '
 if [ "$1" != 1 ]; then
     # ksud runs the file above itself before it stops Android; one that does not know the folder needs it now.
-    grep -q emulated-soft-reboot /data/adb/ksud || sh /data/adb/emulated-soft-reboot.d/spectrum.sh
-    exec /data/adb/ksud soft-reboot
+    grep -q emulated-soft-reboot "$2" || sh /data/adb/emulated-soft-reboot.d/spectrum.sh
+    exec "$2" soft-reboot
 fi
 sh /data/adb/emulated-soft-reboot.d/spectrum.sh
 busybox=/data/adb/ksu/bin/busybox
@@ -86,5 +87,5 @@ start
 sleep 0.2
 each service.sh
 for file in /data/adb/service.d/*.sh; do [ -f "$file" ] && $busybox sh "$file" & done
-' _ "$emulate" </dev/null >/dev/null 2>&1 &
+' _ "$emulate" "$ksud" </dev/null >/dev/null 2>&1 &
 echo started

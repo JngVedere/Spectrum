@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -94,9 +95,7 @@ public final class DevicePictures {
   public static String id(String address) {
     try {
       byte[] sum = MessageDigest.getInstance("MD5").digest(address.toUpperCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8));
-      StringBuilder hex = new StringBuilder();
-      for (byte b : sum) hex.append(String.format(Locale.ROOT, "%02x", b));
-      return hex.toString();
+      return HexFormat.of().formatHex(sum);
     } catch (NoSuchAlgorithmException e) {
       throw new IllegalStateException(e);
     }

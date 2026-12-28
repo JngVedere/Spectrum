@@ -51,7 +51,7 @@ final class SettingsRows {
             case "launcher" -> new String[]{"leftpage", "panel", "grid", "dock"};
             case "display" -> new String[]{"netflix", "theme"};
             case "audio" -> new String[]{"codecs", "earbuds"};
-            case "input" -> new String[]{"double", "powermenu", "pen"};
+            case "input" -> new String[]{"double", "powermenu", "split", "pen"};
             case "performance" -> new String[]{"keep"};
             case "system" -> new String[]{"hideroot", "ota", "entry"};
             default -> throw new IllegalArgumentException("Unknown page");
@@ -85,6 +85,7 @@ final class SettingsRows {
                 jump("links", R.string.links, tr("파일 선택기, 기본 브라우저, Google Play"));
                 jump("launcher", R.string.launcher, tr("왼쪽 페이지, 앱 위젯, 레이아웃, 작업 표시줄"));
                 jump("display", R.string.display, tr("Netflix HDR, 테마 스토어, 글꼴"));
+                open("bar", R.string.bar, tr("시계, 배터리 숫자, 아이콘, 알림 캡슐"), "bar");
                 jump("audio", R.string.sound, tr("Bluetooth 코덱, 블루투스 기기 이미지 및 아이콘, 볼륨 키"));
                 jump("input", R.string.input, tr("전원 버튼, 펜 저지연"));
                 jump("performance", R.string.performance, tr("백그라운드, GPU, Wi-Fi 저지연"));
@@ -197,8 +198,6 @@ final class SettingsRows {
                 open("bluetooth", tr("Bluetooth 다시 켜기 · 코덱 확인"), tr("연결된 코덱을 보고 바꾼 설정을 적용합니다."), "audio");
                 open("lhdc", R.string.lhdc, text.apply(R.string.lhdc_help), "audio");
                 group(tr("기기와 볼륨"));
-                Row phone = open("btphone", R.string.bt_phone_title, text.apply(R.string.bt_phone_help), "audio");
-                describe(phone, R.string.bt_phone_title, 0);
                 toggle("earbuds", R.string.earbuds_title, R.string.earbuds_help, "earbudsset").done = tr("켰습니다. 내 기기에서 기기를 길게 눌러 이미지를 고르세요.");
                 open("keys", R.string.key_title, text.apply(R.string.keys_help), "audio");
                 open("audio", R.string.audio_title, text.apply(R.string.audio_help), "apps");
@@ -211,6 +210,8 @@ final class SettingsRows {
                 if (power.on && !has("double", "ready")) power.status(this.reboot);
                 open("double_app", tr("두 번 눌러 열 앱"), pkg.isEmpty() ? tr("열 앱을 먼저 선택하세요.") : app.apply(pkg), "input");
                 link("powermenu", R.string.power_menu_title, R.string.power_menu_help, "Power menu ready");
+                group(text.apply(R.string.split_title));
+                link("split", R.string.split_title, R.string.split_help, "Split gesture ready");
                 group(text.apply(R.string.pen_title));
                 String pens = states.getOrDefault("pen", "");
                 String chosen = pens.lines().filter(line -> line.matches("(pen|off) .+")).map(line -> app.apply(line.substring(4))).collect(Collectors.joining(", "));
@@ -325,7 +326,7 @@ final class SettingsRows {
         row.enabled = raw.containsKey(key);
         row.on = GoogleSettings.value(key, raw.get(key)) == 1;
         row.summary = help;
-        String working = GoogleSettings.state(key, report);
+        String working = GoogleSettings.state(key, report, raw);
         if (!tr("동작 중").equals(working)) row.status(working);
         return row;
     }

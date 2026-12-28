@@ -22,6 +22,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -32,8 +33,11 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 final class RootControl {
-    /** {@code missing} are the modules the hooks need that are off or not installed, with which of the two. */
-    record State(String modules, Map<String, String> missing, Gpu gpu, String note, int original, boolean supported) {}
+    /** What has to be done, in this order, before the hooks run. */
+    enum Step { INSTALL, REBOOT, ENABLE, NONE }
+
+    /** {@code missing} are the modules the hooks need that don't run, with why. {@code absent} of them are not installed. */
+    record State(String modules, Map<String, String> missing, Set<String> absent, Step step, Gpu gpu, String note, int original, boolean supported) {}
 
     private final Context app;
     private final SharedPreferences backup;
@@ -48,6 +52,8 @@ final class RootControl {
         return switch (value) {
             case "installed" -> tr("설치됨");
             case "disabled" -> tr("비활성");
+            case "waiting" -> tr("재부팅 필요");
+            case "off" -> tr("Spectrum 꺼짐");
             default -> tr("미감지");
         };
     }
@@ -79,6 +85,10 @@ final class RootControl {
                 + "\nZygisk Next  ·  " + module(fields[2]) + "\nVector  ·  " + module(fields[3]);
         Map<String, String> missing = new TreeMap<>(Map.of("Zygisk Next", module(fields[2]), "Vector", module(fields[3])));
         missing.values().removeIf(module("installed")::equals);
+        Set<String> absent = new TreeSet<>(missing.keySet());
+        absent.removeIf(name -> !missing.get(name).equals(module("absent")));
+        Step step = missing.isEmpty() ? Step.NONE : !absent.isEmpty() || missing.containsValue(module("disabled")) ? Step.INSTALL
+                : missing.containsValue(module("waiting")) ? Step.REBOOT : Step.ENABLE;
         String note = tr("GPU 주파수 정보를 확인하지 못해 변경을 잠갔습니다.");
         if (fields.length == 5) {
             if (fields[4].equals("unsupported")) note = tr("Android 17에서만 쓸 수 있습니다.");
@@ -89,13 +99,13 @@ final class RootControl {
                     if (original != Gpu.AUTO && !gpu.rates().contains(original)) {
                         throw new IOException(tr("저장된 복원 값이 현재 GPU와 맞지 않습니다."));
                     }
-                    return new State(modules, missing, gpu, "", original, true);
+                    return new State(modules, missing, absent, step, gpu, "", original, true);
                 } catch (IllegalArgumentException invalidTable) {
                     note = tr("지원 주파수와 현재 값이 맞지 않아 변경을 잠갔습니다.");
                 }
             }
         }
-        return new State(modules, missing, null, note, 0, fields.length == 5 && !fields[4].equals("unsupported"));
+        return new State(modules, missing, absent, step, null, note, 0, fields.length == 5 && !fields[4].equals("unsupported"));
     }
 
     void change(State state, int target) throws IOException, InterruptedException {
@@ -113,7 +123,7 @@ final class RootControl {
         run(gpu.toggleIfpc());
     }
 
-    private String script(int id) throws IOException {
+    String script(int id) throws IOException {
         try (InputStream in = app.getResources().openRawResource(id)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
         }
@@ -152,7 +162,7 @@ final class RootControl {
                 case "netflix" -> value.matches("(off|on [a-z0-9_]+)(\nember)?");
                 case "double" -> value.matches("(on|off)\napp=[A-Za-z0-9_.]*(\nready)?");
                 case "backtap" -> value.matches("(0|shot|media|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)(\nBack tap ready)?");
-                case "picker", "browser", "market", "powermenu" -> value.matches("(on|off)(\n[A-Z][a-z ]+ ready)?");
+                case "picker", "browser", "market", "powermenu", "split" -> value.matches("(on|off)(\n[A-Z][a-z ]+ ready)?");
                 case "hideroot" -> value.matches("(on|off)(\nRoot hiding ready)?(\nhide [A-Za-z0-9_.]+ [01])*");
                 case "ofrc" -> value.matches("saved=[A-X]*(,[A-Za-z0-9_.,]+)?(\nstale)?(\nColorX ready)?") && GameFrames.valid(KeptList.used(value));
                 case "btphone" -> value.matches("saved=([0-9a-f]{12}(,[0-9a-f]{12}){0,3})?(\nPhone link ready)?");
@@ -175,9 +185,9 @@ final class RootControl {
 
     /** The only commands tools.sh may be asked for. */
     static boolean known(String action) {
-        return HookTargets.adds(action) || action.matches("saved|codecs|btoptions|btset (ssc|l2hc) [01]|btslots (8|9|1[0-5]),(8|9|1[0-5])|btphone|btphoneset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,3})|btrestart|rates|google( services)?|wifi (status|enabled|disabled)|guardretry|rate [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-4] [0-4]"
+        return HookTargets.adds(action) || BarOptions.sets(action) || action.matches("bgapps|popups|popupset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+:[01](,[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+:[01])*|bar|capsule|capsuleset (clear|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+:[12](,[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+:[12])*)|saved|codecs|btoptions|btset (ssc|l2hc) [01]|btslots (8|9|1[0-5]),(8|9|1[0-5])|btphone|btphoneset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,3})|btrestart|rates|google( services)?|wifi (status|enabled|disabled)|guardretry|rate [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-4] [0-4]"
                 + "|ofrc|ofrcset (clear|(?=.)[A-X]{0,24}(,[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*)|pen|penboost [01]|penswitch [01]|penset( [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)*|theme|themeset (english|region|local|trial|update) [01]"
-                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|exmenu|exmenuset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|uninstall|netflix|nfclear|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|backtap|backtapset (0|shot|media|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
+                + "|dock|dockset [01]|powermenu|powermenuset [01]|picker|pickerset [01]|browser|browserset [01]|market|marketset [01]|split|splitset [01]|leftpage|leftset (stock|google|none)|grid|gridset [01]|korean|koreanset [01]|ota|otaset [01]|entry|entryset [01]|exmenu|exmenuset [01]|wifiunlock( probe| names [0-9a-f]{12}(,[0-9a-f]{12}){0,5})?|wifiunlockset (clear|[0-9a-f]{12}(,[0-9a-f]{12}){0,5})|uninstall|netflix|nfclear|nfset (0|1|oppo_find_n3|lenovo_p12_pro|galaxy_tab_s9_ultra|xiaomi_pad_6|oneplus_12|pixel_9_pro)|panel|panelset [01]|earbuds|earbudsset [01]|wakeword|wakewordset (train|on|enable|disable|clear|stop|forget)|double|doubleset ([01]|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|backtap|backtapset (0|shot|media|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)|notices [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ [0-9]{4,8}|hideroot|hiderootset [01]|hideset [A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+ (0|1|clear)|keep|keepset (push|relax|services|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+) [01]");
     }
 
     String tool(String action) throws IOException, InterruptedException {
@@ -195,7 +205,12 @@ final class RootControl {
             String problem = AppCheck.problem(app, GoogleSettings.GOOGLE);
             if (problem != null) throw new IOException("Google · " + problem);
         }
-        byte[] input = action.equals("koreanset 1") ? script(R.raw.korean).getBytes(StandardCharsets.UTF_8) : null;
+        byte[] input = null;
+        if (action.equals("koreanset 1")) {
+            Set<String> skipped = KoreanApps.skipped(app);
+            input = KoreanApps.without(script(R.raw.korean), skipped).getBytes(StandardCharsets.UTF_8);
+            action += KoreanApps.off(skipped);
+        }
         if (action.startsWith("ofrcset ") && action.contains(",")) input = loader(GameFrames.apps(action));
         Set<String> targets = HookTargets.of(action);
         if (action.startsWith("btphoneset ")) {
@@ -317,7 +332,7 @@ final class RootControl {
             try {
                 process = builder.start();
             } catch (IOException unavailable) {
-                throw new IOException(tr("su를 실행할 수 없습니다. 기존 루트 환경을 확인하세요."), unavailable);
+                throw new IOException(tr("KernelSU의 ‘슈퍼유저’에서 Spectrum을 허용하세요. 승인 창은 따로 뜨지 않습니다."), unavailable);
             }
             if (!process.waitFor(25, TimeUnit.SECONDS)) {
                 throw new IOException(tr("응답 시간이 초과되었습니다. 상태를 다시 확인하세요."));
@@ -384,8 +399,13 @@ final class RootControl {
                 case 64 -> tr("Google 앱이 없거나 꺼져 있어 Google Discover를 쓸 수 없습니다.");
                 case 65 -> tr("설정 앱 항목을 저장하지 못했습니다. 다시 시도하세요.");
                 case 67 -> tr("신뢰 Wi-Fi 설정을 저장하지 못했습니다. 다시 시도하세요.");
+                case 68 -> tr("앱 알림 팝업 설정을 확인하지 못했습니다. 다시 시도하세요.");
+                case 89 -> tr("Vector가 실행되고 있지 않아 켤 수 없습니다. 개요에서 먼저 할 일을 확인하세요.");
+                case 90 -> tr("분할 보기 제스처 설정을 저장하지 못했습니다. 다시 시도하세요.");
+                case 88 -> tr("앱 목록을 확인하지 못했습니다. 다시 시도하세요.");
                 case 69 -> tr("보호 상태를 해제하지 못했습니다. 다시 시도하세요.");
                 case 70 -> tr("전화 문자 연동 설정을 저장하지 못했습니다. 다시 시도하세요.");
+                case 76 -> tr("상태 표시줄 설정을 저장하지 못했습니다. 다시 시도하세요.");
                 case 71 -> tr("전원 메뉴 설정을 저장하지 못했습니다. 다시 시도하세요.");
                 case 72 -> tr("루팅 숨기기 설정을 저장하지 못했습니다. 다시 시도하세요.");
                 case 73 -> tr("먼저 목소리를 등록하세요.");

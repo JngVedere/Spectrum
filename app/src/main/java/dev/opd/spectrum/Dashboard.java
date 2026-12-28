@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
@@ -54,7 +55,7 @@ final class Dashboard {
     private static final String[] REPORTS = {"google", "netflix", "panel", "double", "browser", "market", "korean", "ota",
             "saved", "wakeword", "dock", "btphone", "wifiunlock", "ofrc"};
     /** The features without a card, and where they are. The cards only show a selection; the numbers above them count everything. */
-    static final Map<String, int[]> OTHERS = Map.ofEntries(
+    static final Map<String, int[]> OTHERS = new HashMap<>(Map.ofEntries(
             Map.entry("wakeword", new int[]{R.id.googleTab, R.string.assist_title}),
             Map.entry("rr", new int[]{R.id.appsTab, R.string.display_rates}),
             Map.entry("ofrc", new int[]{R.id.developerTab, R.string.ofrc_title}),
@@ -70,11 +71,13 @@ final class Dashboard {
             Map.entry("theme.local", new int[]{R.id.displayTab, R.string.theme_title}),
             Map.entry("theme.trial", new int[]{R.id.displayTab, R.string.theme_title}),
             Map.entry("theme.update", new int[]{R.id.displayTab, R.string.theme_title}),
+            Map.entry("capsule", new int[]{R.id.barTab, R.string.capsule_title}),
             Map.entry("bt.ssc", new int[]{R.id.audioTab, R.string.codecs}),
             Map.entry("bt.l2hc", new int[]{R.id.audioTab, R.string.codecs}),
-            Map.entry("phone", new int[]{R.id.audioTab, R.string.bt_phone_title}),
+            Map.entry("phone", new int[]{R.id.developerTab, R.string.bt_phone_title}),
             Map.entry("earbuds", new int[]{R.id.audioTab, R.string.earbuds_title}),
             Map.entry("power.menu", new int[]{R.id.inputTab, R.string.power_title}),
+            Map.entry("split", new int[]{R.id.inputTab, R.string.split_title}),
             Map.entry("backtap", new int[]{R.id.developerTab, R.string.back_tap_title}),
             Map.entry("pen", new int[]{R.id.inputTab, R.string.pen_title}),
             Map.entry("penboost", new int[]{R.id.inputTab, R.string.pen_title}),
@@ -83,7 +86,10 @@ final class Dashboard {
             Map.entry("bg.services", new int[]{R.id.performanceTab, R.string.background_title}),
             Map.entry("hideroot", new int[]{R.id.systemTab, R.string.hide_root_title}),
             Map.entry("entry", new int[]{R.id.systemTab, R.string.entry_title}),
-            Map.entry("unlock", new int[]{R.id.systemTab, R.string.wifi_unlock_title}));
+            Map.entry("unlock", new int[]{R.id.systemTab, R.string.wifi_unlock_title})));
+    static {
+        for (String key : BarOptions.keys()) OTHERS.put("bar." + key, new int[]{R.id.barTab, ToolsPanel.barCard(key)});
+    }
     /** By tool action; null or missing while unknown. */
     private Map<String, String> values = Map.of();
     private RootControl.State state;
@@ -245,7 +251,7 @@ final class Dashboard {
         return new Popup(activity, R.drawable.nav_home, R.color.system_folder, title);
     }
 
-    private void list(String badge, String label) {
+    private void list(String badge, String label, int color) {
         List<Option> found = with(badge);
         List<Popup.Row> rows = new ArrayList<>();
         List<Option> shown = new ArrayList<>(); // Null for a heading, which can't be picked.
@@ -253,11 +259,10 @@ final class Dashboard {
         for (Option option : found) {
             if (option.tab != page) {
                 page = option.tab;
-                rows.add(Popup.Row.heading(tabName(page) + " "
-                        + found.stream().filter(other -> other.tab == option.tab).count()));
+                rows.add(Popup.Row.heading(tabName(page)));
                 shown.add(null);
             }
-            rows.add(new Popup.Row(option.name, option.reversed ? help(R.string.default_on) : null));
+            rows.add(new Popup.Row(0, null, option.name, option.reversed ? help(R.string.default_on) : null, false, null, color));
             shown.add(option);
         }
         popup(tr("%s %s개", label, found.size())).pick(rows, -1, index -> open(shown.get(index).tab, shown.get(index).tool))
@@ -281,11 +286,12 @@ final class Dashboard {
                         : tr("Spectrum이 바꾼 설정이 없습니다.")) + unread).primary(tr("닫기"), () -> {}).show();
                 return;
             }
-            boolean[] chosen = new boolean[found.size()];
+            List<StockSettings.Row> lines = byPage(found);
+            boolean[] chosen = new boolean[lines.size()];
             List<Popup.Row> rows = new ArrayList<>();
-            for (StockSettings.Row row : found) {
+            for (StockSettings.Row row : lines) {
                 chosen[rows.size()] = true;
-                rows.add(new Popup.Row(row.label(), switch (row.keys().get(0)) {
+                rows.add(row.keys().isEmpty() ? Popup.Row.heading(row.label()) : new Popup.Row(row.label(), switch (row.keys().get(0)) {
                     case "ota" -> tr("끄면 시스템이 업데이트될 수 있습니다.");
                     case "grid" -> tr("6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다."); // The launcher itself does, as it starts.
                     default -> row.detail();
@@ -299,7 +305,7 @@ final class Dashboard {
                             + (pause ? tr("\n체크를 푼 항목은 그대로 둡니다.") : tr("\n- 체크를 푼 항목은 그대로 둡니다.")) + unread)
                     .choose(rows, chosen).cancel().primary(pause ? tr("일시 정지") : tr("모두 끄기"), () -> {
                         Set<String> keys = new HashSet<>();
-                        for (int i = 0; i < chosen.length; i++) if (chosen[i]) keys.addAll(found.get(i).keys());
+                        for (int i = 0; i < chosen.length; i++) if (chosen[i]) keys.addAll(lines.get(i).keys());
                         if (keys.isEmpty()) return;
                         Map<String, String> target = stock.off(values, keys::contains);
                         changeAll(values, target, () -> {
@@ -340,12 +346,43 @@ final class Dashboard {
     /** {@code missing} are the Vector targets it still needs, or null: some switches take their app out when they go off. */
     private record Resume(Map<String, String> now, Map<String, String> target, MissingTargets missing) {}
 
+    /** In the order of the pages, each under a line without keys that names its page. */
+    private List<StockSettings.Row> byPage(List<StockSettings.Row> found) {
+        Map<Integer, List<StockSettings.Row>> pages = new TreeMap<>();
+        for (StockSettings.Row row : found)
+            pages.computeIfAbsent(tabs.indexOfChild(tabs.findViewById(page(row.keys().get(0)))), page -> new ArrayList<>()).add(row);
+        List<StockSettings.Row> lines = new ArrayList<>();
+        pages.forEach((page, rows) -> {
+            lines.add(new StockSettings.Row(tabName(tabs.getChildAt(page).getId()).toString(), null, List.of()));
+            lines.addAll(rows);
+        });
+        return lines;
+    }
+
+    /** The page of a setting that can be paused, or 0. */
+    static int page(String key) {
+        String feature = SettingsBackup.feature(key);
+        if (OTHERS.containsKey(feature)) return OTHERS.get(feature)[0];
+        return switch (feature) {
+            case "korean", "google.guard", "google.global", "google.homepage" -> R.id.globalTab;
+            case "google.cts", "google.hotword", "google.powerkey", "google.cornerassist", "google.hold", "google.delay", "google.area" -> R.id.googleTab;
+            case "browser", "market" -> R.id.linksTab;
+            case "widgets" -> R.id.launcherTab;
+            case "font", "netflix" -> R.id.displayTab;
+            case "steps", "block", "lhdc", "bt.slots" -> R.id.audioTab;
+            case "power.app", "power.double" -> R.id.inputTab;
+            case "floor", "ifpc", "wifi" -> R.id.performanceTab;
+            case "ota", "hide" -> R.id.systemTab;
+            default -> 0;
+        };
+    }
+
     private void resumeAll() {
         if (busy()) return;
         all(() -> {
             Map<String, String> now = stock.read().values(), target = stock.back(now);
             try {
-                root.require("scopecheck", StockSettings.targets(now, target));
+                root.require("scopecheck", stock.targets(now, target));
             } catch (MissingTargets needed) {
                 return new Resume(now, target, needed);
             }
@@ -359,7 +396,7 @@ final class Dashboard {
             if (change.missing != null) notes.add(tr("Vector 대상에 다시 추가할 앱: ") + String.join(", ", change.missing.names(activity)));
             if (found.isEmpty()) notes.add(tr("되돌릴 항목이 없습니다. 일시 정지한 뒤에 모두 직접 바꿨습니다."));
             if (!notes.isEmpty()) ask.message(String.join("\n", notes));
-            if (!found.isEmpty()) ask.show(found.stream().map(row -> new Popup.Row(row.label(), row.detail())).toList());
+            if (!found.isEmpty()) ask.show(byPage(found).stream().map(row -> row.keys().isEmpty() ? Popup.Row.heading(row.label()) : new Popup.Row(row.label(), row.detail())).toList());
             ask.cancel().primary(found.isEmpty() ? activity.getString(android.R.string.ok) : tr("다시 켜기"), () -> changeAll(change.now, change.target, () -> {
                         if (change.missing != null) root.addTargets(change.missing.targets);
                         stock.byUser();
@@ -438,7 +475,12 @@ final class Dashboard {
         }
     }
 
+    /** From the reports, once for each render: the cards ask for them many times. */
+    private Map<String, String> saved, googleValues;
+
     private void render() {
+        saved = readSaved();
+        googleValues = values.get("google") == null ? null : GoogleSettings.parseGetprop(values.get("google"));
         sections.removeAllViews();
         summary.removeAllViews();
         options.clear();
@@ -531,9 +573,9 @@ final class Dashboard {
         }
         if (LAB) others();
         int paused = stock.remembered(key -> on(key) || stock.idle(key));
-        stat(tr("켜짐"), tr("활성"), "", activity.getColor(R.color.active));
-        stat(tr("꺼짐"), tr("꺼짐"), paused == 0 ? "" : tr(" (일시 정지 %s개)", paused), activity.getColor(R.color.inactive));
-        stat(tr("미확인"), tr("미확인"), "", activity.getColor(R.color.secondary_text));
+        stat(tr("켜짐"), tr("활성"), "", R.color.active);
+        stat(tr("꺼짐"), tr("꺼짐"), paused == 0 ? "" : tr(" (일시 정지 %s개)", paused), R.color.inactive);
+        stat(tr("미확인"), tr("미확인"), "", R.color.secondary_text);
         bulk.removeAllViews();
         if (now == null || !now.supported()) return;
         if (stock.pausedByUpdate()) {
@@ -546,6 +588,81 @@ final class Dashboard {
         if (stock.paused()) Controls.button(buttons, tr("다시 켜기"), this::resumeAll).setEnabled(idle);
         Controls.button(buttons, tr("모두 일시 정지"), () -> offAll(true)).setEnabled(idle);
         Controls.button(buttons, tr("모두 끄기"), () -> offAll(false)).setEnabled(idle);
+        int unused = unused();
+        if (unused > 0 && state.step() == RootControl.Step.NONE && !stock.paused() && !Recommended.hidden(activity)) offerRecommended(unused, idle); // Paused, "resume" comes first.
+    }
+
+    /** How many recommended options are off, or 0 while that isn't known. */
+    private int unused() {
+        if (saved == null || values.get("korean") == null || values.get("dock") == null || values.get("ota") == null) return 0;
+        return (int) Recommended.OPTIONS.keySet().stream().filter(key -> !on(key)).count();
+    }
+
+    private void offerRecommended(int unused, boolean idle) {
+        View card = activity.getLayoutInflater().inflate(R.layout.tool_row, bulk, false);
+        ((TextView) card.findViewById(R.id.toolTitle)).setText(R.string.recommend_title);
+        ((TextView) card.findViewById(R.id.toolHelp)).setText(tr("추천 옵션 %s개 중 아직 쓰지 않는 %s개를 목록에서 확인하고 한 번에 적용합니다.", Recommended.OPTIONS.size(), unused));
+        card.findViewById(R.id.toolStatus).setVisibility(View.GONE);
+        LinearLayout buttons = Controls.row(card.findViewById(R.id.toolControls));
+        Controls.button(buttons, tr("숨기기"), () -> {
+            Recommended.hide(activity);
+            bulk.removeView(card);
+            Toast.makeText(activity, tr("설정 탭에서 언제든 다시 열 수 있습니다."), Toast.LENGTH_LONG).show();
+        });
+        Button use = Controls.button(buttons, activity.getString(R.string.recommend_use), this::recommend);
+        Controls.fill(use, R.color.action_blue);
+        use.setEnabled(idle);
+        bulk.addView(card);
+    }
+
+    /** Shows the recommended options that are off, then applies the checked ones. */
+    void recommend() {
+        if (busy()) return;
+        all(() -> {
+            StockSettings.Now now = stock.read();
+            Map<String, String> target = Recommended.over(now.values(), key -> true);
+            try {
+                root.require("scopecheck", stock.targets(now.values(), target));
+            } catch (MissingTargets needed) {
+                return Map.entry(now, String.join(", ", needed.names(activity)));
+            }
+            return Map.entry(now, "");
+        }, read -> {
+            Map<String, String> now = read.getKey().values();
+            List<StockSettings.Row> lines = byPage(stock.rows(now, Recommended.over(now, key -> true)));
+            List<String> unread = Recommended.OPTIONS.keySet().stream().filter(key -> !now.containsKey(key)).map(stock::title).sorted().toList();
+            String left = unread.isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", unread);
+            if (lines.isEmpty()) {
+                popup(tr("추천 옵션을 모두 쓰고 있습니다")).message(left.trim()).primary(tr("닫기"), () -> {}).show();
+                return;
+            }
+            boolean[] chosen = new boolean[lines.size()];
+            List<Popup.Row> rows = new ArrayList<>();
+            for (StockSettings.Row row : lines) {
+                chosen[rows.size()] = true;
+                rows.add(row.keys().isEmpty() ? Popup.Row.heading(row.label()) : new Popup.Row(row.label(), Controls.warn(activity, row.detail(), switch (row.keys().get(0)) {
+                    case "korean" -> R.string.korean_warn;
+                    case "grid" -> R.string.grid_warn;
+                    case "ota" -> R.string.ota_warn;
+                    default -> 0;
+                })));
+            }
+            popup(activity.getString(R.string.recommend_title)).message(tr("체크한 옵션을 한 번에 적용합니다. 체크를 푼 옵션은 그대로 둡니다.")
+                            + (read.getValue().isEmpty() ? "" : "\n" + tr("Vector 대상에 추가할 앱: ") + read.getValue()) + left)
+                    .choose(rows, chosen).cancel().primary(tr("적용"), () -> {
+                        Set<String> keys = new HashSet<>();
+                        for (int i = 0; i < chosen.length; i++) if (chosen[i]) keys.addAll(lines.get(i).keys());
+                        if (keys.isEmpty()) return;
+                        Map<String, String> target = Recommended.over(now, keys::contains);
+                        changeAll(now, target, () -> {
+                            try {
+                                root.require("scopecheck", stock.targets(now, target));
+                            } catch (MissingTargets needed) {
+                                root.addTargets(needed.targets);
+                            }
+                        }, tr("추천 옵션을 적용했습니다."));
+                    }).show();
+        });
     }
 
     /** Only shown while crash protection keeps hooks out of SystemUI. */
@@ -563,8 +680,17 @@ final class Dashboard {
                 }) : null);
     }
 
+    /** The phone link was on the Audio page before. Whoever uses it finds its new page without the seven taps, once. */
+    private void movedPhone() {
+        MainActivity main = (MainActivity) activity;
+        SharedPreferences seen = activity.getPreferences(Activity.MODE_PRIVATE);
+        if (values.get("btphone") == null || seen.getBoolean("phoneMoved", false)) return;
+        seen.edit().putBoolean("phoneMoved", true).apply();
+        if (!main.developer() && (on("phone") || activity.getSharedPreferences("paused", Activity.MODE_PRIVATE).contains("phone"))) main.developer(true);
+    }
+
     private void others() {
-        Map<String, String> saved = saved();
+        movedPhone();
         for (Map.Entry<String, int[]> other : OTHERS.entrySet()) {
             String key = other.getKey();
             String badge = switch (key) {
@@ -581,7 +707,7 @@ final class Dashboard {
         options.sort(Comparator.comparingInt((Option option) -> tabs.indexOfChild(tabs.findViewById(option.tab))).thenComparing(Option::name));
     }
 
-    private Map<String, String> saved() {
+    private Map<String, String> readSaved() {
         try {
             return values.get("saved") == null ? null : SettingsBackup.read(values.get("saved"));
         } catch (IOException unreadable) {
@@ -605,10 +731,7 @@ final class Dashboard {
             case "block" -> volume.getBoolean("block", false);
             case "floor" -> gpu != null && gpu.floor() != Gpu.AUTO;
             case "ifpc" -> gpu != null && gpu.ifpc() == 0;
-            default -> {
-                Map<String, String> saved = saved();
-                yield saved != null && SettingsBackup.on(saved, feature);
-            }
+            default -> saved != null && SettingsBackup.on(saved, feature);
         };
     }
 
@@ -628,8 +751,8 @@ final class Dashboard {
 
     private void integration(String key, String name, String detail, int tab) {
         String google = values.get("google");
-        String raw = google == null ? null : GoogleSettings.parseGetprop(google).get(key);
-        String working = google == null ? null : GoogleSettings.state(key, google);
+        String raw = google == null ? null : googleValues.get(key);
+        String working = google == null ? null : GoogleSettings.state(key, google, googleValues);
         boolean paused = working != null && working.startsWith(GoogleSettings.paused());
         card(name, detail + (working == null ? "" : "\n" + working),
                 paused ? GoogleSettings.paused() : raw == null ? tr("미확인") : GoogleSettings.value(key, raw) == 1 ? tr("켜짐") : tr("꺼짐"), tab, GoogleControls.card(key),
@@ -656,7 +779,7 @@ final class Dashboard {
         box.setPadding(size(R.dimen.space_l), size(R.dimen.space_m), size(R.dimen.space_l), size(R.dimen.space_m));
         TextView value = new TextView(activity);
         value.setText(String.valueOf(number));
-        value.setTextColor(color);
+        value.setTextColor(activity.getColor(color));
         Controls.textSize(value, R.dimen.text_headline);
         box.addView(value);
         TextView caption = new TextView(activity);
@@ -668,7 +791,7 @@ final class Dashboard {
             box.setClipToOutline(true);
             box.setForeground(new RippleDrawable(activity.getColorStateList(R.color.ripple), null, new ColorDrawable(-1)));
             box.setContentDescription(tr("%s %s개%s 목록 보기", label, number, note));
-            box.setOnClickListener(v -> list(badge, label));
+            box.setOnClickListener(v -> list(badge, label, color));
         }
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
         if (summary.getChildCount() > 0) p.setMarginStart(size(R.dimen.space_s));
@@ -758,10 +881,8 @@ final class Dashboard {
     }
 
     private void open(int tab, int tool) {
-        tabs.check(tab);
-        View target = activity.findViewById(R.id.content).findViewWithTag(tool);
-        if (target != null) target.post(() -> target.requestRectangleOnScreen(
-                new android.graphics.Rect(0, 0, target.getWidth(), target.getHeight())));
+        View card = activity.findViewById(R.id.content).findViewWithTag(tool);
+        OptionSearch.show((MainActivity) activity, tab, card, card);
     }
 
     /** A tab only has its name as the description while the rail shows icons alone. */

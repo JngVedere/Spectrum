@@ -113,7 +113,7 @@ final class GoogleControls {
         values = GoogleSettings.effective(raw);
         notice.setText(tr("끄면 바로, 켜면 소프트 재부팅한 뒤 적용됩니다."));
         toggles.forEach((key, control) -> {
-            String working = GoogleSettings.state(key, report);
+            String working = GoogleSettings.state(key, report, raw);
             Controls.label(control, titles.get(key) + (working == null ? "" : "\n" + working));
             control.setChecked(values.get(key) == 1);
         });

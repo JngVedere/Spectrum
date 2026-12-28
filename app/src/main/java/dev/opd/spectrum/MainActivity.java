@@ -3,7 +3,6 @@ package dev.opd.spectrum;
 import static dev.opd.spectrum.Lang.tr;
 
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Insets;
 import android.media.MediaDrm;
@@ -21,6 +20,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+import dev.opd.spectrum.google.HookTargets;
 
 import java.io.IOException;
 import java.util.HashSet;
@@ -36,6 +36,12 @@ import java.util.stream.Stream;
 public final class MainActivity extends Activity {
     // Serialize checks and confirmed writes even across activity recreation.
     static final ExecutorService WORK = Executors.newSingleThreadExecutor();
+    /** Each tab with its page. */
+    static final int[][] PAGES = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
+            {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
+            {R.id.displayTab, R.id.displayPage}, {R.id.barTab, R.id.barPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
+            {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
+            {R.id.developerTab, R.id.developerPage}, {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
     private RootControl root;
     /** The notice about missing modules shows once each time the app starts. */
     private static boolean warned;
@@ -50,6 +56,7 @@ public final class MainActivity extends Activity {
     private AppsPanel apps;
     private ToolsPanel tools;
     private Dashboard dashboard;
+    private SettingsPanel settings;
     private LoadingState loading;
     private View actions;
     private LinearLayout screen;
@@ -89,6 +96,7 @@ public final class MainActivity extends Activity {
         new SupportCard(this, () -> tools.versions.update());
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
+        Controls.fill(findViewById(R.id.kernelsu), R.color.action_blue);
         gpu = findViewById(R.id.gpu);
         actions = findViewById(R.id.actions);
         choose = findViewById(R.id.choose);
@@ -110,15 +118,19 @@ public final class MainActivity extends Activity {
         tools = new ToolsPanel(this, WORK, root, openApps, apps::syncBackground, loading::tools);
         apps.onBackground(tools::syncBackground);
         tools.onHideRoot(apps::syncHideRoot);
-        new SettingsPanel(this, WORK, () -> dashboard.uninstall());
+        settings = new SettingsPanel(this, WORK, () -> dashboard.recommend(), () -> dashboard.uninstall());
         dashboard = new Dashboard(this, WORK, root, state -> show(state, null), loading::dashboard);
         findViewById(R.id.softReboot).setOnClickListener(v -> askSoftReboot(""));
+        findViewById(R.id.optionSearch).setOnClickListener(v -> OptionSearch.open(this));
         check.setOnClickListener(v -> {
             readDrm();
             refresh(false, null, null);
         });
         if (developer()) showDeveloper();
-        if (savedInstanceState == null) openTab(getIntent());
+        if (savedInstanceState == null) {
+            openTab(getIntent());
+            settings.look();
+        }
         if (Updates.finished(this)) askSoftReboot(tr("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n"));
         check.performClick(); // KernelSU keeps an earlier approval, so opening the app is enough.
     }
@@ -145,6 +157,7 @@ public final class MainActivity extends Activity {
             case "links" -> R.id.linksTab;
             case "launcher" -> R.id.launcherTab;
             case "display" -> R.id.displayTab;
+            case "bar" -> R.id.barTab;
             case "audio" -> R.id.audioTab;
             case "input" -> R.id.inputTab;
             case "performance" -> R.id.performanceTab;
@@ -175,6 +188,7 @@ public final class MainActivity extends Activity {
     @Override protected void onRestart() {
         super.onRestart();
         returned = true;
+        settings.look();
     }
 
     @Override protected void onStart() {
@@ -228,17 +242,23 @@ public final class MainActivity extends Activity {
     }
 
     private void softReboot() {
+        root(root::softReboot, () -> Toast.makeText(this, tr("소프트 재부팅을 시작합니다…"), Toast.LENGTH_LONG).show());
+    }
+
+    private void root(Step step, Runnable done) {
         WORK.execute(() -> {
             String error = null;
             try {
-                root.softReboot();
+                step.run();
             } catch (IOException | InterruptedException e) {
                 error = String.valueOf(e.getMessage());
             }
             String problem = error;
             runOnUiThread(() -> {
-                if (problem == null) Toast.makeText(this, tr("소프트 재부팅을 시작합니다…"), Toast.LENGTH_LONG).show();
-                else if (!isDestroyed()) new Popup(this, R.drawable.nav_reboot, R.color.system_folder, tr("완료하지 못했습니다"))
+                kernelsu.setEnabled(true);
+                if (isDestroyed()) return;
+                if (problem == null) done.run();
+                else new Popup(this, R.drawable.nav_reboot, R.color.system_folder, tr("완료하지 못했습니다"))
                         .message(problem).primary(tr("닫기"), () -> {}).show();
             });
         });
@@ -288,14 +308,9 @@ public final class MainActivity extends Activity {
                 item.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
             }
         }
-        int[][] pages = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
-                {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
-                {R.id.displayTab, R.id.displayPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
-                {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
-                {R.id.developerTab, R.id.developerPage}, {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
         List<RadioButton> below = List.of(findViewById(R.id.settingsTab), findViewById(R.id.licensesTab)); // The scrolling tabs' group doesn't reach them.
         IntConsumer show = checked -> {
-            for (int[] page : pages) findViewById(page[1]).setVisibility(page[0] == checked ? View.VISIBLE : View.GONE);
+            for (int[] page : PAGES) findViewById(page[1]).setVisibility(page[0] == checked ? View.VISIBLE : View.GONE);
             View tab = tabs.findViewById(checked), developer = findViewById(R.id.developerTab);
             if (developer != null && checked != R.id.developerTab && !developer()) developer.setVisibility(View.GONE);
             if (tab != null) reveal(tab);
@@ -410,18 +425,64 @@ public final class MainActivity extends Activity {
 
     /** Where root is allowed, or where to get it. Coming back checks again. */
     private void offerKernelSu() {
-        Intent manager = Stream.of("me.weishu.kernelsu", "com.rifsxd.ksunext", "com.sukisu.ultra")
+        next(manager() != null ? tr("KernelSU 열기") : tr("KernelSU 받기"), this::openKernelSu);
+    }
+
+    private Intent manager() {
+        return Stream.of("me.weishu.kernelsu", "com.rifsxd.ksunext", "com.sukisu.ultra")
                 .map(getPackageManager()::getLaunchIntentForPackage).filter(Objects::nonNull).findFirst().orElse(null);
-        kernelsu.setText(manager != null ? tr("KernelSU 열기") : tr("KernelSU 받기"));
-        kernelsu.setOnClickListener(v -> {
-            if (manager == null) SettingsPanel.browse(this, "https://github.com/tiann/KernelSU");
-            else try {
-                startActivity(manager);
-            } catch (ActivityNotFoundException removed) {
-                offerKernelSu();
-            }
-        });
+    }
+
+    private void openKernelSu() {
+        Intent manager = manager();
+        if (manager == null) SettingsPanel.browse(this, "https://github.com/tiann/KernelSU");
+        else startActivity(manager);
+    }
+
+    /** The one thing to do now, beside the root state. */
+    private void next(String label, Runnable action) {
+        kernelsu.setText(label);
+        kernelsu.setOnClickListener(v -> action.run());
         kernelsu.setVisibility(View.VISIBLE);
+    }
+
+    /** From root to running hooks, one step at a time. */
+    private void guide(RootControl.State state) {
+        switch (state.step()) {
+            case INSTALL -> {
+                status.setText(R.string.modules_title);
+                next(tr("설치 방법"), () -> installModules(state));
+            }
+            case REBOOT -> {
+                status.setText(tr("소프트 재부팅이 필요합니다"));
+                details.setText(tr("모듈은 설치됐지만 아직 실행되지 않았습니다."));
+                next(getString(R.string.soft_reboot), () -> askSoftReboot(""));
+            }
+            case ENABLE -> {
+                status.setText(tr("Vector에서 Spectrum이 꺼져 있습니다"));
+                details.setText(tr("켜고 소프트 재부팅하면 기능을 쓸 수 있습니다."));
+                next(tr("켜기"), this::enable);
+            }
+            case NONE -> {}
+        }
+    }
+
+    private void installModules(RootControl.State state) {
+        Popup popup = new Popup(this, R.drawable.nav_home, R.color.system_folder, getString(R.string.modules_title))
+                .note(state.modules()).message(getString(R.string.modules_missing));
+        for (String name : state.absent()) popup.button(tr("%s 받기", name), () -> SettingsPanel.browse(this, "https://github.com/"
+                + (name.equals("Vector") ? "JingMatrix/Vector" : "Dr-TSNG/ZygiskNext") + "/releases/latest"));
+        if (manager() != null) popup.primary(tr("KernelSU 열기"), this::openKernelSu);
+        else popup.primary(tr("닫기"), () -> {});
+        popup.show();
+    }
+
+    private void enable() {
+        kernelsu.setEnabled(false);
+        root(() -> root.addTargets(List.of(HookTargets.SYSTEM)), () -> {
+            askSoftReboot(tr("Vector에서 Spectrum을 켰습니다. 소프트 재부팅하면 동작합니다.\n\n"));
+            check.performClick();
+        });
     }
 
     /** A GPU change holds only its own card. */
@@ -447,12 +508,12 @@ public final class MainActivity extends Activity {
         status.setText(tr("루트 권한 승인됨"));
         kernelsu.setVisibility(View.GONE);
         details.setText(state.supported() ? state.modules().replace("\n", "   /   ") : state.note());
+        if (state.supported() && BuildConfig.BUILD_TYPE.equals("codecLab")) guide(state);
         dashboard.update(state);
         tools.versions.modules(state.missing());
-        if (!state.missing().isEmpty() && !warned && BuildConfig.BUILD_TYPE.equals("codecLab")) {
+        if (state.step() == RootControl.Step.INSTALL && state.supported() && !warned && BuildConfig.BUILD_TYPE.equals("codecLab")) {
             warned = true;
-            new Popup(this, R.drawable.nav_home, R.color.system_folder, getString(R.string.modules_title))
-                    .note(state.modules()).message(getString(R.string.modules_missing)).primary(getString(android.R.string.ok), () -> {}).show();
+            installModules(state);
         }
         check.setText(R.string.again);
         check.setEnabled(true);

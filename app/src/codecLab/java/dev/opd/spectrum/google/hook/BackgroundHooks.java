@@ -230,14 +230,13 @@ final class BackgroundHooks {
     return new String[] {process.split(":", 2)[0]};
   }
 
-  /** Started, in the foreground, or bound by Android itself (VPN, keyboard, accessibility). */
   @SuppressWarnings("deprecation") // Still complete for system_server.
   private static boolean runsService(int pid) {
     long caller = Binder.clearCallingIdentity();
     try {
       for (ActivityManager.RunningServiceInfo s :
           HookEnv.systemContext().getSystemService(ActivityManager.class).getRunningServices(Integer.MAX_VALUE))
-        if (s.pid == pid && (s.started || s.foreground || s.clientLabel != 0)) return true;
+        if (s.pid == pid && BackgroundPolicy.serves(s.started, s.foreground, s.clientLabel)) return true;
       return false;
     } finally {
       Binder.restoreCallingIdentity(caller);

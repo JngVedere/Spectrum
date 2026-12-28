@@ -6,7 +6,7 @@
 
 1. Tap the mark beside the model name on the overview to see whether your firmware and app versions [were checked](compatibility.md).
 2. Check root access and Vector on the overview. If you lost root, get it back first.
-3. Check that the Spectrum module is on in the Vector manager.
+3. If the overview shows a button beside the root state, do what it says. It also turns Spectrum on in Vector.
 4. Turn the feature that does not work off and on again. If a Vector target is missing, Spectrum asks whether to add it.
 5. Tap **Soft reboot (소프트 재부팅)**.
 6. If the same feature is on in Ember, turn one of them off.
@@ -21,7 +21,7 @@ The app the feature hooks into may also have been updated. Tap the mark beside t
 
 ### None of the hooked features work
 
-With temporary root (KernelSU loaded late), Zygisk does not start by itself at boot, and Vector cannot get into the apps. Run `/data/adb/modules/zygisksu/post-fs-data.sh` and Vector's `service.sh` as root, then soft reboot.
+With temporary root (KernelSU loaded late), Zygisk Next and Vector do not start by themselves at boot. The overview then says "A soft reboot is needed (소프트 재부팅이 필요합니다)". Tap **Soft reboot (소프트 재부팅)**; it starts both.
 
 ### No sound from the earphones
 
@@ -76,6 +76,8 @@ If another tool restarted Android, Vector's old compiler mount is left behind. I
 | Message | What to do |
 |---|---|
 | Could not get root access (루트 권한을 확인하지 못했습니다) | Tap **Open KernelSU (KernelSU 열기)** on the overview, allow Spectrum there and come back |
+| Allow Spectrum under Superuser in KernelSU… (KernelSU의 ‘슈퍼유저’에서 Spectrum을 허용하세요…) | The same. KernelSU does not ask by itself |
+| This can't be turned on because Vector is not running… (Vector가 실행되고 있지 않아 켤 수 없습니다…) | Do what the button beside the root state on the overview says |
 | Only works on Android 17 (Android 17에서만 쓸 수 있습니다) | Other Android versions are not supported. See [Compatibility](compatibility.md) |
 | The boot session or GPU settings changed (부팅 세션 또는 GPU 설정이 변경되었습니다) | Read the values again and retry. Turn off any other GPU tool |
 | Another tool changed the audio policy (다른 도구에서 오디오 정책을 바꿨습니다) | Undo it in that tool first. Spectrum does not overwrite it |

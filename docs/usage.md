@@ -12,17 +12,19 @@
 - **Soft reboot (소프트 재부팅)** is always at the bottom of the menu.
 - Most switches can also be changed under **Spectrum** at the top of ColorOS **Settings → System & updates (시스템 및 업데이트)**, if [Spectrum in Settings](#spectrum-in-settings-설정-앱에-spectrum-표시) is on. Features that need their own screen, such as app lists, open the Spectrum app.
 
-[Overview](#overview-개요) · [Globalization](#globalization-글로벌화) · [Google](#google) · [Apps](#apps-앱별-설정) · [Default apps](#default-apps-기본-앱) · [Home screen](#home-screen-홈-화면) · [Display](#display-화면-및-테마) · [Audio](#audio-오디오) · [Input](#input-버튼-및-입력) · [Performance](#performance-성능) · [System](#system-시스템) · [Settings](#settings-설정)
+[Overview](#overview-개요) · [Globalization](#globalization-글로벌화) · [Google](#google) · [Apps](#apps-앱별-설정) · [Default apps](#default-apps-기본-앱) · [Home screen](#home-screen-홈-화면) · [Display](#display-화면-및-테마) · [Status bar](#status-bar-상태-표시줄) · [Audio](#audio-오디오) · [Input](#input-버튼-및-입력) · [Performance](#performance-성능) · [System](#system-시스템) · [Settings](#settings-설정)
 
 ## Overview (개요)
 
 Shows the device, build, root and module state together with the switches you use most. If you denied root access, the button beside the root state opens KernelSU, or its GitHub page if it is not installed.
 
+- **Update available (업데이트가 있습니다)**: shows when GitHub has a newer release. Spectrum looks each time you open it or come back to it, and shows nothing without internet. **Update (업데이트)** opens the release notes, where you can install it. **Ignore (무시)** hides it until the version after that.
 - **Verified · Tested · Not tested**: whether this device and firmware were ever checked. Tap it to see apps with a different version and to send a report. [Compatibility](compatibility.md) explains the marks.
-- **Active (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, and tap a feature to go to its setting.
+- **Active (활성) · Off (꺼짐) · Unknown (미확인)**: counts every Spectrum feature, not only the cards below, which show just the common ones. Per-app settings count once per kind. Tap a number to list its features by menu, outlined in the color of the number, and tap a feature to go to its setting.
 - **Pause all (모두 일시 정지)**: returns everything to stock and remembers what you had changed. **Resume (다시 켜기)** brings it back. Anything you changed by hand in between is left alone. If you turned on something new while paused, tap once more to pause it as well. While paused, the number of paused features is shown beside **Off (꺼짐)**.
 - **Automatic pause for system updates**: when an update has been installed, everything is paused without asking, whether you installed it yourself or it happened overnight. See [Updating](upgrading.md#before-a-system-update).
 - **Turn off all (모두 끄기)**: returns everything to stock without remembering it. It also forgets what a pause had remembered.
+- **Recommended options (추천 옵션)**: shows while root is granted, nothing is paused and one of the 26 recommended options is not in use. You see the list first and can untick any of them; what was on already stays on. **Hide (숨기기)** removes it from the overview, and the Settings tab still has it. Options that need a choice or a registration first are not among them.
 
 Both buttons undo everything Spectrum changed, including what the overview does not show: Bluetooth codecs, LHDC v3, Wi-Fi, font, GPU, and refresh rate, background, pen and low-latency audio per app. You see the list first, and whatever you untick stays as it is. Soft reboot to apply all of it.
 
@@ -31,13 +33,15 @@ Both buttons undo everything Spectrum changed, including what the overview does 
 - Registered Wi-Fi networks and phones, the LHDC list, the font file and your voice are kept even after **Turn off all**, so you can turn them on again with their switches.
 - The Vector module, the accessibility permission and the apps you installed are not touched.
 
+**Search all options (모든 옵션 검색)**, above the cards, finds an option on any tab by its name and opens it there. The tab's name works too.
+
 The Widevine level is what the device reports. It does not guarantee the playback quality in streaming apps.
 
 ## Globalization (글로벌화)
 
 ### Korean text fixes (한국어 보완)
 
-Shows 9,854 Chinese and English texts left in ColorOS and OPPO apps, including Game Assistant, in Korean. They only appear when the device language is Korean. English app names are left alone, and most text that comes from the internet or sits inside pictures does not change.
+Shows 10,747 Chinese and English texts left in ColorOS and OPPO apps, including Game Assistant, in Korean. They only appear when the device language is Korean. English app names are left alone, and most text that comes from the internet or sits inside pictures does not change.
 
 Turning it on also changes the following.
 
@@ -59,6 +63,7 @@ Good to know:
 - According to its own notice, AI search sends some app data and text found in photos to OPPO's cloud. If you agreed to the terms before and never turned AI search off, it may come on right away. Turn it off in the search settings if you do not want it.
 - Feedback sent from the help app goes to OPPO's global servers.
 - While this is on, the OPPO search and AI search apps are not updated.
+- **App selection (앱 선택)**, left of the switch, picks which apps are translated. Taking out OPPO search or the widget page also turns off what the table lists for it; AI search and Help & feedback go with OPPO search.
 - Turning it on or off restarts the home screen.
 
 > [!WARNING]
@@ -74,12 +79,17 @@ If a feature says "Not working yet (아직 동작하지 않음)", turn it off an
 
 ### Global system settings (글로벌 시스템 설정)
 
-Shows two menus that are in the Settings app but hidden in the China edition.
+Shows menus that are in ColorOS but hidden in the China edition.
 
 - **App languages (앱 언어)**: choose a language for each app, in **System & updates (시스템 및 업데이트)** or in App info. Only apps that support this are listed.
 - **Installed from**: under **Other info (기타 정보)** at the bottom of App info, the store an app came from. Tap it to open the app there. Apps without a record, such as those installed with adb, do not have it.
+- **Hide silent notifications from status bar (상태 표시줄에서 무음 알림 숨기기)**: in **Notifications & Quick Settings > More settings (알림 및 빠른 설정 > 기타 설정)**. The China edition keeps this on. Switch it off and silent notifications get an icon in the status bar too, such as chats of KakaoTalk, which come as a silent group.
+- **Bubbles (풍선)**: also in **More settings**. Chats float over the screen as a small circle, for apps that support Android's bubbles.
+- **Snooze notifications (알림 다시 알림)**: switch it on in **More settings**, then touch and hold a notification and choose when to get it again. The item is missing for notifications you cannot dismiss and for the header of a group. If you don't see it at all, soft reboot once.
 
-Turning it off only hides the menus again. The languages you chose for apps stay.
+Turning it off only hides the menus again. The languages and notification settings you chose stay.
+
+If you used this option before the notification settings were added, turn it on once more: it may need more apps in Vector's scope.
 
 ### Quick Share
 
@@ -223,6 +233,48 @@ Netflix's servers decide whether you get HDR. Clearing the data also deletes dow
 
 All are off by default, and changing one closes the theme store.
 
+## Status bar (상태 표시줄)
+
+Everything here is stock until you change it. The first change needs a soft reboot; after that, changes show at once. Only the order of the icons needs a soft reboot every time.
+
+### Clock and battery number (시계, 배터리 숫자)
+
+Changes their size, weight and side. **Show the date (날짜 표시)** puts the date to the right of the clock, in the form the notification shade uses and one weight lighter than the clock, but never below regular. It hides while a capsule or icons leave no room for it. **Always show seconds (초 항상 표시)** keeps the seconds on, also in the clock of the notification shade; the ones ColorOS shows after a long press on the clock go off after 5 minutes. The clock can go to the left or the right, not to the middle, where the capsules and the split screen button are. The size, weight and side do not change the clock and battery number in the notification shade.
+
+### Network speed (네트워크 속도)
+
+Shows the speed on one line, as KB/s and MB/s with or without decimals, or as Kbps and Mbps. The live network speed has to be on in the ColorOS settings.
+
+### Status bar icons (상태 표시줄 아이콘)
+
+| Setting | What it does |
+|---|---|
+| Show Bluetooth battery as a number (Bluetooth 배터리를 숫자로 표시) | Replaces the small bar with a percentage, for devices that report their battery |
+| Show the number of hidden notifications (가려진 알림 개수 표시) | Shows `+3` instead of the dot when not all notification icons fit |
+| Space (간격) | Puts more space between the icons |
+| Order (순서) | Moves the chosen icon to the far left. To move several, choose the leftmost one last |
+| Icons to hide (숨길 아이콘) | Hides icons until you pull down the shade. The marks for microphone, camera and location use cannot be hidden |
+
+### App notification pop-ups (앱 알림 팝업)
+
+ColorOS has a pop-up switch for each app, and it is often off for newly installed apps, even when the app asks for pop-ups. Their notifications then only reach the shade. **Choose apps (앱 선택)** switches it for many apps at once.
+
+Only the notifications an app sends as important pop up. This is a setting of ColorOS, so it stays when you turn everything off in Spectrum or uninstall it, and it is not in the settings backup.
+
+### Swipe to clear notifications (알림 밀어서 지우기)
+
+In the China edition one direction clears a notification and the other shows buttons for its settings and for deleting it. **Clear with a swipe either way (어느 쪽으로 밀어도 지우기)** clears it in both directions, like the global edition, and the buttons no longer show.
+
+### Notification capsules (알림 캡슐)
+
+Shows the notifications of the apps you choose as a capsule (Fluid Cloud) in the middle of the status bar, also for apps ColorOS does not support. Choose for each app whether every notification gets one or only those with progress, like downloads. **Time (표시 시간)** takes the capsule away after 5, 10 or 30 seconds without a change; the notification stays in the shade, and its next change brings the capsule back. Capsules ColorOS shows by itself have no time limit.
+
+The text shows in the status bar, so do not choose apps others should not see. Silent notifications only get one while they have progress, and those you turned off in ColorOS never do.
+
+### Capsule look and media (캡슐 모양과 미디어)
+
+Changes the corners, border and width of every capsule, including the ones ColorOS shows itself. **Keep the media capsule while paused (일시정지해도 미디어 캡슐 유지)** stops it from leaving 5 seconds after a pause.
+
 ## Audio (오디오)
 
 ### Low-latency audio per app (앱별 저지연 오디오)
@@ -253,18 +305,6 @@ Both switches only work while Bluetooth is in Vector's scope. On a new install t
 
 LHDC is a high-quality Bluetooth codec. Adds earphones that support LHDC v3 but connect with another codec, from the paired devices or by address. The list of paired devices shows only earphones and headphones at first; tap **Show other devices (다른 기기 보기)** below it for the rest. Devices are told apart by the first three bytes of the address, so an entry applies to every device that starts with the same bytes. Turn Bluetooth off and on after a change. The list is kept when you turn the switch off. A full reboot turns it off, so turn it on again with the switch.
 
-### Calls and texts from your phone (전화 문자 연동)
-
-Keep Bluetooth, System UI and the stock in-call, Contacts and Messages apps installed and enabled. You can turn the link off even when one is missing.
-
-Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported.
-
-1. Pair the phone over Bluetooth.
-2. Choose the phone under **Choose source devices (원본 기기 선택)**. Only phones, tablets and laptops are shown at first; tap **Show other devices (다른 기기 보기)** below the list for the rest. Up to four devices; a device you did not choose is not connected.
-3. Tap **Restart Bluetooth (Bluetooth 다시 켜기)** and connect the phone.
-
-To stop, turn off the switch and restart Bluetooth. The chosen devices are kept.
-
 ### Bluetooth device pictures and icons (블루투스 기기 이미지 및 아이콘)
 
 OPPO shows earphones of other brands as headphones. With this on, you can choose for each device.
@@ -276,11 +316,15 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
 
 ### Power button (전원 버튼)
 
-- **Press twice to open an app (두 번 눌러 앱 열기)**: opens the app you chose. While it is available, a single press turns the screen off 0.2 seconds later. If you remove or disable the app, the stock action returns without losing your selection.
+- **Double press the power button (전원 버튼 두 번 누르기)**: opens the app you chose. While it is available, a single press turns the screen off 0.2 seconds later. If you remove or disable the app, the stock action returns without losing your selection.
 - **Soft reboot in the power menu (전원 메뉴에서 소프트 재부팅)**: the screen you get by holding the power button opens with **Soft reboot (소프트 재부팅)** selected, so you can slide right away. Off by default; the first time you turn it on, it needs a soft reboot.
   - Tap the circle in the middle to switch to a normal **Restart (재시작)**, and tap again to switch back. The menu always opens with **Soft reboot**.
   - If the soft reboot fails, the menu closes and tells you. It never falls back to a full restart, so that temporary root is not lost.
   - Soft reboot does not work until you have unlocked the device once after booting.
+
+### Split View gesture in portrait (세로 화면 분할 보기 제스처)
+
+ColorOS allows the two-finger gesture for Split View in landscape only. Turn this on to use it while you hold the tablet upright as well: swipe down with two fingers from the top center of the screen, then open another app. The first app goes to the top and the second to the bottom. It does nothing on the home screen, in recent apps, or while the screen is already split. The first time you turn it on, it needs a soft reboot.
 
 ### Pen latency (펜 저지연)
 
@@ -309,6 +353,11 @@ Three switches for the whole device, off by default. To decide app by app, use *
 - **Push notifications for closed apps (닫은 앱도 푸시 알림 받기)**: wakes apps for Google push messages even if their auto start is off, and swiping a card away in recent apps no longer force-stops the app. The auto start setting itself does not change. An app you force-stopped in Settings has to be opened again before it gets notifications.
 - **Relax memory clean-up (메모리 정리 완화)**: skips the automatic clean-up while at least 1.5 GB of memory and 2 GB of swap are free.
 - **Keep services on "Close all" (모두 닫기에서 서비스 유지)**: "Close all" in recent apps closes the apps but keeps services such as messengers, VPN and music.
+
+**App list (앱 목록)** next to a switch shows the apps it changes, whether the switch is on or off:
+
+- For push notifications: installed apps that use Google's notification server and have no auto start. Apps with auto start and system apps get them anyway, so they are not listed.
+- For services: apps with an icon that are running a service right now. The list changes with what is running.
 
 ### Low-latency Wi-Fi (Wi-Fi 저지연 모드)
 
@@ -343,7 +392,7 @@ Skips the lock screen while connected to a registered Wi-Fi network. After a reb
 
 Saves Spectrum's settings to a JSON file and loads them again. When loading, it first shows what would change, and changes it only when you tap **Apply (적용)**.
 
-- Per-app settings (refresh rate, pen latency, background, root hiding exceptions) become exactly what the file says. Apps that are not in the file are turned off or go back to the default rule, and apps that are not installed are skipped.
+- Per-app settings (refresh rate, pen latency, background, root hiding exceptions, notification capsules) become exactly what the file says. Apps that are not in the file are turned off or go back to the default rule, and apps that are not installed are skipped.
 - A single unknown entry or invalid value makes Spectrum reject the whole file.
 - **Undo (되돌리기)** goes back to the settings from just before the last import.
 - Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi, game frame interpolation.
@@ -353,7 +402,7 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 
 Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turning off **Use developer settings (개발자 설정 사용)** turns off every feature on this page, disables their switches and selection buttons, and removes them from the overview counts. Open another tab to hide the page.
 
-Each feature has its own switch. Turned off, it keeps its games or its action for the next time. Opening the page again does not turn anything on by itself.
+Each feature has its own switch. Turning it off keeps the selected games, back tap action or source devices for next time. Opening the page again does not turn anything on by itself.
 
 ### Game frame interpolation (게임 프레임 보간)
 
@@ -376,12 +425,27 @@ Hold the tablet still and tap its back twice, quickly, to take a screenshot, pla
 - A thick case can make taps harder to recognize, and now and then another bump can count as a tap.
 - While it is on, the motion sensor is read as long as the screen is on, which uses a little more battery.
 
+### Calls and texts from your phone (전화 문자 연동)
+
+This moved from **Audio** to **Developer**. If you already used it, it stays on and the page appears by itself after the update.
+
+Keep Bluetooth, System UI and the stock in-call, Contacts and Messages apps installed and enabled. You can turn the link off even when one is missing.
+
+Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported.
+
+1. Pair the phone over Bluetooth.
+2. Choose the phone under **Choose source devices (원본 기기 선택)**. Only phones, tablets and laptops are shown at first; tap **Show other devices (다른 기기 보기)** below the list for the rest. Up to four devices; a device you did not choose is not connected.
+3. Tap **Restart Bluetooth (Bluetooth 다시 켜기)** and connect the phone.
+
+To stop, turn off the link or developer settings, then restart Bluetooth. The chosen devices are kept. If the page is locked, you can restart Bluetooth under **Audio**.
+
 ## Settings (설정)
 
 Below the soft reboot button.
 
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
-- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases only when you tap it. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases when you tap **Check for updates (업데이트 확인)**, also for a version you ignored on the overview. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **Recommended options (추천 옵션)**: the same as on the overview, also after you hid it there.
 - **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
 
 ## Licenses (라이선스)

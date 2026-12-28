@@ -47,6 +47,7 @@ Vector 대상 추가	Add Vector targets
 미검증	Unverified
 호환 목록	Compatibility
 닫기	Close
+검색 결과가 없습니다.	Nothing found.
 개요에서 루트 권한을 확인하면 설정을 변경할 수 있습니다.	Check root access on the overview to change settings.
 주사율: 	Refresh rate: 
 오디오: 	Audio: 
@@ -119,6 +120,14 @@ Vector 대상을 추가했습니다. 소프트 재부팅하면 동작합니다.\
 Spectrum이 바꾼 설정이 없습니다.	Spectrum has not changed any setting.
 끄면 시스템이 업데이트될 수 있습니다.	The system can update once this is off.
 6x4로 되돌리고 끕니다. 다시 켜도 크기와 아이콘 위치는 돌아오지 않습니다.	Goes back to 6x4 and turns off. Turning it on again does not restore the size or icon positions.
+추천 옵션 %s개 중 아직 쓰지 않는 %s개를 목록에서 확인하고 한 번에 적용합니다.	Of %s recommended options, %s are not in use yet. Check the list and apply them in one go.
+추천 옵션 %s개 중 아직 쓰지 않는 것을 목록에서 확인하고 한 번에 적용합니다.	Of %s recommended options, check those not in use yet and apply them in one go.
+숨기기	Hide
+설정 탭에서 언제든 다시 열 수 있습니다.	You can still open it on the Settings tab.
+추천 옵션을 모두 쓰고 있습니다	All recommended options are in use
+체크한 옵션을 한 번에 적용합니다. 체크를 푼 옵션은 그대로 둡니다.	Applies the ticked options in one go. Anything you untick stays as it is.
+Vector 대상에 추가할 앱: 	Apps to add as Vector targets: 
+추천 옵션을 적용했습니다.	The recommended options are applied.
 모두 일시 정지할까요?	Pause everything?
 모두 끌까요?	Turn everything off?
 일시 정지	Pause
@@ -231,6 +240,15 @@ GPU 설정 변경 중…	Changing the GPU setting…
 루트 확인 실패	Root check failed
 KernelSU 열기	Open KernelSU
 KernelSU 받기	Get KernelSU
+설치 방법	How to install
+%s 받기	Get %s
+소프트 재부팅이 필요합니다	A soft reboot is needed
+모듈은 설치됐지만 아직 실행되지 않았습니다.	The modules are installed but not running yet.
+Vector에서 Spectrum이 꺼져 있습니다	Spectrum is off in Vector
+켜고 소프트 재부팅하면 기능을 쓸 수 있습니다.	Turn it on and soft reboot to use the features.
+Vector에서 Spectrum을 켰습니다. 소프트 재부팅하면 동작합니다.\n\n	Turned Spectrum on in Vector. It works after a soft reboot.\n\n
+Spectrum 꺼짐	Spectrum off
+Vector가 실행되고 있지 않아 켤 수 없습니다. 개요에서 먼저 할 일을 확인하세요.	This can't be turned on because Vector is not running. The overview shows what to do first.
 변경 결과 확인 필요	Check the result
 루트와 기기 상태를 다시 확인하세요.	Check root and the state of the device again.
 루트 권한 승인됨	Root access granted
@@ -328,7 +346,7 @@ Android 17에서만 쓸 수 있습니다.	Only works on Android 17.
 Google 설정을 다시 읽은 값이 다릅니다. 새로고침하세요.	The Google setting reads back differently. Refresh.
 파일 또는 주소 형식이 맞지 않습니다.	The file or address has the wrong format.
 임시 파일 상태를 확인하지 못했습니다.	Could not check the temporary files.
-su를 실행할 수 없습니다. 기존 루트 환경을 확인하세요.	Could not run su. Check your root setup.
+KernelSU의 ‘슈퍼유저’에서 Spectrum을 허용하세요. 승인 창은 따로 뜨지 않습니다.	Allow Spectrum under Superuser in KernelSU. It does not ask by itself.
 응답 시간이 초과되었습니다. 상태를 다시 확인하세요.	Timed out. Check the state again.
 정책 파일이 너무 큽니다.	The policy file is too large.
 GPU 상태가 지원 조건과 다릅니다.	The GPU is not in a supported state.
@@ -368,6 +386,10 @@ Netflix HDR 설정을 저장하지 못했습니다. Netflix가 설치돼 있는�
 테마 스토어 설정을 저장하지 못했습니다. 테마 스토어가 설치돼 있는지 확인하세요.	Could not save the theme store setting. Check that the theme store is installed.
 작업 표시줄 앱 검색 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the app search icon in the taskbar setting. Try again.
 파일 선택기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the file picker setting. Try again.
+분할 보기 제스처 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the Split View gesture setting. Try again.
+세로 화면 분할 보기 제스처	Split View gesture in portrait
+세로 화면에서도 제스처 사용	Allow the gesture in portrait
+켰습니다. 화면 위쪽 가운데에서 두 손가락으로 쓸어내리세요.	Turned on. Swipe down with two fingers from the top center of the screen.
 태블릿 홈 화면 레이아웃 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the home screen layout setting. Try again.
 한국어 보완 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the Korean text fixes setting. Try again.
 시스템 업데이트 설정을 바꾸지 못했습니다. 다시 시도하세요.	Could not change the system update setting. Try again.
@@ -397,9 +419,9 @@ Android 파일 선택기	Android file picker
 웹 링크를 기본 브라우저로 열기	Open web links in the default browser
 앱 링크를 Google Play로 열기	Open app links in Google Play
 테마 스토어 · 해외 스토어	Theme store · overseas store
-테마 스토어 · 중국 지역 제한 풀기	Theme store · no China region limit
+테마 스토어 · 중국 지역 제한 풀기	Theme store · lift the China region limit
 테마 스토어 · 서명 없는 테마	Theme store · unsigned themes
-테마 스토어 · 체험 만료 막기	Theme store · trials don't expire
+테마 스토어 · 체험 만료 막기	Theme store · keep trials
 테마 스토어 · 업데이트 막기	Theme store · block updates
 SSC·L2HC 위치	SSC and L2HC places
 블루투스 기기 이미지 및 아이콘	Bluetooth device pictures and icons
@@ -433,9 +455,107 @@ Spectrum 설정 파일이 아닙니다.	This is not a Spectrum settings file.
 저장된 값이 다릅니다.	The saved value differs.
 저장했지만 확인이 필요합니다.	Saved, but needs a check.
 업데이트 확인	Check for updates
+업데이트	Update
+새 버전 %s  ·  현재 버전 %s\n무시하면 다음 버전까지 숨깁니다. 설정 탭에서도 업데이트할 수 있습니다.	New version %s  ·  installed %s\nIgnoring hides this until the next version. You can also update on the Settings tab.
+무시	Ignore
 이 앱	This app
 프로젝트 열기	Open project
 인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 시도하세요.	No internet connection. Check it and try again.
+시계 · 크기	Clock · size
+시계 · 굵기	Clock · weight
+시계 · 위치	Clock · side
+시계 · 날짜 표시	Clock · show the date
+시계 · 초 항상 표시	Clock · always show seconds
+배터리 숫자 · 크기	Battery number · size
+배터리 숫자 · 굵기	Battery number · weight
+배터리 숫자 · 위치	Battery number · side
+네트워크 속도 · 표시 방식	Network speed · format
+Bluetooth 배터리 숫자	Bluetooth battery number
+가려진 알림 개수	Number of hidden notifications
+알림 · 어느 쪽으로 밀어도 지우기	Notifications · clear with a swipe either way
+상태 표시줄 아이콘 · 간격	Status bar icons · space
+상태 표시줄 아이콘 · 순서	Status bar icons · order
+상태 표시줄 아이콘 · 숨길 아이콘	Status bar icons · icons to hide
+알림 캡슐 · 표시 시간	Notification capsules · time
+미디어 캡슐 유지	Keep the media capsule
+캡슐 · 모서리	Capsule · corners
+캡슐 · 테두리	Capsule · border
+캡슐 · 너비	Capsule · width
+알림 캡슐	Notification capsules
+작게	Small
+크게	Large
+더 크게	Larger
+보통	Regular
+굵게	Bold
+왼쪽 (기본)	Left (default)
+오른쪽 끝	Far right
+아이콘 오른쪽 (기본)	Right of the icon (default)
+아이콘 왼쪽	Left of the icon
+두 줄 (기본)	Two lines (default)
+한 줄 · 1.5 MB/s	One line · 1.5 MB/s
+한 줄 · 2 MB/s	One line · 2 MB/s
+한 줄 · 12 Mbps	One line · 12 Mbps
+넓게	Wide
+더 넓게	Wider
+알림이 있는 동안 (기본)	As long as the notification (default)
+5초	5 seconds
+10초	10 seconds
+30초	30 seconds
+둥글게 (기본)	Round (default)
+조금 둥글게	Slightly round
+각지게	Square
+자동 (기본)	Automatic (default)
+항상	Always
+좁게	Narrow
+알람	Alarm
+네트워크 속도	Network speed
+핫스팟	Hotspot
+진동·무음	Vibrate or silent
+화면 전송	Cast
+화면 회전	Rotation
+데이터 절약	Data Saver
+비행기 모드	Airplane mode
+날짜 표시	Show the date
+초 항상 표시	Always show seconds
+크기	Size
+굵기	Weight
+위치	Side
+표시 방식	Format
+Bluetooth 배터리를 숫자로 표시	Show Bluetooth battery as a number
+가려진 알림 개수 표시	Show the number of hidden notifications
+어느 쪽으로 밀어도 지우기	Clear with a swipe either way
+간격	Space
+순서	Order
+숨길 아이콘	Icons to hide
+고른 앱의 알림을 캡슐로 표시	Show notifications of chosen apps as a capsule
+알림을 팝업으로 볼 앱	Apps whose notifications pop up
+팝업을 켠 앱 %s개	Apps with pop-ups: %s
+앱 알림 팝업 설정을 확인하지 못했습니다. 다시 시도하세요.	Could not confirm the app pop-up setting. Try again.
+모든 알림을 볼 앱	Apps for every notification
+진행률만 볼 앱	Apps for progress only
+표시 시간	Time
+일시정지해도 미디어 캡슐 유지	Keep the media capsule while paused
+모서리	Corners
+테두리	Border
+너비	Width
+맨 왼쪽부터 · 	From the left · 
+숨김 · 	Hidden · 
+모든 알림 · 	Every notification · 
+진행률만 · 	Progress only · 
+모든 알림	Every notification
+진행 중인 알림	Progress only
+저장했습니다. 순서는 소프트 재부팅하면 바뀝니다.	Saved. The order changes after a soft reboot.
+적용했습니다.	Done.
+맨 왼쪽으로 보낼 아이콘	Icon to move to the far left
+고른 아이콘이 맨 왼쪽으로 갑니다.	The chosen icon goes to the far left.
+지금 순서 · %s	Order now · %s
+기본 순서	Default order
+상태 표시줄에서 숨길 아이콘	Icons to hide in the status bar
+알림창을 내리면 숨긴 아이콘도 보입니다.	Hidden icons still show when you pull down the shade.
+모든 알림을 캡슐로 볼 앱	Apps with a capsule for every notification
+진행률 알림만 캡슐로 볼 앱	Apps with a capsule for progress only
+시계, 배터리 숫자, 아이콘, 알림 캡슐	Clock, battery number, icons, notification capsules
+상태 표시줄 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the status bar setting. Try again.
 최신 버전입니다.	You have the latest version.
 현재 %s	Installed: %s
 새 버전이 있습니다.	A new version is available.
@@ -569,7 +689,6 @@ Bluetooth 다시 켜기	Restart Bluetooth
 먼저 원본 기기를 선택하세요.	Choose a source device first.
 원본 기기 선택	Choose source devices
 기기 이미지 및 아이콘 변경	Change device pictures and icons
-두 번 눌러 앱 열기	Press twice to open an app
 앱 선택	App selection
 먼저 앱을 선택하세요.	Choose the apps first.
 선택한 앱 %s개	Selected: %s
@@ -801,6 +920,7 @@ Vector 상태를 확인하지 못했습니다.	Could not read Vector's state.
 메시지	Messages
 설정	Settings
 Bluetooth 설정	Bluetooth settings
+알림 관리	Notification manager
 시스템 UI	System UI
 위젯 모아보기	Widget page
 내 기기	My Devices
@@ -864,6 +984,9 @@ Spectrum을 삭제합니다.	Uninstalling Spectrum.
 개발자 설정을 켰습니다.	Developer settings are on.
 개발자 설정까지 %s번 남았습니다.	Taps left until developer settings: %s
 개발자 설정 사용	Use developer settings
+개발자 설정을 끌까요?	Turn off developer settings?
+끄기	Turn off
+전화 문자 연동을 포함한 개발자 기능이 모두 꺼집니다. 고른 원본 기기는 남습니다.\n연동을 완전히 해제하려면 Bluetooth를 껐다 켜세요.	All developer features will turn off, including calls and texts from your phone. Your chosen devices will be kept.\nRestart Bluetooth to finish disconnecting the phone.
 두 번 두드렸을 때 할 동작	Double tap action
 두드려서 열 앱	App to open
 뒷면 두 번 두드리기	Double tap on the back
@@ -877,4 +1000,15 @@ Spectrum을 삭제합니다.	Uninstalling Spectrum.
 선택한 게임 없음	No games selected
 꺼짐  ·  저장된 게임: %s	Off  ·  Saved games: %s
 시스템 버전에 따라 일부 기능이 동작하지 않을 수 있습니다.	Some features may not work on this system version.
-문구만 번역하는 앱 · 버전은 검사하지 않음	Apps that are only translated · versions not checked
+버전을 검사하지 않는 번역 앱	Translated apps without a version check
+번역할 앱	Apps to translate
+번역하지 않는 앱: %s	Not translated: %s
+문구 %s개	Texts: %s
+AI 검색과 도움말 포함	with AI search and Help
+앱 목록	App list
+앱 목록을 확인하지 못했습니다. 다시 시도하세요.	Could not read the app list. Try again.
+푸시 알림을 받게 되는 앱	Apps that will get push notifications
+서비스가 유지되는 앱	Apps whose services keep running
+자동 시작이 켜진 앱과 시스템 앱은 이 옵션 없이도 알림을 받아 목록에 없습니다.	Apps with auto start and system apps are not listed because they get notifications without this option.
+지금 서비스를 실행 중인 앱입니다. 실행 상태에 따라 목록이 바뀝니다.	These apps are running a service right now. The list changes with what is running.
+지금은 해당하는 앱이 없습니다.	There are no such apps right now.

@@ -3,6 +3,7 @@ package dev.opd.spectrum.google;
 import static dev.opd.spectrum.Lang.tr;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 /**
  * Which Vector targets a root action needs, from what the hooks do (GoogleModuleEntry, BtCodecs). tools.sh compares them
@@ -19,10 +20,10 @@ public final class HookTargets {
 
     /** Every target in META-INF/xposed/scope.list, with a name for the ones whose label Spectrum can't see. */
     public static final Map<String, String> ALL = new LinkedHashMap<>();
-    private static final Map<String, List<String>> ROWS = new LinkedHashMap<>();
+    private static final Map<Pattern, List<String>> ROWS = new LinkedHashMap<>();
 
     private static void row(String action, String... targets) {
-        ROWS.put(action, List.of(targets));
+        ROWS.put(Pattern.compile(action), List.of(targets));
     }
 
     static {
@@ -33,6 +34,7 @@ public final class HookTargets {
         ALL.put("com.android.mms", "메시지");
         ALL.put(SETTINGS, "설정");
         ALL.put(WIRELESS, "Bluetooth 설정");
+        ALL.put("com.oplus.notificationmanager", "알림 관리");
         ALL.put(SYSTEMUI, "시스템 UI");
         ALL.put(LAUNCHER, "홈 화면");
         ALL.put(GOOGLE, "Google");
@@ -56,11 +58,16 @@ public final class HookTargets {
         row("gset (hotword|guard) 1", SYSTEM);
         // The photo app, the sidebar and Breeno Memory only get entries of the global edition or for Gemini.
         row("gset global 1", SYSTEM, GOOGLE, "com.coloros.gallery3d", "com.coloros.smartsidebar", "com.oplus.aimemory");
-        row("gset homepage 1|(entry|exmenu)set 1", SETTINGS);
+        row("gset homepage 1|entryset 1", SETTINGS);
+        row("exmenuset 1", SETTINGS, "com.oplus.notificationmanager", SYSTEMUI);
         row("koreanset 1", SYSTEM, "com.heytap.quicksearchbox", "com.oplus.dmp", PANEL, "com.coloros.operationManual", GOOGLE);
+        // The same without the widget page (w), or only that page (s): KoreanApps.off.
+        row("koreanset 1w", SYSTEM, "com.heytap.quicksearchbox", "com.oplus.dmp", "com.coloros.operationManual", GOOGLE);
+        row("koreanset 1s", PANEL, GOOGLE);
         row("panelset 1", PANEL);
         row("leftset google|gridset 1|dockset 0", LAUNCHER); // 0 hides the icon, which takes the hook.
         row("powermenuset 1|wifiunlockset (?!clear).+", SYSTEM, SYSTEMUI);
+        row("barset \\S+ (?!0$).+|capsuleset (?!clear).+", SYSTEMUI);
         row("ofrcset (?!clear).+", SYSTEM, "com.oplus.cosa");
         row("nfset (?!0).+", "com.netflix.mediaclient");
         row("themeset update 1", SYSTEM, "com.heytap.themestore");
@@ -71,12 +78,12 @@ public final class HookTargets {
         row("earbudsset 1", "com.heytap.mydevices", WIRELESS);
         // SystemUI's hook lets the assistant open. "on" only ends a lesson that was checked before.
         row("wakewordset (train|enable)", SYSTEM, "com.oplus.ovoicemanager.wakeup", SYSTEMUI);
-        row("rate \\S+ [0-4] [1-4]|keepset \\S+ 1|hideset \\S+ 1|penset .+|pen(boost|switch) 1|(doubleset|backtapset) (?!0).+|(picker|browser|market|hideroot)set 1", SYSTEM);
+        row("rate \\S+ [0-4] [1-4]|keepset \\S+ 1|hideset \\S+ 1|penset .+|pen(boost|switch) 1|(doubleset|backtapset) (?!0).+|(picker|browser|market|hideroot|split)set 1", SYSTEM);
     }
 
     public static Set<String> of(String action) {
-        for (Map.Entry<String, List<String>> row : ROWS.entrySet())
-            if (action.matches(row.getKey())) return new LinkedHashSet<>(row.getValue());
+        for (Map.Entry<Pattern, List<String>> row : ROWS.entrySet())
+            if (row.getKey().matcher(action).matches()) return new LinkedHashSet<>(row.getValue());
         return Set.of();
     }
 

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -32,13 +33,17 @@ final class SettingsBackup {
     record Result(int done, List<String> failed, Set<String> skipped) {}
 
     /** {@code values} are what tools.sh takes, {@code unset} what an unset property means, or null. */
-    private record Item(String command, String label, String values, String unset) {}
+    private record Item(String command, String label, Pattern values, String unset) {
+        Item(String command, String label, String values, String unset) { this(command, label, Pattern.compile(values), unset); }
+    }
 
     static final int MAX_BYTES = 256 * 1024;
     private static final String PREFIX = "persist.spectrum.", FORMAT = "spectrum-settings";
     private static final int VERSION = 1;
     private static final String APP = "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+";
-    private static final Map<String, String> PER_APP = Map.of("rr", "[1-4]", "pen", "[12]", "keep", "1", "hide", "[01]");
+    private static final Pattern PACKAGE = Pattern.compile(APP);
+    private static final Map<String, Set<String>> PER_APP = Map.of("rr", Set.of("1", "2", "3", "4"), "pen", Set.of("1", "2"), "keep", Set.of("1"),
+            "hide", Set.of("0", "1"), "capsule", Set.of("1", "2"));
     /** Removed keys that older backup files may still carry. */
     private static final Set<String> RETIRED = Set.of("qs.vertical", "gpu.reset");
     /** In the order they are applied; the last two restart the home screen. */
@@ -49,7 +54,7 @@ final class SettingsBackup {
     }
 
     static {
-        item("google.cts", "gset cts", "제스처 바 길게 누르기");
+        item("google.cts", "gset cts", "Circle to Search");
         // tools.sh takes less than GoogleSettings.valid does.
         ITEMS.put("google.hold", new Item("gset hold", "길게 누르는 시간", "0|1[5-9]0|[2-9][0-9]0|1000", "0"));
         ITEMS.put("google.delay", new Item("gset delay", "실행 지연", "0|[1-9]0|[1-4][0-9]0|500", "" + GoogleSettings.DEFAULT_DELAY_MS));
@@ -78,8 +83,11 @@ final class SettingsBackup {
         ITEMS.put("power.app", new Item("doubleset", "전원 버튼 두 번 누르기 · 앱", APP, null));
         item("power.double", "doubleset", "전원 버튼 두 번 누르기"); // After the app: picking one switches it on.
         item("power.menu", "powermenuset", "전원 메뉴에서 소프트 재부팅");
+        item("split", "splitset", "세로 화면 분할 보기 제스처");
         ITEMS.put("backtap", new Item("backtapset", "뒷면 두 번 두드리기", "0|shot|media|" + APP, BackTap.OFF));
         item("penboost", "penboost", "펜 입력 중 CPU/GPU 부스트 (UAH)");
+        BarOptions.ALL.forEach((key, option) -> ITEMS.put("bar." + key, new Item("barset " + key, option.name(),
+                option.values().isEmpty() ? "0|[A-N]{1,14}" : String.join("|", option.values().keySet()), "0")));
         item("bg.push", "keepset push", "백그라운드 · 푸시");
         item("bg.relax", "keepset relax", "백그라운드 · 메모리 정리 완화");
         item("bg.services", "keepset services", "백그라운드 · 서비스 유지");
@@ -95,7 +103,7 @@ final class SettingsBackup {
         int dot = key.indexOf('.');
         // The length also keeps a hostile name from exhausting the regex.
         return dot > 0 && key.length() <= 255 && PER_APP.containsKey(key.substring(0, dot))
-                && key.substring(dot + 1).matches(APP) ? key.substring(dot + 1) : null;
+                && PACKAGE.matcher(key.substring(dot + 1)).matches() ? key.substring(dot + 1) : null;
     }
 
     /** rr, pen, keep or hide, or "" when the key isn't about an app. */
@@ -105,9 +113,12 @@ final class SettingsBackup {
 
     static boolean valid(String key, String value) {
         if (value.length() > 255) return false;
+        // These two also refuse the same icon or place twice, as the root action does.
+        if (key.startsWith("bar.")) return BarOptions.valid(key.substring(4), value);
+        if (key.equals("bt.slots")) return CodecSlots.valid(value);
         Item item = ITEMS.get(key);
-        if (item != null) return value.matches(item.values);
-        return app(key) != null && value.matches(PER_APP.get(kind(key)));
+        if (item != null) return item.values.matcher(value).matches();
+        return app(key) != null && PER_APP.get(kind(key)).contains(value);
     }
 
     /** The choices of a switch, which do nothing while it is off. */
@@ -127,8 +138,9 @@ final class SettingsBackup {
     }
 
     static String title(String feature) {
+        if (feature.equals("capsule")) return kindLabel(feature); // It has a card of its own.
         Item item = ITEMS.get(feature);
-        return item != null ? tr(item.label) : tr("앱별 %s", kindLabel(feature));
+        return item != null ? tr(item.label) : feature.equals("pen") ? kindLabel(feature) : tr("앱별 %s", kindLabel(feature)); // The pen has a card of its own.
     }
 
     /** Whether Spectrum changes it, on this device or for any app. */
@@ -271,7 +283,18 @@ final class SettingsBackup {
         Set<String> targets = new LinkedHashSet<>();
         for (String key : changes(now, target)) if (ITEMS.containsKey(key))
             targets.addAll(HookTargets.of(ITEMS.get(key).command + " " + target.get(key)));
+        // The other app settings only need the system, which is added without asking.
+        String capsules = capsules(now, target);
+        if (capsules != null) targets.addAll(HookTargets.of(capsules));
         return targets;
+    }
+
+    /** The action for the apps with a capsule, which always takes the whole list, or null while it stays the same. */
+    private static String capsules(Map<String, String> now, Map<String, String> target) {
+        if (changes(now, target).stream().noneMatch(key -> kind(key).equals("capsule"))) return null;
+        Map<String, String> apps = new TreeMap<>();
+        target.forEach((key, value) -> { if (kind(key).equals("capsule")) apps.put(app(key), value); });
+        return "capsuleset " + (apps.isEmpty() ? "clear" : BarOptions.apps(apps));
     }
 
     /** The name of the switch a root action belongs to, or null if it isn't in the settings file. */
@@ -295,12 +318,15 @@ final class SettingsBackup {
             case "rr" -> tr("주사율");
             case "pen" -> tr("펜 저지연");
             case "hide" -> tr("루팅 숨기기");
+            case "capsule" -> tr("알림 캡슐");
             default -> tr("백그라운드 유지");
         };
     }
 
     private static String shown(String key, String value, UnaryOperator<String> name) {
         if (value == null) return app(key) == null ? tr("없음") : key.startsWith("rr.") ? tr("자동") : key.startsWith("hide.") ? tr("기본") : tr("끔");
+        if (key.startsWith("capsule.")) return value.equals("1") ? tr("모든 알림") : tr("진행 중인 알림");
+        if (key.startsWith("bar.")) return BarOptions.label(key.substring(4), value);
         if (key.startsWith("rr.")) return DeviceOptions.HZ.get(Integer.parseInt(value)) + " Hz";
         return switch (key) {
             case "google.hold" -> value.equals("0") ? tr("기본") : value + " ms";
@@ -333,6 +359,8 @@ final class SettingsBackup {
             attempt(root, "keepset " + app(key) + (target.containsKey(key) ? " 1" : " 0"), List.of(key), errors);
         for (String key : changes) if ("hide".equals(kind(key)))
             attempt(root, "hideset " + app(key) + " " + target.getOrDefault(key, "clear"), List.of(key), errors);
+        String capsules = capsules(now, target);
+        if (capsules != null) attempt(root, capsules, changes.stream().filter(key -> kind(key).equals("capsule")).toList(), errors);
         List<String> pens = changes.stream().filter(key -> kind(key).equals("pen")).toList();
         List<String> rates = changes.stream().filter(key -> kind(key).equals("rr")).toList();
         // A pen app only gets a rate of its own while none is set, so changed ones leave first and return after the rates.

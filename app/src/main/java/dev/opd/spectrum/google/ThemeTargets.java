@@ -4,6 +4,7 @@ package dev.opd.spectrum.google;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -90,6 +91,8 @@ public final class ThemeTargets {
           Target.text(UPDATE, "playStart", null, "Z",
               "GooglePlayUpdateManager", "checkForUpdate: activity is null or finish "));
 
+  private static final Pattern CODE = Pattern.compile("classes\\d*\\.dex");
+
   /** Every target of the groups, by name; null when none or several methods fit. */
   public static Map<String, ThemeDex.MethodRef> scan(String apk, Set<String> groups) throws IOException {
     Map<Target, List<ThemeDex.MethodRef>> hits = new LinkedHashMap<>();
@@ -97,7 +100,7 @@ public final class ThemeTargets {
     List<ThemeDex.MethodRef> fallbackReceiver = groups.contains(TRIAL) ? new ArrayList<>() : null;
     try (ZipFile zip = new ZipFile(apk)) {
       for (ZipEntry e : Collections.list(zip.entries()))
-        if (e.getName().matches("classes\\d*\\.dex")) scan(zip.getInputStream(e).readAllBytes(), hits, fallbackReceiver);
+        if (CODE.matcher(e.getName()).matches()) scan(zip.getInputStream(e).readAllBytes(), hits, fallbackReceiver);
     }
     Map<String, ThemeDex.MethodRef> found = new LinkedHashMap<>();
     hits.forEach((t, refs) -> {

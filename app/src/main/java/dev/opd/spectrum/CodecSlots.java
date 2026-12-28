@@ -22,13 +22,16 @@ final class CodecSlots {
         return slot >= 8 && slot <= 15;
     }
 
+    /** Two free places, never the same one twice. */
+    static boolean valid(String slots) {
+        return slots.matches(VALUES) && !slots.substring(0, slots.indexOf(',')).equals(slots.substring(slots.indexOf(',') + 1));
+    }
+
     /** Places of SSC and L2HC from the saved "15,14"; anything else means the defaults. */
     static int[] parse(String saved) {
-        if (saved != null && saved.matches(VALUES)) {
-            String[] slots = saved.split(",");
-            if (!slots[0].equals(slots[1])) return new int[]{Integer.parseInt(slots[0]), Integer.parseInt(slots[1])};
-        }
-        return new int[]{SSC, L2HC};
+        if (saved == null || !valid(saved)) return new int[]{SSC, L2HC};
+        String[] slots = saved.split(",");
+        return new int[]{Integer.parseInt(slots[0]), Integer.parseInt(slots[1])};
     }
 
     static int[] saved(String report) {

@@ -27,13 +27,17 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `MissingTargets` | Asks about the Vector targets to add when a root command was refused |
 | `AudioPolicy`, `AudioStore` | Edits the low-latency policy, keeps the original and checks hashes |
 | `SettingsBackup` | Allowlist, validation and comparison for the settings file. Values are applied through each switch's `tools.sh` command, not `setprop` |
+| `Recommended` | The options offered together on the overview and the Settings tab |
 | `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
 | `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
 | `SettingsPanel`, `Updates`, `OpenSource` | Settings and Licenses tabs: language, app update and licenses |
+| `OptionSearch` | Lists the options of every tab by reading their cards, and opens the one picked |
 | `Lang` | Text written in the code, in the language in use |
 | `Popup`, `Controls` | The shared popup, switches, buttons and capsules |
+| `PopupList` | The rows of every popup: two columns, headings, search |
 | `Gpu` | Works out the supported clocks |
 | `NotificationCheck` | Reads and shows the notification settings of one app. Values the app cannot read are read with `app_process` |
+| `KoreanApps` | The apps left out of the translation, and the hooks that stay off with them |
 | `KoreanOverlay` | Runs through `app_process` and registers the translation overlays |
 | `VolumeKeys`, `VolumeTile` | Accessibility service and quick settings tile |
 | `google/*` | Setting names, link detection, and search and chart parsing shared by screens and hooks |
@@ -85,6 +89,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | `PenHooks` | VSync offset for chosen apps, UAH boost during pen input |
 | `BrowserHooks` | Changes the target of web links, web searches and store links. User 0 only |
 | `FilePickerHooks` | Stops file requests from being forced into OPPO's My Files |
+| `SplitGestureHooks` | In portrait on a tablet, passes the two-finger Split View gesture (mode 1 of `toggleFlexibleWindowMode`) on as the menu above an app (mode 5), which ColorOS allows there |
 | `WifiUnlockHooks` | Skips the lock screen while on a trusted Wi-Fi network. Also runs in SystemUI. `WifiUnlockPolicy` makes the decision |
 | `GlobalHooks` | Hides the `cn.google.services` feature. OPPO apps still get the real answer. Turns off ColorOS's shared feature list (`OplusFeaturesCache`) so that apps ask the system |
 | `UpdateHooks` | When a system update has been installed (`ota.other.vbmeta_digest` is filled in), pauses everything through `pause` in `SettingsProvider`. Remembers the value of an update it has finished with and does not pause for it again. Holds a restart requested by `com.oplus.ota` for up to 2 minutes until it is done. The kernel's timer runs once shutdown has started, so this happens earlier, in `PowerManagerService.reboot` |
@@ -99,6 +104,8 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 |---|---|---|
 | SystemUI | `SystemUiHooks`, `VisibleCircleBridge` | Gesture bar and corner gestures |
 | SystemUI | `PowerMenuHooks` | Makes soft reboot the default when the power menu opens, and switches to a normal restart when the circle is tapped (`CircleTap`). Sliding, authentication and animations stay stock; only the final `GlobalActionsComponent.reboot` is replaced with `reboot` in `SettingsProvider`, and only when it comes from a power menu with soft reboot selected. Also lifts the block in `system_server` that keeps SystemUI from starting `SettingsProvider` |
+| SystemUI | `StatusBarHooks` | Status bar clock and date, battery number, network speed, icons and the number of hidden notifications. Installed only if an option was set when SystemUI started. Later changes arrive with the `dev.opd.spectrum.BAR` broadcast (senders need `STATUS_BAR_SERVICE`). The order of the icons is read once, in the constructor of `StatusBarIconList` |
+| SystemUI | `CapsuleHooks` | `OplusLiveAlertFilterByPlugin.filterEntry` decides which notifications get a capsule. The capsule's look is in ColorOS's plugin, which SystemUI loads more than once, so its class comes from the view that is in the bar |
 | Launcher | `LauncherHooks`, `LauncherDexScanner` | Circle to Search, layouts, hold time and area, the dock, and keeping the top line and search button of every layout where the stock 6x4 has them. Finds renamed code by its DEX structure |
 | Launcher | `DiscoverHooks` | Connects the left page to Google Discover |
 | Launcher | `LeftPageSettingsHooks` | Brings back the hidden left page list in the stock home screen settings and removes the switch AssistantScreen adds. Restarts the launcher after you leave that screen if the page changed hands |
@@ -178,9 +185,12 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `theme.english`, `theme.region`, `theme.local`, `theme.trial`, `theme.update` | Theme store |
 | `exmenu` | Global system settings: the hidden Settings menus |
 | `filepicker`, `browser`, `market` | Default apps |
+| `bar.*` | Status bar. The names and values are in `BarOptions`; empty or `0` is stock |
+| `capsule.<package>`, `capsules` | Notification capsules (`1` every notification, `2` only those with progress), and whether any app is chosen |
 | `earbuds` | Bluetooth device pictures and icons |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
+| `split` | Split View gesture in portrait |
 | `backtap` | Double tap on the back: `shot`, `media` or a package |
 | `searchbox` | The hook part of the Korean text fixes |
 | `entry` | Spectrum in Settings |

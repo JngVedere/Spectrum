@@ -53,9 +53,12 @@ public final class GoogleSettings {
 
   public static final String CHINA_FLAG = "cn.google.services";
 
+  private static final Pattern OPPO = Pattern.compile(".*\\b(oplus|coloros|heytap|oppo|nearme|opos)\\b.*"), NUMBER = Pattern.compile("\\d{1,5}"),
+      SAVED = Pattern.compile("^\\[(" + Pattern.quote(PREFIX) + "[a-z]+)\\]: \\[([^\\]]*)\\]$", Pattern.MULTILINE);
+
   /** OPPO's own apps use the China flag to find Google services, so they keep seeing it. Takes a uid's name. */
   public static boolean isOppo(String name) {
-    return name.matches(".*\\b(oplus|coloros|heytap|oppo|nearme|opos)\\b.*");
+    return OPPO.matcher(name).matches();
   }
 
   public static boolean skipBreenoQuickStart(String wakeWord, boolean breenoEnabled) {
@@ -114,7 +117,7 @@ public final class GoogleSettings {
 
   /** A raw property value as the hooks read it: unset, malformed or out of range → default. */
   public static int value(String key, String raw) {
-    if (raw != null && raw.matches("\\d{1,5}")) {
+    if (raw != null && NUMBER.matcher(raw).matches()) {
       int v = Integer.parseInt(raw);
       if (valid(key, v)) return v;
     }
@@ -124,9 +127,7 @@ public final class GoogleSettings {
   /** Reads `getprop` output into key → raw value for Spectrum's Google properties only. */
   public static Map<String, String> parseGetprop(String out) {
     Map<String, String> raw = new HashMap<>();
-    Matcher m =
-        Pattern.compile("^\\[(" + Pattern.quote(PREFIX) + "[a-z]+)\\]: \\[([^\\]]*)\\]$", Pattern.MULTILINE)
-            .matcher(out);
+    Matcher m = SAVED.matcher(out);
     while (m.find()) if (KEYS.contains(m.group(1))) raw.put(m.group(1), m.group(2));
     return raw;
   }
@@ -182,7 +183,12 @@ public final class GoogleSettings {
 
   /** What a saved-on switch is really doing, from the root report: null when it is off. */
   public static String state(String key, String report) {
-    if (value(key, parseGetprop(report).get(key)) != 1) return null;
+    return state(key, report, parseGetprop(report));
+  }
+
+  /** {@code raw} is parseGetprop(report), for a page that shows several switches. */
+  public static String state(String key, String report, Map<String, String> raw) {
+    if (value(key, raw.get(key)) != 1) return null;
     // This switch runs in Settings, not in the system_server boot report.
     if (HOMEPAGE.equals(key)) return report.contains("\nhomepage=missing")
         ? tr("설정 앱의 Vector 대상을 확인하지 못했습니다. 껐다가 다시 켜세요.")
