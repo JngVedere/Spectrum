@@ -10,10 +10,12 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
+import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -28,7 +30,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -42,11 +46,15 @@ final class StatusBarHooks {
 
   private static final String BAR = "com.android.systemui.statusbar.", OPLUS = "com.oplus.systemui.statusbar.";
   /** What the hooks changed, to draw it again after a new choice. */
-  private static final Set<View> clocks = views(), batteries = views(), speeds = views(), bluetooth = views(), icons = views(), notices = views();
+  private static final Set<View> clocks = views(), timers = views(), batteries = views(), speeds = views(), bluetooth = views(), icons = views(), notices = views();
   private static final Map<TextView, Text> texts = new WeakHashMap<>();
   private static final Map<View, int[]> margins = new WeakHashMap<>();
   /** How many notifications the dot stands for. */
   private static final Map<View, Integer> hidden = new WeakHashMap<>();
+  /** The date each clock shows, empty without room, and how much wider the clock is laid out for it. */
+  private static final Map<View, String> dates = new WeakHashMap<>();
+  private static final Map<View, Integer> grown = new WeakHashMap<>();
+  private static List<Rect> capsules = List.of();
   private static Object bluetoothPolicy;
   private static int bluetoothPercent = -1;
   private static boolean listening, styling;
@@ -75,6 +83,8 @@ final class StatusBarHooks {
 
   static void install(ClassLoader cl) throws Exception {
     part("clock", () -> clock(cl));
+    part("date", () -> date(cl));
+    part("shade", () -> shade(cl));
     part("battery number", () -> battery(cl));
     part("network speed", () -> speed(cl));
     part("Bluetooth number", () -> bluetooth(cl));
@@ -130,10 +140,11 @@ final class StatusBarHooks {
   private static void refresh() throws Exception {
     for (View clock : List.copyOf(clocks)) {
       side(clock);
-      method(clock.getClass(), "applyShowSecondsFromController").invoke(clock, false);
       method(clock.getClass(), "reloadStatClockDimens").invoke(clock);
+      date((TextView) clock);
       clock.requestLayout();
     }
+    for (View clock : List.copyOf(timers)) method(clock.getClass(), "applyShowSecondsFromController").invoke(clock, false);
     for (View battery : List.copyOf(batteries)) percent(battery);
     for (View speed : List.copyOf(speeds)) {
       Object state = HookEnv.field(speed.getClass(), "mState").get(speed);
@@ -193,8 +204,11 @@ final class StatusBarHooks {
       if (!styling && clocks.contains(view)) style(view, value("clock.size"), value("clock.weight"));
       return result;
     });
-    HookEnv.hook(method(clock, "applyShowSecondsFromController"), chain ->
-        value("clock.seconds") == 1 && clocks.contains(chain.getThisObject()) ? chain.proceed(new Object[]{true}) : chain.proceed());
+    // The shade's clock comes through here too, as with the seconds of ColorOS.
+    HookEnv.hook(method(clock, "applyShowSecondsFromController"), chain -> {
+      timers.add((View) chain.getThisObject());
+      return value("clock.seconds") == 1 ? chain.proceed(new Object[]{true}) : chain.proceed();
+    });
     HookEnv.hook(method(clock, "reloadStatClockDimens"), chain -> {
       Object result = chain.proceed();
       TextView view = (TextView) chain.getThisObject();
@@ -233,6 +247,120 @@ final class StatusBarHooks {
       place.setMarginStart(Math.round(4 * clock.getResources().getDisplayMetrics().density));
       end.addView(clock, place);
     } else home.addView(clock, 0, new FrameLayout.LayoutParams(-2, -1));
+  }
+
+  // ---- Date ----
+
+  /** The clock grows by the date and draws it behind the time. So the icons make room for it, and it moves, fades and changes color with the clock. */
+  private static void date(ClassLoader cl) throws Exception {
+    Class<?> clock = cl.loadClass(OPLUS + "widget.StatClock");
+    Field end = HookEnv.field(clock, "paddingEnd"), shift = HookEnv.field(clock, "transXForCoord");
+    HookEnv.hook(method(clock, "onAttachedToWindow"), chain -> {
+      Object result = chain.proceed();
+      TextView view = (TextView) chain.getThisObject();
+      View bar = view.getRootView().findViewById(id(view, "status_bar_contents"));
+      if (bar != null && inBar(view) && dates.put(view, "") == null) // Icons that come and go, and rotation, change the room there is.
+        bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> view.post(() -> date(view)));
+      return result;
+    });
+    HookEnv.hook(method(clock.getSuperclass(), "updateClock"), chain -> {
+      Object result = chain.proceed();
+      if (dates.containsKey(chain.getThisObject())) date((TextView) chain.getThisObject());
+      return result;
+    });
+    // The stock code asks here whether a capsule covers the seconds, each time one comes, goes or changes its size.
+    HookEnv.hook(method(cl.loadClass(OPLUS + "pipeline.shared.ui.viewmodel.OplusHomeStatusBarViewModelImpl"), "access$intersectsSeedling"), chain -> {
+      @SuppressWarnings("unchecked") List<Rect> now = List.copyOf((List<Rect>) chain.getArg(1));
+      if (!now.equals(capsules)) {
+        capsules = now;
+        for (View view : List.copyOf(dates.keySet())) view.post(() -> date((TextView) view));
+      }
+      return chain.proceed();
+    });
+    HookEnv.hook(method(clock, "onMeasure"), chain -> {
+      Object result = chain.proceed();
+      TextView view = (TextView) chain.getThisObject();
+      String date = dates.getOrDefault(view, "");
+      int more = date.isEmpty() ? 0 : width(view, date, end);
+      if (dates.containsKey(view)) grown.put(view, more);
+      if (more > 0) method(View.class, "setMeasuredDimension").invoke(view, view.getMeasuredWidth() + more, view.getMeasuredHeight());
+      return result;
+    });
+    HookEnv.hook(method(clock, "onDraw"), chain -> {
+      Object result = chain.proceed();
+      TextView view = (TextView) chain.getThisObject();
+      String date = dates.getOrDefault(view, "");
+      if (!date.isEmpty()) // The clock's own end padding is the gap.
+        ((Canvas) chain.getArg(0)).drawText(date, view.getWidth() - grown.getOrDefault(view, 0) + shift.getFloat(view), view.getBaseline(), view.getPaint());
+      return result;
+    });
+  }
+
+  /**
+   * Held upright, the clock turns into the one at the top of the shade as it opens, and the notification icons into its date.
+   * With a date in the bar the dates turn into each other, and the icons go behind them.
+   */
+  private static void shade(ClassLoader cl) throws Exception {
+    String name = "com.oplus.systemui.qs.fake.OplusQSFakeStatusController";
+    Class<?> owner = cl.loadClass(name), listener = cl.loadClass(name + "$qsPanelExpandFractionListener$1");
+    Field controller = HookEnv.field(listener, "this$0"), clock = HookEnv.field(owner, "fakeClock"), footer = HookEnv.field(owner, "oplusQSFooterViewController"),
+        time = HookEnv.field(owner, "fakeClockContainer"), icons = HookEnv.field(owner, "fakeNotificationIconContainer"), way = HookEnv.field(owner, "notificationIconTranslationX");
+    Method landscape = method(owner, "isTabletLandscape"), settings = method(owner, "isQsexpanded");
+    HookEnv.hook(method(listener, "onFractionChanged"), chain -> {
+      Object result = chain.proceed(), at = controller.get(chain.getThisObject());
+      if ((boolean) landscape.invoke(at) || (boolean) settings.invoke(at)) return result;
+      Object frame = method(clock.getType(), "getMView").invoke(clock.get(at)), bottom = footer.get(at);
+      // On the right the clock is out of its frame, and the frame has no part in this.
+      if (!(frame instanceof ViewGroup box) || !(box.getChildAt(0) instanceof TextView view) || !(method(bottom.getClass(), "getDateView").invoke(bottom) instanceof TextView date)) return result;
+      float open = (float) chain.getArg(0), size = date.getTextSize() / view.getTextSize();
+      if (time.get(at) instanceof View moving) { // The stock code only knows the stock size.
+        moving.setScaleX(1 + (size - 1) * open);
+        moving.setScaleY(moving.getScaleX());
+      }
+      if (dates.getOrDefault(view, "").isEmpty()) return result;
+      int wide = grown.getOrDefault(view, 0);
+      date.setTranslationX((open - 1) * (way.getFloat(at) + wide));
+      if (icons.get(at) instanceof View behind) behind.setTranslationX(open * (way.getFloat(at) + wide * size));
+      return result;
+    });
+  }
+
+  private static int width(TextView clock, String date, Field end) throws IllegalAccessException {
+    return (int) Math.ceil(clock.getPaint().measureText(date)) + end.getInt(clock);
+  }
+
+  /** Shows today's date, or none while it is off or would touch a capsule or the split screen button. */
+  private static void date(TextView clock) {
+    part("date", () -> {
+      String date = "";
+      // shortcut: left to right only, until Spectrum speaks a language written the other way.
+      if (value("clock.date") == 1 && clock.isAttachedToWindow() && clock.getLayoutDirection() == View.LAYOUT_DIRECTION_LTR) {
+        date = DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd"), new Date()).toString(); // As at the top of the shade.
+        if (!room(clock, width(clock, date, HookEnv.field(clock.getClass(), "paddingEnd")) - grown.getOrDefault(clock, 0))) date = "";
+      }
+      if (date.equals(dates.put(clock, date))) return;
+      clock.requestLayout();
+      clock.invalidate();
+    });
+  }
+
+  /** Whether the clock's side of the bar can get this much wider without losing an icon or touching what is in the middle. */
+  private static boolean room(View clock, int more) throws Exception {
+    boolean right = value("clock.side") == 1;
+    View root = clock.getRootView(), side = root.findViewById(id(clock, right ? "status_bar_end_side_content" : "status_bar_start_side_except_heads_up"));
+    if (side == null) return false;
+    int[] at = new int[2];
+    side.getLocationOnScreen(at);
+    if (right) {
+      View icons = root.findViewById(id(clock, "statusIcons"));
+      more += Math.max(0, HookEnv.field(icons.getClass(), "mRealNeedWidth").getInt(icons) - icons.getWidth()); // Icons it cannot show now.
+      View box = (View) side.getParent().getParent();
+      if (side.getWidth() + more > box.getWidth() - box.getPaddingLeft() - box.getPaddingRight()) return false;
+    }
+    int middle = root.getWidth() / 2, button = Math.round(24 * clock.getResources().getDisplayMetrics().density);
+    List<int[]> taken = new ArrayList<>(List.of(new int[]{middle - button, middle + button}));
+    for (Rect capsule : capsules) taken.add(new int[]{capsule.left, capsule.right});
+    return BarOptions.free(at[0] - (right ? more : 0), at[0] + side.getWidth() + (right ? 0 : more), taken);
   }
 
   // ---- Battery ----
