@@ -483,15 +483,28 @@ case "$1" in
     korean)
         overlays=$(cmd overlay list) || exit 58
         if printf '%s\n' "$overlays" | grep -q '^\[x\] android:spectrum\.ko\.'; then echo on; else echo off; fi
-        { [ "$overview" = 1 ] && [ -z "$scope_list" ]; } || [ "$(getprop persist.spectrum.searchbox)" != 1 ] || ! vector_target "$finder" || echo search
+        case "$(getprop persist.spectrum.searchbox)" in
+            1*s*) echo search ;; # Left out by the user, so nothing is missing.
+            1*) { [ "$overview" = 1 ] && [ -z "$scope_list" ]; } || ! vector_target "$finder" || echo search ;;
+        esac
         ;;
     koreanset)
         failed=
         case "$2" in
             0) ;;
-            1) # The list arrives on stdin.
-                korean on $(pm list packages | sed 's/^package://') && [ -n "$(koreans '\[x\]')" ] &&
-                    [ "$(koreans '\[x\]')" = "$(koreans '...')" ] || failed=1
+            1|1s|1w|1sw) # The list of the chosen apps arrives on stdin; the letters are the hooks left out (KoreanApps).
+                list=$(mktemp) && cat > "$list" || exit 58 # Too long for an argument: printf isn't built into the pad's shell.
+                chosen=$(sed -n 's/^@//p' "$list")
+                [ -n "$chosen" ] && korean on $(pm list packages | sed 's/^package://') < "$list" && [ -n "$(koreans '\[x\]')" ] || failed=1
+                rm -f "${list:?}"
+                [ -n "$chosen" ] || exit 58 # Without a list every app would count as left out.
+                left=
+                for name in $(koreans '...'); do printf '%s\n' "$chosen" | grep -Fxq "${name%.part[0-9]*}" || left="$left $name"; done
+                if [ -n "$left" ]; then
+                    korean off $left || failed=1
+                    for name in $left; do rm -f "${frro:?}"/*android-spectrum.ko."${name:?}"-*; done
+                fi
+                [ "$(koreans '\[x\]')" = "$(koreans '...')" ] || failed=1
                 ;;
             *) exit 58 ;;
         esac
@@ -502,7 +515,7 @@ case "$1" in
         fi
         # The search app also has Chinese outside its resources; a hook replaces that when the app starts.
         new=
-        if [ "$2" = 1 ] && [ -z "$failed" ]; then new=1; fi
+        if [ "$2" != 0 ] && [ -z "$failed" ]; then new=$2; fi
         setprop persist.spectrum.searchbox "$new" || failed=1
         # These keep running with the old text.
         am kill com.android.settings # Not while it is on screen: its own Spectrum page reopens what is open.
@@ -747,7 +760,7 @@ case "$1" in
         setprop persist.spectrum.widgets "$new" && [ "$(getprop persist.spectrum.widgets)" = "$new" ] || exit 49
         if [ -z "$new" ]; then
             # The Korean switch has a hook there too.
-            [ "$(getprop persist.spectrum.searchbox)" = 1 ] || vector scope rm dev.opd.spectrum "$panel/0" >/dev/null
+            case "$(getprop persist.spectrum.searchbox)" in 1|1s) ;; *) vector scope rm dev.opd.spectrum "$panel/0" >/dev/null ;; esac
             appwidget revokebind --package "$panel" --user 0 >/dev/null
         fi
         am force-stop "$panel" # The card list is read when the panel starts.

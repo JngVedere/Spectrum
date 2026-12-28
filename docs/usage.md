@@ -59,6 +59,7 @@ Good to know:
 - According to its own notice, AI search sends some app data and text found in photos to OPPO's cloud. If you agreed to the terms before and never turned AI search off, it may come on right away. Turn it off in the search settings if you do not want it.
 - Feedback sent from the help app goes to OPPO's global servers.
 - While this is on, the OPPO search and AI search apps are not updated.
+- **App selection (앱 선택)**, left of the switch, picks which apps are translated. Taking out OPPO search or the widget page also turns off what the table lists for it; AI search and Help & feedback go with OPPO search.
 - Turning it on or off restarts the home screen.
 
 > [!WARNING]

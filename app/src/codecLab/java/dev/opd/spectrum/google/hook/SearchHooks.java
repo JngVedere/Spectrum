@@ -17,6 +17,12 @@ final class SearchHooks {
   private SearchHooks() {}
 
   static final String BOX = "persist.spectrum.searchbox";
+  /** Whether the Korean switch is on with these hooks: "1", then the letters of the ones left out (KoreanApps.off). */
+  static boolean korean(char part) {
+    String saved = HookEnv.property(BOX);
+    return saved.startsWith("1") && saved.indexOf(part) < 0;
+  }
+
   static final String STOCK = "com.heytap.quicksearchbox";
 
   /** Search app 11.67.4. */
