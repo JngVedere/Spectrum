@@ -650,6 +650,7 @@ GPU의 최소 동작 클럭과 절전을 정합니다.	Sets the lowest GPU clock
  (확인된 버전 %s)	 (checked version: %s)
  · 기능이 멈추기 쉬움	 · likely to break features
 제보하기	Report
+GitHub에 제보하기	Report on GitHub
 웹 브라우저가 없습니다.	No web browser found.
 남은 중국어·영어 번역	Translate the remaining Chinese and English
 등록한 목소리 지우기	Clear registered voice
@@ -915,6 +916,7 @@ su를 실행할 수 없습니다. 루트 환경을 확인하세요.	Could not ru
 설정 앱 첫 화면에서 확인하세요.	Check the first page of the Settings app.
 Ember에서 같은 기능이 켜져 있어 Ember가 처리합니다.	Ember has the same feature on, so Ember handles it.
 Vector 상태를 확인하지 못했습니다.	Could not read Vector's state.
+기본 어시스턴트를 정하면 동작합니다.	Works once a default assistant is chosen.
 아직 동작하지 않음 · 껐다가 다시 켜면 필요한 Vector 대상을 추가합니다.	Not working yet · turn it off and on again to add the Vector targets it needs.
  · 개요 맨 위에서 다시 켜세요.	 · turn it back on at the top of the overview.
 통화 화면	Call screen
