@@ -316,6 +316,22 @@ final class Dashboard {
         });
     }
 
+    /** What Spectrum changes and what its hooks logged, for a report. {@code done} gets null when root doesn't answer. */
+    void diagnose(Consumer<Map.Entry<String, String>> done) {
+        if (reading || pending || !working.isEmpty()) { // Not busy(): that also refuses without root.
+            Toast.makeText(activity, R.string.loading, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        all(() -> {
+            try {
+                Map<String, String> now = stock.read().values();
+                return Map.entry(SettingsBackup.brief(now, stock.off(now, key -> true)) + (stock.paused() ? " (paused)" : ""), root.tool("diagnose"));
+            } catch (IOException refused) {
+                return null; // The report is still worth sending.
+            }
+        }, done);
+    }
+
     /** Everything back to stock, then Spectrum itself goes. It stays if something could not be turned off. */
     void uninstall() {
         if (busy()) return;

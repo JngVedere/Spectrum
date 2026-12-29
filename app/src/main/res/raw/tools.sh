@@ -826,6 +826,30 @@ case "$1" in
             cat /data/adb/lspd/log/modules_*.log 2>/dev/null | sed -n 's/.*dev\.opd\.spectrum: Google: ready in system: \([a-z ]*\)$/loaded=\1/p' | tail -n 1
         fi
         ;;
+    diagnose)
+        # For a report on GitHub, which is public: versions, and what this start's hook log says. An exception's own text could
+        # quote a search or a file, so it only stays where it names code. The app takes no other lines.
+        for ksud in /data/adb/ksud /data/adb/ksu/bin/ksud; do [ ! -x "$ksud" ] || break; done
+        echo "KernelSU: $("$ksud" -V 2>/dev/null | head -n 1)"
+        for part in 'Zygisk Next:zygisksu' 'Vector:zygisk_vector'; do
+            module=/data/adb/modules/${part#*:}
+            echo "${part%%:*}: $(sed -n 's/^version=//p' "$module/module.prop" 2>/dev/null | head -n 1)$([ ! -e "$module/disable" ] || echo ' (off)')"
+        done
+        cat /data/adb/lspd/log/modules_*.log 2>/dev/null | awk '
+            function flush() { if (failed != "") print "failed " failed; failed="" }
+            /^\[ / { flush() }
+            /^\[ [^]]*\] dev\.opd\.spectrum: / {
+                line=$0; sub(/^[^]]*\] dev\.opd\.spectrum: /, "", line); sub(/^Google: /, "", line)
+                if ($0 ~ /^\[ [^]]* [EW]\// || line ~ /^[^:]*(not found|unavailable|missing|could not |no hooks in system)/) failed=line
+                else if (line ~ /^([A-Za-z0-9 -]+ ready|(Bluetooth|Background|Theme Store): ready:.*|(Background|Theme Store) ready:.*|ready in system: [a-z ]*)$/) print "ready " line
+                next
+            }
+            failed != "" && !/^\[ / && match($0, /^[A-Za-z0-9_.$]+(Exception|Error)/) && failed !~ / \(/ {
+                name=substr($0, 1, RLENGTH); sub(/.*\./, "", name)
+                failed=failed " (" (name ~ /^(NoSuch|ClassNotFound|NoClassDef)/ ? $0 : name) ")"
+            }
+            END { flush() }' | sed 's/\([0-9A-Fa-f][0-9A-Fa-f]:\)\{5\}[0-9A-Fa-f][0-9A-Fa-f]/(address)/g' | cut -c1-240 | awk '!seen[$0]++'
+        ;;
     scopecheck) ;; # Only for require.
     scopelist) vector scope ls dev.opd.spectrum || : ;; # No answer: each change asks for itself.
     scopeadd)

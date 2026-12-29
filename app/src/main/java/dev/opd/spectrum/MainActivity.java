@@ -93,7 +93,7 @@ public final class MainActivity extends Activity {
         device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE));
         ((TextView) findViewById(R.id.firmware)).setText(Build.DISPLAY);
         root = new RootControl(this);
-        new SupportCard(this, () -> tools.versions.update());
+        new SupportCard(this, () -> tools.versions.update(), done -> dashboard.diagnose(done));
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
         Controls.fill(findViewById(R.id.kernelsu), R.color.action_blue);

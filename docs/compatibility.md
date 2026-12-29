@@ -38,7 +38,15 @@ On Android 17, nothing is locked because of a different firmware version. Featur
 
 ## Reporting
 
-Tap the mark on the overview and choose **Report on GitHub (GitHub에 제보하기)**. A GitHub issue opens with your model, firmware and app versions filled in. Add which features work and which do not, then post it.
+Tap the mark on the overview and choose **Report on GitHub (GitHub에 제보하기)**. A GitHub issue opens with these filled in:
+
+- model, firmware, Android and Spectrum version
+- KernelSU, Zygisk Next and Vector versions
+- the features that are on, and for settings per app only how many apps have one
+- how many hooked apps have a checked version, and the versions of the others
+- the errors Spectrum logged since the last start, and the hooks that are ready
+
+It leaves out accounts, Wi-Fi names, device addresses and the names of apps you picked. Without root access only the device and app versions are filled in. Read it through, answer the questions at the top in English or Korean, then post it.
 
 ## Editing the lists
 

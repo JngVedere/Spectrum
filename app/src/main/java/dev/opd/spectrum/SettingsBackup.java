@@ -150,6 +150,19 @@ final class SettingsBackup {
         return !Objects.equals(values.get(feature), stock(feature, null));
     }
 
+    /** What differs from {@code stock}, for a report anyone can read: keys and values, but only how many apps have a setting of their own. */
+    static String brief(Map<String, String> now, Map<String, String> stock) {
+        Map<String, Integer> apps = new TreeMap<>();
+        List<String> on = new ArrayList<>();
+        now.forEach((key, value) -> {
+            if (value.equals(stock.get(key))) return;
+            if (app(key) != null) apps.merge(kind(key), 1, Integer::sum);
+            else on.add(value.equals("1") ? key : key + "=" + (PACKAGE.matcher(value).matches() ? "app" : value));
+        });
+        apps.forEach((kind, count) -> on.add(kind + " x" + count));
+        return String.join(", ", on);
+    }
+
     /** What the stock system has instead, or null for an app without a setting of its own. */
     static String stock(String key, String now) {
         if (CHOICES.contains(key) || kind(key).equals("hide")) return now;
