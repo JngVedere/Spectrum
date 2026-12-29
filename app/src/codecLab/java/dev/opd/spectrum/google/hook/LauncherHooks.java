@@ -344,8 +344,14 @@ final class LauncherHooks {
           if (chain.getArg(0) != null || !HookEnv.on(GoogleSettings.INDICATOR) || !(boolean) breeno.invoke(null)) return chain.proceed();
           try {
             Context c = (Context) launcher.get(chain.getThisObject());
-            if (HookEnv.assistantGestures()) WakeWordHooks.launchAssist(c, new Bundle());
-            else c.startActivity(c.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard"));
+            if (HookEnv.assistantGestures() && HookEnv.hasAssistant(c)) {
+              WakeWordHooks.launchAssist(c, new Bundle());
+              return null;
+            }
+            // Without the Google app, Gemini's own app only shows an error.
+            Intent gemini = AssistantHooks.launcher(c, ContextualSearchHooks.GSA) == null ? null : AssistantHooks.launcher(c, "com.google.android.apps.bard");
+            if (gemini == null) return chain.proceed();
+            c.startActivity(gemini);
             return null;
           } catch (Throwable t) {
             HookEnv.error("page indicator could not open Gemini", t);
@@ -548,7 +554,7 @@ final class LauncherHooks {
                 boolean longPressAvailable = Boolean.TRUE.equals(chain.getArg(1));
                 boolean cornerAvailable =
                     isCornerSettingEnabled(availabilityContext)
-                        && hasDefaultAssistant(availabilityContext);
+                        && HookEnv.hasAssistant(availabilityContext);
                 observeCornerAvailability(availabilityContext, receiver, m, longPressAvailable);
                 return chain.proceed(new Object[] {cornerAvailable, longPressAvailable});
               });
@@ -599,17 +605,6 @@ final class LauncherHooks {
     }
   }
 
-  private static boolean hasDefaultAssistant(Context context) {
-    try {
-      String assistant = Settings.Secure.getString(context.getContentResolver(), "assistant");
-      if (assistant != null && !assistant.trim().isEmpty()) return true;
-      String voice =
-          Settings.Secure.getString(context.getContentResolver(), "voice_interaction_service");
-      return voice != null && !voice.trim().isEmpty();
-    } catch (Throwable ignored) {
-      return false;
-    }
-  }
 
   private static Context findContext(Object source, int depth) {
     if (source == null || depth > 2) return null;

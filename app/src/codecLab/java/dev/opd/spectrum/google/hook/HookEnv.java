@@ -3,12 +3,14 @@
 package dev.opd.spectrum.google.hook;
 
 import android.app.ActivityManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Binder;
 import android.os.Process;
+import android.provider.Settings;
 import android.util.Log;
 import dev.opd.spectrum.google.CrashGuard;
 import dev.opd.spectrum.google.GoogleSettings;
@@ -311,6 +313,17 @@ public final class HookEnv {
 
   static boolean assistantGestures() {
     return on(GoogleSettings.CORNER_ASSIST) || on(GoogleSettings.POWER_KEY);
+  }
+
+  /** Whether the default assistant can open. Without one, ColorOS keeps its own action. */
+  static boolean hasAssistant(Context c) {
+    try {
+      var chosen = ComponentName.unflattenFromString(Settings.Secure.getString(c.getContentResolver(), "assistant"));
+      var app = c.getPackageManager().getApplicationInfo(chosen.getPackageName(), 0);
+      return app.enabled && (app.flags & ApplicationInfo.FLAG_SUSPENDED) == 0;
+    } catch (PackageManager.NameNotFoundException | RuntimeException none) {
+      return false;
+    }
   }
 
   /** Only the assistant shortcuts replace Breeno. Screen search uses its own service. */

@@ -401,7 +401,10 @@ final class AssistantHooks {
 
   /** What opens an app, or null if it can't be opened now. */
   static Intent launcher(String pkg) {
-    Context context = HookEnv.systemContext();
+    return launcher(HookEnv.systemContext(), pkg);
+  }
+
+  static Intent launcher(Context context, String pkg) {
     if (context == null || pkg.isEmpty()) return null;
     Intent intent = context.getPackageManager().getLaunchIntentForPackage(pkg);
     return intent != null && HookEnv.canOpen(context, intent.setPackage(pkg)) ? intent : null;
@@ -423,7 +426,8 @@ final class AssistantHooks {
   private static Object startSpeech(io.github.libxposed.api.XposedInterface.Chain chain)
       throws Throwable {
     Object self = chain.getThisObject();
-    if (!HookEnv.on(GoogleSettings.POWER_KEY) || self == null) return chain.proceed();
+    if (!HookEnv.on(GoogleSettings.POWER_KEY) || self == null || !HookEnv.hasAssistant(HookEnv.systemContext()))
+      return chain.proceed();
     Field b = breenoFlag, g = hasGoogleFlag;
     Boolean oldB = b == null ? null : b.getBoolean(self);
     Boolean oldG = g == null ? null : g.getBoolean(self);

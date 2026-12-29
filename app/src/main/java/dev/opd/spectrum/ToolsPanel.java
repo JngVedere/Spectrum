@@ -1525,8 +1525,9 @@ final class ToolsPanel {
     }
 
     private void wakeWordNeeds() {
-        wakeWord.setText(tr("화면 꺼짐 “Hey Google” 호출")
-                + (wakeWord.isChecked() && !integrations.opensAssistant() ? "\n" + activity.getString(R.string.wake_word_needs) : ""));
+        String problem = AppCheck.problem(activity, GoogleSettings.GOOGLE);
+        Controls.label(wakeWord, tr("화면 꺼짐 “Hey Google” 호출") + (!wakeWord.isChecked() ? "" : problem != null ? "\nGoogle · " + problem
+                : integrations.opensAssistant() ? "" : "\n" + activity.getString(R.string.wake_word_needs)));
     }
 
     /** Runs the change, if any, then reads the wake-word state back. */

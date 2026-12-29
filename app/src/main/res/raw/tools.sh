@@ -797,6 +797,7 @@ case "$1" in
         elif [ "$overview" = 1 ]; then echo unknown
         else echo other; fi
         settings get global power_button_long_press
+        echo "assistant=$(settings get secure assistant)"
         # Only the Google page needs these extra queries, not the dashboard.
         if [ "$2" = services ]; then
             for key in autofill_service credential_service_primary credential_service; do
