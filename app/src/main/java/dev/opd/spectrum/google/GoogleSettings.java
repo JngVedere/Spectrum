@@ -198,14 +198,19 @@ public final class GoogleSettings {
         ? tr("설정 앱의 Vector 대상을 확인하지 못했습니다. 껐다가 다시 켜세요.")
         : tr("설정 앱 첫 화면에서 확인하세요.");
     String name = key.substring(PREFIX.length());
-    String missing = "unknown", loaded = "";
+    String missing = "unknown", loaded = "", assistant = "unknown", problem = null;
     for (String line : report.split("\n")) {
       line = line.trim();
-      if (line.startsWith("gsa=") && (CTS.equals(key) || HOTWORD.equals(key))) return "Google · " + line.substring(4);
+      if (line.startsWith("gsa=")) problem = line.substring(4);
+      if (line.startsWith("assistant=")) assistant = line.substring(10);
       if (line.equals("ember=" + name)) return tr("Ember에서 같은 기능이 켜져 있어 Ember가 처리합니다.");
       if (line.startsWith("missing=")) missing = line.substring(8).trim();
       if (line.startsWith("loaded=")) loaded = line.substring(7);
     }
+    // These two open whatever assistant is chosen, the other three only Google's.
+    boolean any = CORNER_ASSIST.equals(key) || POWER_KEY.equals(key), none = assistant.isEmpty() || assistant.equals("null");
+    if (problem != null && (any ? none || assistant.startsWith(GOOGLE + "/") : Set.of(CTS, HOTWORD, INDICATOR).contains(key))) return "Google · " + problem;
+    if (any && none) return tr("기본 어시스턴트를 정하면 동작합니다.");
     if (missing.equals("unknown")) return tr("Vector 상태를 확인하지 못했습니다.");
     if (Arrays.stream(missing.split(" ")).anyMatch(HookTargets.of("gset " + name + " 1")::contains)) return tr("아직 동작하지 않음 · 껐다가 다시 켜면 필요한 Vector 대상을 추가합니다.");
     if (guarded("paused", key, report)) return paused() + tr(" · 개요 맨 위에서 다시 켜세요.");
