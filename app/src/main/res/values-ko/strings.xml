@@ -87,7 +87,7 @@
     <string name="support_tested">이 기기와 펌웨어에서 잘 된다는 제보가 충분히 모였습니다. 개발자가 직접 확인하지는 않았습니다.</string>
     <string name="support_untested">이 기기와 펌웨어는 확인된 적이 없거나 제보가 적습니다. 기능은 하나씩 켜 보세요.\n- 일부 기능이 동작하지 않을 수 있습니다.\n- 홈 화면이나 시스템 UI가 반복해서 종료될 수 있습니다.</string>
     <string name="update_paused">시스템 업데이트에 대비해 자동으로 일시 정지했습니다. 업데이트가 끝났다면 필요한 기능부터 하나씩 켜 보고, 문제가 없으면 ‘다시 켜기’를 누르세요.</string>
-    <string name="support_report">모델, 펌웨어, 앱 버전을 채운 GitHub 글쓰기 화면을 엽니다. 직접 올리기 전에는 게시되지 않습니다.</string>
+    <string name="support_report">GitHub 글쓰기 화면을 열고, 원인을 찾는 데 필요한 정보를 미리 채웁니다.\n- 넣는 것: 모델, 펌웨어, 루트와 모듈 버전, 켜 둔 기능, 연결되는 앱의 버전, Spectrum의 오류 기록\n- 넣지 않는 것: 계정, Wi-Fi 이름, 기기 주소, 앱별 설정에서 고른 앱의 이름\n직접 올리기 전에는 게시되지 않습니다.</string>
     <string name="display_rates">앱별 주사율</string>
     <string name="netflix_title">Netflix HDR</string>
     <string name="netflix_help">Netflix가 이 태블릿에서 HDR을 켜 주지 않아, Netflix에만 HDR 지원 기기로 표시합니다.</string>

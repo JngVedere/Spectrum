@@ -103,11 +103,8 @@ The log still has lines from earlier processes, so check the time.
 
 ## Reporting a problem
 
-These help to find the cause:
+Use **Report on GitHub (GitHub에 제보하기)**: tap the mark beside the firmware on the overview. It opens an issue with the versions, the features that are on and Spectrum's errors [filled in](compatibility.md#reporting). Add what goes wrong and how to repeat it.
 
-- ColorOS build and Spectrum version
-- KernelSU, Zygisk Next and Vector versions
-- Version of the app with the problem
-- Steps to reproduce it, and the log above
+If the app does not open, [write an issue](https://github.com/JngVedere/Spectrum/issues/new) with the ColorOS build, the Spectrum, KernelSU, Zygisk Next and Vector versions, the steps to repeat it and the log above.
 
 Remove personal information such as accounts and device addresses from the log before you send it.

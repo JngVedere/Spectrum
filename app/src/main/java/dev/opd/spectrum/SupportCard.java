@@ -11,17 +11,22 @@ import android.os.Build;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** The mark beside the firmware on the overview: whether somebody checked this device, and the versions of the hooked apps. */
 final class SupportCard {
     private final MainActivity activity;
+    /** Asks root what Spectrum changes and what its hooks logged; null without an answer. */
+    private final Consumer<Consumer<Map.Entry<String, String>>> diagnosis;
     private Support.Device device = new Support.Device(Support.Level.UNTESTED, "", 0);
     private Map<String, List<Support.AppVersion>> apps = Map.of();
 
-    SupportCard(MainActivity activity, Runnable onNewList) {
+    SupportCard(MainActivity activity, Runnable onNewList, Consumer<Consumer<Map.Entry<String, String>>> diagnosis) {
         this.activity = activity;
+        this.diagnosis = diagnosis;
         activity.findViewById(R.id.support).setOnClickListener(v -> explain());
         show();
         new Thread(() -> {
@@ -61,7 +66,8 @@ final class SupportCard {
         }));
         if (!device.date().isEmpty()) text.append(tr("\n확인한 날: %s", device.date()));
         if (device.reports() > 0) text.append(tr("\n제보: %s건", device.reports()));
-        StringBuilder other = new StringBuilder(), versions = new StringBuilder();
+        StringBuilder other = new StringBuilder();
+        List<String> unchecked = new ArrayList<>();
         int installed = 0, checked = 0;
         PackageManager pm = activity.getPackageManager();
         for (Map.Entry<String, List<Support.AppVersion>> app : apps.entrySet()) {
@@ -72,28 +78,29 @@ final class SupportCard {
                 continue;
             }
             installed++;
-            versions.append("- ").append(app.getKey()).append(' ').append(info.versionName).append(" (").append(info.getLongVersionCode()).append(")\n");
             if (Support.checked(app.getValue(), info.getLongVersionCode()) != null) {
                 checked++;
                 continue;
             }
+            unchecked.add("  - " + app.getKey() + " " + info.versionName + " (" + info.getLongVersionCode() + ")");
             Support.AppVersion known = app.getValue().get(0);
             other.append("\n- ").append(info.applicationInfo.loadLabel(pm)).append(' ').append(info.versionName)
                     .append(tr(" (확인된 버전 %s)", known.name())).append(known.pinned() ? tr(" · 기능이 멈추기 쉬움") : "");
         }
         text.append(tr("\n# 앱 버전\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.", installed, checked)).append(other);
         text.append("\n# ").append(tr("제보하기")).append('\n').append(activity.getString(R.string.support_report));
+        unchecked.add(0, "- Hooked apps at a checked version: " + checked + " of " + installed);
         new Popup(activity, R.drawable.nav_home, R.color.system_folder, device.level().label)
                 .note(Build.MODEL + "  ·  " + Build.DISPLAY).message(text)
-                .button(tr("GitHub에 제보하기"), () -> report(versions.toString())).primary(tr("닫기"), () -> {}).show();
+                .button(tr("GitHub에 제보하기"), () -> diagnosis.accept(found -> report(found, unchecked))).primary(tr("닫기"), () -> {}).show();
     }
 
     /** Opens GitHub's form, in English like the repository; nothing is posted until the user does it there. */
-    private void report(String versions) {
-        String body = "- Model: " + Build.MODEL + "\n- Firmware: " + Build.DISPLAY + "\n- Android: " + Build.VERSION.RELEASE
-                + "\n- Spectrum: " + BuildConfig.VERSION_NAME + "\n\n### What works\n\n\n### What does not work\n\n\n### App versions\n\n" + versions;
+    private void report(Map.Entry<String, String> found, List<String> apps) {
+        String body = DeviceReport.body(List.of("Model: " + Build.MODEL, "Firmware: " + Build.DISPLAY, "Android: " + Build.VERSION.RELEASE,
+                "Spectrum: " + BuildConfig.VERSION_NAME), found == null ? null : found.getKey(), found == null ? "" : found.getValue(), apps);
         Uri form = Uri.parse("https://github.com/" + Updates.REPO + "/issues/new").buildUpon()
-                .appendQueryParameter("title", "[Device report] " + Build.MODEL + " / " + Build.DISPLAY).appendQueryParameter("body", body).build();
+                .appendQueryParameter("title", "[Report] " + Build.MODEL + " / " + Build.DISPLAY).appendQueryParameter("body", body).build();
         try {
             activity.startActivity(new Intent(Intent.ACTION_VIEW, form));
         } catch (ActivityNotFoundException none) {
