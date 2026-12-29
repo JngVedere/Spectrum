@@ -38,7 +38,7 @@ On Android 17, nothing is locked because of a different firmware version. Featur
 
 ## Reporting
 
-Tap the mark on the overview and choose **Report (제보하기)**. A GitHub issue opens with your model, firmware and app versions filled in. Add which features work and which do not, then post it.
+Tap the mark on the overview and choose **Report on GitHub (GitHub에 제보하기)**. A GitHub issue opens with your model, firmware and app versions filled in. Add which features work and which do not, then post it.
 
 ## Editing the lists
 

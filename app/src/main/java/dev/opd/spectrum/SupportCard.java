@@ -85,7 +85,7 @@ final class SupportCard {
         text.append("\n# ").append(tr("제보하기")).append('\n').append(activity.getString(R.string.support_report));
         new Popup(activity, R.drawable.nav_home, R.color.system_folder, device.level().label)
                 .note(Build.MODEL + "  ·  " + Build.DISPLAY).message(text)
-                .button(tr("제보하기"), () -> report(versions.toString())).primary(tr("닫기"), () -> {}).show();
+                .button(tr("GitHub에 제보하기"), () -> report(versions.toString())).primary(tr("닫기"), () -> {}).show();
     }
 
     /** Opens GitHub's form, in English like the repository; nothing is posted until the user does it there. */
