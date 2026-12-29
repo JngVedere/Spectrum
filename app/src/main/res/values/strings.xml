@@ -87,7 +87,7 @@
     <string name="support_tested">Enough people reported that this device and firmware work well. The developer has not checked it in person.</string>
     <string name="support_untested">Nobody has checked this device and firmware, or there are few reports. Turn features on one at a time.\n- Some features may not work.\n- The home screen or System UI may crash repeatedly.</string>
     <string name="update_paused">Paused by itself for the system update. If the update is done, turn the features you need on one by one, and press “Resume” if all is well.</string>
-    <string name="support_report">Opens GitHub\'s form with your model, firmware and app versions filled in. Nothing is posted until you do it there.</string>
+    <string name="support_report">Opens GitHub\'s form and fills in what helps to find the cause.\n- Included: model, firmware, root and module versions, features that are on, versions of the hooked apps, Spectrum\'s error log\n- Left out: accounts, Wi-Fi names, device addresses, the names of apps you picked in per-app settings\nNothing is posted until you do it there.</string>
     <string name="display_rates">Per-app refresh rate</string>
     <string name="netflix_title">Netflix HDR</string>
     <string name="netflix_help">Netflix does not offer HDR on this tablet, so this shows it as an HDR device, to Netflix only.</string>
