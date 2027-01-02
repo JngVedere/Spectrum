@@ -131,6 +131,7 @@ final class Features {
         both("power.app", R.string.power_title).choice("doubleset", "전원 버튼 두 번 누르기 · 앱", APP, null);
         both("power.double", R.string.power_title).saved("doubleset", "전원 버튼 두 번 누르기"); // After the app: picking one switches it on.
         both("power.menu", R.string.power_title).listed().saved("powermenuset", "전원 메뉴에서 소프트 재부팅").recommended("1");
+        global("battery.ai", R.string.ai_battery_title).listed().saved("aibatteryset", "AI 배터리 요약");
         both("split", R.string.split_title).listed().saved("splitset", "세로 화면 분할 보기 제스처");
         both("backtap", R.string.back_tap_title).listed().saved("backtapset", "뒷면 두 번 두드리기", "0|shot|media|" + APP, BackTap.OFF);
         both("penboost", R.string.pen_title).listed().saved("penboost", "펜 입력 중 CPU/GPU 부스트 (UAH)");

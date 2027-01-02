@@ -89,6 +89,7 @@ final class SettingsBackupControls {
             for (Map.Entry<String, String> app : AppList.installed(runner.activity)) installed.add(app.getKey());
             Map<String, String> target = SettingsBackup.target(now, wanted, installed::contains, skipped);
             if (!runner.activity.developer()) target.put("backtap", now.getOrDefault("backtap", BackTap.OFF)); // Its features stay off with the page.
+            if (!runner.activity.developer()) SettingsBackup.keep(now, target, "battery.ai");
             MissingTargets missing = null;
             try {
                 runner.root.require("scopecheck", SettingsBackup.targets(now, target));

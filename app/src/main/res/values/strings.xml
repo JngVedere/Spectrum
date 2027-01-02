@@ -266,4 +266,7 @@
     <string name="battery_title">Battery health</string>
     <string name="battery_help">Shows the battery health and charge cycles that ColorOS\'s settings leave out.</string>
     <string name="battery_info">Only reads what the charging hardware has recorded.\n# Maximum capacity\nWhat is left compared with a new battery.\n# When fully charged\nWhat the battery holds now. A new one can hold more than it was designed for.\n# Charge cycles\nOne cycle is counted each time the charge added up reaches 100%.</string>
+    <string name="ai_battery_title">AI battery summary</string>
+    <string name="ai_battery_help">Shows the card with the daily summary that the battery page of the China edition has.</string>
+    <string name="ai_battery_info">ColorOS picks one of its fixed sentences from the battery records on the tablet. Without enough records none shows yet.\n# What does not work\nThe detailed analysis behind the card needs OPPO\'s server in China, so it stays closed. No battery records are sent out.\n# Where to look\nThe battery page of ColorOS\'s settings</string>
 </resources>

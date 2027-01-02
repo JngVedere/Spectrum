@@ -6,6 +6,7 @@ import dev.opd.spectrum.Firmware;
 import dev.opd.spectrum.PhoneLinkPolicy;
 import dev.opd.spectrum.RootTraces;
 import dev.opd.spectrum.google.GoogleSettings;
+import dev.opd.spectrum.google.HookTargets;
 import dev.opd.spectrum.google.NetflixPresets;
 import io.github.libxposed.api.XposedModule;
 import java.util.HashSet;
@@ -139,6 +140,10 @@ public final class GoogleModuleEntry extends XposedModule {
     }
     if (param.getPackageName().equals(GameFrameHooks.COSA)) {
       run("game interpolation", () -> GameFrameHooks.installCosa(param.getClassLoader()));
+      return;
+    }
+    if (param.getPackageName().equals(HookTargets.BATTERY)) {
+      if (!Firmware.china()) run("AI battery", () -> BatteryHooks.install(param.getClassLoader()));
       return;
     }
     if (param.getPackageName().equals("com.netflix.mediaclient")) {

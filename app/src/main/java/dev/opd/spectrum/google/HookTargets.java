@@ -18,6 +18,7 @@ public final class HookTargets {
     private static final String SYSTEMUI = "com.android.systemui", LAUNCHER = "com.android.launcher", SETTINGS = "com.android.settings",
             GOOGLE = "com.google.android.googlequicksearchbox", BLUETOOTH = "com.android.bluetooth", WIRELESS = "com.oplus.wirelesssettings",
             PANEL = "com.coloros.assistantscreen";
+    public static final String BATTERY = "com.oplus.battery";
 
     /** Every target in META-INF/xposed/scope.list, with a name for the ones whose label Spectrum can't see. */
     public static final Map<String, String> ALL = new LinkedHashMap<>();
@@ -51,6 +52,7 @@ public final class HookTargets {
         ALL.put("com.coloros.gallery3d", "사진");
         ALL.put("com.coloros.smartsidebar", "스마트 사이드바");
         ALL.put("com.oplus.cosa", "게임 관리");
+        ALL.put(BATTERY, "배터리");
 
         // The whole action as a regular expression, then its targets. The first match counts.
         row("gset cts 1", SYSTEM, SYSTEMUI, LAUNCHER, GOOGLE);
@@ -67,6 +69,7 @@ public final class HookTargets {
         row("koreanset 1w", SYSTEM, "com.heytap.quicksearchbox", "com.oplus.dmp", "com.coloros.operationManual", GOOGLE);
         row("koreanset 1s", PANEL, GOOGLE);
         row("panelset 1", PANEL);
+        row("aibatteryset 1", BATTERY);
         row("leftset google|gridset 1|dockset 0", LAUNCHER); // 0 hides the icon, which takes the hook.
         row("powermenuset 1|wifiunlockset (?!clear).+", SYSTEM, SYSTEMUI);
         row("barset \\S+ (?!0$).+|capsuleset (?!clear).+", SYSTEMUI);

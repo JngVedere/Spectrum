@@ -212,7 +212,7 @@ final class SettingsBackup {
         return target;
     }
 
-    private static void keep(Map<String, String> now, Map<String, String> target, String key) {
+    static void keep(Map<String, String> now, Map<String, String> target, String key) {
         if (now.containsKey(key)) target.put(key, now.get(key));
         else target.remove(key);
     }

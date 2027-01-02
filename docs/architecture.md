@@ -128,6 +128,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | SystemUI | `CapsuleHooks` | `OplusLiveAlertFilterByPlugin.filterEntry` decides which notifications get a capsule. The capsule's look is in ColorOS's plugin, which SystemUI loads more than once, so its class comes from the view that is in the bar |
 | Launcher | `LauncherHooks`, `LauncherDexScanner` | Circle to Search, layouts, hold time and area, the dock, and keeping the top line and search button of every layout where the stock 6x4 has them. Finds renamed code by its DEX structure |
 | Launcher | `DiscoverHooks` | Connects the left page to Google Discover (Chinese ROM only) |
+| Battery `com.oplus.battery:ui` | `BatteryHooks` | Not on the Chinese ROM. Shows the AI battery assistant's summary card by answering for its feature, takes the tap off the card, because its analysis needs OPPO's server in China, and hides the switch for the whole assistant. The process that watches the battery is left alone, so its reports never start |
 | Launcher | `LeftPageSettingsHooks` | Brings back the hidden left page list in the stock home screen settings and removes the switch AssistantScreen adds. Restarts the launcher after you leave that screen if the page changed hands |
 | Google app | `GoogleAppSpoof`, `ScrollTranslateHooks`, `LensHooks` | Reports a Pixel inside the app only, scrolling translation, Lens links |
 | Photos | `GlobalHooks.installPhotos`, `LensHooks.installPhotos` | The hidden Quick Share button on the share screen and the hidden Google Lens button on the photo screen |
@@ -212,6 +213,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `earbuds` | Bluetooth device pictures and icons |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
+| `battery.ai` | AI battery summary (global ROM) |
 | `shelf`, `timeout` | What the left page and the screen timeout had before (global ROM). Not in the settings file |
 | `split` | Split View gesture in portrait |
 | `backtap` | Double tap on the back: `shot`, `media` or a package |

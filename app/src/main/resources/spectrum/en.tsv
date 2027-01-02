@@ -1026,11 +1026,17 @@ Circle to Search, Google 서비스	Circle to Search, Google services
 화면 자동 꺼짐, 글꼴	Screen timeout, font
 모션 지원 열기	Motion assist
 화면 자동으로 끄지 않기	Never turn the screen off
+요약 카드 표시	Show the summary card
 켰습니다. 전원 버튼을 누를 때까지 화면이 켜져 있습니다.	On. The screen stays on until you press the power button.
 껐습니다. 전에 쓰던 시간으로 돌아갑니다.	Off. The time you used before is back.
+켰습니다. ColorOS 설정의 배터리 화면을 다시 열어 확인하세요.	On. Open the battery page of ColorOS's settings again to see it.
+껐습니다. 배터리 화면을 다시 열면 카드가 사라집니다.	Off. The card is gone when you open the battery page again.
 최대 용량: %s%%	Maximum capacity: %s%%
 가득 충전했을 때: %s mAh	When fully charged: %s mAh
  (설계 %s mAh)	 (designed for %s mAh)
 충전 횟수: %s회	Charge cycles: %s
 이 기기에서 배터리 정보를 읽을 수 없습니다.	The battery information can't be read on this device.
 화면 자동 꺼짐 설정을 저장하지 못했습니다. 다시 시도하세요.	The screen timeout could not be saved. Try again.
+AI 배터리 요약 설정을 저장하지 못했습니다. 다시 시도하세요.	The AI battery summary could not be saved. Try again.
+배터리	Battery
+AI 배터리 요약	AI battery summary

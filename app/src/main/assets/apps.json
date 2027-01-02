@@ -69,5 +69,8 @@
     {"package": "com.oplus.cosa", "versions": [
       {"code": 17000049, "name": "17.0.49", "status": "verified", "date": "2026-12-27", "hook": "pinned", "classes": ["GameFrameHooks"], "pinned": ["com.oplus.feature.hypergraphic.HyperGraphicFeature"]}
     ]},
+    {"package": "com.oplus.battery", "versions": [
+      {"code": 37, "name": "1.3.7", "status": "tested", "date": "2026-12-30", "hook": "name", "classes": ["BatteryHooks"]}
+    ]}
   ]
 }
