@@ -183,6 +183,14 @@ Choosing another page does not delete the widgets you added to the widget page.
 
 On the global ROM the widget page is called **Shelf**. ColorOS's settings there only offer Google Discover or no page; Spectrum adds Shelf. A choice applies at once, without Vector.
 
+### Global search app (전역 검색 앱)
+
+Changes Android's global search provider (`Settings.Secure.search_global_search_activity`) so ColorOS's home-screen swipe-down search gesture opens the search app you choose, without a hook or reboot.
+
+- **Choose search app (검색 앱 선택)**: lists installed apps that declare Android's `android.search.action.GLOBAL_SEARCH` activity (such as Pixel Search, Google, OPPO Global Search, and ColorOS Search). Applies immediately via root.
+- **Open search (검색 열어보기)**: launches the active global search provider directly to verify it.
+- **Restoring**: choose **System default (시스템 기본)** to clear the override and return to ColorOS's built-in selection.
+
 ### App widgets in the widget page (위젯 모아보기에 앱 위젯)
 
 **Global ROM (experimental):** Select **Shelf** as the left page, then turn on **Home screen → App widgets in Shelf (Shelf에 앱 위젯)**. This is not a recommended preset. After Shelf restarts, open its **+** list. Spectrum adds eligible widgets for apps not already represented there. It does not change the home screen picker or add suggestions. Spectrum does not add a size-change menu to Shelf's long-press menu in this build. Previous saved spectrum sizes are still applied when supported, including short sizes only for widgets that fit and when Shelf's layout hooks are available. Shelf needs its own widget binding permission. Before switching off, remove any widgets you added through this option; they may not load without it.

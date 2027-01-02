@@ -1046,7 +1046,22 @@ AI 배터리 요약 설정을 저장하지 못했습니다. 다시 시도하세�
 AI 배터리 요약	AI battery summary
 설정값을 확인하지 못했습니다.	Could not read the settings.
 변경한 설정이 유지되지 않았습니다.	The new value was not saved.
+ColorOS 검색	ColorOS Search
+앱·연락처·파일·웹 통합 검색	Unified search for apps, contacts, files and web
+Google 검색·음성·Lens	Google Search, voice search and Lens
+영문 OPPO 전역 검색	English OPPO Global Search
+기본 ColorOS 전역 검색	Built-in ColorOS Global Search
+시스템 기본	System default
+검색 앱 선택	Choose search app
+검색 열어보기	Open search
+전역 검색 앱	Global search app
+지정한 전역 검색 앱을 지우고 ColorOS 기본값으로 되돌립니다.	Clears the chosen global search app and restores ColorOS default.
 현재  ·  %s	Current  ·  %s
+시스템 기본  ·  %s	System default  ·  %s
+다른 검색 앱을 쓰려면 Pixel Search처럼 전역 검색을 지원하는 앱을 설치하세요.	Install an app that supports Android global search, such as Pixel Search, to switch to it.
+전역 검색 앱을 바꿨습니다. 홈 화면에서 아래로 쓸어내려 확인하세요.	Global search app updated. Swipe down on the home screen to verify.
+시스템 기본으로 돌렸습니다.	Restored to system default.
+설정한 전역 검색 앱을 열지 못했습니다.	Could not open the selected global search app.
 지역 선택	Choose region
 원래대로	Restore
 언어 지역	Locale region
