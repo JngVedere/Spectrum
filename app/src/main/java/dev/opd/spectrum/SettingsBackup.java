@@ -296,6 +296,7 @@ final class SettingsBackup {
                 default -> LeftPage.widgets();
             };
             case "netflix" -> value.equals("0") ? tr("끔") : NetflixPresets.orDefault(value).label();
+            case "volume.steps" -> value.equals("0") ? tr("끔") : tr("%s단계", value);
             default -> value.equals("0") ? tr("끔") : value.equals("2") ? tr("켬 (120 Hz 포함)") : tr("켬");
         };
     }

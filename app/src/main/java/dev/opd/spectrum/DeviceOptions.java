@@ -5,7 +5,7 @@ import static dev.opd.spectrum.Lang.tr;
 import java.io.IOException;
 import java.util.*;
 
-final class DeviceOptions {
+public final class DeviceOptions {
     private DeviceOptions() {}
 
     static final List<Integer> HZ = List.of(0, 90, 60, 120, 144);
@@ -53,12 +53,30 @@ final class DeviceOptions {
         return label.toLowerCase(Locale.ROOT).contains(q) || pkg.toLowerCase(Locale.ROOT).contains(q);
     }
 
-    static int volume(int current, int min, int max, int steps, boolean up) {
+    public static int volume(int current, int min, int max, int steps, boolean up) {
         int range = max - min;
         if (range <= 0 || steps <= 0 || steps > range || current < min || current > max) return current;
         int position = Math.round((current - min) * (float) steps / range);
         int target = Math.max(0, Math.min(steps, position + (up ? 1 : -1)));
         return min + Math.round(target * (float) range / steps);
+    }
+
+    static int volumeSteps(String report) {
+        if (report == null) return 0;
+        for (String line : report.split("\n"))
+            if (line.startsWith("steps=")) return switch (line.substring(6)) {
+                case "20", "50", "100", "160" -> Integer.parseInt(line.substring(6));
+                default -> 0;
+            };
+        return 0;
+    }
+
+    static boolean volumeBlock(String report) {
+        return hasLine(report, "block=1");
+    }
+
+    static boolean volumeReady(String report) {
+        return hasLine(report, "Volume keys ready");
     }
 
     /** Raw tri-state shared by overview display, counting and pause-resume without comparing translated text. */

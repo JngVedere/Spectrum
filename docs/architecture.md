@@ -46,7 +46,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `NotificationCheck` | Reads and shows the notification settings of one app. Values the app cannot read are read with `app_process` |
 | `KoreanApps` | The apps left out of the translation, and the hooks that stay off with them |
 | `KoreanOverlay` | Runs through `app_process` and registers the translation overlays |
-| `VolumeKeys`, `VolumeTile` | Accessibility service and quick settings tile |
+| `VolumeTile` | Quick settings tile for blocking Volume Up during playback |
 | `google/*` | Setting names, link detection, and search and chart parsing shared by screens and hooks |
 | `google/NameFinder` | Finds the obfuscated names the hooks need in another build of an app (see [compatibility](compatibility.md#obfuscated-names-on-other-firmware)). Build-time `--extend` replacement targets are in `app/src/codecLab/names/extra.tsv`; they are not read at runtime |
 
@@ -108,6 +108,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | `BrowserHooks` | Changes the target of web links, web searches and store links. User 0 only |
 | `FilePickerHooks` | Stops file requests from being forced into OPPO's My Files |
 | `SplitGestureHooks` | In portrait on a tablet, passes the two-finger Split View gesture (mode 1 of `toggleFlexibleWindowMode`) on as the menu above an app (mode 5), which ColorOS allows there |
+| `VolumeKeyHooks` | Intercepts `AudioService.adjustStreamVolume` for `STREAM_MUSIC` hardware key events (`FLAG_FROM_KEY`) to step media volume in 20/50/100/160 steps (`persist.spectrum.volume.steps`) or block Volume Up (`persist.spectrum.volume.block`) without an accessibility service |
 | `WifiUnlockHooks` | Skips the lock screen while on a trusted Wi-Fi network. Also runs in SystemUI. `WifiUnlockPolicy` makes the decision |
 | `GlobalHooks` | Hides the `cn.google.services` feature. OPPO apps still get the real answer. Turns off ColorOS's shared feature list (`OplusFeaturesCache`) so that apps ask the system |
 | `UpdateHooks` | When a system update has been installed (`ota.other.vbmeta_digest` is filled in), pauses everything through `pause` in `SettingsProvider`. Remembers the value of an update it has finished with and does not pause for it again. Holds a restart requested by `com.oplus.ota` for up to 2 minutes until it is done. The kernel's timer runs once shutdown has started, so this happens earlier, in `PowerManagerService.reboot` |

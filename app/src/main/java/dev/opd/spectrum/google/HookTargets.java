@@ -80,7 +80,7 @@ public final class HookTargets {
         row("earbudsset 1", "com.heytap.mydevices", WIRELESS);
         // SystemUI's hook lets the assistant open. "on" only ends a lesson that was checked before.
         row("wakewordset (train|enable)", SYSTEM, "com.oplus.ovoicemanager.wakeup", SYSTEMUI);
-        row("rate \\S+ [0-4] [1-4]|keepset \\S+ 1|hideset \\S+ 1|penset .+|pen(boost|switch) 1|(doubleset|backtapset) (?!0).+|(picker|browser|market|hideroot|split)set 1", SYSTEM);
+        row("rate \\S+ [0-4] [1-4]|keepset \\S+ 1|hideset \\S+ 1|penset .+|pen(boost|switch) 1|(doubleset|backtapset) (?!0).+|(picker|browser|market|hideroot|split)set 1|volumeset (steps (?!0$)\\d+|block 1)", SYSTEM);
     }
 
     public static Set<String> of(String action) {
