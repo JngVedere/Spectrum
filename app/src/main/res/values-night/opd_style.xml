@@ -1,0 +1,6 @@
+<!-- Only the OpdCTS menu follows the system's night mode, see OpdStyle. -->
+<resources>
+    <color name="opd_blue">#478CFF</color>
+    <color name="opd_link">#87B6FF</color>
+    <color name="opd_off">#505157</color>
+</resources>

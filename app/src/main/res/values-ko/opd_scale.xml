@@ -1,0 +1,13 @@
+<resources>
+    <string name="opd_scale">앱별 렌더링 해상도</string>
+    <string name="opd_scale_help">해상도를 낮추면 그래픽 부하가 줄어들 수 있지만 글자가 흐려집니다. 30~90%에서 5%씩 조절합니다. Spectrum을 삭제하기 전에 여기서 앱별로 100%로 복원하세요.</string>
+    <string name="opd_scale_pick">앱 선택</string>
+    <string name="opd_scale_changed">변경한 앱 %1$d개</string>
+    <string name="opd_scale_empty">선택할 수 있는 앱이 없습니다.</string>
+    <string name="opd_scale_external">다른 곳에서 설정한 배율이 있어 변경하지 않습니다.</string>
+    <string name="opd_scale_repair">Spectrum에서 바꾼 항목만 복원할 수 있습니다. 다른 설정은 그대로 둡니다.</string>
+    <string name="opd_scale_default">기본값 (100%)</string>
+    <string name="opd_scale_failed">배율을 확인하지 못했습니다. 다른 곳에서 설정을 바꿨는지 확인하세요. 변경 중에 중단됐다면 ‘변경한 앱’에서 앱을 선택해 기본값으로 복원하세요.</string>
+    <string name="opd_scale_note">30~90%는 5% 단위로 조절합니다. 기본값은 100%입니다.\n바꾸면 앱이 종료될 수 있으니 먼저 작업을 저장하세요.</string>
+    <string name="opd_scale_applying">배율을 적용하는 중…</string>
+</resources>

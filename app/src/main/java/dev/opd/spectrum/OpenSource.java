@@ -24,6 +24,7 @@ record OpenSource(String name, String use, String license, String url, String fi
 
     /** Read while making it; no code taken. */
     static final List<OpenSource> READ = List.of(
+            new OpenSource("OpdCTS", "화면 조절, 고급 설정, 시스템 바로가기", "GPL-3.0", GITHUB + "JngVedere/OPD2515_CST", null),
             new OpenSource("Ember 1.0", "ColorOS 16용 원본", "GPL-3.0", GITHUB + "Mokomis/ember", null),
             new OpenSource("Vector", "후킹 환경의 동작", "GPL-3.0", GITHUB + "JingMatrix/Vector", null),
             new OpenSource("CodecInjectorL2HC", "L2HC 구현 비교", "GPL-3.0", GITHUB + "LostMyMind/CodecInjectorL2HC", null),

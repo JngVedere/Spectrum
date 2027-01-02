@@ -32,6 +32,7 @@ final class PopupList extends BaseAdapter {
     private record Line(int type, CharSequence text, List<Integer> cells) {}
 
     private final Activity activity;
+    private final OpdStyle style;
     private final List<Popup.Row> rows;
     private final int likely, mode, columns;
     private final IntPredicate on;
@@ -42,8 +43,9 @@ final class PopupList extends BaseAdapter {
     private boolean all;
 
     /** Only the first {@code likely} rows at first, the others after a tap below them; 0 shows all. Without {@code tap} the rows only inform. */
-    PopupList(Activity activity, List<Popup.Row> rows, int likely, int mode, IntPredicate on, IntConsumer tap, Runnable resized) {
+    PopupList(Activity activity, OpdStyle style, List<Popup.Row> rows, int likely, int mode, IntPredicate on, IntConsumer tap, Runnable resized) {
         this.activity = activity;
+        this.style = style;
         this.rows = rows;
         this.likely = likely;
         this.mode = mode;
@@ -122,6 +124,7 @@ final class PopupList extends BaseAdapter {
             Controls.textSize(heading, R.dimen.text_body);
             heading.setTextColor(activity.getColor(R.color.secondary_text));
             heading.setPaddingRelative(size(R.dimen.space_xs), index == 0 ? 0 : size(R.dimen.space_m), 0, 0);
+            if (style != null) style.popupHeading(heading);
             heading.setAccessibilityHeading(true);
             return heading;
         }
@@ -133,7 +136,9 @@ final class PopupList extends BaseAdapter {
             for (int i = 0; i < columns; i++) {
                 LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(0, -1, 1); // As tall as the longer one beside it.
                 if (i > 0) place.setMarginStart(size(R.dimen.space_s));
-                row.addView(activity.getLayoutInflater().inflate(R.layout.popup_row, row, false), place);
+                PopupRow cell = (PopupRow) activity.getLayoutInflater().inflate(R.layout.popup_row, row, false);
+                if (style != null) style.popupRow(cell);
+                row.addView(cell, place);
             }
         }
         for (int i = 0; i < columns; i++) {

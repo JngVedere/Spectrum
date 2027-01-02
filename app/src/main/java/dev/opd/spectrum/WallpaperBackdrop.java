@@ -85,7 +85,7 @@ final class WallpaperBackdrop {
         SharedPreferences prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         File cache = cacheFile(app);
         if (sig.equals(prefs.getString(KEY_SIG, null)) && cache.isFile()) {
-            if (memoryBitmap != null && !(target.getBackground() instanceof BackdropDrawable)) {
+            if (memoryBitmap != null && target.getTag(R.id.opdPage) == null && !(target.getBackground() instanceof BackdropDrawable)) {
                 target.setBackground(new BackdropDrawable(memoryBitmap));
             }
             return;
@@ -99,7 +99,7 @@ final class WallpaperBackdrop {
                     memoryBitmap = built;
                     prefs.edit().putString(KEY_SIG, sig).apply();
                     target.post(() -> {
-                        if (!activity.isDestroyed()) transition(target, new BackdropDrawable(built));
+                        if (!activity.isDestroyed() && target.getTag(R.id.opdPage) == null) transition(target, new BackdropDrawable(built));
                     });
                 }
             } finally {

@@ -272,6 +272,28 @@ final class RootControl {
         return result;
     }
 
+    OpdScale.State scaleState(String pkg) throws IOException, InterruptedException {
+        return OpdScale.parse(new String(execute("set -- opdscale\n", R.raw.opd, null), StandardCharsets.UTF_8), pkg);
+    }
+
+    void scaleEdit(String pkg, OpdScale.Edit edit, boolean last) throws IOException, InterruptedException {
+        if (!AudioPolicy.validPackage(pkg) || pkg.equals(app.getPackageName()) || !OpdScale.writable(edit.flag()))
+            throw new IOException(tr("지원하지 않는 작업입니다."));
+        String action = (edit.enable() ? "enable " : "reset ") + (last ? "" : "--no-kill ");
+        execute("set -- opdscaleedit " + action + edit.flag() + " " + pkg + "\n", R.raw.opd, null);
+    }
+
+    Map<OpdSetting, String> opd(List<OpdSetting> keys) throws IOException, InterruptedException {
+        StringBuilder args = new StringBuilder("set -- opd");
+        for (OpdSetting key : keys) args.append(' ').append(key.table).append(' ').append(key.key);
+        return OpdSetting.parse(keys, new String(execute(args + "\n", R.raw.opd, null), StandardCharsets.UTF_8).trim());
+    }
+
+    void opdSet(OpdSetting key, String before, String value) throws IOException, InterruptedException {
+        if (!key.valid(before) || !key.valid(value)) throw new IOException(tr("지원하지 않는 작업입니다."));
+        execute("set -- opdset " + key.table + " " + key.key + " " + before + " " + value + "\n", R.raw.opd, null);
+    }
+
     String globalSearch() throws IOException, InterruptedException {
         return new String(execute("set -- globalsearch\n", R.raw.tools, null), StandardCharsets.UTF_8).trim();
     }
