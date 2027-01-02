@@ -108,6 +108,7 @@ final class FeatureMeta {
                 plain(R.string.power_title, R.id.inputTab, R.string.power_help, R.string.power_info, 0, true),
                 plain(R.string.double_title, R.id.inputTab, R.string.double_help, R.string.double_info, 0, false),
                 plain(R.string.power_menu_title, R.id.inputTab, R.string.power_menu_help, R.string.power_menu_info, 0, false),
+                plain(R.string.hold_menu_title, R.id.inputTab, R.string.hold_menu_help, R.string.hold_menu_info, 0, true),
                 plain(R.string.split_title, R.id.inputTab, R.string.split_help, R.string.split_info, 0, true),
                 plain(R.string.pen_title, R.id.inputTab, 0, R.string.pen_info, 0, true),
                 plain(R.string.pad_title, R.id.inputTab, R.string.pad_help, R.string.pad_info, 0, false),

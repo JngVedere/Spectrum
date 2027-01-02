@@ -395,6 +395,10 @@ Netflix HDR 설정을 저장하지 못했습니다. Netflix가 설치돼 있는�
 작업 표시줄 앱 검색 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the app search icon in the taskbar setting. Try again.
 파일 선택기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the file picker setting. Try again.
 분할 보기 제스처 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the Split View gesture setting. Try again.
+전원 버튼 길게 누르기 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the power button hold setting. Try again.
+길게 눌러 전원 메뉴 열기	Hold for the power menu
+계속 누르면 전원 메뉴 열기	Hold on to open the power menu
+켰습니다. 전원 버튼을 2.5초 동안 눌러 보세요.	Turned on. Hold the power button for 2.5 seconds.
 세로 화면 분할 보기 제스처	Split View gesture in portrait
 세로 화면에서도 제스처 사용	Allow the gesture in portrait
 켰습니다. 화면 위쪽 가운데에서 두 손가락으로 쓸어내리세요.	Turned on. Swipe down with two fingers from the top center of the screen.

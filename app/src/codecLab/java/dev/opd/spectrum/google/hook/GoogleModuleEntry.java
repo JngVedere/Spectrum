@@ -53,6 +53,7 @@ public final class GoogleModuleEntry extends XposedModule {
     run("game interpolation", () -> GameFrameHooks.install(cl));
     run("background", () -> BackgroundHooks.install(cl));
     run("power double press", () -> AssistantHooks.installDoublePress(cl));
+    if (!Firmware.china()) run("power hold", () -> PowerHoldHooks.install(cl));
     run("pen", () -> PenHooks.install(cl));
     run("back tap", () -> BackTapHooks.install(cl));
     run("app update guard", () -> ThemeStoreHooks.installGuard(cl));

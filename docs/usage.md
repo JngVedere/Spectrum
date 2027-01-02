@@ -346,6 +346,10 @@ OPPO shows earphones of other brands as headphones. With this on, you can choose
   - If the soft reboot fails, the menu closes and tells you. It never falls back to a full restart, so that temporary root is not lost.
   - Soft reboot does not work until you have unlocked the device once after booting.
 
+### Hold for the power menu (길게 눌러 전원 메뉴 열기)
+
+Only on the global ROM, where holding the power button opens the assistant and nothing more. Turn this on and holding on for 2.5 seconds opens the menu to restart or power off as well. Power + volume up keeps working. The first time you turn it on, it needs a soft reboot.
+
 ### Split View gesture in portrait (세로 화면 분할 보기 제스처)
 
 ColorOS allows the two-finger gesture for Split View in landscape only. Turn this on to use it while you hold the tablet upright as well: swipe down with two fingers from the top center of the screen, then open another app. The first app goes to the top and the second to the bottom. It does nothing on the home screen, in recent apps, or while the screen is already split. The first time you turn it on, it needs a soft reboot.
