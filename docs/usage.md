@@ -221,6 +221,10 @@ Shows or hides the icon at the far left of the taskbar. ColorOS forces it on whi
 
 The refresh rate per app is under [Apps](#apps-앱별-설정).
 
+### Hide display cutout (디스플레이 컷아웃 숨기기)
+
+Extends ColorOS's tablet landscape camera cutout removal to apps ColorOS skips by default, such as preinstalled system apps like Chrome and YouTube. Runs in `system_server` only without adding individual apps to Vector. Requires one soft reboot after installing Spectrum; afterwards, choosing or clearing apps applies when you rotate or reopen the app. Split-screen and floating windows keep ColorOS's normal layout.
+
 ### System font (시스템 글꼴)
 
 Temporarily replaces the default font (Roboto) with a file you choose. You see a preview first.

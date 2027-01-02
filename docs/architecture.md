@@ -109,6 +109,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | `FilePickerHooks` | Stops file requests from being forced into OPPO's My Files |
 | `PowerHoldHooks` | Not on the Chinese ROM. Opens the power menu on the very long press of the power button (`StrategyShutdown`), which the global ROM leaves unused while a hold opens the assistant |
 | `SplitGestureHooks` | In portrait on a tablet, passes the two-finger Split View gesture (mode 1 of `toggleFlexibleWindowMode`) on as the menu above an app (mode 5), which ColorOS allows there |
+| `CutoutHooks` | Extends `OplusFullScreenDisplayManager`'s tablet landscape cutout removal (`needAdjustCutoutForTablet`, `needRemoveCutout`, and `adjustWindowParamsLw` `LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS`) to apps chosen in `persist.spectrum.cutout.<package>`, including preinstalled system apps such as Chrome and YouTube |
 | `VolumeKeyHooks` | Intercepts `AudioService.adjustStreamVolume` for `STREAM_MUSIC` hardware key events (`FLAG_FROM_KEY`) to step media volume in 20/50/100/160 steps (`persist.spectrum.volume.steps`) or block Volume Up (`persist.spectrum.volume.block`) without an accessibility service |
 | `WifiUnlockHooks` | Skips the lock screen while on a trusted Wi-Fi network. Also runs in SystemUI. `WifiUnlockPolicy` makes the decision |
 | `GlobalHooks` | Hides the `cn.google.services` feature. OPPO apps still get the real answer. Turns off ColorOS's shared feature list (`OplusFeaturesCache`) so that apps ask the system |
@@ -211,6 +212,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `filepicker`, `browser`, `market` | Default apps |
 | `bar.*` | Status bar. The names and values are in `BarOptions`; empty or `0` is stock |
 | `capsule.<package>`, `capsules` | Notification capsules (`1` every notification, `2` only those with progress), and whether any app is chosen |
+| `cutout.<package>` | Hide landscape display cutout per app (`1`) |
 | `earbuds` | Bluetooth device pictures and icons |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |

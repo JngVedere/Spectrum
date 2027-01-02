@@ -156,6 +156,7 @@ final class Features {
         both("ofrc", R.string.ofrc_title).listed();
         both("dock", R.string.dock_title).listed().recommended("0"); // Takes ColorOS's search icon off the taskbar.
         both("capsule", R.string.capsule_title).listed().perApp("1", "2");
+        both("cutout", R.string.cutout_title).listed().perApp("1");
         both("pen", R.string.pen_title).listed().perApp("1", "2");
         both("hide", R.string.hide_root_title).perApp("0", "1");
         both("phone", R.string.bt_phone_title).listed();

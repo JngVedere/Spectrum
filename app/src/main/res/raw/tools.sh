@@ -51,6 +51,8 @@ logged() {
 pens() { getprop | sed -n 's/^\[persist\.spectrum\.pen\.\([A-Za-z0-9_.]*\)\]: \[['"${1:-12}"']\]$/\1/p'; }
 # Apps whose notifications get a capsule: "a.b:1" for all of them, "a.b:2" for the ones with progress.
 capsules() { getprop | sed -n 's/^\[persist\.spectrum\.capsule\.\([A-Za-z0-9_.]*\)\]: \[\([12]\)\]$/\1:\2/p' | LC_ALL=C sort; }
+# Apps whose landscape display cutout is hidden.
+cutouts() { getprop | sed -n 's/^\[persist\.spectrum\.cutout\.\([A-Za-z0-9_.]*\)\]: \[1\]$/\1/p' | LC_ALL=C sort; }
 # Apps outside ColorX's list, in Java's order.
 frame_apps() { getprop | sed -n 's/^\[persist\.spectrum\.ofrc\.app\.\([A-Za-z0-9_.]*\)\]: \[1\]$/\1/p' | LC_ALL=C sort; }
 # Only the updated ColorX app: the one in the read-only system stays untouched.
@@ -1023,6 +1025,19 @@ case "$1" in
         esac
         settings --user 0 put system screen_off_timeout "$new" && [ "$(settings --user 0 get system screen_off_timeout)" = "$new" ] || exit 92
         [ "$2" = 1 ] || setprop persist.spectrum.timeout ''
+        ;;
+    cutout)
+        printf 'saved=%s\n' "$(cutouts | paste -sd, -)"
+        logged system_server | grep -xm1 'Cutout ready' || :
+        ;;
+    cutoutset)
+        apps=$2; [ "$apps" = clear ] && apps=
+        case "$apps" in *[!A-Za-z0-9_.,]*) exit 76 ;; esac
+        for app in $(cutouts); do
+            case ",$apps," in *",$app,"*) ;; *) setprop "persist.spectrum.cutout.$app" '' || exit 76 ;; esac
+        done
+        for app in $(printf %s "$apps" | tr , ' '); do setprop "persist.spectrum.cutout.$app" 1 || exit 76; done
+        [ "$(cutouts)" = "$(printf %s "$apps" | tr , '\n' | LC_ALL=C sort)" ] || exit 76
         ;;
 
     # --- Status Bar & Notifications ---

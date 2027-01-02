@@ -70,7 +70,7 @@ final class SettingsBackup {
     }
 
     static String title(String feature) {
-        if (feature.equals("capsule")) return kindLabel(feature); // It has a card of its own.
+        if (feature.equals("capsule") || feature.equals("cutout")) return kindLabel(feature); // It has a card of its own.
         Features.Saved item = saved(feature);
         return item != null ? featureLabel(feature, item) : feature.equals("pen") ? kindLabel(feature) : tr("앱별 %s", kindLabel(feature)); // The pen has a card of its own.
     }
@@ -250,6 +250,15 @@ final class SettingsBackup {
         return "capsuleset " + (apps.isEmpty() ? "clear" : BarOptions.apps(apps));
     }
 
+    /** The action for the apps with cutout hiding, which always takes the whole list, or null while it stays the same. */
+    private static String cutouts(Map<String, String> now, Map<String, String> target) {
+        if (changes(now, target).stream().noneMatch(key -> kind(key).equals("cutout"))) return null;
+        List<String> apps = new ArrayList<>();
+        target.forEach((key, value) -> { if (kind(key).equals("cutout")) apps.add(app(key)); });
+        Collections.sort(apps);
+        return "cutoutset " + (apps.isEmpty() ? "clear" : String.join(",", apps));
+    }
+
     /** The name of the switch a root action belongs to, or null if it isn't in the settings file. */
     static String option(String action) {
         for (String key : Features.ALL.keySet()) {
@@ -275,6 +284,7 @@ final class SettingsBackup {
             case "pen" -> tr("펜 저지연");
             case "hide" -> tr("루팅 숨기기");
             case "capsule" -> tr("알림 캡슐");
+            case "cutout" -> tr("컷아웃 숨기기");
             default -> tr("백그라운드 유지");
         };
     }
@@ -318,6 +328,8 @@ final class SettingsBackup {
             attempt(root, "hideset " + app(key) + " " + target.getOrDefault(key, "clear"), List.of(key), errors);
         String capsules = capsules(now, target);
         if (capsules != null) attempt(root, capsules, changes.stream().filter(key -> kind(key).equals("capsule")).toList(), errors);
+        String cutouts = cutouts(now, target);
+        if (cutouts != null) attempt(root, cutouts, changes.stream().filter(key -> kind(key).equals("cutout")).toList(), errors);
         List<String> pens = changes.stream().filter(key -> kind(key).equals("pen")).toList();
         List<String> rates = changes.stream().filter(key -> kind(key).equals("rr")).toList();
         // A pen app only gets a rate of its own while none is set, so changed ones leave first and return after the rates.

@@ -53,6 +53,8 @@ final class ToolsPanel {
     private BackTapControls backTapControls;
     private Switch pen, installScan, hideRoot, grid, entry, aiBattery, boost, wifi, audio, volumeBlock;
     private final Map<Integer, Button> volumeSteps = new LinkedHashMap<>();
+    /** The apps whose landscape display cutout is hidden. */
+    private Set<String> cutoutApps = Set.of();
     Switch developer;
     private final Map<String, Switch> themes = new LinkedHashMap<>();
     private final Map<String, Button> leftPages = new LinkedHashMap<>();
@@ -154,8 +156,12 @@ final class ToolsPanel {
         // 7. 화면 및 테마
         LinearLayout rates = card(R.id.displayPage, R.string.display_rates);
         action(rates, R.string.display_rates, tr("앱별 주사율 설정"), openApps);
+        if (lab) {
+            action(Controls.row(card(R.id.displayPage, R.string.cutout_title)), R.string.cutout_title, tr("앱 선택"), this::chooseCutoutApps);
+        }
         fontControls = new FontControls(runner, card(R.id.displayPage, R.string.font_title));
         onOpen(R.id.displayTab, fontControls::refresh);
+        if (lab) onOpen(R.id.displayTab, () -> cutout(null));
         if (lab && Features.shows("awake")) plain(R.id.displayPage, R.string.awake_title, tr("화면 자동으로 끄지 않기"), "awake",
                 tr("켰습니다. 전원 버튼을 누를 때까지 화면이 켜져 있습니다."), tr("껐습니다. 전에 쓰던 시간으로 돌아갑니다."));
         if (lab) {
@@ -722,6 +728,32 @@ final class ToolsPanel {
             String ready = lines.get(lines.size() - 1);
             if (change != null) message(change.endsWith("1") ? tr("켰습니다. 테마 스토어를 다시 여세요.") : tr("껐습니다."));
             else if (ready.startsWith("ready missing")) message(tr("설치된 테마 스토어 버전에서 일부 기능을 찾지 못했습니다."));
+        });
+    }
+
+    private void cutout(String change) {
+        runOn(R.string.cutout_title, () -> {
+            if (change != null) root.tool("cutoutset " + change);
+            return root.tool("cutout");
+        }, state -> {
+            String used = DeviceOptions.used(state);
+            cutoutApps = used.isEmpty() ? Set.of() : new LinkedHashSet<>(List.of(used.split(",")));
+            boolean hooked = state.contains("Cutout ready");
+            String summary = cutoutApps.isEmpty() ? tr("선택한 앱 없음") : tr("컷아웃을 숨긴 앱 %s개", cutoutApps.size());
+            message(summary + (!cutoutApps.isEmpty() && !hooked ? tr("\n소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.") : ""));
+        });
+    }
+
+    private void chooseCutoutApps() {
+        runOn(R.string.cutout_title, () -> AppList.installed(activity), apps -> {
+            Set<String> selected = new LinkedHashSet<>(cutoutApps);
+            for (String app : selected) if (apps.stream().noneMatch(e -> e.getKey().equals(app))) apps.add(Map.entry(app, Packages.label(activity, app)));
+            new Popup(activity, R.drawable.nav_display, R.color.display_folder, tr("컷아웃을 숨길 앱"))
+                    .appPicker(AppList.rows(apps, selected), selected, null).cancel().primary(tr("적용"), () -> {
+                        List<String> sorted = new ArrayList<>(selected);
+                        Collections.sort(sorted);
+                        cutout(sorted.isEmpty() ? "clear" : String.join(",", sorted));
+                    }).show();
         });
     }
 

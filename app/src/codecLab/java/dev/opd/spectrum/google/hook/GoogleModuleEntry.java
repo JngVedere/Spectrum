@@ -59,6 +59,7 @@ public final class GoogleModuleEntry extends XposedModule {
     run("app update guard", () -> ThemeStoreHooks.installGuard(cl));
     run("file picker", () -> FilePickerHooks.install(cl));
     run("split gesture", () -> SplitGestureHooks.install(cl));
+    run("display cutout", () -> CutoutHooks.install(cl));
     run("volume keys", () -> VolumeKeyHooks.install(cl));
     run("browser links", () -> BrowserHooks.install(cl));
     run("wifi unlock", () -> WifiUnlockHooks.installSystem(cl));
