@@ -169,7 +169,7 @@ final class RootControl {
             action += KoreanApps.off(skipped);
         }
         if (action.startsWith("ofrcset ") && action.contains(",")) input = loader(GameFrames.apps(action));
-        Set<String> targets = HookTargets.of(action);
+        Set<String> targets = HookTargets.forRom(action);
         if (action.startsWith("btphoneset ")) {
             for (String pkg : targets) {
                 if (pkg.equals(HookTargets.SYSTEM)) continue;

@@ -2,6 +2,7 @@ package dev.opd.spectrum.google;
 
 import static dev.opd.spectrum.Lang.tr;
 
+import dev.opd.spectrum.Firmware;
 import java.util.*;
 import java.util.regex.Pattern;
 
@@ -86,6 +87,14 @@ public final class HookTargets {
         for (Map.Entry<Pattern, List<String>> row : ROWS.entrySet())
             if (row.getKey().matcher(action).matches()) return new LinkedHashSet<>(row.getValue());
         return Set.of();
+    }
+
+    /** Targets for this ROM: global ROM runs Circle to Search natively and only needs SystemUI and launcher for tuning. */
+    public static Set<String> forRom(String action) {
+        if (!Firmware.china()
+                && (action.equals("gset cts 1") || action.matches("gset (hold|delay|area) (?!0$)\\d+")))
+            return new LinkedHashSet<>(List.of(SYSTEMUI, LAUNCHER));
+        return of(action);
     }
 
     /** Whether the action adds targets, and only listed ones. */

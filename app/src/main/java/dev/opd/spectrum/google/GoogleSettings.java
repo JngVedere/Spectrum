@@ -212,7 +212,7 @@ public final class GoogleSettings {
         ? tr("설정 앱의 Vector 대상을 확인하지 못했습니다. 껐다가 다시 켜세요.")
         : tr("설정 앱 첫 화면에서 확인하세요."));
     String name = key.substring(PREFIX.length());
-    String missing = "unknown", loaded = "", assistant = "unknown", problem = null;
+    String missing = "unknown", loaded = "", assistant = "unknown", problem = null, ctsGlobal = null;
     for (String line : report.split("\n")) {
       line = line.trim();
       if (line.startsWith("gsa=")) problem = line.substring(4);
@@ -220,6 +220,18 @@ public final class GoogleSettings {
       if (line.equals("ember=" + name)) return new Status(HookState.OTHER, tr("Ember에서 같은 기능이 켜져 있어 Ember가 처리합니다."));
       if (line.startsWith("missing=")) missing = line.substring(8).trim();
       if (line.startsWith("loaded=")) loaded = line.substring(7);
+      if (line.startsWith("cts=")) ctsGlobal = line.substring(4).trim();
+    }
+    if (CTS.equals(key) && ctsGlobal != null) {
+      if (problem != null) return new Status(HookState.OTHER, "Google · " + problem);
+      if (guarded("paused", key, report)) return new Status(HookState.PAUSED, paused() + tr(" · 개요 맨 위에서 다시 켜세요."));
+      if (guarded("retry", key, report)) return new Status(HookState.REBOOT, tr("소프트 재부팅하면 동작합니다."));
+      return switch (ctsGlobal) {
+        case "ready" -> new Status(HookState.RUNNING, tr("동작 중"));
+        case "missing" -> new Status(HookState.OTHER, tr("아직 동작하지 않음 · 껐다가 다시 켜면 필요한 Vector 대상을 추가합니다."));
+        case "unknown" -> new Status(HookState.OTHER, tr("Vector 상태를 확인하지 못했습니다."));
+        default -> new Status(HookState.REBOOT, tr("소프트 재부팅하면 동작합니다."));
+      };
     }
     // These two open whatever assistant is chosen, the other three only Google's.
     boolean any = CORNER_ASSIST.equals(key) || POWER_KEY.equals(key), none = assistant.isEmpty() || assistant.equals("null");

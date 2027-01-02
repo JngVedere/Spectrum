@@ -88,7 +88,7 @@ public final class SettingsProvider extends ContentProvider {
                     : row.command + " " + (row.key.equals("netflix") && value.equals("1") ? NetflixControls.savedNetflix(context) : value);
             // The targets the user accepted in the Settings app, only as far as this row needs them.
             if (accept != null) {
-                if (!HookTargets.of(action).containsAll(List.of(accept))) throw new IllegalArgumentException("Unknown target");
+                if (!HookTargets.forRom(action).containsAll(List.of(accept))) throw new IllegalArgumentException("Unknown target");
                 root.addTargets(List.of(accept));
             }
             if (google) root.saveGoogle(row.command, Integer.parseInt(value));
