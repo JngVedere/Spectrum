@@ -263,4 +263,7 @@
     <string name="awake_help">ColorOS 설정에 없는 ‘안 함’을 써서, 전원 버튼을 누를 때까지 화면을 켜 둡니다.</string>
     <string name="awake_info">- 끄면 전에 쓰던 시간으로 돌아갑니다.\n- ColorOS 설정에서 다른 시간을 고르면 이 스위치도 꺼집니다.\n- 재부팅해도 유지됩니다.</string>
     <string name="awake_warn">켜 두면 배터리가 빨리 줄고, 같은 화면이 오래 떠 있으면 잔상이 남을 수 있습니다.</string>
+    <string name="battery_title">배터리 상태</string>
+    <string name="battery_help">ColorOS 설정에 나오지 않는 배터리 수명과 충전 횟수를 보여 줍니다.</string>
+    <string name="battery_info">충전을 관리하는 부품이 기록한 값을 읽기만 합니다.\n# 최대 용량\n새 배터리와 비교해 남은 수명입니다.\n# 가득 충전했을 때\n지금 가득 채우면 담기는 양입니다. 새 배터리는 설계 용량보다 클 수 있습니다.\n# 충전 횟수\n충전한 양을 모두 더해 100%가 될 때마다 1회로 셉니다.</string>
 </resources>

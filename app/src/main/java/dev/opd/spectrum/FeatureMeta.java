@@ -117,6 +117,7 @@ final class FeatureMeta {
                 plain(R.string.background_title, R.id.performanceTab, R.string.background_help, R.string.background_info, 0, true),
                 plain(R.string.wifi_title, R.id.performanceTab, R.string.wifi_help, R.string.wifi_info, R.string.wifi_warn, false),
                 // System
+                plain(R.string.battery_title, R.id.systemTab, R.string.battery_help, R.string.battery_info, 0, false),
                 plain(R.string.hide_root_title, R.id.systemTab, R.string.hide_root_help, R.string.hide_root_info, 0, true),
                 plain(R.string.ota_title, R.id.systemTab, R.string.ota_help, R.string.ota_info, R.string.ota_warn, false),
                 plain(R.string.entry_title, R.id.systemTab, R.string.entry_help, R.string.entry_info, 0, true),

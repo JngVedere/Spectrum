@@ -63,6 +63,7 @@ final class RootActions {
             "leftpage",
             "leftset (stock|google|none)",
             "shelfset (stock|google|none)",
+            "battery",
             "away",
             "back",
             "wifiunlock( probe| names " + HASH + "(," + HASH + "){0,5})?",

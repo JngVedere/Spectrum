@@ -389,6 +389,10 @@ Three switches for the whole device, off by default. To decide app by app, use *
 
 ## System (시스템)
 
+### Battery health (배터리 상태)
+
+Only on the global ROM. Shows the maximum capacity, what the battery holds when fully charged and the charge cycles, as the charging hardware reports them. It changes nothing.
+
 ### Root hiding (루팅 숨기기)
 
 Some apps refuse to run on a rooted device. This hides installed root tools and the state of USB debugging and developer options from all apps, except root tools (KernelSU, Shark EN, Shizuku, Canta, Spectrum and others), OPPO and system apps, and apps that request the Shizuku permission.

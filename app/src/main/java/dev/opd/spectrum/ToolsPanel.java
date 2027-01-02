@@ -245,6 +245,10 @@ final class ToolsPanel {
         if (lab) onOpen(R.id.performanceTab, () -> background(null, null, null));
         // 11. 시스템
         if (lab) {
+            if (Features.shows("battery")) {
+                card(R.id.systemPage, R.string.battery_title);
+                onOpen(R.id.systemTab, this::battery);
+            }
             hideRoot = toggle(card(R.id.systemPage, R.string.hide_root_title),
                     tr("루팅 숨기기 사용"), on -> hideRoot("hiderootset " + (on ? 1 : 0)));
             onOpen(R.id.systemTab, () -> hideRoot(null));
@@ -682,6 +686,10 @@ final class ToolsPanel {
             if (change != null) message(change.endsWith("1") ? tr("켰습니다. 테마 스토어를 다시 여세요.") : tr("껐습니다."));
             else if (ready.startsWith("ready missing")) message(tr("설치된 테마 스토어 버전에서 일부 기능을 찾지 못했습니다."));
         });
+    }
+
+    private void battery() {
+        runner.runOn(R.string.battery_title, () -> DeviceOptions.battery(root.tool("battery")), this::message);
     }
 
     private void volume(String change) {
