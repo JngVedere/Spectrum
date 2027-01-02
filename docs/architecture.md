@@ -33,6 +33,8 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `Packages` | Whether an app is installed and usable, and its name |
 | `AudioPolicy`, `AudioStore` | Edits the low-latency policy, keeps the original and checks hashes |
 | `SettingsBackup` | Validation and comparison for the settings file. Values are applied through each switch's `tools.sh` command, not `setprop` |
+| `OpdScale`, `OpdScalePicker` | Per-app render resolution. Check Android compatibility overrides before editing and after each operation, journaling individual flags locally for recovery |
+| `OpdPanel`, `OpdSetting` | OpdCTS pages, created on first entry. Fixed Settings keys, validated values and device-local originals, independent of Spectrum presets |
 | `Recommended` | The options offered together on the overview and the Settings tab |
 | `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
 | `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
@@ -75,6 +77,7 @@ In `app/src/main/res/raw/`.
 |---|---|
 | `device.sh` | Checks root and the SDK. Runs before the other scripts |
 | `tools.sh` | Most reads and settings |
+| `opd.sh` | Reads selected Android settings for user 0. Checks the expected value before a write or delete and verifies it afterwards |
 | `control.sh` | Minimum GPU clock and IFPC |
 | `audio.sh` | Low-latency audio policy |
 | `overlay.sh` | Temporary bind mounts for the font and the LHDC list |

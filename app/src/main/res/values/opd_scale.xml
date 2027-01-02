@@ -1,0 +1,13 @@
+<resources>
+    <string name="opd_scale">Per-app render resolution</string>
+    <string name="opd_scale_help">Lowering the resolution can reduce graphics load but blur text. Choose 30–90% in 5% steps. Restore each app to 100% here before uninstalling Spectrum.</string>
+    <string name="opd_scale_pick">Choose app</string>
+    <string name="opd_scale_changed">Changed apps (%1$d)</string>
+    <string name="opd_scale_empty">No eligible apps found.</string>
+    <string name="opd_scale_external">Another tool controls this app’s resolution. Its settings will be left alone.</string>
+    <string name="opd_scale_repair">Only Spectrum’s changes can be reset. Other settings will be kept.</string>
+    <string name="opd_scale_default">Default (100%)</string>
+    <string name="opd_scale_failed">Could not verify the scale. Check for changes by another tool. If an earlier change was interrupted, select the app under Changed apps to restore the default.</string>
+    <string name="opd_scale_note">30–90% is adjustable in 5% steps. The default is 100%.\nChanging it may close the app, so save your work first.</string>
+    <string name="opd_scale_applying">Applying…</string>
+</resources>

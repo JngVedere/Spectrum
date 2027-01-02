@@ -28,7 +28,9 @@ Shows the device, build, root and module state together with the switches you us
 - **Turn off all (모두 끄기)**: returns everything to stock without remembering it. It also forgets what a pause had remembered.
 - **Recommended options (추천 옵션)**: shows while root is granted, nothing is paused and one of the 26 recommended options is not in use. You see the list first and can untick any of them; what was on already stays on. **Hide (숨기기)** removes it from the overview, and the Settings tab still has it. Options that need a choice or a registration first are not among them.
 
-Both buttons undo everything Spectrum changed, including what the overview does not show: Bluetooth codecs, LHDC v3, Wi-Fi, font, GPU, and refresh rate, background, pen and low-latency audio per app. You see the list first, and whatever you untick stays as it is. Soft reboot to apply all of it.
+[OpdCTS](#opdcts) changes Android settings directly. It has its own restore list and is separate from the overview counts, pauses, and **Turn off all**.
+
+Both buttons cover Spectrum features even when the overview does not show them: Bluetooth codecs, LHDC v3, Wi-Fi, font, GPU, and refresh rate, background, pen and low-latency audio per app. You see the list first, and whatever you untick stays as it is. Soft reboot to apply all of it.
 
 - **Tablet home screen layout** puts the home screen back to 6x4 and turns off. Turning it on again brings back the size and the icon positions.
 - **Block system updates** is turned off too, so the system may update. Untick it to keep updates blocked.
@@ -450,6 +452,24 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 - Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, GPU, low-latency Wi-Fi, game frame interpolation.
 - The file contains the package names of the apps you set.
 
+## OpdCTS
+
+Open **OpdCTS** just below **System**. Its own menu replaces Spectrum's until you tap the back arrow marked **Spectrum**. Android Back goes to OpdCTS home first, then to the Spectrum page you came from. No separate OpdCTS installation or Shizuku setup is needed. Inside the menu, pages and dialogs keep OpdCTS's own look (following system light and dark mode), and the **Compact / Detail** toggle in the header hides or shows extra descriptions.
+
+- **OpdCTS**: extra dim and its strength, reading mode, rotation suggestions while rotation is locked, and separate window, transition and animator scales. Search covers all three pages.
+- **Advanced (고급 설정)**: memory in Recents, wallpaper blur, adding new apps to Home, widget padding, taskbar shortcuts, freeform windows, resizing, multi-window and shrinking floating windows during games. Not every ColorOS build honors every setting. Forcing an app to resize can break its layout.
+- **Shortcuts (바로가기)** opens system settings. Changes made there are not tracked.
+
+**Extra dim strength (딥 다크 강도)** goes from 0% (the weakest dimming, not none) to 100% (the darkest). The default is 39%. You only see it while extra dim is on.
+
+**Reading mode (독서 모드)** is the grayscale of Android's color correction. If you already use a color correction, it is saved and comes back when you turn reading mode off. A kind of correction Spectrum doesn't know is left alone, and the switch stays disabled.
+
+**Advanced → Per-app render resolution (앱별 렌더링 해상도)** uses Android compatibility flags, not display density or game mode. Choose a user-installed app with a launcher icon (excluding home apps and Spectrum), then select 30–90% in 5% steps. Lower resolutions can reduce graphics load but blur text. Save your work first: applying or resetting can close the app. Some builds reject these changes. Existing external overrides prevent new adjustments.
+
+To reset, open **Changed apps (변경한 앱)** and confirm the app, even after an interrupted change. This clears only the flags recorded by Spectrum, not other tools’ settings. Reset here before clearing Spectrum data or uninstalling; the general restore list below does not include app resolution.
+
+The switches and animation scales use root. **Restore (원복)** under **Permissions & restore (권한 및 원복)** lets you pick changed settings and see each original value. The original is the value before the first change, including the absence of a setting. Reading mode is not offered while an unrecognized color correction is set. These records are local, not part of a Spectrum backup. Restore what you need before clearing app data or uninstalling.
+
 ## Developer (개발자 설정)
 
 Experimental features that may not work well. The page is hidden: tap the version under **About > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turning off **Use developer settings (개발자 설정 사용)** turns off every feature on this page, disables their switches and selection buttons, and removes them from the overview counts. Open another tab to hide the page.
@@ -501,7 +521,7 @@ Below the soft reboot button.
 
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
 - **Recommended options (추천 옵션)**: the same as on the overview, also after you hid it there.
-- **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
+- **Uninstall Spectrum (Spectrum 삭제)**: turns off Spectrum features, then uninstalls the app. Restore OpdCTS settings separately first. See [Uninstalling](upgrading.md#uninstalling).
 
 ## About (정보)
 

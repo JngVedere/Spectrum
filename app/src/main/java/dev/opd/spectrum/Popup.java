@@ -51,6 +51,8 @@ final class Popup {
     final View content;
     private final LinearLayout body;
     private final LinearLayout buttons;
+    /** The look of the OpdCTS menu, or null for Spectrum's own. */
+    private OpdStyle style;
     /** With a list, for its two columns. */
     private boolean wide;
     private boolean searchable;
@@ -75,6 +77,14 @@ final class Popup {
         buttons = content.findViewById(R.id.popupButtons);
     }
 
+    /** For the OpdCTS menu, in its look. */
+    Popup(Activity activity, OpdStyle style, CharSequence title) {
+        this(activity, R.drawable.nav_opd, R.color.system_folder, title);
+        this.style = style;
+        style.popup(content);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(0));
+    }
+
     /** A second line under the title. */
     Popup note(CharSequence text) {
         TextView note = content.findViewById(R.id.popupNote);
@@ -94,6 +104,7 @@ final class Popup {
         if (message == null) {
             message = new TextView(activity, null, 0, R.style.Copy);
             message.setId(android.R.id.message);
+            if (style != null) style.popupText(message);
             message.setLineBreakWordStyle(android.graphics.text.LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE);
             message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             view(message);
@@ -168,9 +179,13 @@ final class Popup {
     private Popup list(List<Row> rows, int likely, int mode, IntPredicate on, IntConsumer tap) {
         wide = true;
         ListView list = new ListView(activity);
-        PopupList lines = new PopupList(activity, rows, likely, mode, on, tap, this::fit);
+        PopupList lines = new PopupList(activity, style, rows, likely, mode, on, tap, this::fit);
         list.setDivider(new ColorDrawable(0));
         list.setDividerHeight(size(R.dimen.space_s));
+        if (style != null) { // Rows on one card instead of a card each.
+            list.setBackground(style.round(style.card, 20));
+            list.setDividerHeight(0);
+        }
         list.setSelector(new ColorDrawable(0));
         list.setVerticalFadingEdgeEnabled(true);
         list.setItemsCanFocus(true);
@@ -186,6 +201,10 @@ final class Popup {
         ((ViewGroup) content).setClipChildren(false);
         place.setMarginEnd(-gutter);
         list.setPaddingRelative(0, 0, gutter, 0);
+        if (style != null) {
+            place.setMarginEnd(0);
+            list.setPadding(style.dp(8), style.dp(6), style.dp(8), style.dp(6));
+        }
         list.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
         body.addView(list, place);
         return this;
@@ -193,6 +212,7 @@ final class Popup {
 
     private void search(PopupList lines, ListView list) {
         EditText search = (EditText) activity.getLayoutInflater().inflate(R.layout.popup_search, body, false);
+        if (style != null) style.popupSearch(search);
         if (body.getChildCount() > 0) ((LinearLayout.LayoutParams) search.getLayoutParams()).topMargin = size(R.dimen.space_l);
         search.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -250,9 +270,11 @@ final class Popup {
         return false;
     }
 
-    private Popup button(CharSequence label, boolean primary, BooleanSupplier done) {
+    /** {@code done} says whether the popup closes. */
+    Popup button(CharSequence label, boolean primary, BooleanSupplier done) {
         Button button = Controls.button(buttons, label.toString(), () -> { if (done.getAsBoolean()) dialog.dismiss(); });
-        Controls.fill(button, primary ? R.color.action_blue : R.color.raised);
+        if (style != null) style.button(button, primary ? OpdStyle.ACTION : style.field);
+        else Controls.fill(button, primary ? R.color.action_blue : R.color.raised);
         return this;
     }
 

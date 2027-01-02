@@ -1,6 +1,10 @@
 <resources>
     <string name="brand">Spectrum</string>
     <string name="overview">개요</string>
+    <string name="opd">OpdCTS</string>
+    <string name="opd_advanced">고급 설정</string>
+    <string name="opd_links">바로가기</string>
+    <string name="opd_exit">Spectrum</string>
     <string name="global">글로벌화</string>
     <string name="input">버튼 및 입력</string>
     <string name="launcher">홈 화면</string>

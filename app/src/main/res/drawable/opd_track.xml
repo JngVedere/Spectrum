@@ -1,0 +1,7 @@
+<!-- From the OpdCTS app, for its menu. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:constantSize="true">
+    <item android:state_enabled="false" android:state_checked="true"><shape><solid android:color="@color/opd_blue_off" /><corners android:radius="12dp" /></shape></item>
+    <item android:state_checked="true"><shape><solid android:color="@color/opd_blue" /><corners android:radius="12dp" /></shape></item>
+    <item android:state_enabled="false"><shape><solid android:color="@color/opd_off_disabled" /><corners android:radius="12dp" /></shape></item>
+    <item><shape><size android:width="44dp" android:height="24dp" /><solid android:color="@color/opd_off" /><corners android:radius="12dp" /></shape></item>
+</selector>

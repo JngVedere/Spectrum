@@ -28,7 +28,9 @@ To do it by hand, tap **Pause all (모두 일시 정지)** on the overview or fo
 
 ## Uninstalling
 
-Tap **Turn off and uninstall (모두 끄고 삭제)** on the **Settings (설정)** tab. Spectrum returns everything it changed to stock and then uninstalls itself. If something cannot be turned off, it stays installed and tells you what is left. Soft reboot afterwards to remove it from running apps too.
+**Before either uninstall method**, restore any [OpdCTS](usage.md#opdcts) settings you want to undo. Reset per-app resolution separately under **OpdCTS → Advanced → Changed apps**. Android can keep these settings, but uninstalling erases Spectrum’s restore records.
+
+Tap **Turn off and uninstall (모두 끄고 삭제)** on the **Settings (설정)** tab. Spectrum turns off its features and then uninstalls itself. If something cannot be turned off, it stays installed and tells you what is left. Soft reboot afterwards to remove it from running apps too.
 
 **From the home screen or Settings:** the uninstall waits while Spectrum turns everything off, for up to 1 minute, and then goes on either way. A notification tells you if something is left. Installing a new version over the old one does not turn anything off.
 

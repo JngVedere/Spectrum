@@ -237,13 +237,18 @@ final class Dashboard {
                 .button(tr("닫기"), () -> {}).show();
     }
 
+    private String opdNotice() {
+        return activity.getSharedPreferences(OpdStore.ORIGINALS, Activity.MODE_PRIVATE).getAll().isEmpty() ? ""
+                : tr("\nOpdCTS 설정은 그대로 남습니다. 삭제하면 복원 기록을 잃으니 필요한 항목은 OpdCTS에서 먼저 복원하세요.");
+    }
+
     /** Every setting Spectrum changed, on all pages, not just the cards here. */
     private void offAll(boolean pause) {
         if (busy()) return;
         all(stock::read, now -> {
             Map<String, String> values = now.values();
             List<StockSettings.Row> found = stock.rows(values, stock.off(values, key -> true));
-            String unread = now.unread().isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", now.unread());
+            String unread = opdNotice() + (now.unread().isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", now.unread()));
             if (found.isEmpty() && !pause && stock.paused()) { // Also the way out when something can't be turned back on.
                 popup(tr("일시 정지한 항목을 지울까요?")).message(tr("지금은 순정 상태입니다. 기억해 둔 %s개를 지우면 ‘다시 켜기’로 되돌릴 수 없습니다.", stock.remembered()) + unread)
                         .cancel().primary(tr("지우기"), () -> changeAll(values, values, () -> stock.remember(values, values), null)).show();
@@ -308,7 +313,7 @@ final class Dashboard {
             int count = stock.count(values, target);
             popup(tr("Spectrum을 삭제할까요?"))
                     .message((count == 0 ? tr("바꾼 설정이 없어 바로 삭제합니다.") : tr("바꾼 설정 %s개를 순정 상태로 되돌린 뒤 삭제합니다.", count))
-                            + tr("\n- Spectrum에 저장한 설정도 지워집니다.")
+                            + tr("\n- Spectrum에 저장한 설정도 지워집니다.") + opdNotice()
                             + (Objects.equals(values.get("grid"), target.get("grid")) ? "" : tr("\n- 홈 화면이 6x4로 돌아갑니다."))
                             + tr("\n- 삭제한 뒤 소프트 재부팅해야 실행 중인 앱에서도 빠집니다.")
                             + (now.unread().isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", now.unread())))

@@ -1,5 +1,7 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import android.animation.ObjectAnimator;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
@@ -30,8 +32,18 @@ final class OptionSearch {
 
     static void open(HostActivity activity) {
         OptionSearch search = new OptionSearch(activity);
-        for (int[] page : HostActivity.PAGES) search.read(page[0], activity.findViewById(page[1]));
-        new Popup(activity, R.drawable.nav_home, R.color.system_folder, activity.getString(R.string.option_search))
+        OpdStyle look = (OpdStyle) activity.findViewById(R.id.screen).getTag(R.id.opdPage);
+        boolean inside = look != null;
+        for (int[] page : HostActivity.PAGES) {
+            if (inside == OpdPanel.page(page[0])) search.read(page[0], activity.findViewById(page[1]));
+            else if (!inside && page[0] == R.id.opdTab) {
+                search.rows.add(Popup.Row.heading(activity.getString(R.string.opd)));
+                search.places.add(null);
+                search.add(R.id.opdTab, null, null, activity.getString(R.string.opd), tr("화면 조절, 고급 설정, 시스템 바로가기"));
+            }
+        }
+        String title = activity.getString(R.string.option_search);
+        (inside ? new Popup(activity, look, title) : new Popup(activity, R.drawable.nav_home, R.color.system_folder, title))
                 .pick(search.rows, -1, index -> {
                     Place place = search.places.get(index);
                     show(activity, place.tab, place.card, place.option);
@@ -84,6 +96,7 @@ final class OptionSearch {
     static void show(HostActivity activity, int tab, View card, View option) {
         activity.<RadioButton>findViewById(tab).setChecked(true);
         if (card == null) return;
+        if (OpdPanel.page(tab)) OpdStyle.open(option);
         option.post(() -> {
             if (!card.isShown()) return; // The app list stands for some cards of other pages.
             activity.<PageScroll>findViewById(R.id.content).show(card);

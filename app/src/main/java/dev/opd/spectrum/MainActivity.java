@@ -49,6 +49,9 @@ public final class MainActivity extends HostActivity {
     private LoadingState loading;
     private View actions;
     private LinearLayout screen;
+    private OpdPanel opd;
+    private int selected = R.id.homeTab, previous = View.NO_ID;
+    private final android.window.OnBackInvokedCallback opdBack = this::backFromOpd;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,6 +66,7 @@ public final class MainActivity extends HostActivity {
                     loadingView.setVisibility(show ? View.VISIBLE : View.GONE);
                     if (!show) loadingText.setText(R.string.loading);
                 });
+        if (savedInstanceState != null) previous = savedInstanceState.getInt("beforeOpd", View.NO_ID);
         setupNavigation(screen);
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -124,6 +128,11 @@ public final class MainActivity extends HostActivity {
         check.performClick(); // KernelSU keeps an earlier approval, so opening the app is enough.
     }
 
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("beforeOpd", previous);
+    }
+
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         openTab(intent);
@@ -171,7 +180,7 @@ public final class MainActivity extends HostActivity {
 
     private void showDeveloper() {
         View tab = findViewById(R.id.developerTab);
-        if (tab != null) tab.setVisibility(View.VISIBLE); // Its features only exist in the codecLab build.
+        if (tab != null && !OpdPanel.page(selected)) tab.setVisibility(View.VISIBLE); // Its features only exist in the codecLab build.
     }
 
     @Override protected void onRestart() {
@@ -199,6 +208,7 @@ public final class MainActivity extends HostActivity {
     }
 
     @Override protected void onDestroy() {
+        if (opd != null) opd.style.cancelReveal();
         tools.close();
         super.onDestroy();
     }
@@ -301,18 +311,53 @@ public final class MainActivity extends HostActivity {
                 item.getLayoutParams().width = getResources().getDimensionPixelSize(R.dimen.size_touch);
             }
         }
+        findViewById(R.id.opdExit).setOnClickListener(v -> leaveOpd());
         List<RadioButton> below = List.of(findViewById(R.id.settingsTab), findViewById(R.id.licensesTab)); // The scrolling tabs' group doesn't reach them.
         IntConsumer show = checked -> {
+            boolean inside = OpdPanel.page(checked);
+            boolean changeMenu = inside != OpdPanel.page(selected);
+            Runnable startReveal = null;
+            if (changeMenu) {
+                if (inside) {
+                    if (previous == View.NO_ID) previous = selected;
+                    if (opd == null) opd = new OpdPanel(this, root);
+                    startReveal = opd.style.prepareReveal(screen, findViewById(R.id.opdTab));
+                    opd.open(supported);
+                    getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, opdBack);
+                } else {
+                    startReveal = opd.style.prepareReveal(screen, findViewById(R.id.opdExit));
+                    previous = View.NO_ID;
+                    getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(opdBack);
+                }
+                opd.style.frame(screen, inside);
+                for (int i = 0; i < tabs.getChildCount(); i++) {
+                    View item = tabs.getChildAt(i);
+                    int id = item.getId();
+                    boolean visible = inside ? OpdPanel.page(id) : !OpdPanel.page(id) || id == R.id.opdTab;
+                    if (!Firmware.showsTab(id)) visible = false;
+                    if (id == R.id.developerTab && !developer()) visible = false;
+                    item.setVisibility(visible ? View.VISIBLE : View.GONE);
+                }
+                for (int i = 0; i < fixed.getChildCount(); i++) {
+                    View item = fixed.getChildAt(i);
+                    item.setVisibility(inside == (item.getId() == R.id.opdExit) ? View.VISIBLE : View.GONE);
+                }
+            }
+            selected = checked;
             for (int[] page : PAGES) findViewById(page[1]).setVisibility(page[0] == checked ? View.VISIBLE : View.GONE);
             View tab = tabs.findViewById(checked), developer = findViewById(R.id.developerTab);
             if (developer != null && checked != R.id.developerTab && !developer()) developer.setVisibility(View.GONE);
-            if (tab != null) reveal(tab);
+            if (tab != null) {
+                if (changeMenu) tab.post(() -> { if (selected == checked) reveal(tab); });
+                else reveal(tab);
+            }
             scroll.setVisibility(checked == R.id.appsTab ? View.GONE : View.VISIBLE);
-            pageCheck.setVisibility(checked == R.id.homeTab || checked == R.id.appsTab || checked == R.id.settingsTab || checked == R.id.licensesTab || supported ? View.GONE : View.VISIBLE);
+            pageCheck.setVisibility(checked == R.id.homeTab || checked == R.id.appsTab || checked == R.id.settingsTab || checked == R.id.licensesTab || inside || supported ? View.GONE : View.VISIBLE);
             if (checked != R.id.appsTab) {
                 getWindow().getInsetsController().hide(WindowInsets.Type.ime());
                 scroll.scrollTo(0, 0);
             }
+            if (startReveal != null) startReveal.run();
             loading.batch(() -> {
                 loading.tab(checked);
                 tools.open(checked);
@@ -333,6 +378,17 @@ public final class MainActivity extends HostActivity {
             for (RadioButton other : below) if (other != tab) other.setChecked(false);
             show.accept(tab.getId());
         });
+    }
+
+    void backFromOpd() {
+        if (selected == R.id.opdTab) leaveOpd();
+        else if (OpdPanel.page(selected)) this.<RadioGroup>findViewById(R.id.tabs).check(R.id.opdTab);
+    }
+
+    private void leaveOpd() {
+        RadioButton target = findViewById(previous);
+        if (target == null || previous == R.id.developerTab && !developer()) target = findViewById(R.id.homeTab);
+        target.setChecked(true);
     }
 
     /** Scrolls the bar to the tab. */
@@ -376,6 +432,7 @@ public final class MainActivity extends HostActivity {
         dashboard.update(null);
         apps.setReady(false);
         tools.setReady(false);
+        if (OpdPanel.page(selected)) opd.open(false);
     }
 
     private interface Step { void run() throws IOException, InterruptedException; }
@@ -410,7 +467,7 @@ public final class MainActivity extends HostActivity {
                     check.setEnabled(true);
                     pageCheck.setEnabled(true);
                     pageCheck.setText(R.string.again);
-                    if (!findViewById(R.id.homePage).isShown()) pageCheck.setVisibility(View.VISIBLE);
+                    if (!findViewById(R.id.homePage).isShown() && !OpdPanel.page(selected)) pageCheck.setVisibility(View.VISIBLE);
                 });
             }
         });
@@ -494,7 +551,7 @@ public final class MainActivity extends HostActivity {
             status.setText(tr("변경 결과 확인 필요"));
             details.setText(tr("루트와 기기 상태를 다시 확인하세요."));
             gpu.setText(R.string.unavailable);
-            if (!findViewById(R.id.homePage).isShown()) pageCheck.setVisibility(View.VISIBLE);
+            if (!findViewById(R.id.homePage).isShown() && !OpdPanel.page(selected)) pageCheck.setVisibility(View.VISIBLE);
             return;
         }
         WallpaperBackdrop.refreshIfChanged(this, screen);
@@ -516,6 +573,7 @@ public final class MainActivity extends HostActivity {
         if (supported) pageCheck.setVisibility(View.GONE);
         apps.setReady(state.supported());
         tools.setReady(state.supported());
+        if (OpdPanel.page(selected)) opd.open(supported);
         loading.refreshing(false);
         actions.setVisibility(View.GONE);
         ifpc.setVisibility(View.GONE);
