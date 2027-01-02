@@ -14,15 +14,18 @@ import android.provider.CalendarContract;
 import android.provider.CalendarContract.Instances;
 import android.text.SpannableString;
 import android.text.format.DateUtils;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * OPPO's search app 11.67.4 finds events only through ColorOS Calendar. With Google Calendar installed, its calendar
- * results come from Android's own calendar storage, which has the events of every account, and open in Google Calendar.
+ * OPPO's search app (verified on 11.67.4.20) finds events only through ColorOS Calendar. With Google Calendar installed,
+ * its calendar results come from Android's own calendar storage, which has the events of every account, and open in Google Calendar.
  */
 final class CalendarSearchHooks {
   private CalendarSearchHooks() {}
@@ -33,17 +36,41 @@ final class CalendarSearchHooks {
   private static final String OURS = "spectrum:";
 
   static void install(ClassLoader cl) throws Exception {
-    Class<?> event = cl.loadClass(QSB + "core.localsearch.data.CalendarEventObject");
-    Class<?> marks = cl.loadClass("jg.c");
-    Method light = marks.getMethod("b", String.class, String.class), dark = marks.getMethod("f", String.class, String.class);
-    Method icon = cl.loadClass(QSB + "common.utils.AppIconUtil").getMethod("i", String.class);
+    Constructor<?> newEvent;
+    Method setId, setSourceProvider, setSubTitle, setMatchLight, setMatchDark, setIcon;
+    Method light, dark, icon, limit, search, openEvent;
+    try {
+      Class<?> event = cl.loadClass(QSB + "core.localsearch.data.CalendarEventObject");
+      newEvent = event.getConstructor(String.class);
+      setId = event.getMethod("setId", String.class);
+      setSourceProvider = event.getMethod("setSourceProvider", String.class);
+      setSubTitle = event.getMethod("setSubTitle", String.class);
+      setMatchLight = event.getMethod("setNameWithMatchBg", SpannableString.class);
+      setMatchDark = event.getMethod("setNameWithMatchDarkBg", SpannableString.class);
+      setIcon = event.getMethod("setIcon", Drawable.class);
+      light = HookEnv.pinnedMethod(cl, "jg.c", "b", String.class, String.class);
+      dark = HookEnv.pinnedMethod(cl, "jg.c", "f", String.class, String.class);
+      icon = HookEnv.pinnedMethod(cl, QSB + "common.utils.AppIconUtil", "i", String.class);
 
-    Class<?> source = cl.loadClass(QSB + "core.localsearch.source.CalendarSource");
-    Class<?> params = cl.loadClass(QSB + "core.localsearch.SearchParams");
-    Method limit = source.getDeclaredMethod("resolveLimit", params);
+      Class<?> source = cl.loadClass(QSB + "core.localsearch.source.CalendarSource");
+      Class<?> params = cl.loadClass(QSB + "core.localsearch.SearchParams");
+      Class<?> result = cl.loadClass(QSB + "core.localsearch.SearchResult");
+      limit = source.getDeclaredMethod("resolveLimit", params);
+      search = source.getDeclaredMethod("getSearchResult", String.class, params, result);
+      openEvent = HookEnv.pinnedMethod(cl, "com.heytap.common.utils.e", "a", Context.class, String.class);
+    } catch (ReflectiveOperationException otherBuild) {
+      HookEnv.info("Google Calendar search skipped");
+      return;
+    }
+    if (!Compatibility.ready(
+        newEvent, setId, setSourceProvider, setSubTitle, setMatchLight, setMatchDark, setIcon,
+        light, dark, icon, limit, search, openEvent)) {
+      HookEnv.info("Google Calendar search skipped");
+      return;
+    }
     limit.setAccessible(true);
     HookEnv.hook(
-        source.getDeclaredMethod("getSearchResult", String.class, params, cl.loadClass(QSB + "core.localsearch.SearchResult")),
+        search,
         chain -> {
           Context app = HookEnv.application();
           if (!installed(app)) return chain.proceed();
@@ -63,22 +90,22 @@ final class CalendarSearchHooks {
               long id = found.getLong(0), begin = found.getLong(2), end = found.getLong(3);
               if (!seen.add(id)) continue; // A repeating event shows once, at its next time.
               String name = found.isNull(1) ? "" : found.getString(1);
-              Object row = event.getConstructor(String.class).newInstance(name);
-              set(row, "setId", String.class, OURS + id + ":" + begin + ":" + end);
-              set(row, "setSourceProvider", String.class, OURS);
-              set(row, "setSubTitle", String.class, DateUtils.formatDateRange(app, begin, end,
+              Object row = newEvent.newInstance(name);
+              setId.invoke(row, OURS + id + ":" + begin + ":" + end);
+              setSourceProvider.invoke(row, OURS);
+              setSubTitle.invoke(row, DateUtils.formatDateRange(app, begin, end,
                   DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_ALL
                       | (found.getInt(4) == 1 ? DateUtils.FORMAT_UTC : DateUtils.FORMAT_SHOW_TIME)));
-              set(row, "setNameWithMatchBg", SpannableString.class, light.invoke(null, query, name));
-              set(row, "setNameWithMatchDarkBg", SpannableString.class, dark.invoke(null, query, name));
-              set(row, "setIcon", Drawable.class, icon.invoke(null, GOOGLE));
+              setMatchLight.invoke(row, light.invoke(null, query, name));
+              setMatchDark.invoke(row, dark.invoke(null, query, name));
+              setIcon.invoke(row, icon.invoke(null, GOOGLE));
               rows.add(row);
             }
           }
           return rows;
         });
     HookEnv.hook(
-        cl.loadClass("com.heytap.common.utils.e").getMethod("a", Context.class, String.class),
+        openEvent,
         chain -> {
           String id = String.valueOf(chain.getArg(1));
           if (!id.startsWith(OURS)) return chain.proceed();
@@ -93,27 +120,38 @@ final class CalendarSearchHooks {
         });
 
     // The search range settings.
-    Class<?> preference = cl.loadClass("androidx.preference.Preference");
-    Method key = preference.getMethod("getKey");
-    HookEnv.hook(
-        preference.getMethod("setTitle", CharSequence.class),
-        chain -> KEY.equals(key.invoke(chain.getThisObject())) && installed(HookEnv.application())
-            ? chain.proceed(new Object[] {TITLE})
-            : chain.proceed());
-    HookEnv.hook(
-        preference.getMethod("setIcon", Drawable.class),
-        chain -> {
-          Drawable stock = (Drawable) chain.getArg(0);
-          Context app = HookEnv.application();
-          if (stock == null || !KEY.equals(key.invoke(chain.getThisObject())) || !installed(app)) return chain.proceed();
-          // Same size as the app's icon: the page doesn't scale them.
-          Bitmap image = Bitmap.createBitmap(
-              Math.max(1, stock.getIntrinsicWidth()), Math.max(1, stock.getIntrinsicHeight()), Bitmap.Config.ARGB_8888);
-          Drawable google = (Drawable) icon.invoke(null, GOOGLE);
-          google.setBounds(0, 0, image.getWidth(), image.getHeight());
-          google.draw(new Canvas(image));
-          return chain.proceed(new Object[] {new BitmapDrawable(app.getResources(), image)});
-        });
+    try {
+      Class<?> preference = cl.loadClass("androidx.preference.Preference");
+      Method key = preference.getMethod("getKey");
+      Method setTitle = preference.getMethod("setTitle", CharSequence.class);
+      Method setPrefIcon = preference.getMethod("setIcon", Drawable.class);
+      if (Compatibility.preferenceReady(key, setTitle, setPrefIcon)) {
+        HookEnv.hook(
+            setTitle,
+            chain -> KEY.equals(key.invoke(chain.getThisObject())) && installed(HookEnv.application())
+                ? chain.proceed(new Object[] {TITLE})
+                : chain.proceed());
+        HookEnv.hook(
+            setPrefIcon,
+            chain -> {
+              Drawable stock = (Drawable) chain.getArg(0);
+              Context app = HookEnv.application();
+              if (stock == null || !KEY.equals(key.invoke(chain.getThisObject())) || !installed(app)) return chain.proceed();
+              Drawable google = (Drawable) icon.invoke(null, GOOGLE);
+              if (google == null) return chain.proceed();
+              // Same size as the app's icon: the page doesn't scale them.
+              Bitmap image = Bitmap.createBitmap(
+                  Math.max(1, stock.getIntrinsicWidth()), Math.max(1, stock.getIntrinsicHeight()), Bitmap.Config.ARGB_8888);
+              google.setBounds(0, 0, image.getWidth(), image.getHeight());
+              google.draw(new Canvas(image));
+              return chain.proceed(new Object[] {new BitmapDrawable(app.getResources(), image)});
+            });
+      } else {
+        HookEnv.info("Google Calendar settings skipped");
+      }
+    } catch (ReflectiveOperationException unavailable) {
+      HookEnv.info("Google Calendar settings skipped");
+    }
     HookEnv.info("Google Calendar search ready");
   }
 
@@ -121,7 +159,71 @@ final class CalendarSearchHooks {
     return app.getPackageManager().getLaunchIntentForPackage(GOOGLE) != null;
   }
 
-  private static void set(Object target, String setter, Class<?> type, Object value) throws Exception {
-    target.getClass().getMethod(setter, type).invoke(target, value);
+  /** Entry-point verification kept in a nested class so JVM tests can run without {@code XposedInterface}. */
+  static final class Compatibility {
+    private Compatibility() {}
+
+    static boolean ready(
+        Constructor<?> newEvent,
+        Method setId,
+        Method setSourceProvider,
+        Method setSubTitle,
+        Method setMatchLight,
+        Method setMatchDark,
+        Method setIcon,
+        Method light,
+        Method dark,
+        Method icon,
+        Method limit,
+        Method search,
+        Method openEvent) {
+      if (newEvent == null || !Arrays.equals(newEvent.getParameterTypes(), new Class<?>[] {String.class})) return false;
+      Class<?> event = newEvent.getDeclaringClass();
+      return setter(event, setId, String.class)
+          && setter(event, setSourceProvider, String.class)
+          && setter(event, setSubTitle, String.class)
+          && setter(event, setMatchLight, SpannableString.class)
+          && setter(event, setMatchDark, SpannableString.class)
+          && setter(event, setIcon, Drawable.class)
+          && matches(light, false, true, SpannableString.class, String.class, String.class)
+          && matches(dark, false, true, SpannableString.class, String.class, String.class)
+          && !light.equals(dark)
+          && matches(icon, false, true, null, String.class)
+          && Drawable.class.isAssignableFrom(icon.getReturnType())
+          && matches(limit, false, false, int.class)
+          && limit.getParameterCount() == 1
+          && search != null
+          && !Modifier.isAbstract(search.getModifiers())
+          && !Modifier.isStatic(search.getModifiers())
+          && search.getParameterCount() == 3
+          && search.getParameterTypes()[0] == String.class
+          && search.getParameterTypes()[1] == limit.getParameterTypes()[0]
+          && List.class.isAssignableFrom(search.getReturnType())
+          && matches(openEvent, true, true, void.class, Context.class, String.class);
+    }
+
+    static boolean preferenceReady(Method key, Method setTitle, Method setIcon) {
+      return matches(key, false, false, String.class)
+          && matches(setTitle, true, false, void.class, CharSequence.class)
+          && matches(setIcon, true, false, void.class, Drawable.class);
+    }
+
+    private static boolean setter(Class<?> owner, Method method, Class<?> param) {
+      return method != null
+          && !Modifier.isStatic(method.getModifiers())
+          && !Modifier.isAbstract(method.getModifiers())
+          && method.getDeclaringClass().isAssignableFrom(owner)
+          && Arrays.equals(method.getParameterTypes(), new Class<?>[] {param});
+    }
+
+    private static boolean matches(
+        Method method, boolean hooked, boolean isStatic, Class<?> returnType, Class<?>... params) {
+      return method != null
+          && (!hooked || !Modifier.isAbstract(method.getModifiers()))
+          && Modifier.isStatic(method.getModifiers()) == isStatic
+          && (returnType == null || method.getReturnType() == returnType)
+          && (params.length == 0 && method.getParameterCount() == 1 && returnType == int.class
+              || Arrays.equals(method.getParameterTypes(), params));
+    }
   }
 }

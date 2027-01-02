@@ -12,14 +12,20 @@ import android.os.Binder;
 import android.os.Process;
 import android.provider.Settings;
 import android.util.Log;
+import dev.opd.spectrum.AppBuild;
+import dev.opd.spectrum.Firmware;
 import dev.opd.spectrum.google.CrashGuard;
 import dev.opd.spectrum.google.GoogleSettings;
+import dev.opd.spectrum.google.NameFinder;
 import io.github.libxposed.api.XposedInterface;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.lang.reflect.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+import java.util.zip.ZipFile;
 
 /**
  * Shared state for the Google hooks in one process: the framework handle, logging, the settings
@@ -124,7 +130,7 @@ public final class HookEnv {
    * Whether this process runs without its hooks because it kept crashing. Decided once per process, before any hook.
    * If the check itself fails, the hooks go in as before.
    */
-  static synchronized boolean paused(ApplicationInfo app) {
+  public static synchronized boolean paused(ApplicationInfo app) {
     if (paused == null)
       try {
         paused = Process.myUid() / 100000 == 0 && crashLoop(app);
@@ -158,6 +164,167 @@ public final class HookEnv {
   }
 
   // ---- Reflection ----
+
+  private static ApplicationInfo app;
+  private static final String NAMES = "spectrum_names";
+  private static PinnedNames pinnedNames;
+
+  /** The app this process runs, before its hooks go in. */
+  static void app(ApplicationInfo info) {
+    app = info;
+  }
+
+  /**
+   * A class with an obfuscated name. Registered apps use the name as written only when their APK's
+   * {@link AppBuild#print} matches {@code assets/names.txt}; otherwise {@link NameFinder} looks for
+   * the right one, and without a certain answer this fails and the feature stays stock.
+   */
+  static Class<?> pinned(ClassLoader cl, String name) throws ClassNotFoundException {
+    return cl.loadClass(here(name));
+  }
+
+  static Method pinnedMethod(ClassLoader cl, String owner, String name, Class<?>... params) throws ReflectiveOperationException {
+    String[] here = here(owner + " " + name).split(" ");
+    for (Class<?> c = cl.loadClass(here[0]); c != null; c = c.getSuperclass())
+      try {
+        Method m = c.getDeclaredMethod(here[1], params);
+        m.setAccessible(true);
+        return m;
+      } catch (NoSuchMethodException inherited) {
+      }
+    throw new NoSuchMethodException(owner + "." + name);
+  }
+
+  static Field pinnedField(ClassLoader cl, String owner, String name) throws ReflectiveOperationException {
+    String[] here = here(owner + " " + name).split(" ");
+    Field f = field(cl.loadClass(here[0]), here[1]);
+    if (f == null) throw new NoSuchFieldException(owner + "." + name);
+    return f;
+  }
+
+  private static synchronized String here(String key) throws ClassNotFoundException {
+    if (pinnedNames == null) {
+      pinnedNames = PinnedNames.BLOCKED;
+      try {
+        pinnedNames = PinnedNames.load(
+            app.packageName, app.sourceDir, moduleApk(),
+            app.deviceProtectedDataDir == null ? null : Path.of(app.deviceProtectedDataDir),
+            Firmware.china(), Process.myPid());
+        if (pinnedNames.summary != null) info(pinnedNames.summary);
+        if (pinnedNames.saveError != null) error("names not saved", pinnedNames.saveError);
+      } catch (IOException | RuntimeException e) {
+        error("names unknown", e);
+      }
+    }
+    String found = pinnedNames.resolve(key);
+    if (found == null)
+      throw new ClassNotFoundException(
+          key + " is not known in this build of " + (app == null ? "unknown" : app.packageName));
+    return found;
+  }
+
+  /**
+   * Resolves obfuscated names by the target APK's {@link AppBuild#print}. Nested separately so JVM
+   * unit tests can exercise it without loading {@code XposedInterface}.
+   */
+  static final class PinnedNames {
+    static final PinnedNames BLOCKED = new PinnedNames(false, Map.of(), null, null);
+    private static final PinnedNames AS_WRITTEN = new PinnedNames(true, Map.of(), null, null);
+
+    final boolean asWritten;
+    final Map<String, String> found;
+    final String summary;
+    final IOException saveError;
+
+    private PinnedNames(boolean asWritten, Map<String, String> found, String summary, IOException saveError) {
+      this.asWritten = asWritten;
+      this.found = found;
+      this.summary = summary;
+      this.saveError = saveError;
+    }
+
+    String resolve(String key) {
+      return asWritten ? key : found.get(key);
+    }
+
+    /** The search takes seconds, so its result is kept until the app or the clues change. */
+    static PinnedNames load(
+        String packageName, String appApk, String moduleApk, Path dataDir, boolean china, int pid)
+        throws IOException {
+      if (packageName == null || packageName.isEmpty() || moduleApk == null)
+        throw new IOException("missing package or module apk");
+      List<String> clues = new ArrayList<>();
+      boolean anyApp = false, registered = false, inApp = false;
+      String expectedPrint = "";
+      long entryCrc;
+      try (ZipFile module = new ZipFile(moduleApk)) {
+        var entry = module.getEntry("assets/names.txt");
+        if (entry == null) throw new IOException("assets/names.txt missing");
+        entryCrc = entry.getCrc();
+        try (var in = new BufferedReader(new InputStreamReader(module.getInputStream(entry), StandardCharsets.UTF_8))) {
+          for (String line; (line = in.readLine()) != null; ) {
+            if (line.isEmpty()) continue;
+            if (line.startsWith(" ")) {
+              if (inApp) clues.add(line.substring(1));
+            } else {
+              String[] header = line.split(" ", 2);
+              anyApp = true;
+              inApp = header[0].equals(packageName);
+              if (inApp) {
+                registered = true;
+                expectedPrint = header.length > 1 ? header[1].trim() : "";
+              }
+            }
+          }
+        }
+      }
+      if (!anyApp) throw new IOException("assets/names.txt empty");
+      // The Chinese ROM's unlisted apps keep trying the names as written; global/EX blocks them.
+      if (!registered) return china ? AS_WRITTEN : BLOCKED;
+      if (appApk == null) throw new IOException("missing apk for " + packageName);
+      String print = AppBuild.print(appApk);
+      if (!expectedPrint.isEmpty() && expectedPrint.equals(print)) return AS_WRITTEN;
+      if (clues.isEmpty()) return BLOCKED;
+      String stamp = print + " " + entryCrc;
+      Path file = dataDir == null ? null : dataDir.resolve(NAMES);
+      if (file != null) {
+        try {
+          List<String> kept = Files.readAllLines(file);
+          if (!kept.isEmpty() && kept.get(0).equals(stamp)) {
+            Map<String, String> cached = new HashMap<>();
+            for (String line : kept.subList(1, kept.size())) {
+              String[] pair = line.split("=", 2);
+              if (pair.length != 2 || pair[0].isEmpty() || pair[1].isEmpty()) throw new IllegalArgumentException();
+              cached.put(pair[0], pair[1]);
+            }
+            return new PinnedNames(false, cached, null, null);
+          }
+        } catch (IOException | RuntimeException none) {
+        }
+      }
+      long start = System.nanoTime();
+      Map<String, String> found = NameFinder.find(appApk, clues);
+      List<String> lines = new ArrayList<>(List.of(stamp)), missing = new ArrayList<>();
+      for (String clue : clues) {
+        String key = clue.split("=", 2)[0];
+        if (found.containsKey(key)) lines.add(key + "=" + found.get(key));
+        else missing.add(key);
+      }
+      String summary = packageName + " build " + print + ": " + found.size() + " names found in "
+          + (System.nanoTime() - start) / 1_000_000 + " ms, missing: " + String.join(", ", missing);
+      IOException saveError = null;
+      if (file != null) {
+        try {
+          Path next = dataDir.resolve(NAMES + pid);
+          Files.write(next, lines);
+          Files.move(next, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); // The app's other processes read it too.
+        } catch (IOException e) {
+          saveError = e;
+        }
+      }
+      return new PinnedNames(false, found, summary, saveError);
+    }
+  }
 
   static Class<?> firstClass(ClassLoader cl, String... names) {
     for (String n : names)

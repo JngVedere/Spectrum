@@ -14,10 +14,15 @@ rule() {
         *) rate "$1" ;;
     esac
 }
-# OPD2515_17.0.1.201 IOplusScreenMode.requestGameRefreshRate(String,int).
+# The number of IOplusScreenMode.requestGameRefreshRate(String,int): 12 on OPD2515_17.0.1.201, elsewhere as RefreshHooks read it.
+rate_call() {
+    if [ "$(sha256sum /system/framework/oplus-framework.jar | cut -d' ' -f1)" = 823ce79962ef81ba2599fa48be97322e2f917a0c36a3735f85874cbdb685546a ]; then echo 12
+    else logged system_server | sed -n 's/^Refresh request \([0-9][0-9]*\)$/\1/p' | tail -n 1; fi
+}
 set_rate() {
     key=persist.spectrum.rr.$1
-    if [ "$(sha256sum /system/framework/oplus-framework.jar | cut -d' ' -f1)" != 823ce79962ef81ba2599fa48be97322e2f917a0c36a3735f85874cbdb685546a ]; then
+    call=$(rate_call)
+    if [ -z "$call" ]; then
         # The hook still follows a rate from before a system update, so that can be taken back on any build.
         [ "$2" = 0 ] || return 30
         setprop "$key" '' && [ -z "$(getprop "$key")" ] || return 32
@@ -25,8 +30,8 @@ set_rate() {
     fi
     old=$(getprop "$key")
     new=$2; [ "$new" = 0 ] && new=
-    set_prop "$key" "$new" || return 32
-    service call oplusscreenmode 12 s16 "$1" i32 "$2" >/dev/null
+    setprop "$key" "$new" && [ "$(getprop "$key")" = "$new" ] || return 32
+    service call oplusscreenmode "$call" s16 "$1" i32 "$2" >/dev/null
     [ "$(rate "$1")" = "$2" ] || { setprop "$key" "$old"; return 32; }
 }
 # The process named $1. pidof also reads the kernel's file /proc/8350_reg as number 8350, which can be a thread of that process.
@@ -774,6 +779,7 @@ case "$1" in
     btset)
         case "$2:$3" in ssc:[01]|l2hc:[01]) ;; *) exit 40 ;; esac
         set_prop "persist.spectrum.bt.$2" "$3" || exit 40
+        [ "$3" = 0 ] || rm -f "$device_data/com.android.bluetooth/spectrum_guard" # Switched on again after crashes: one more try.
         ;;
     btslots) # Places of SSC and L2HC, see CodecSlots.
         [ "${2%,*}" != "${2#*,}" ] || exit 40

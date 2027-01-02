@@ -52,20 +52,25 @@ final class PlaySearchHooks {
     Method instance = settings.getMethod("getInstance");
     enabled = settings.getMethod("getBoolean", String.class, boolean.class);
 
-    clicks(cl);
-    row(cl);
     Class<?> result = cl.loadClass(QSB + "core.localsearch.SearchResult");
-    title(cl, result);
 
     Class<?> results = cl.loadClass(QSB + "core.localsearch.SearchResultList");
     Method addItems = result.getMethod("addItems", List.class);
     // The Apps tab. Its request class is obfuscated; the tab implements that class's callback.
-    Class<?> callback = cl.loadClass(QSB + "ui.fragment.resultFragment.OnlineAppFragment").getInterfaces()[0];
-    Class<?> fetcher = cl.loadClass(callback.getName().substring(0, callback.getName().lastIndexOf('$')));
-    Method deliver = callback.getMethods()[0];
+    Class<?> callback = HookEnv.pinned(cl, QSB + "core.net.fetcher.m0$a");
+    Class<?> fetcher = HookEnv.pinned(cl, QSB + "core.net.fetcher.m0");
+    Method deliver = HookEnv.pinnedMethod(cl, QSB + "core.net.fetcher.m0$a", "a", results);
+    if (!callback.isAssignableFrom(cl.loadClass(QSB + "ui.fragment.resultFragment.OnlineAppFragment"))
+        || deliver.getReturnType() != void.class) throw new NoSuchMethodException("Apps tab callback");
     Constructor<?> newResult = result.getConstructor(String.class, String.class, String.class);
+    Method fetch = HookEnv.pinnedMethod(cl, QSB + "core.net.fetcher.m0", "a", String.class, String.class, fetcher, String.class, callback);
+    if (!Modifier.isStatic(fetch.getModifiers()) || fetch.getReturnType() != void.class)
+      throw new NoSuchMethodException("Apps tab request");
+    clicks(cl);
+    row(cl);
+    title(cl, result);
     HookEnv.hook(
-        fetcher.getDeclaredMethod("a", String.class, String.class, fetcher, String.class, callback),
+        fetch,
         chain -> {
           if (!on(instance)) return chain.proceed();
           String query = (String) chain.getArg(0);
@@ -96,7 +101,11 @@ final class PlaySearchHooks {
             Looper.myLooper() == Looper.getMainLooper() ? List.of() : rows(search((String) query.invoke(card)), "", size)
           });
         });
-    related(cl);
+    try {
+      related(cl);
+    } catch (ReflectiveOperationException otherBuild) {
+      HookEnv.info("Similar Play apps skipped");
+    }
     range(cl, instance); // Last: no switch unless the rest is in place.
     HookEnv.info("Play search ready");
   }
@@ -142,13 +151,11 @@ final class PlaySearchHooks {
 
   /** A tap on the row, or on its button while the app isn't installed, opens the app's Play Store page. */
   private static void clicks(ClassLoader cl) throws Exception {
-    int hooked = 0;
-    for (Method method : cl.loadClass("jg.b").getDeclaredMethods()) {
-      Class<?>[] types = method.getParameterTypes();
-      if (!Modifier.isStatic(method.getModifiers()) || types.length < 4 || types[0] != item) continue;
-      boolean button = types[2] == Context.class;
-      if (!button && method.getReturnType() != boolean.class) continue;
-      hooked++;
+    List<Method> candidates = Compatibility.clicks(HookEnv.pinned(cl, "jg.b"), item);
+    if (candidates.size() != 2) throw new NoSuchMethodException("app row clicks");
+    for (int i = 0; i < candidates.size(); i++) {
+      Method method = candidates.get(i);
+      boolean button = i == 0;
       HookEnv.hook(
           method,
           chain -> {
@@ -157,7 +164,33 @@ final class PlaySearchHooks {
             return button ? null : false;
           });
     }
-    if (hooked != 2) throw new NoSuchMethodException("app row clicks: " + hooked);
+  }
+
+  /** Entry-point verification kept in a nested class so JVM tests can run without {@code XposedInterface}. */
+  static final class Compatibility {
+    private Compatibility() {}
+
+    /** The unique button (4 args) and row (5 args before 17.0.2.300, 3 after it) handlers, or empty. */
+    static List<Method> clicks(Class<?> owner, Class<?> item) {
+      if (owner == null || item == null) return List.of();
+      Method button = null, row = null;
+      for (Method method : owner.getDeclaredMethods()) {
+        if (!Modifier.isStatic(method.getModifiers())) continue;
+        Class<?>[] types = method.getParameterTypes();
+        if (types.length == 0 || types[0] != item) continue;
+        if (types.length == 4 && types[1] == String.class && types[2] == Context.class
+            && method.getReturnType() == void.class) {
+          if (button != null) return List.of();
+          button = method;
+        } else if (method.getReturnType() == boolean.class
+            && (types.length == 5 && types[1] == int.class && types[3] == String.class && types[4] == String.class
+                || types.length == 3 && types[1] == int.class)) {
+          if (row != null) return List.of();
+          row = method;
+        }
+      }
+      return button == null || row == null ? List.of() : List.of(button, row);
+    }
   }
 
   /** Play's results have no privacy, permission, introduction or version to show under the name. */
@@ -211,11 +244,14 @@ final class PlaySearchHooks {
 
   /** The row of five apps under one whose install button was tapped: App Market's picks, or for Play's apps those on their Play page. */
   private static void related(ClassLoader cl) throws Exception {
-    Class<?> request = cl.loadClass(QSB + "core.net.fetcher.b");
-    Field id = request.getDeclaredField("e"), waiting = request.getDeclaredField("g");
+    Class<?> request = HookEnv.pinned(cl, QSB + "core.net.fetcher.b");
+    Field id = HookEnv.pinnedField(cl, QSB + "core.net.fetcher.b", "e"), waiting = HookEnv.pinnedField(cl, QSB + "core.net.fetcher.b", "g");
     id.setAccessible(true);
     waiting.setAccessible(true);
-    Method deliver = cl.loadClass(QSB + "core.net.fetcher.d$a").getMethod("a", List.class, List.class, Map.class);
+    Method deliver = HookEnv.pinnedMethod(cl, QSB + "core.net.fetcher.d$a", "a", List.class, List.class, Map.class);
+    if (id.getType() != String.class || !WeakReference.class.isAssignableFrom(waiting.getType())
+        || deliver.getReturnType() != void.class || Modifier.isStatic(id.getModifiers()) || Modifier.isStatic(waiting.getModifiers()))
+      throw new NoSuchMethodException("similar apps request");
     HookEnv.hook(
         request.getMethod("run"),
         chain -> {
@@ -233,10 +269,11 @@ final class PlaySearchHooks {
           return null;
         });
     // Play lists similar apps, not what others installed too.
-    Class<?> view = cl.loadClass(QSB + "ui.card.searchresults.view.RecommendOnlineView"), data = cl.loadClass("sg.d$a");
-    Method apps = data.getMethod("d"), title = view.getMethod("setTitle", String.class);
+    Class<?> view = cl.loadClass(QSB + "ui.card.searchresults.view.RecommendOnlineView"), data = HookEnv.pinned(cl, "sg.d$a");
+    Method apps = HookEnv.pinnedMethod(cl, "sg.d$a", "d"), title = view.getMethod("setTitle", String.class);
     for (Method method : view.getDeclaredMethods()) {
-      if (!method.getName().equals("l") || method.getParameterCount() != 4 || method.getParameterTypes()[0] != data) continue;
+      if (method.getParameterCount() != 4 || method.getParameterTypes()[0] != data || method.getReturnType() != void.class) continue;
+      if (!method.equals(HookEnv.pinnedMethod(cl, QSB + "ui.card.searchresults.view.RecommendOnlineView", "l", method.getParameterTypes()))) continue;
       HookEnv.hook(
           method,
           chain -> {

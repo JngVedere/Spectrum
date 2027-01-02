@@ -25,6 +25,8 @@ This checks the apps Spectrum hooks, not every app they can open. **Korean text 
 
 ## Using firmware that was not checked
 
+Static checks of the CN 17.0.2.300 and EX 17.0.1.200 APKs compare names, shapes and bundled files only. They are not a real-device test, a support claim or a success rate. On the 17.0.2.300 sidebar the `GoogleLensTool(Context)` constructor is absent, and the wake-word app lacks the old 17.0.146 recording-stop API (`OVSHotwordRecord`), so those optional hooks stay off. AI language checks are separate and are not force-applied.
+
 On Android 17, nothing is locked because of a different firmware version. Features you turned on stay on after an update.
 
 > [!WARNING]
@@ -62,20 +64,29 @@ The package names of the apps each feature hooks into. A feature that only hooks
 
 ### [`apps.json`](../app/src/main/assets/apps.json)
 
-One line per version of each hooked app. The version checked most recently comes first.
+One line per build of each hooked app. The version checked most recently comes first, and builds of other ROMs than the Chinese one come last.
 
 | Field | Meaning |
 |---|---|
 | `code`, `name` | Version code and name. `code` is what gets compared |
+| `print` | The fingerprint of the DEX code in the APK (`AppBuild.print`), required for `pinned` builds on both CN and global ROMs. Builds with the same version code can still map obfuscated names differently |
 | `status`, `date` | Whether it was checked, and when |
 | `hook` | How the place to hook is found |
 | `classes` | The classes that hook this app |
-| `pinned` | Names that only fit this version, when `hook` is `pinned` |
+| `pinned` | Obfuscated names of the Chinese build that the hooks use, when `hook` is `pinned`. Only shown as a mark; the hooks do not read this list |
 
 Values of `hook`:
 
 - `name`: class names that rarely change when the app is updated
 - `scan`: found by the structure of the code instead of by name
-- `pinned`: obfuscated names written down directly. After an app update, the names in `pinned` have to be found again in the new version
+- `pinned`: obfuscated names. For apps with bundled clues, Spectrum checks the installed APK's DEX fingerprint on every firmware, including the verified CN build.
+
+### Obfuscated names on other firmware
+
+An app update can rename classes and methods even when the firmware and version code stay the same. If the DEX fingerprint matches the reference in [`assets/names.txt`](../app/src/codecLab/assets/names.txt), Spectrum uses the original names. Otherwise `NameFinder` compares hashes of the surrounding methods and uses a name only when several clues agree. Unresolved features stay stock. The app caches the result until its code or the clues change.
+
+The Vector log shows the result (`com.android.launcher build 0123456789abcdef: 57 names found in 900 ms, missing: ...`). To add a name, write it in [`names.txt`](../app/src/codecLab/names/names.txt) and run [`names.py`](../app/src/codecLab/names/names.py) with the APKs of the verified firmware. `--find` shows what it finds in another APK. An app without clues keeps those features on the Chinese ROM only. Bundled clues now cover the widget panel, Phone, Messages, OPPO search, Photos and device pictures, but some hooks still run only on the Chinese ROM, such as `PhoneLinkUiHooks` and the widget panel hooks.
+
+[`extra.tsv`](../app/src/codecLab/names/extra.tsv) holds verified replacement targets. Generate the base file from the verified firmware APKs first, then apply them to a separate output file with `python -I names.py --extend BASE KEYS.tsv OUT.txt package=apk ...`. `extra.tsv` is an authoring input only, not hardcoded at runtime; the app reads the generated `assets/names.txt`. Independent clue groups are separated with `|`; each group votes independently, and a name is rejected if groups conflict.
 
 If you fixed a hook for a new app version, keep the old line and add one for the new version above it. If the old version is no longer supported, change its `status` to `untested`.

@@ -15,6 +15,7 @@ import android.os.Looper;
 import android.view.View;
 import android.widget.ImageView;
 import dev.opd.spectrum.google.GoogleSettings;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -42,15 +43,28 @@ final class LensHooks {
   }
 
   static void install(ClassLoader cl) throws Exception {
-    Class<?> pair = cl.loadClass("kotlin.Pair");
+    Class<?> pair;
+    Method scan, setImage;
+    try {
+      pair = cl.loadClass("kotlin.Pair");
+      scan = HookEnv.pinnedMethod(cl, "com.heytap.quicksearchbox.common.helper.u2", "c", Activity.class, String.class);
+      setImage = cl.loadClass("androidx.appcompat.widget.AppCompatImageView").getMethod("setImageResource", int.class);
+    } catch (ReflectiveOperationException otherBuild) {
+      HookEnv.info("Google Lens button skipped");
+      return;
+    }
+    if (!SearchHooks.Compatibility.lensTapReady(pair, scan, setImage)) {
+      HookEnv.info("Google Lens button skipped");
+      return;
+    }
     var opened = pair.getConstructor(Object.class, Object.class).newInstance(0, 0); // As after opening OPPO's scanner.
     HookEnv.hook(
-        cl.loadClass("com.heytap.quicksearchbox.common.helper.u2").getMethod("c", Activity.class, String.class),
+        scan,
         chain -> {
           return open((Activity) chain.getArg(0)) ? opened : chain.proceed();
         });
     HookEnv.hook(
-        cl.loadClass("androidx.appcompat.widget.AppCompatImageView").getMethod("setImageResource", int.class),
+        setImage,
         chain -> {
           ImageView view = (ImageView) chain.getThisObject();
           Drawable icon = icon(view.getContext(), (int) chain.getArg(0));
@@ -59,28 +73,38 @@ final class LensHooks {
           return null;
         });
     // Read the live capability instead of changing OPPO's persistent isScanSupport cache.
-    String qsb = "com.heytap.quicksearchbox.";
-    Class<?> bar = cl.loadClass(qsb + "common.utils.e3");
-    Method scene = bar.getMethod("c");
-    Class<?> dialog = cl.loadClass(qsb + "common.manager.StatementDialogManager");
-    Method accepted = dialog.getMethod("hasPermissionWithoutView"), consent = dialog.getMethod("getInstance");
-    Class<?> settings = cl.loadClass(qsb + "common.manager.SearchSettingSpManager");
-    Method instance = settings.getMethod("getInstance"), enabled = settings.getMethod("getBoolean", String.class, boolean.class);
-    HookEnv.hook(bar.getMethod("i"), chain -> {
-      if (missing(HookEnv.application())) return chain.proceed();
-      return (boolean) accepted.invoke(consent.invoke(null)) && (boolean) scene.invoke(null)
-          && (boolean) enabled.invoke(instance.invoke(null), "scanning", true);
-    });
-    Class<?> source = cl.loadClass(qsb + "core.constant.EnterSource");
-    Method drawer = source.getMethod("isFromDrawer");
-    Class<?> preference = cl.loadClass("androidx.preference.Preference");
-    Method key = preference.getMethod("getKey");
-    HookEnv.hook(preference.getMethod("setVisible", boolean.class), chain -> {
-      if (!(boolean) chain.getArg(0) && "scanning".equals(key.invoke(chain.getThisObject()))
-          && !(boolean) drawer.invoke(source.getField("INSTANCE").get(null)) && (boolean) scene.invoke(null)
-          && !missing(HookEnv.application())) return chain.proceed(new Object[] {true});
-      return chain.proceed();
-    });
+    try {
+      String qsb = "com.heytap.quicksearchbox.";
+      Method scene = HookEnv.pinnedMethod(cl, qsb + "common.utils.e3", "c");
+      Method supported = HookEnv.pinnedMethod(cl, qsb + "common.utils.e3", "i");
+      Class<?> dialog = cl.loadClass(qsb + "common.manager.StatementDialogManager");
+      Method accepted = dialog.getMethod("hasPermissionWithoutView"), consent = dialog.getMethod("getInstance");
+      Class<?> settings = cl.loadClass(qsb + "common.manager.SearchSettingSpManager");
+      Method instance = settings.getMethod("getInstance"), enabled = settings.getMethod("getBoolean", String.class, boolean.class);
+      Class<?> source = cl.loadClass(qsb + "core.constant.EnterSource");
+      Field sourceInstance = source.getField("INSTANCE");
+      Method drawer = source.getMethod("isFromDrawer");
+      Class<?> preference = cl.loadClass("androidx.preference.Preference");
+      Method key = preference.getMethod("getKey"), setVisible = preference.getMethod("setVisible", boolean.class);
+      if (SearchHooks.Compatibility.lensVisibilityReady(
+          scene, supported, consent, accepted, instance, enabled, sourceInstance, drawer, key, setVisible)) {
+        HookEnv.hook(supported, chain -> {
+          if (missing(HookEnv.application())) return chain.proceed();
+          return (boolean) accepted.invoke(consent.invoke(null)) && (boolean) scene.invoke(null)
+              && (boolean) enabled.invoke(instance.invoke(null), "scanning", true);
+        });
+        HookEnv.hook(setVisible, chain -> {
+          if (!(boolean) chain.getArg(0) && "scanning".equals(key.invoke(chain.getThisObject()))
+              && !(boolean) drawer.invoke(sourceInstance.get(null)) && (boolean) scene.invoke(null)
+              && !missing(HookEnv.application())) return chain.proceed(new Object[] {true});
+          return chain.proceed();
+        });
+      } else {
+        HookEnv.info("Google Lens visibility skipped");
+      }
+    } catch (ReflectiveOperationException otherBuild) {
+      HookEnv.info("Google Lens visibility skipped");
+    }
     HookEnv.info("Google Lens button ready");
   }
 
@@ -93,7 +117,7 @@ final class LensHooks {
   /** The photo app shows its own Lens button when this property names it and two checks don't say "China", as on global ROMs. */
   static void installPhotos(ClassLoader cl) throws Exception {
     // shortcut: "c", its argument order and "g9z" are from photo app 17.24.84, find "isSupportLensPresent=" again after an update.
-    for (var page : cl.loadClass("com.oplus.gallery.photo_page.viewmodel.inputarguments.PhotoInputArgumentsViewModel$c").getDeclaredConstructors()) {
+    for (var page : HookEnv.pinned(cl, "com.oplus.gallery.photo_page.viewmodel.inputarguments.PhotoInputArgumentsViewModel$c").getDeclaredConstructors()) {
       Class<?>[] types = page.getParameterTypes();
       if (types.length < 30 || types[4] != boolean.class || types[5] != Boolean.class || types[7] != boolean.class) continue;
       HookEnv.hook(
@@ -105,7 +129,7 @@ final class LensHooks {
           });
     }
     // Whether the buttons under a photo leave Lens out, as in China.
-    HookEnv.hook(cl.loadClass("com.oplus.aiunit.vision.g9z").getDeclaredMethod("invoke"), chain -> globalLens() ? false : chain.proceed());
+    HookEnv.hook(HookEnv.pinned(cl, "com.oplus.aiunit.vision.g9z").getDeclaredMethod("invoke"), chain -> globalLens() ? false : chain.proceed());
     // The app reads it through OPPO's wrapper, which may hold an inlined copy of Android's method.
     for (String reader : new String[] {"android.os.SystemProperties", "com.oplus.wrapper.os.SystemProperties"})
       for (Method get : HookEnv.methods(Class.forName(reader), "get"))
@@ -121,31 +145,36 @@ final class LensHooks {
    */
   static void installSidebar(ClassLoader cl) throws Exception {
     String tools = "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.";
-    Class<?> lens = cl.loadClass(tools + "models.tools.GoogleLensTool"), list = cl.loadClass(tools + "ToolEntryHelper");
-    var create = lens.getConstructor(Context.class);
-    Method put = list.getDeclaredMethod("put", cl.loadClass(tools + "models.tools.AbsTool"));
-    put.setAccessible(true);
+    Class<?> lens = cl.loadClass(tools + "models.tools.GoogleLensTool"), helper = cl.loadClass(tools + "ToolEntryHelper");
+    Class<?> proxy = cl.loadClass(tools + "proxies.ToolProxy"), absTool = cl.loadClass(tools + "models.tools.AbsTool");
+    LegacySidebar plan;
+    try {
+      plan = Compatibility.legacySidebar(lens, helper, proxy, absTool);
+    } catch (ReflectiveOperationException unsupported) {
+      HookEnv.info("Sidebar screen translation skipped: " + unsupported);
+      return;
+    }
+    plan.put.setAccessible(true);
+    plan.loadTools.setAccessible(true);
+    plan.preloadAdd.setAccessible(true);
     HookEnv.hook(
-        list.getDeclaredMethod("loadTools"),
+        plan.loadTools,
         chain -> {
           Object result = chain.proceed();
-          put.invoke(chain.getThisObject(), create.newInstance(HookEnv.application()));
+          plan.put.invoke(chain.getThisObject(), plan.create.newInstance(HookEnv.application()));
           return result;
         });
     // The China list of tools doesn't name it.
-    Class<?> shown = cl.loadClass(tools + "proxies.ToolProxy");
-    Method add = shown.getDeclaredMethod("lambda$preload$0", String.class);
-    add.setAccessible(true);
     HookEnv.hook(
-        shown.getMethod("preload"),
+        plan.preload,
         chain -> {
           Object result = chain.proceed();
-          add.invoke(chain.getThisObject(), "google_lens");
+          plan.preloadAdd.invoke(chain.getThisObject(), "google_lens");
           return result;
         });
-    HookEnv.hook(lens.getMethod("isToolAvailable"), chain -> HookEnv.on(GoogleSettings.CTS) && globalLens());
+    HookEnv.hook(plan.available, chain -> HookEnv.on(GoogleSettings.CTS) && globalLens());
     HookEnv.hook(
-        lens.getMethod("handle"),
+        plan.handle,
         chain -> {
           new Handler(Looper.getMainLooper()).postDelayed(() -> {
             if (HookEnv.on(GoogleSettings.CTS) && globalLens()) SearchTrigger.invoke();
@@ -155,23 +184,63 @@ final class LensHooks {
     HookEnv.info("Sidebar screen translation ready");
   }
 
+  static final class Compatibility {
+    private Compatibility() {}
+
+    static LegacySidebar legacySidebar(Class<?> lens, Class<?> helper, Class<?> proxy, Class<?> absTool)
+        throws ReflectiveOperationException {
+      LegacySidebar plan = new LegacySidebar();
+      plan.create = lens.getConstructor(Context.class);
+      plan.put = helper.getDeclaredMethod("put", absTool);
+      plan.loadTools = helper.getDeclaredMethod("loadTools");
+      plan.preload = proxy.getMethod("preload");
+      plan.preloadAdd = proxy.getDeclaredMethod("lambda$preload$0", String.class);
+      plan.available = lens.getMethod("isToolAvailable");
+      plan.handle = lens.getMethod("handle");
+      if (plan.put.getReturnType() != void.class || plan.loadTools.getReturnType() != void.class
+          || plan.preload.getReturnType() != void.class || plan.preloadAdd.getReturnType() != void.class
+          || plan.available.getReturnType() != boolean.class || plan.handle.getReturnType() != void.class)
+        throw new NoSuchMethodException("Sidebar .201 return type shape");
+      return plan;
+    }
+  }
+
+  static final class LegacySidebar {
+    Constructor<?> create;
+    Method put, loadTools, preload, preloadAdd, available, handle;
+  }
+
   static void installPanel(ClassLoader cl) throws Exception {
-    Class<?> head = cl.loadClass("com.oplus.card.ui.header.AssistantScreenHeadView");
-    HookEnv.hook(cl.loadClass("com.oplus.card.ui.header.AIChatConfigData").getMethod("isAIShow"), chain -> false);
-    HookEnv.deoptimize(head.getDeclaredMethod("onFinishInflate")); // Reads it, maybe from an inlined copy.
-    Method scan = head.getDeclaredMethod("getScanIcon"), busy = head.getMethod("a"); // Busy: cards are being edited.
+    if (!dev.opd.spectrum.Firmware.china()) return;
+    String owner = "com.oplus.card.ui.header.AssistantScreenHeadView";
+    Class<?> head = HookEnv.pinned(cl, owner);
+    Method ai = cl.loadClass("com.oplus.card.ui.header.AIChatConfigData").getMethod("isAIShow");
+    Method inflate = head.getDeclaredMethod("onFinishInflate");
+    Method scan = HookEnv.pinnedMethod(cl, owner, "getScanIcon"), busy = HookEnv.pinnedMethod(cl, owner, "a");
+    Method profile = HookEnv.pinnedMethod(cl, owner, "getHeadIcon"), settings = HookEnv.pinnedMethod(cl, owner, "Z", head);
+    Method profileTap = HookEnv.pinnedMethod(cl, owner, "e0", head);
+    Method avatar = HookEnv.pinnedMethod(cl, owner, "a0", head, cl.loadClass("com.oplus.assistantscreen.account.bean.LoginUserInfo"));
+    Method refresh = HookEnv.pinnedMethod(cl, owner, "u0"), scanTap = HookEnv.pinnedMethod(cl, owner, "N", head);
+    Method wire = HookEnv.pinnedMethod(cl, owner, "l0"), scanner = HookEnv.pinnedMethod(cl, "fx.x", "b", Context.class);
+    Field dark = HookEnv.pinnedField(cl, owner, "O");
+    Class<?> pair = cl.loadClass("kotlin.Pair");
+    if (busy.getReturnType() != boolean.class || dark.getType() != boolean.class || scanner.getReturnType() != pair
+        || !ImageView.class.isAssignableFrom(scan.getReturnType()) || !ImageView.class.isAssignableFrom(profile.getReturnType())) {
+      throw new NoSuchMethodException("Panel header shape");
+    }
+    Object available = pair.getConstructor(Object.class, Object.class).newInstance(true, "");
+    HookEnv.hook(ai, chain -> false);
+    HookEnv.deoptimize(inflate); // Reads it, maybe from an inlined copy.
     scan.setAccessible(true);
-    Method profile = head.getDeclaredMethod("getHeadIcon"), settings = head.getDeclaredMethod("Z", head);
     profile.setAccessible(true);
     settings.setAccessible(true);
-    HookEnv.hook(head.getDeclaredMethod("e0", head), chain -> settings.invoke(null, chain.getArg(0))); // Opened the profile page.
+    HookEnv.hook(profileTap, chain -> settings.invoke(null, chain.getArg(0))); // Opened the profile page.
     HookEnv.hook(
-        head.getDeclaredMethod("a0", head, cl.loadClass("com.oplus.assistantscreen.account.bean.LoginUserInfo")), // Shows the account's picture.
+        avatar, // Shows the account's picture.
         chain -> null);
-    Field dark = head.getDeclaredField("O"); // Dark icons, for a bright wallpaper.
     dark.setAccessible(true);
     HookEnv.hook(
-        head.getDeclaredMethod("u0"), // Sets the icons again when the wallpaper's brightness changes.
+        refresh, // Sets the icons again when the wallpaper's brightness changes.
         chain -> {
           Object result = chain.proceed();
           boolean black = dark.getBoolean(chain.getThisObject());
@@ -185,17 +254,16 @@ final class LensHooks {
           return result;
         });
     HookEnv.hook(
-        head.getDeclaredMethod("N", head), // A tap on the scan button.
+        scanTap, // A tap on the scan button.
         chain -> {
           View view = (View) chain.getArg(0);
           if ((boolean) busy.invoke(view)) return chain.proceed();
           return open(view.getContext()) ? null : chain.proceed();
         });
-    // 17.0.54: l0 checks for the enabled OPPO scanner before it wires the button. Keep scanSwitch and edit mode.
-    Object available = cl.loadClass("kotlin.Pair").getConstructor(Object.class, Object.class).newInstance(true, "");
-    HookEnv.hook(cl.loadClass("fx.x").getDeclaredMethod("b", Context.class), chain ->
+    // The header checks for the enabled OPPO scanner before wiring the button. Keep scanSwitch and edit mode.
+    HookEnv.hook(scanner, chain ->
         missing((Context) chain.getArg(0)) ? chain.proceed() : available);
-    HookEnv.deoptimize(head.getDeclaredMethod("l0"));
+    HookEnv.deoptimize(wire);
     HookEnv.info("Panel Google Lens button ready");
   }
 

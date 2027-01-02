@@ -65,7 +65,7 @@ final class FeatureMeta {
                 plain(R.string.key_title, R.id.audioTab, R.string.keys_help, R.string.key_info, 0, false),
                 plain(R.string.codecs, R.id.audioTab, 0, R.string.codecs_info, R.string.codecs_warn, true),
                 plain(R.string.lhdc, R.id.audioTab, R.string.lhdc_help, R.string.lhdc_info, 0, false),
-                plain(R.string.earbuds_title, R.id.audioTab, R.string.earbuds_help, R.string.earbuds_info, 0, true),
+                plain(R.string.earbuds_title, R.id.audioTab, R.string.earbuds_help, R.string.earbuds_info, R.string.earbuds_warn, true),
                 // Buttons & input
                 plain(R.string.power_title, R.id.inputTab, R.string.power_help, R.string.power_info, 0, true),
                 plain(R.string.double_title, R.id.inputTab, R.string.double_help, R.string.double_info, 0, false),

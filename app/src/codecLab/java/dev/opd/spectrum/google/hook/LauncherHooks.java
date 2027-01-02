@@ -65,38 +65,20 @@ final class LauncherHooks {
    * checks so Mini-specific gesture thresholds and drawer sizing stay intact, and expand {@code
    * wjb.d()} with intermediate grid sizes between 6x4 and 10x6.
    */
-  // shortcut: obfuscated wjb/wa2 names are pinned to OPD2515 17.0.1.201 OplusLauncher; scan DEX if launcher updates rename them.
   static void installGrid(ClassLoader cl) throws Exception {
-    Class<?> wjb = HookEnv.optionalClass(cl, "wjb");
-    Class<?> wa2 = HookEnv.optionalClass(cl, "wa2");
-    if (wjb == null || wa2 == null) {
-      HookEnv.info("Tablet grid missing");
-      return;
-    }
-    Field project;
     Method isMini, tabletList, tabletLayouts, allLayouts, dualLayout, bigSixByFour;
     try {
-      project = wjb.getDeclaredField("a");
-      project.setAccessible(true);
-      isMini = wjb.getDeclaredMethod("q");
-      tabletList = wjb.getDeclaredMethod("d");
-      tabletLayouts = wjb.getDeclaredMethod("e");
-      allLayouts = wjb.getDeclaredMethod("f");
-      dualLayout = wa2.getDeclaredMethod("A");
-      bigSixByFour = wa2.getDeclaredMethod("x", int.class, int.class);
-    } catch (NoSuchFieldException | NoSuchMethodException e) {
+      isMini = HookEnv.pinnedMethod(cl, "wjb", "q");
+      tabletList = HookEnv.pinnedMethod(cl, "wjb", "d");
+      tabletLayouts = HookEnv.pinnedMethod(cl, "wjb", "e");
+      allLayouts = HookEnv.pinnedMethod(cl, "wjb", "f");
+      dualLayout = HookEnv.pinnedMethod(cl, "wa2", "A");
+      bigSixByFour = HookEnv.pinnedMethod(cl, "wa2", "x", int.class, int.class);
+    } catch (ReflectiveOperationException otherBuild) {
       HookEnv.info("Tablet grid missing");
       return;
     }
-    if (!Modifier.isStatic(project.getModifiers())
-        || project.getType() != String.class
-        || !"25928".equals(project.get(null))
-        || isMini.getReturnType() != boolean.class
-        || tabletList.getReturnType() != ArrayList.class
-        || tabletLayouts.getReturnType() != ArrayList.class
-        || allLayouts.getReturnType() != ArrayList.class
-        || dualLayout.getReturnType() != boolean.class
-        || bigSixByFour.getReturnType() != boolean.class) {
+    if (!GridCheck.ready(isMini, tabletList, tabletLayouts, allLayouts, dualLayout, bigSixByFour)) {
       HookEnv.info("Tablet grid missing");
       return;
     }
@@ -145,28 +127,67 @@ final class LauncherHooks {
   }
 
   /**
+   * Verifies the launcher's own Mini check ({@code static boolean ()}) and related tablet-grid
+   * targets before installing any hook. Any signature mismatch, {@code false}, or invocation
+   * failure aborts safely so the caller logs {@code Tablet grid missing}. Kept in a nested class so
+   * JVM unit tests can exercise it without loading {@code XposedInterface}.
+   */
+  static final class GridCheck {
+    private GridCheck() {}
+
+    static boolean ready(
+        Method isMini,
+        Method tabletList,
+        Method tabletLayouts,
+        Method allLayouts,
+        Method dualLayout,
+        Method bigSixByFour) {
+      if (isMini == null
+          || tabletList == null
+          || tabletLayouts == null
+          || allLayouts == null
+          || dualLayout == null
+          || bigSixByFour == null
+          || !Modifier.isStatic(isMini.getModifiers())
+          || isMini.getParameterCount() != 0
+          || isMini.getReturnType() != boolean.class
+          || tabletList.getReturnType() != ArrayList.class
+          || tabletLayouts.getReturnType() != ArrayList.class
+          || allLayouts.getReturnType() != ArrayList.class
+          || dualLayout.getReturnType() != boolean.class
+          || bigSixByFour.getReturnType() != boolean.class) {
+        return false;
+      }
+      try {
+        return Boolean.TRUE.equals(isMini.invoke(null));
+      } catch (Throwable ignored) {
+        return false;
+      }
+    }
+  }
+
+  /**
    * The stock launcher makes square cells, so the rows' total height changes with the size: 8x4 in portrait runs off
    * the screen and 6x5 leaves a gap. Every size shares the height of the stock 6x4 instead, which keeps the first row's
    * top and the search button where 6x4 has them, in each orientation. Icons keep their size, except that six rows leave
    * no room for the larger ones.
    */
   private static void installGridHeight(ClassLoader cl) throws Exception {
-    Class<?> cells = cl.loadClass("p02"), config = cl.loadClass("kc2"), icon = cl.loadClass("ip4");
-    Method cellHeight = method(cells, "h", int.class, int.class, boolean.class, boolean.class);
-    Method contentHeight = method(cells, "q", int.class, int.class);
-    Method update = method(cells, "e", cl.loadClass("ch4"), cl.loadClass("p48"));
-    Method iconFactor = method(cl.loadClass("com.android.common.util.IconUtils"), "getIconFactor", config, int.class);
-    Field configOf = HookEnv.field(cells.getSuperclass(), "a"), iconOf = HookEnv.field(cells, "c");
+    Method cellHeight = HookEnv.pinnedMethod(cl, "p02", "h", int.class, int.class, boolean.class, boolean.class);
+    Method contentHeight = HookEnv.pinnedMethod(cl, "p02", "q", int.class, int.class);
+    Method update = HookEnv.pinnedMethod(cl, "p02", "e", HookEnv.pinned(cl, "ch4"), HookEnv.pinned(cl, "p48"));
+    Method iconFactor = method(cl.loadClass("com.android.common.util.IconUtils"), "getIconFactor", HookEnv.pinned(cl, "kc2"), int.class);
+    Field configOf = HookEnv.pinnedField(cl, "w", "a"), iconOf = HookEnv.pinnedField(cl, "p02", "c");
     // "g" is a height limit for phones. Tablets never read it, so it marks the profiles done here.
-    Field height = HookEnv.field(cells, "f"), mark = HookEnv.field(cells, "g"), labelRoom = HookEnv.field(cells, "m");
+    Field height = HookEnv.pinnedField(cl, "p02", "f"), mark = HookEnv.pinnedField(cl, "p02", "g"), labelRoom = HookEnv.pinnedField(cl, "p02", "m");
     int done = Integer.MAX_VALUE - 1;
-    Method labelHeight = method(icon, "f", int.class), labelSize = method(icon, "h", int.class);
-    Field iconSize = HookEnv.field(icon, "d"), nextGap = HookEnv.field(icon, "l");
+    Method labelHeight = HookEnv.pinnedMethod(cl, "ip4", "f", int.class), labelSize = HookEnv.pinnedMethod(cl, "ip4", "h", int.class);
+    Field iconSize = HookEnv.pinnedField(cl, "ip4", "d"), nextGap = HookEnv.pinnedField(cl, "ip4", "l");
     Map<Object, Integer> cellOf = Collections.synchronizedMap(new WeakHashMap<>()); // By icon settings, one per profile.
-    Field multiWindow = HookEnv.field(config, "a"), twoPanels = HookEnv.field(config, "r");
-    Field screenWidth = HookEnv.field(config, "s"), screenHeight = HookEnv.field(config, "t");
-    Field columnsOf = HookEnv.field(config, "w"), rowsOf = HookEnv.field(config, "x");
-    Field iconGap = HookEnv.field(icon, "k"), previewGap = HookEnv.field(icon, "n");
+    Field multiWindow = HookEnv.pinnedField(cl, "kc2", "a"), twoPanels = HookEnv.pinnedField(cl, "kc2", "r");
+    Field screenWidth = HookEnv.pinnedField(cl, "kc2", "s"), screenHeight = HookEnv.pinnedField(cl, "kc2", "t");
+    Field columnsOf = HookEnv.pinnedField(cl, "kc2", "w"), rowsOf = HookEnv.pinnedField(cl, "kc2", "x");
+    Field iconGap = HookEnv.pinnedField(cl, "ip4", "k"), previewGap = HookEnv.pinnedField(cl, "ip4", "n");
     // The launcher counts a label without the font's padding, which cuts the tails off large letters.
     LabelRoom label = (icons, columns) -> {
       if ((int) labelHeight.invoke(icons, columns) == 0) return 0; // Names are hidden.
@@ -183,7 +204,7 @@ final class LauncherHooks {
       for (Field gap : gaps) gap.setInt(icons, Math.max(0, Math.min(gap.getInt(icons), room)));
     };
     HookEnv.hook(
-        method(cl.loadClass("bp5"), "g", int.class, int.class),
+        HookEnv.pinnedMethod(cl, "bp5", "g", int.class, int.class),
         chain -> {
           Object sizes = chain.proceed();
           int columns = (int) chain.getArg(0), rows = (int) chain.getArg(1);
@@ -191,14 +212,14 @@ final class LauncherHooks {
         });
     // The launcher works the gaps out again when an icon or text size changes, without a new profile.
     HookEnv.hook(
-        method(icon, "o"),
+        HookEnv.pinnedMethod(cl, "ip4", "o"),
         chain -> {
           Object result = chain.proceed();
           fit.fit(chain.getThisObject(), nextGap);
           return result;
         });
     HookEnv.hook(
-        method(icon, "m"),
+        HookEnv.pinnedMethod(cl, "ip4", "m"),
         chain -> {
           Object result = chain.proceed();
           fit.fit(chain.getThisObject(), iconGap, previewGap);
@@ -262,11 +283,8 @@ final class LauncherHooks {
 
   /** The launcher ships blank pictures for its tablet layouts, so draw one for each size. */
   private static void installGridPreviews(ClassLoader cl) throws Exception {
-    Class<?> adapter = cl.loadClass("m8b"), holder = cl.loadClass("l8b");
-    Field items = adapter.getDeclaredField("v"), picture = holder.getDeclaredField("s");
-    items.setAccessible(true);
-    picture.setAccessible(true);
-    for (Method m : adapter.getDeclaredMethods()) {
+    Field items = HookEnv.pinnedField(cl, "m8b", "v"), picture = HookEnv.pinnedField(cl, "l8b", "s");
+    for (Method m : HookEnv.pinned(cl, "m8b").getDeclaredMethods()) {
       if (!m.getName().equals("onBindViewHolder") || m.getParameterCount() != 2) continue;
       HookEnv.hook(
           m,
@@ -483,13 +501,12 @@ final class LauncherHooks {
    * ColorOS takes a long press only on the bar itself. Touches that start just around it are moved
    * onto it for the whole gesture, before the launcher decides what they are.
    */
-  // shortcut: q97.y is pinned to OPD2515 17.0.1.201 OplusLauncher; look for "onDispatchInputEvent: " if it is renamed.
   private static void installArea(ClassLoader cl) throws Exception {
     Method context = cl.loadClass("com.android.launcher3.taskbar.TaskbarUtils").getDeclaredMethod("getTaskbarActivityContext");
     Method handleOf = HookEnv.firstMethod(context.getReturnType(), "getStashedHandleController");
     Method widthOf = HookEnv.firstMethod(handleOf.getReturnType(), "getStashedHandleWidth");
     HookEnv.hook(
-        cl.loadClass("q97").getDeclaredMethod("y", MotionEvent.class),
+        HookEnv.pinnedMethod(cl, "q97", "y", MotionEvent.class),
         chain -> {
           MotionEvent event = (MotionEvent) chain.getArg(0);
           if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {

@@ -77,8 +77,7 @@ final class GlobalHooks {
 
   /** The photo app's share page has a Quick Share button that it only shows outside China; the button hides itself without Quick Share. */
   static void installPhotos(ClassLoader cl) throws ReflectiveOperationException {
-    // shortcut: obfuscated name from photo app 17.24.84, look up the caller of "nearby_sharing_component" again after an update.
-    Method shown = cl.loadClass("com.oplus.aiunit.vision.ja70").getDeclaredMethod("a", Context.class);
+    Method shown = HookEnv.pinnedMethod(cl, "com.oplus.aiunit.vision.ja70", "a", Context.class);
     if (!HookEnv.returnsBoolean(shown)) throw new NoSuchMethodException("Quick Share button check");
     HookEnv.hook(shown, chain -> HookEnv.on(GoogleSettings.GLOBAL) ? Boolean.TRUE : chain.proceed());
     HookEnv.info("Quick Share button ready in photos");

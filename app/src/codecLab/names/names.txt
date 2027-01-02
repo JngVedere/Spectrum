@@ -1,0 +1,128 @@
+# Obfuscated names the hooks use, as the verified firmware has them. names.py turns them into assets/names.txt.
+# A line without a space starts an app. Then: class, and its members; a method has its parameters behind it.
+com.android.launcher
+ wjb q() d() e() f()
+ wa2 A() x(II)
+ p02 h(IIZZ) q(II) e(Lch4;Lp48;) c f g m
+ w a
+ kc2 a r s t w x
+ ip4 f(I) h(I) o() m() d l k n
+ ch4
+ p48
+ bp5 g(II)
+ m8b v
+ l8b s
+ q97 y(Landroid/view/MotionEvent;)
+ up3 K()
+ y18 s()
+ p18 a()
+ com.android.launcher.settings.c a(Landroidx/preference/Preference;Ljava/lang/Object;) m() X L
+ ac5 c r s
+ yq5 c
+ tu9 a
+ cg8
+com.coloros.operationManual
+ com.coloros.operationManual.common.utils.v h(Ljava/lang/String;Ljava/lang/String;)
+com.coloros.gallery3d
+ com.oplus.aiunit.vision.ja70 a(Landroid/content/Context;)
+ com.oplus.aiunit.vision.g9z
+ com.oplus.gallery.photo_page.viewmodel.inputarguments.PhotoInputArgumentsViewModel$c
+com.heytap.mydevices
+ aa.hF d(Lcom/oplus/mydevices/domain/ports/device/IDevice;)
+ com.oplus.mydevices.deviceui.devicecard.view.homecard.HomeCardView s
+ com.oplus.mydevices.bluetooth.BlueToothCardView c g k()
+com.oplus.wirelesssettings
+ com.oplus.wirelesssettings.bluetooth.B a0 e
+com.oplus.dmp
+ com.oplus.oss.common.utils.c0 c()
+com.oplus.ovoicemanager.wakeup
+ com.oplus.ovoicemanager.wakeup.quickoneshot.Qos u(Landroid/content/Context;)
+ com.oplus.ovoicemanager.wakeup.OplusAudioRecordingMonitor j(Landroid/media/AudioManager;) c
+ com.oplus.ovoicemanager.wakeup.service.OVSHotwordRecord b() e(J)
+com.android.contacts
+ com.android.contacts.dialpad.view.DialerHeaderViewManager q0(Landroid/content/Context;) K(Ljava/lang/CharSequence;ILjava/lang/CharSequence;Ljava/lang/CharSequence;) T0() a h i
+ com.oplus.aiunit.vision.uz7 y(Landroid/content/Context;)
+com.android.mms
+ com.oplus.mms.framework.api.virtualcomm.b o()
+ com.oplus.mms.business.virtualcommbusiness.guide.VirtualCommGuide b() r(Lcom/coui/appcompat/tips/def/COUIDefaultTopTips;Landroid/content/Context;) c
+ com.oplus.mms.foundation.libui.guide.d h(Lcom/coui/appcompat/tips/def/COUIDefaultTopTips;Landroid/content/Context;Ljava/lang/CharSequence;I)
+ com.oplus.mms.foundation.libui.c c
+ com.oplus.mms.libbusinessutil.n e(Ljava/util/List;)
+ com.oplus.mms.foundation.libbaseapi.compat.addonsdk.a z(Landroid/content/Context;I)
+ com.oplus.mms.business.virtualcommbusiness.message.b a(Landroid/content/Context;)
+ com.android.mms.datamodel.q n(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)
+ com.android.mms.datamodel.g0 l() h() o()
+ com.android.mms.datamodel.e x0(Lcom/android/mms/datamodel/q;I)
+ com.android.mms.datamodel.action.z q(Ljava/util/List;La0/g;Lcom/android/mms/sms/DatabaseMessages$a;Lcom/android/mms/datamodel/g0$d;) r(IILjava/util/ArrayList;La0/g;Ljava/util/ArrayList;Lcom/android/mms/datamodel/g0$d;) l() g()
+ a0.g
+ com.android.mms.datamodel.g0$d
+ com.android.mms.datamodel.action.a0 h() d e
+ com.android.mms.datamodel.BugleNotifications y0(ZLjava/lang/String;II)
+ com.android.mms.datamodel.DataModel r() v() y()
+ com.oplus.mms.foundation.libutil.network.c f() d()
+ com.oplus.mms.tool.ContactAreaHelper l(Ljava/lang/String;IZ) i(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IZ) j(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)
+ com.oplus.mms.ui.selection.r i3(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z) C3(Lcom/oplus/mms/ui/widget/CustomToolbar;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/oplus/mms/ui/overseaunknown/b;Lcom/android/mms/datamodel/data/l;)
+ com.oplus.mms.ui.overseaunknown.b
+ com.android.mms.datamodel.data.l
+ com.android.mms.sms.DatabaseMessages$a
+com.coloros.assistantscreen
+ Nq.g a(Ljava/util/List;) g(I)
+ Nv.O g c(IIIILcom/oplus/card/display/domain/From;Ljava/lang/Integer;Landroid/os/Bundle;) m(IIILcom/oplus/card/display/domain/From;)
+ Qm.K0 g(Landroid/content/Context;) a b
+ Xm.q D
+ androidx.recyclerview.widget.Q0
+ ix.i k(Lix/a;)
+ ix.a d
+ mp.r x()
+ vz.d a b
+ wr.b a(Lcom/oplus/card/display/domain/model/CardDisplayInfo;Ljava/lang/String;)
+ com.oplus.card.display.domain.model.CardDisplayInfo b d e i k
+ rs.f a(Ljava/util/List;)
+ Xr.y g(ILjava/util/List;)
+ fx.j a(Ljava/util/ArrayList;)
+ Kq.c
+ Kq.a a
+ An.o p(LKq/c;)
+ Oj.d a(LKq/c;)
+ Jn.p
+ An.v b(Lcom/oplus/assistantscreen/card/store/network/model/OpenSource;Lkotlin/coroutines/jvm/internal/ContinuationImpl;)
+ fo.n
+ kotlin.coroutines.jvm.internal.ContinuationImpl
+ tn.h b()
+ b3.b i()
+ Xr.g c() b(Ljava/util/List;Lcom/oplus/assistantscreen/operation/recommend/data/model/RecommendData;Lkotlin/coroutines/jvm/internal/ContinuationImpl;)
+ Tr.n
+ qs.b a(Ljava/util/List;)
+ qs.e a(Ljava/util/List;Ljava/util/List;)
+ Lo.x a f()
+ Hn.a
+ J4.a b c()
+ kx.f c(Lcom/oplus/card/display/domain/From;Ljava/util/List;) a(Ljava/util/ArrayList;)
+ Yw.h
+ Qo.g
+ Qo.b
+ Qo.a
+ fx.x b(Landroid/content/Context;)
+ com.oplus.assistantscreen.card.shortcuts.ui.ShortcutSettingActivity S u()
+ com.oplus.assistantscreen.card.store.ui.fragment.CardStoreAllTabFragment s(Ljava/util/List;) p(Ljava/util/Map;)
+ com.oplus.card.ui.header.AssistantScreenHeadView a() Z(Lcom/oplus/card/ui/header/AssistantScreenHeadView;) e0(Lcom/oplus/card/ui/header/AssistantScreenHeadView;) a0(Lcom/oplus/card/ui/header/AssistantScreenHeadView;Lcom/oplus/assistantscreen/account/bean/LoginUserInfo;) u0() N(Lcom/oplus/card/ui/header/AssistantScreenHeadView;) l0() O getScanIcon() getHeadIcon()
+com.heytap.quicksearchbox
+ jg.c b(Ljava/lang/String;Ljava/lang/String;) f(Ljava/lang/String;Ljava/lang/String;)
+ com.heytap.quicksearchbox.common.utils.AppIconUtil i(Ljava/lang/String;)
+ com.heytap.common.utils.e a(Landroid/content/Context;Ljava/lang/String;)
+ com.heytap.quicksearchbox.ui.card.searchresults.d K()
+ com.heytap.quicksearchbox.ui.fragment.SearchResultFragment H f0(Lcom/heytap/quicksearchbox/core/localsearch/SearchParams;)
+ com.heytap.common.manager.UAConfigManager d() b(Lcom/heytap/quicksearchbox/ui/webview/QsWebView;Ljava/lang/String;Ljava/lang/String;) c(Lcom/heytap/common/manager/UAConfigManager;Lcom/heytap/quicksearchbox/ui/webview/QsWebView;Ljava/lang/String;Ljava/lang/String;Z)
+ com.heytap.quicksearchbox.ui.fragment.BasePreferenceFragment j(Landroid/content/Context;Landroid/content/Intent;Landroid/os/Bundle;)
+ com.heytap.quicksearchbox.common.utils.e1
+ com.heytap.quicksearchbox.common.utils.e1$a f(I) g(Ljava/lang/String;) h(Z) i(Ljava/lang/String;) j(Ljava/lang/String;)
+ com.heytap.quicksearchbox.common.helper.c2
+ jg.b
+ com.heytap.quicksearchbox.core.net.fetcher.b e g
+ com.heytap.quicksearchbox.core.net.fetcher.d$a a(Ljava/util/List;Ljava/util/List;Ljava/util/Map;)
+ sg.d$a d()
+ com.heytap.quicksearchbox.common.helper.u2 c(Landroid/app/Activity;Ljava/lang/String;)
+ com.heytap.quicksearchbox.common.utils.e3 c() i()
+ com.heytap.quicksearchbox.core.net.fetcher.m0 a(Ljava/lang/String;Ljava/lang/String;Lcom/heytap/quicksearchbox/core/net/fetcher/m0;Ljava/lang/String;Lcom/heytap/quicksearchbox/core/net/fetcher/m0$a;)
+ com.heytap.quicksearchbox.core.net.fetcher.m0$a a(Lcom/heytap/quicksearchbox/core/localsearch/SearchResultList;)
+ com.heytap.quicksearchbox.ui.card.searchresults.view.RecommendOnlineView l(Lsg/d$a;Lcom/heytap/quicksearchbox/core/localsearch/SearchResult;Ljava/lang/String;Lcom/heytap/quicksearchbox/ui/fragment/resultFragment/h;)

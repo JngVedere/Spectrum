@@ -79,14 +79,15 @@ final class SupportCard {
                 continue;
             }
             installed++;
-            if (Support.checked(app.getValue(), info.getLongVersionCode()) != null) {
+            if (Support.checked(app.getValue(), info) != null) {
                 checked++;
                 continue;
             }
-            unchecked.add("  - " + app.getKey() + " " + info.versionName + " (" + info.getLongVersionCode() + ")");
+            unchecked.add("  - " + app.getKey() + " " + info.versionName + " (" + info.getLongVersionCode() + ", build " + Support.print(info) + ")");
             Support.AppVersion known = app.getValue().get(0);
             other.append("\n- ").append(info.applicationInfo.loadLabel(pm)).append(' ').append(info.versionName)
-                    .append(tr(" (확인된 버전 %s)", known.name())).append(known.pinned() ? tr(" · 기능이 멈추기 쉬움") : "");
+                    .append(app.getValue().stream().anyMatch(v -> v.code() == info.getLongVersionCode())
+                            ? tr(" (번호만 같은 다른 빌드)") : tr(" (확인된 버전 %s)", known.name())).append(known.pinned() ? tr(" · 기능이 멈추기 쉬움") : "");
         }
         text.append(tr("\n# 앱 버전\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.", installed, checked)).append(other);
         text.append("\n# ").append(tr("제보하기")).append('\n').append(activity.getString(R.string.support_report));

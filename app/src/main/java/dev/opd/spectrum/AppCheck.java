@@ -100,7 +100,9 @@ final class AppCheck {
             Support.AppVersion checked = checked(pkg, app);
             List<Support.AppVersion> known = versions.getOrDefault(pkg, List.of());
             rows.add(checked != null ? new Popup.Row(0, pkg, name, checked.name(), false, tr("호환됨"), R.color.active)
-                    : new Popup.Row(0, pkg, name, app.versionName + (known.isEmpty() ? "" : tr("\n확인된 버전 %s", known.get(0).name())),
+                    : new Popup.Row(0, pkg, name, app.versionName + (known.isEmpty() ? ""
+                            : known.stream().anyMatch(v -> v.code() == app.getLongVersionCode()) ? tr("\n번호만 같은 다른 빌드")
+                            : tr("\n확인된 버전 %s", known.get(0).name())),
                             false, tr("미검증"), R.color.warning));
         }
         String notes = (missing == null ? tr("Zygisk Next와 Vector가 켜져 있는지 확인하지 못했습니다.\n") : "")
@@ -130,7 +132,7 @@ final class AppCheck {
     }
 
     private Support.AppVersion checked(String pkg, PackageInfo app) {
-        return Support.checked(versions.getOrDefault(pkg, List.of()), app.getLongVersionCode());
+        return Support.checked(versions.getOrDefault(pkg, List.of()), app);
     }
 
     private PackageInfo installed(String pkg) {

@@ -92,6 +92,13 @@ if(ANDROID)
     configure_file(${colorpods_SOURCE_DIR}/LICENSE ${CMAKE_BINARY_DIR}/assets/licenses/HuaweiPods-ColorOS-GPL-3.0.txt COPYONLY)
 
     set_target_properties(spectrum_codecs PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/jniLibs/${ANDROID_ABI})
+    # The app's library, not spectrum_bt: that one starts its hooks as soon as it is loaded.
+    target_sources(spectrum_codecs PRIVATE bt/layout.cpp ${hp}/core/elf_symbols.cpp)
+    target_include_directories(spectrum_codecs PRIVATE ${hp}/core)
+    target_link_libraries(spectrum_codecs PRIVATE xz_embedded)
+    target_compile_features(spectrum_codecs PRIVATE cxx_std_20)
+    target_compile_options(spectrum_codecs PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti -fno-threadsafe-statics>)
+    set_target_properties(spectrum_codecs PROPERTIES CXX_VISIBILITY_PRESET hidden)
     target_link_options(spectrum_codecs PRIVATE -Wl,--gc-sections -Wl,--strip-all)
     set(notice ${CMAKE_BINARY_DIR}/assets/licenses)
     configure_file(${ssc_SOURCE_DIR}/LICENSE ${notice}/CodecInjector-GPL-3.0.txt COPYONLY)

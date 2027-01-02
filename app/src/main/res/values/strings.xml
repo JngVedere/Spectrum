@@ -145,6 +145,7 @@
     <string name="bt_phone_warn">Only works while the phone is connected over Bluetooth.</string>
     <string name="earbuds_title">Bluetooth device pictures and icons</string>
     <string name="earbuds_help">Chooses the picture and icon of earbuds from other makers.</string>
+    <string name="earbuds_warn">The picture may not change on some devices.</string>
     <string name="earbuds_info">OPPO shows all earbuds from other makers as headphones.\n# Device picture\nHold the device in My Devices, or change it in the Bluetooth device settings.\n# Device icon\nUsed in the Bluetooth list and the device list of widgets. Change it in the Bluetooth device settings.</string>
     <string name="power_title">Power button</string>
     <string name="power_help">Sets the double press of the power button and the soft reboot in the power menu.</string>

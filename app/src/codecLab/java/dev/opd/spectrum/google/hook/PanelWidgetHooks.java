@@ -42,6 +42,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.RemoteViews;
 import android.widget.TextView;
+import dev.opd.spectrum.Firmware;
 import dev.opd.spectrum.google.PanelNames;
 import dev.opd.spectrum.google.PanelUpdates;
 import java.io.File;
@@ -83,6 +84,7 @@ final class PanelWidgetHooks {
   private static boolean addsWidgets, inKorean; // The two switches, set once when the panel starts.
 
   static final String PANEL = "com.coloros.assistantscreen";
+  private static final String DISPLAY = "com.oplus.card.display.domain.model.CardDisplayInfo";
   private static final String CARD_SERVICE = "com.oplus.pantanal.ums"; // Supplies cards for services without an app.
   private static final String OURS = "dev.opd.spectrum";
   private static final int WIDGET = 5; // The panel's card category for Android widgets.
@@ -114,15 +116,16 @@ final class PanelWidgetHooks {
 
   /** Panel 17.0.54: the quick services page lists the apps used most above the services, which are mostly Chinese. */
   static void installRecent(ClassLoader cl) throws Exception {
-    Class<?> page = cl.loadClass("com.oplus.assistantscreen.card.shortcuts.ui.ShortcutSettingActivity");
+    if (!Firmware.china()) return;
+    String page = "com.oplus.assistantscreen.card.shortcuts.ui.ShortcutSettingActivity";
     Class<?> popular = cl.loadClass("com.oplus.assistantscreen.card.shortcuts.ui.item.TitleStringItem");
     Class<?> group = cl.loadClass("com.oplus.assistantscreen.card.shortcuts.repository.dbV2.Module");
     Class<?> service = cl.loadClass("com.oplus.assistantscreen.card.shortcuts.repository.dbV2.Shortcut");
     Method id = group.getMethod("getId");
-    Field items = page.getDeclaredField("S");
+    Field items = HookEnv.pinnedField(cl, page, "S");
     items.setAccessible(true);
     HookEnv.hook(
-        page.getDeclaredMethod("u"), // Fills the list.
+        HookEnv.pinnedMethod(cl, page, "u"), // Fills the list.
         chain -> {
           Object result = chain.proceed();
           List<?> list = (List<?>) items.get(chain.getThisObject());
@@ -138,14 +141,14 @@ final class PanelWidgetHooks {
           return result;
         });
     // The page spaces its two columns of popular services by counting from the top, so go by the list instead.
-    Class<?> spacing = cl.loadClass("Qm.K0"), rows = cl.loadClass("androidx.recyclerview.widget.RecyclerView");
+    Class<?> spacing = HookEnv.pinned(cl, "Qm.K0"), rows = cl.loadClass("androidx.recyclerview.widget.RecyclerView");
     Method position = rows.getMethod("getChildAdapterPosition", View.class);
-    Method gap = spacing.getDeclaredMethod("g", Context.class);
-    Field model = spacing.getDeclaredField("a"), listed = spacing.getDeclaredField("b");
-    Field count = cl.loadClass("Xm.q").getDeclaredField("D"); // Popular services shown.
+    Method gap = HookEnv.pinnedMethod(cl, "Qm.K0", "g", Context.class);
+    Field model = HookEnv.pinnedField(cl, "Qm.K0", "a"), listed = HookEnv.pinnedField(cl, "Qm.K0", "b");
+    Field count = HookEnv.pinnedField(cl, "Xm.q", "D"); // Popular services shown.
     for (AccessibleObject member : new AccessibleObject[] {gap, model, listed, count}) member.setAccessible(true);
     HookEnv.hook(
-        spacing.getDeclaredMethod("getItemOffsets", Rect.class, View.class, rows, cl.loadClass("androidx.recyclerview.widget.Q0")),
+        spacing.getDeclaredMethod("getItemOffsets", Rect.class, View.class, rows, HookEnv.pinned(cl, "androidx.recyclerview.widget.Q0")),
         chain -> {
           List<?> list = (List<?>) listed.get(chain.getThisObject());
           Object state = model.get(chain.getThisObject());
@@ -186,10 +189,30 @@ final class PanelWidgetHooks {
   }
 
   static void install(ClassLoader cl, boolean widgets, boolean korean) throws Exception {
+    if (!Firmware.china()) return;
     addsWidgets = widgets;
     inKorean = korean;
-    // shortcut: this name is from panel 17.0.54; on another version the hook fails to load and nothing changes.
-    Method load = cl.loadClass("Nq.g").getDeclaredMethod("a", List.class);
+    if (korean) {
+      try {
+        installKorean(cl);
+      } catch (Exception | LinkageError e) {
+        HookEnv.error("Panel Korean tabs", e);
+      }
+    }
+    try {
+      installOrder(cl);
+    } catch (Exception | LinkageError e) {
+      HookEnv.error("Panel card order", e);
+    }
+    Method load = HookEnv.pinnedMethod(cl, "Nq.g", "a", List.class);
+    if (load.getReturnType() != void.class) throw new NoSuchMethodException("Panel card list");
+    Class<?> config = cl.loadClass("com.oplus.assistantscreen.configuration.CardConfig");
+    if (config.getDeclaredField("type").getType() != int.class
+        || config.getDeclaredField("size").getType() != int.class
+        || config.getDeclaredField("name").getType() != String.class
+        || config.getDeclaredField("packageName").getType() != String.class
+        || config.getDeclaredField("reservedFlag").getType() != int.class)
+      throw new NoSuchFieldException("Panel card config shape");
     load.setAccessible(true);
     AtomicReference<Callable<?>> again = new AtomicReference<>();
     AtomicReference<List<Object>> listed = new AtomicReference<>(List.of());
@@ -207,16 +230,19 @@ final class PanelWidgetHooks {
     // Holds the cards the user added.
     AtomicReference<Object> added = new AtomicReference<>();
     HookEnv.hook(
-        cl.loadClass("Nv.O").getDeclaredConstructor(),
+        HookEnv.pinned(cl, "Nv.O").getDeclaredConstructor(),
         chain -> {
           Object result = chain.proceed();
           added.set(chain.getThisObject());
           return result;
         });
-    Callable<?> recommendAgain = recommend(cl, home, listed, added);
+    Callable<?> recommendAgain = null;
+    try {
+      recommendAgain = recommend(cl, home, listed, added);
+    } catch (Exception | LinkageError e) {
+      HookEnv.error("Panel recommendations", e);
+    }
     if (widgets) installWidgets(cl, again, listed, added, recommendAgain);
-    if (korean) installKorean(cl);
-    installOrder(cl);
     HookEnv.info("Panel cards ready: widgets " + widgets + ", Korean " + korean);
   }
 
@@ -230,18 +256,21 @@ final class PanelWidgetHooks {
     // While the recommended area is on screen, the panel puts off changes unless they come for one of a few reasons.
     AtomicLong resized = new AtomicLong();
     HookEnv.hook(
-        cl.loadClass("ix.i").getDeclaredMethod("k", cl.loadClass("ix.a")),
+        HookEnv.pinnedMethod(cl, "ix.i", "k", HookEnv.pinned(cl, "ix.a")),
         chain -> {
-          if (SystemClock.uptimeMillis() - resized.get() < 2000) set(chain.getArg(0), "d", SHOW_NOW);
+          if (SystemClock.uptimeMillis() - resized.get() < 2000) mappedField(chain.getArg(0), "ix.a", "d").setInt(chain.getArg(0), SHOW_NOW);
           return chain.proceed();
         });
     // Holding a card offers its other sizes.
-    Class<?> card = cl.loadClass("mp.r");
+    Class<?> card = HookEnv.pinned(cl, "mp.r");
     Method cardInfo = card.getMethod("getCardInfo");
-    Constructor<?> entry = cl.loadClass("vz.d").getDeclaredConstructors()[0];
+    Constructor<?> entry = HookEnv.pinned(cl, "vz.d").getDeclaredConstructor(
+        Drawable.class, String.class, int.class,
+        cl.loadClass("com.oplus.mainpage.interfaces.ui.popup.PopupTextEllipsize"), int.class,
+        Drawable.class, String.class, String.class, View.OnClickListener.class, int.class);
     entry.setAccessible(true);
     HookEnv.hook(
-        card.getDeclaredMethod("x"),
+        HookEnv.pinnedMethod(cl, "mp.r", "x"),
         chain -> {
           List<?> menu = (List<?>) chain.proceed();
           Object shown = cardInfo.invoke(chain.getThisObject());
@@ -252,17 +281,19 @@ final class PanelWidgetHooks {
           Map<Integer, Callable<?>> sizes =
               info != null
                   ? widgetSizes(type, info, again.get())
-                  : stockSizes(shown, recommended ? recommendAgain : null, listed.get(), added.get());
+                  : recommended && recommendAgain == null
+                      ? Map.of()
+                      : stockSizes(shown, recommended ? recommendAgain : null, listed.get(), added.get());
           List<Object> out = new ArrayList<>(menu);
           // "위젯 세부 정보" is a Chinese page on OPPO's server that fails for most cards here. The global panel lacks it.
           View.OnClickListener details = appInfo(type, listed.get());
           Resources texts = HookEnv.application().getResources();
           int named = texts.getIdentifier("service_detail", "string", PANEL);
           for (int i = out.size() - 1; i >= 0 && named != 0; i--) {
-            if (!texts.getString(named).equals(get(out.get(i), "b"))) continue;
+            if (!texts.getString(named).equals(mappedField(out.get(i), "vz.d", "b").get(out.get(i)))) continue;
             Object old = out.remove(i);
             if (details != null)
-              out.add(i, entry.newInstance(get(old, "a"), tr("앱 정보"), 0, null, 0, null, null, null, details, 252));
+              out.add(i, entry.newInstance(mappedField(old, "vz.d", "a").get(old), tr("앱 정보"), 0, null, 0, null, null, null, details, 252));
           }
           for (int size : OFFERED) {
             Callable<?> change = sizes.get(size);
@@ -285,35 +316,22 @@ final class PanelWidgetHooks {
           return out;
         });
     // Turns a saved card into its place in the panel. A low card is laid out as one twice as high, with half the height.
-    HookEnv.hook(
-        Arrays.stream(cl.loadClass("wr.b").getDeclaredMethods())
-            .filter(m -> m.getName().equals("a") && m.getParameterCount() == 2)
-            .findFirst()
-            .get(),
-        chain -> {
-          Object saved = chain.getArg(0);
-          if (!isLowCard(saved)) return chain.proceed();
-          Object shown = copy(saved);
-          set(shown, "b", usual((int) get(saved, "b")));
-          Object place = chain.proceed(new Object[] {shown, chain.getArg(1)});
-          set(place, "height", lowHeight((int) get(place, "height")));
-          return place;
-        });
+    installLowPlace(cl);
     offerEmptyPlace(cl);
-    arrange(cl.loadClass("rs.f").getDeclaredMethod("a", List.class), "cardConfig");
-    arrange(cl.loadClass("Xr.y").getDeclaredMethod("g", int.class, List.class), "cardConfig");
-    arrange(cl.loadClass("fx.j").getDeclaredMethod("a", ArrayList.class), "displayInfo");
+    arrange(HookEnv.pinnedMethod(cl, "rs.f", "a", List.class), "cardConfig");
+    arrange(HookEnv.pinnedMethod(cl, "Xr.y", "g", int.class, List.class), "cardConfig");
+    arrange(HookEnv.pinnedMethod(cl, "fx.j", "a", ArrayList.class), "displayInfo");
     // The + list leaves out cards of a size it doesn't know, so it gets 4x1 ones as 4x2. Adding one goes by its number.
-    Class<?> update = cl.loadClass("Kq.c"), success = cl.loadClass("Kq.a");
+    Class<?> update = HookEnv.pinned(cl, "Kq.c"), success = HookEnv.pinned(cl, "Kq.a");
     for (Method fill :
         new Method[] {
-          cl.loadClass("An.o").getDeclaredMethod("p", update), cl.loadClass("Oj.d").getDeclaredMethod("a", update)
+          HookEnv.pinnedMethod(cl, "An.o", "p", update), HookEnv.pinnedMethod(cl, "Oj.d", "a", update)
         })
       HookEnv.hook(
           fill,
           chain -> {
             Object got = chain.getArg(0);
-            List<?> cards = success.isInstance(got) ? (List<?>) get(got, "a") : null;
+            List<?> cards = success.isInstance(got) ? (List<?>) mappedField(got, "Kq.a", "a").get(got) : null;
             if (cards == null) return chain.proceed();
             List<Object> shown = new ArrayList<>(cards);
             for (int i = 0; i < shown.size(); i++)
@@ -322,40 +340,76 @@ final class PanelWidgetHooks {
                 set(shown.get(i), "size", usual(WIDE));
               }
             got = copy(got); // The original goes to other parts of the panel too.
-            set(got, "a", shown);
+            mappedField(got, "Kq.a", "a").set(got, shown);
             return chain.proceed(new Object[] {got});
           });
+    installWidgetProviderCalls();
+    holdUpdates(cl);
+  }
+
+  private static void installLowPlace(ClassLoader cl) throws Exception {
+    HookEnv.hook(
+        HookEnv.pinnedMethod(cl, "wr.b", "a", HookEnv.pinned(cl, DISPLAY), String.class),
+        chain -> {
+          Object saved = chain.getArg(0);
+          if (!isLowCard(saved)) return chain.proceed();
+          Object shown = copy(saved);
+          mappedField(shown, DISPLAY, "b").setInt(shown, usual(mappedField(saved, DISPLAY, "b").getInt(saved)));
+          Object place = chain.proceed(new Object[] {shown, chain.getArg(1)});
+          set(place, "height", lowHeight((int) get(place, "height")));
+          return place;
+        });
+  }
+
+  private static void installWidgetProviderCalls() throws Exception {
     HookEnv.hook(
         ContentProviderClient.class.getMethod("call", String.class, String.class, Bundle.class),
         chain -> {
           Object result = chain.proceed();
           Bundle in = (Bundle) chain.getArg(2);
-          switch (String.valueOf(chain.getArg(0))) {
-            case "get_widget_info":
-              AppWidgetProviderInfo info = in == null ? null : widget(in.getInt("type"));
-              if (info == null) break;
-              Bundle answer = new Bundle();
-              answer.putParcelable("result", info);
-              return answer;
-            case "get_installed_widgets":
-              List<Parcelable> all = new ArrayList<>(in == null ? List.of() : widgets(in.getString("pkgName")));
-              if (all.isEmpty()) break;
-              Parcelable[] known = result == null ? null : ((Bundle) result).getParcelableArray("result");
-              if (known != null) all.addAll(0, Arrays.asList(known));
-              Bundle list = new Bundle();
-              list.putParcelableArray("result", all.toArray(new AppWidgetProviderInfo[0]));
-              return list;
-            default:
+          String method = String.valueOf(chain.getArg(0));
+          if ("get_widget_info".equals(method)) {
+            AppWidgetProviderInfo info = in == null ? null : widget(in.getInt("type"));
+            if (info == null) return result;
+            Bundle answer = new Bundle();
+            answer.putParcelable("result", info);
+            return answer;
+          }
+          if ("get_installed_widgets".equals(method)) {
+            Parcelable[] known = result instanceof Bundle ? ((Bundle) result).getParcelableArray("result") : null;
+            List<Parcelable> all = new ArrayList<>(in == null ? List.of() : widgets(in.getString("pkgName")));
+            if (all.isEmpty()) return result;
+            if (known != null) all.addAll(0, Arrays.asList(known));
+            Bundle list = new Bundle();
+            list.putParcelableArray("result", all.toArray(new AppWidgetProviderInfo[0]));
+            return list;
           }
           return result;
         });
-    holdUpdates(cl);
+  }
+
+  private static String[] widgetImages(
+      Context context, PackageManager packages, ApplicationInfo app, AppWidgetProviderInfo info, String pkg,
+      Map<File, Supplier<Drawable>> pictures) {
+    // The panel only reads image files, so XML icons and previews are drawn into its cache. The path changes on update.
+    String file = pkg + "_" + Integer.toHexString(app.sourceDir.hashCode()) + "_";
+    File icon = new File(context.getCacheDir(), PICTURES + "/" + file + "icon.png");
+    pictures.put(icon, () -> app.loadIcon(packages));
+    String preview = "file://" + icon;
+    if (info.previewImage != 0 && !isXml(packages, app, info.previewImage)) {
+      preview = "android.resource://" + pkg + "/" + info.previewImage;
+    } else if (info.previewImage != 0) {
+      File drawn = new File(icon.getParentFile(), file + info.previewImage + ".png");
+      pictures.put(drawn, () -> info.loadPreviewImage(context, 0));
+      preview = "file://" + drawn;
+    }
+    return new String[] {"file://" + icon, preview};
   }
 
   private static void installKorean(ClassLoader cl) throws Exception {
     // The tabs above the list; their names come from OPPO's server.
     HookEnv.hook(
-        cl.loadClass("Jn.p").getDeclaredConstructor(int.class, String.class, int.class, List.class, boolean.class),
+        HookEnv.pinned(cl, "Jn.p").getDeclaredConstructor(int.class, String.class, int.class, List.class, boolean.class),
         chain -> {
           Object[] args = chain.getArgs().toArray();
           String name = PanelNames.korean((String) args[1]);
@@ -386,11 +440,13 @@ final class PanelWidgetHooks {
     // for that changes more than this, so it says yes only inside these methods.
     ThreadLocal<Method> abroad = new ThreadLocal<>();
     List<Method> parts = new ArrayList<>();
-    for (Method m : cl.loadClass("An.v").getDeclaredMethods()) if (m.getName().equals("b")) parts.add(m);
-    Class<?> all = cl.loadClass("com.oplus.assistantscreen.card.store.ui.fragment.CardStoreAllTabFragment");
-    parts.add(all.getDeclaredMethod("s", List.class));
-    parts.add(all.getDeclaredMethod("p", Map.class));
-    Method widgets = cl.loadClass("fo.n").getDeclaredMethod("invokeSuspend", Object.class); // One app's widgets.
+    parts.add(HookEnv.pinnedMethod(cl, "An.v", "b",
+        cl.loadClass("com.oplus.assistantscreen.card.store.network.model.OpenSource"),
+        HookEnv.pinned(cl, "kotlin.coroutines.jvm.internal.ContinuationImpl")));
+    String all = "com.oplus.assistantscreen.card.store.ui.fragment.CardStoreAllTabFragment";
+    parts.add(HookEnv.pinnedMethod(cl, all, "s", List.class));
+    parts.add(HookEnv.pinnedMethod(cl, all, "p", Map.class));
+    Method widgets = HookEnv.pinned(cl, "fo.n").getDeclaredMethod("invokeSuspend", Object.class); // One app's widgets.
     parts.add(widgets);
     for (Method part : parts) {
       HookEnv.deoptimize(part); // The check is small enough to be compiled into it.
@@ -406,10 +462,10 @@ final class PanelWidgetHooks {
           });
     }
     HookEnv.hook(
-        cl.loadClass("tn.h").getDeclaredMethod("b"), chain -> abroad.get() != null ? true : chain.proceed());
+        HookEnv.pinnedMethod(cl, "tn.h", "b"), chain -> abroad.get() != null ? true : chain.proceed());
     // The page of one app asks another method, whose answer the panel would keep if it changed while the list loads.
     HookEnv.hook(
-        cl.loadClass("b3.b").getDeclaredMethod("i"), chain -> widgets.equals(abroad.get()) ? true : chain.proceed());
+        HookEnv.pinnedMethod(cl, "b3.b", "i"), chain -> widgets.equals(abroad.get()) ? true : chain.proceed());
   }
 
   /** The panel resizes a widget by itself when its size in the list changes. */
@@ -456,9 +512,8 @@ final class PanelWidgetHooks {
   private static Callable<?> recommend(
       ClassLoader cl, AtomicReference<Object> panel, AtomicReference<List<Object>> listed, AtomicReference<Object> added)
       throws Exception {
-    Method config = cl.loadClass("Nq.g").getDeclaredMethod("g", int.class);
+    Method config = HookEnv.pinnedMethod(cl, "Nq.g", "g", int.class);
     config.setAccessible(true);
-    Class<?> filters = cl.loadClass("Xr.g");
     String model = "com.oplus.assistantscreen.operation.recommend.data.model.Recommend";
     Class<?> data = cl.loadClass(model + "Data");
     Constructor<?> entry =
@@ -466,13 +521,11 @@ final class PanelWidgetHooks {
             .filter(c -> c.getParameterCount() == 21)
             .findFirst()
             .orElseThrow();
-    Method all = filters.getDeclaredMethod("c");
+    Method all = HookEnv.pinnedMethod(cl, "Xr.g", "c");
     Method run =
-        Arrays.stream(filters.getDeclaredMethods())
-            .filter(m -> m.getName().equals("b") && m.getParameterCount() == 3 && m.getParameterTypes()[1] == data)
-            .findFirst()
-            .orElseThrow();
-    Method arrive = cl.loadClass("Tr.n").getDeclaredMethod("invoke", Object.class);
+        HookEnv.pinnedMethod(cl, "Xr.g", "b", List.class, data,
+            HookEnv.pinned(cl, "kotlin.coroutines.jvm.internal.ContinuationImpl"));
+    Method arrive = HookEnv.pinned(cl, "Tr.n").getDeclaredMethod("invoke", Object.class);
     for (AccessibleObject member : new AccessibleObject[] {entry, all, run, arrive}) member.setAccessible(true);
     AtomicReference<Callable<?>> again = new AtomicReference<>(() -> null);
     HookEnv.hook(
@@ -523,8 +576,8 @@ final class PanelWidgetHooks {
     ThreadLocal<Boolean> filling = new ThreadLocal<>();
     for (Method fill :
         new Method[] {
-          cl.loadClass("qs.b").getDeclaredMethod("a", List.class),
-          cl.loadClass("qs.e").getDeclaredMethod("a", List.class, List.class)
+          HookEnv.pinnedMethod(cl, "qs.b", "a", List.class),
+          HookEnv.pinnedMethod(cl, "qs.e", "a", List.class, List.class)
         }) {
       HookEnv.deoptimize(fill); // The lookup may be compiled into it.
       HookEnv.hook(
@@ -545,41 +598,50 @@ final class PanelWidgetHooks {
           return card != null && filling.get() != null && !isUseful(card) ? null : card;
         });
     // The panel binds a new widget each time it shows a recommended one and never drops it, so an earlier one is reused.
-    HookEnv.hook(
-        cl.loadClass("Lo.x").getDeclaredConstructors()[0],
-        chain -> {
-          Object result = chain.proceed(), info = get(chain.getThisObject(), "a");
-          if ((int) get(info, "cardId") < RECOMMENDED || (int) get(info, "appWidgetId") >= 0) return result;
-          AppWidgetProviderInfo widget = widget((int) get(info, "type"));
-          if (widget == null || added.get() == null) return result;
-          Set<Object> own = new HashSet<>();
-          for (Object saved : (List<?>) get(added.get(), "g")) own.add(get(get(saved, "a"), "k"));
-          Method host = chain.getThisObject().getClass().getDeclaredMethod("f");
-          host.setAccessible(true);
-          AppWidgetManager manager = AppWidgetManager.getInstance(HookEnv.application());
-          for (int id : ((AppWidgetHost) host.invoke(chain.getThisObject())).getAppWidgetIds()) {
-            AppWidgetProviderInfo bound = own.contains(id) ? null : manager.getAppWidgetInfo(id);
-            if (bound != null && bound.provider.equals(widget.provider)) {
-              set(info, "appWidgetId", id);
-              break;
+    try {
+      Method host = HookEnv.pinnedMethod(cl, "Lo.x", "f");
+      host.setAccessible(true);
+      HookEnv.hook(
+          HookEnv.pinned(cl, "Lo.x").getDeclaredConstructor(
+              cl.loadClass("com.oplus.assistantscreen.cardcontainer.model.CardInfo"), HookEnv.pinned(cl, "Hn.a")),
+          chain -> {
+            Object result = chain.proceed(), info = mappedField(chain.getThisObject(), "Lo.x", "a").get(chain.getThisObject());
+            if ((int) get(info, "cardId") < RECOMMENDED || (int) get(info, "appWidgetId") >= 0) return result;
+            AppWidgetProviderInfo widget = widget((int) get(info, "type"));
+            if (widget == null || added.get() == null) return result;
+            Set<Object> own = new HashSet<>();
+            for (Object saved : (List<?>) mappedField(added.get(), "Nv.O", "g").get(added.get())) own.add(displayValue(savedDisplay(saved), "k"));
+            AppWidgetManager manager = AppWidgetManager.getInstance(HookEnv.application());
+            for (int id : ((AppWidgetHost) host.invoke(chain.getThisObject())).getAppWidgetIds()) {
+              AppWidgetProviderInfo bound = own.contains(id) ? null : manager.getAppWidgetInfo(id);
+              if (bound != null && bound.provider.equals(widget.provider)) {
+                set(info, "appWidgetId", id);
+                break;
+              }
             }
-          }
-          return result;
-        });
+            return result;
+          });
+    } catch (Exception | LinkageError missingReuse) {
+      HookEnv.info("Panel widget reuse skipped");
+    }
     // The panel enlarges a widget lower than its place until it fills the height, which cuts off its sides.
-    HookEnv.hook(
-        cl.loadClass("J4.a").getDeclaredMethod("c"),
-        chain -> {
-          Object result = chain.proceed();
-          ViewGroup host = (ViewGroup) get(chain.getThisObject(), "b");
-          View child = host.getChildAt(0);
-          if (child == null || child.getScaleX() <= 1 || child.getWidth() == 0 || child.getHeight() == 0) return result;
-          float fit =
-              Math.max(1, Math.min(1f * host.getWidth() / child.getWidth(), 1f * host.getHeight() / child.getHeight()));
-          child.setScaleX(fit);
-          child.setScaleY(fit);
-          return result;
-        });
+    try {
+      HookEnv.hook(
+          HookEnv.pinnedMethod(cl, "J4.a", "c"),
+          chain -> {
+            Object result = chain.proceed();
+            ViewGroup host = (ViewGroup) mappedField(chain.getThisObject(), "J4.a", "b").get(chain.getThisObject());
+            View child = host.getChildAt(0);
+            if (child == null || child.getScaleX() <= 1 || child.getWidth() == 0 || child.getHeight() == 0) return result;
+            float fit =
+                Math.max(1, Math.min(1f * host.getWidth() / child.getWidth(), 1f * host.getHeight() / child.getHeight()));
+            child.setScaleX(fit);
+            child.setScaleY(fit);
+            return result;
+          });
+    } catch (Exception | LinkageError missingFit) {
+      HookEnv.info("Panel widget fit skipped");
+    }
     return () -> again.get().call();
   }
 
@@ -624,7 +686,7 @@ final class PanelWidgetHooks {
   private static List<Object> suggested(List<Object> cards, Object added) throws ReflectiveOperationException {
     Map<Object, Object> widgets = new HashMap<>();
     Set<Object> types = new HashSet<>(), placed = new HashSet<>();
-    if (added != null) for (Object saved : (List<?>) get(added, "g")) types.add(get(get(saved, "a"), "d"));
+    if (added != null) for (Object saved : (List<?>) mappedField(added, "Nv.O", "g").get(added)) types.add(displayValue(savedDisplay(saved), "d"));
     // The panel's own list of cards the user removed or doesn't want recommended.
     String refused =
         HookEnv.application()
@@ -662,9 +724,14 @@ final class PanelWidgetHooks {
     if (now == null || added == null) return out;
     Class<?> from = added.getClass().getClassLoader().loadClass("com.oplus.card.display.domain.From");
     Object idle = from.getField("FROM_IDLE").get(null);
-    Method add =
-        added.getClass().getMethod("c", int.class, int.class, int.class, int.class, from, Integer.class, Bundle.class);
-    Method remove = added.getClass().getMethod("m", int.class, int.class, int.class, from);
+    Method add, remove;
+    try {
+      add = HookEnv.pinnedMethod(added.getClass().getClassLoader(), "Nv.O", "c", int.class, int.class, int.class, int.class, from, Integer.class, Bundle.class);
+      remove = HookEnv.pinnedMethod(added.getClass().getClassLoader(), "Nv.O", "m", int.class, int.class, int.class, from);
+    } catch (Exception | LinkageError missingSwap) {
+      HookEnv.info("Panel card size swap skipped");
+      return out;
+    }
     List<Object> alike = alike(now, cards);
     for (Object card : alike) {
       int size = (int) get(card, "size");
@@ -679,9 +746,9 @@ final class PanelWidgetHooks {
               return recommendAgain.call();
             }
             int place = 0;
-            for (Object saved : (List<?>) get(added, "g")) {
-              Object old = get(saved, "a");
-              if ((int) get(old, "d") == type && (int) get(old, "e") == id && (int) get(old, "i") == host) {
+            for (Object saved : (List<?>) mappedField(added, "Nv.O", "g").get(added)) {
+              Object old = savedDisplay(saved);
+              if (displayValue(old, "d") == type && displayValue(old, "e") == id && displayValue(old, "i") == host) {
                 // Added first, so a refusal (the panel is full) leaves the old card alone.
                 Object refused = add.invoke(added, (int) get(card, "type"), place, -1, 0, idle, null, null);
                 if ((int) refused == 0) remove.invoke(added, type, id, host, idle);
@@ -719,9 +786,11 @@ final class PanelWidgetHooks {
     AtomicReference<Runnable> fit = new AtomicReference<>(() -> {});
     ThreadLocal<Map<Object, Object>> filling = new ThreadLocal<>();
     // Fills the lines, then calls the next one, which puts the original cards back.
+    Method emptyPlace = HookEnv.pinnedMethod(cl, "kx.f", "c", cl.loadClass("com.oplus.card.display.domain.From"), List.class);
+    if (emptyPlace.getReturnType() != void.class || Modifier.isStatic(emptyPlace.getModifiers()))
+      throw new NoSuchMethodException("kx.f.c");
     HookEnv.hook(
-        cl.loadClass("kx.f")
-            .getDeclaredMethod("c", cl.loadClass("com.oplus.card.display.domain.From"), List.class),
+        emptyPlace,
         chain -> {
           Map<Object, Object> originals = new IdentityHashMap<>();
           List<Object> counted = usual((List<?>) chain.getArg(1), null, originals);
@@ -733,7 +802,7 @@ final class PanelWidgetHooks {
           }
         });
     HookEnv.hook(
-        cl.loadClass("kx.f").getDeclaredMethod("a", ArrayList.class),
+        HookEnv.pinnedMethod(cl, "kx.f", "a", ArrayList.class),
         chain -> {
           @SuppressWarnings("unchecked")
           List<Object> cards = (List<Object>) chain.getArg(0);
@@ -744,12 +813,12 @@ final class PanelWidgetHooks {
           cards.clear();
           cards.addAll(counted);
           for (int i = 1; i < cards.size(); i++)
-            if ((int) get(cards.get(i), "d") == EMPTY_PLACE) low.set(isLowCard(cards.get(i - 1)));
+            if (displayValue(cards.get(i), "d") == EMPTY_PLACE) low.set(isLowCard(cards.get(i - 1)));
           new Handler(Looper.getMainLooper()).post(() -> fit.get().run());
           return result;
         });
     HookEnv.hook(
-        cl.loadClass("Yw.h").getDeclaredConstructor(Context.class),
+        HookEnv.pinned(cl, "Yw.h").getDeclaredConstructor(Context.class),
         chain -> {
           Object result = chain.proceed();
           View view = (View) chain.getThisObject();
@@ -820,13 +889,16 @@ final class PanelWidgetHooks {
   }
 
   /** In a saved card, or in an entry of the card list. */
-  private static Field size(Object card) {
-    return HookEnv.field(card.getClass(), "b", "size");
+  private static Field size(Object card) throws ReflectiveOperationException {
+    return HookEnv.pinned(card.getClass().getClassLoader(), DISPLAY).isInstance(card)
+        ? mappedField(card, DISPLAY, "b") : HookEnv.field(card.getClass(), "size");
   }
 
   private static boolean isLowCard(Object card) throws ReflectiveOperationException {
-    return (int) size(card).get(card) >= LOW
-        && (int) HookEnv.field(card.getClass(), "d", "type").get(card) >= FIRST_TYPE;
+    int cardSize = (int) size(card).get(card);
+    int type = HookEnv.pinned(card.getClass().getClassLoader(), DISPLAY).isInstance(card)
+        ? displayValue(card, "d") : HookEnv.field(card.getClass(), "type").getInt(card);
+    return cardSize >= LOW && type >= FIRST_TYPE;
   }
 
   /** Two 2x1 cards and the gap fill a 2x2 card. */
@@ -840,7 +912,7 @@ final class PanelWidgetHooks {
     Map<View, Long> touches = new WeakHashMap<>();
     Map<View, RemoteViews[]> waiting = new WeakHashMap<>();
     HookEnv.hook(
-        cl.loadClass("Qo.g").getDeclaredMethod("dispatchTouchEvent", MotionEvent.class),
+        HookEnv.pinned(cl, "Qo.g").getDeclaredMethod("dispatchTouchEvent", MotionEvent.class),
         chain -> {
           // Scrolling over a widget ends in a cancel instead.
           if (((MotionEvent) chain.getArg(0)).getActionMasked() == MotionEvent.ACTION_UP)
@@ -850,13 +922,13 @@ final class PanelWidgetHooks {
     // What changed while the panel was closed arrives right after this and must not wait.
     long[] opened = {0};
     HookEnv.hook(
-        cl.loadClass("Qo.b").getDeclaredMethod("startListening"),
+        HookEnv.pinned(cl, "Qo.b").getDeclaredMethod("startListening"),
         chain -> {
           opened[0] = SystemClock.uptimeMillis();
           return chain.proceed();
         });
     HookEnv.hook(
-        cl.loadClass("Qo.a").getDeclaredMethod("updateAppWidget", RemoteViews.class),
+        HookEnv.pinned(cl, "Qo.a").getDeclaredMethod("updateAppWidget", RemoteViews.class),
         chain -> {
           AppWidgetHostView view = (AppWidgetHostView) chain.getThisObject();
           RemoteViews next = (RemoteViews) chain.getArg(0);
@@ -953,7 +1025,15 @@ final class PanelWidgetHooks {
 
   private static AppWidgetProviderInfo widget(int type) {
     if (type < FIRST_TYPE) return null;
-    for (AppWidgetProviderInfo info : widgets(null)) if (type(info.provider) == type) return info;
+    ComponentName target = null;
+    SharedPreferences saved = HookEnv.application().getSharedPreferences("spectrum_widgets", Context.MODE_PRIVATE);
+    for (Map.Entry<String, ?> entry : saved.getAll().entrySet())
+      if (entry.getValue() instanceof Integer && (Integer) entry.getValue() == type) {
+        target = ComponentName.unflattenFromString(entry.getKey());
+        break;
+      }
+    if (target == null) return null;
+    for (AppWidgetProviderInfo info : widgets(null)) if (target.equals(info.provider)) return info;
     return null;
   }
 
@@ -963,10 +1043,13 @@ final class PanelWidgetHooks {
         HookEnv.application().getSharedPreferences("spectrum_widgets", Context.MODE_PRIVATE);
     String key = widget.flattenToString();
     int type = saved.getInt(key, 0);
-    if (type != 0) return type;
-    type = FIRST_TYPE + saved.getAll().size();
-    saved.edit().putInt(key, type).apply();
-    return type;
+    if (type >= FIRST_TYPE) return type;
+    Set<Integer> used = new HashSet<>();
+    for (Object value : saved.getAll().values()) if (value instanceof Integer) used.add((Integer) value);
+    int next = FIRST_TYPE;
+    while (used.contains(next)) next++;
+    saved.edit().putInt(key, next).apply();
+    return next;
   }
 
   private static List<Object> withWidgets(List<?> cards) throws ReflectiveOperationException {
@@ -975,9 +1058,14 @@ final class PanelWidgetHooks {
     Set<Object> known = new HashSet<>();
     Context context = HookEnv.application();
     Set<Object> owners = new HashSet<>();
-    if (context != null)
-      for (AppWidgetProviderInfo info : AppWidgetManager.getInstance(context).getInstalledProviders())
-        owners.add(info.provider.getPackageName());
+    if (context != null) {
+      try {
+        for (AppWidgetProviderInfo info : AppWidgetManager.getInstance(context).getInstalledProviders())
+          owners.add(info.provider.getPackageName());
+      } catch (RuntimeException e) {
+        HookEnv.error("Panel widget owners", e);
+      }
+    }
     // The mini program version of an app's card names the panel as its owner, but shares the app's group.
     Set<Object> paused = new HashSet<>();
     for (Object card : cards) if (isPaused((String) get(card, "packageName"))) paused.add(get(card, "groupId"));
@@ -986,7 +1074,12 @@ final class PanelWidgetHooks {
       boolean hide =
           isPaused((String) get(card, "packageName"))
               || PANEL.equals(get(card, "packageName")) && paused.contains(get(card, "groupId"));
-      card = inKorean ? korean(card) : copy(card);
+      try {
+        card = inKorean ? korean(card) : copy(card);
+      } catch (ReflectiveOperationException | RuntimeException e) {
+        HookEnv.error("Panel card translation", e);
+        card = copy(card);
+      }
       if (hide) set(card, "reservedFlag", (int) get(card, "reservedFlag") | HIDDEN);
       // OPPO leaves this empty, and then the home screen list has one row for an app's cards and one for its widgets.
       Object pkg = get(card, "packageName");
@@ -995,38 +1088,37 @@ final class PanelWidgetHooks {
       if (((int) get(card, "reservedFlag") & HIDDEN) != HIDDEN) known.add(pkg);
     }
     if (!addsWidgets || cards.isEmpty() || context == null) return all;
+    try {
+      return appendWidgets(context, cards, new ArrayList<>(all), known);
+    } catch (ReflectiveOperationException | RuntimeException e) {
+      HookEnv.error("Panel widget list", e);
+      return all;
+    }
+  }
+
+  private static List<Object> appendWidgets(Context context, List<?> cards, List<Object> all, Set<Object> known)
+      throws ReflectiveOperationException {
     PackageManager packages = context.getPackageManager();
     Map<File, Supplier<Drawable>> pictures = new HashMap<>();
     for (AppWidgetProviderInfo info : widgets(null)) {
       String pkg = info.provider.getPackageName();
       if (known.contains(pkg) || isPaused(pkg)) continue;
       ApplicationInfo app = info.getActivityInfo().applicationInfo;
-      // The panel only reads image files, so XML icons and previews are drawn into its cache. The path changes on update.
-      String file = pkg + "_" + Integer.toHexString(app.sourceDir.hashCode()) + "_";
-      File icon = new File(context.getCacheDir(), PICTURES + "/" + file + "icon.png");
-      pictures.put(icon, () -> app.loadIcon(packages));
-      String preview = "file://" + icon;
-      if (info.previewImage != 0 && !isXml(packages, app, info.previewImage)) {
-        preview = "android.resource://" + pkg + "/" + info.previewImage;
-      } else if (info.previewImage != 0) {
-        File drawn = new File(icon.getParentFile(), file + info.previewImage + ".png");
-        pictures.put(drawn, () -> info.loadPreviewImage(context, 0));
-        preview = "file://" + drawn;
-      }
+      String[] images = widgetImages(context, packages, app, info, pkg, pictures);
       Object card = copy(cards.get(0));
       int type = type(info.provider);
       set(card, "type", type);
       set(card, "groupId", FIRST_TYPE | pkg.hashCode() & 0xFFFFF);
       set(card, "groupTitle", app.loadLabel(packages).toString());
-      set(card, "groupIcon", "file://" + icon);
+      set(card, "groupIcon", images[0]);
       set(card, "category", WIDGET);
       set(card, "displayArea", PANEL_ONLY);
       set(card, "size", size(type, info));
       set(card, "name", info.loadLabel(packages));
       set(card, "packageName", pkg);
       set(card, "componentName", info.provider.getClassName());
-      set(card, "preview", preview);
-      set(card, "previewSw480", preview);
+      set(card, "preview", images[1]);
+      set(card, "previewSw480", images[1]);
       set(card, "defaultSubscribed", 0);
       set(card, "reservedFlag", 0);
       for (String text : new String[] {"desc", "serviceId", "settingUrl"}) set(card, text, "");
@@ -1041,7 +1133,7 @@ final class PanelWidgetHooks {
   /** OPPO's own cards arrive in Korean where they work outside China, so a Chinese name marks a Chinese service. */
   private static Object korean(Object card) throws ReflectiveOperationException {
     int flags = (int) get(card, "reservedFlag");
-    if ((flags & HIDDEN) == HIDDEN) return card;
+    if ((flags & HIDDEN) == HIDDEN) return copy(card);
     String name = PanelNames.korean((String) get(card, "name"));
     String group = PanelNames.korean((String) get(card, "groupTitle"));
     card = copy(card);
@@ -1128,6 +1220,34 @@ final class PanelWidgetHooks {
         f.set(copy, f.get(card));
       }
     return copy;
+  }
+
+  private static Field mappedField(Object card, String owner, String name) throws ReflectiveOperationException {
+    Field field = HookEnv.pinnedField(card.getClass().getClassLoader(), owner, name);
+    if (!field.getDeclaringClass().isInstance(card)) throw new NoSuchFieldException(owner + "." + name);
+    return field;
+  }
+
+  private static int displayValue(Object display, String name) throws ReflectiveOperationException {
+    return mappedField(display, DISPLAY, name).getInt(display);
+  }
+
+  private static Object savedDisplay(Object saved) throws ReflectiveOperationException {
+    return uniqueField(saved.getClass(), HookEnv.pinned(saved.getClass().getClassLoader(), DISPLAY)).get(saved);
+  }
+
+  static Field uniqueField(Class<?> owner, Class<?> type) throws NoSuchFieldException {
+    Field found = null;
+    for (Class<?> c = owner; c != null; c = c.getSuperclass()) {
+      for (Field field : c.getDeclaredFields()) {
+        if (Modifier.isStatic(field.getModifiers()) || field.getType() != type) continue;
+        if (found != null) throw new NoSuchFieldException("Ambiguous " + type.getName());
+        found = field;
+      }
+    }
+    if (found == null) throw new NoSuchFieldException(type.getName());
+    found.setAccessible(true);
+    return found;
   }
 
   private static Object get(Object card, String name) throws ReflectiveOperationException {

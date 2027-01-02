@@ -445,7 +445,7 @@ This moved from **Audio** to **Developer**. If you already used it, it stays on 
 
 Keep Bluetooth, System UI and the stock in-call, Contacts and Messages apps installed and enabled. You can turn the link off even when one is missing.
 
-Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported.
+Connects calls, call history and texts of an Android phone you choose to the stock apps over Bluetooth. You can make and take calls, and send and receive texts. The phone's contacts are not copied; names come from the tablet's contacts. Sending pictures is not supported. The Phone and Messages screen integration runs only on the Chinese ROM.
 
 1. Pair the phone over Bluetooth.
 2. Choose the phone under **Choose source devices (원본 기기 선택)**. Only phones, tablets and laptops are shown at first; tap **Show other devices (다른 기기 보기)** below the list for the rest. Up to four devices; a device you did not choose is not connected.

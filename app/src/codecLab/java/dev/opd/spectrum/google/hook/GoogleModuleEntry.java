@@ -99,6 +99,7 @@ public final class GoogleModuleEntry extends XposedModule {
       return;
     }
     if (!param.isFirstPackage() || !Firmware.supported()) return;
+    HookEnv.app(param.getApplicationInfo());
     if (param.getPackageName().equals("com.android.settings")) {
       run("Google services row", () -> GlobalHooks.installSettings(param.getClassLoader()));
       run("Google services search", () -> GlobalHooks.installSettingsSearch(param.getClassLoader()));

@@ -145,6 +145,7 @@
     <string name="bt_phone_warn">폰이 Bluetooth로 연결된 동안에만 동작합니다.</string>
     <string name="earbuds_title">블루투스 기기 이미지 및 아이콘</string>
     <string name="earbuds_help">다른 회사 이어폰의 이미지와 아이콘을 고릅니다.</string>
+    <string name="earbuds_warn">일부 기기에서는 이미지가 바뀌지 않을 수 있습니다.</string>
     <string name="earbuds_info">OPPO는 다른 회사 이어폰을 모두 헤드폰으로 표시합니다.\n# 기기 이미지\n내 기기에서 기기를 길게 누르거나, Bluetooth 기기 설정에서 바꿉니다.\n# 기기 아이콘\nBluetooth 목록과 위젯의 기기 목록에 쓰입니다. Bluetooth 기기 설정에서 바꿉니다.</string>
     <string name="power_title">전원 버튼</string>
     <string name="power_help">전원 버튼 두 번 누르기와 전원 메뉴의 소프트 재부팅을 설정합니다.</string>
