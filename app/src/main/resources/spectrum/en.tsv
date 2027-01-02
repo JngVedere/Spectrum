@@ -1046,8 +1046,6 @@ Circle to Search, Google 서비스	Circle to Search, Google services
 AI 배터리 요약 설정을 저장하지 못했습니다. 다시 시도하세요.	The AI battery summary could not be saved. Try again.
 배터리	Battery
 AI 배터리 요약	AI battery summary
-화면 조절, 고급 설정, 시스템 바로가기	Display controls, advanced settings and system shortcuts
-화면 조절	Display controls
 권한 및 원복	Permissions & restore
 루트 권한	Root access
 루트 권한으로 설정을 변경합니다.	Settings are changed with root access.
@@ -1084,7 +1082,6 @@ ColorOS 17 상세 설정	ColorOS 17 advanced options
 창 애니메이션	Window animation
 화면 전환 애니메이션	Transition animation
 애니메이터 길이	Animator duration
-OpdCTS 설정	OpdCTS settings
 처음 바꾸기 전 값을 이 기기에 보관합니다. Spectrum의 설정 백업과 모두 끄기에는 포함되지 않습니다.	Original values are kept on this device. Spectrum’s settings backup and Turn off all do not cover these changes.
 OpdCTS 옵션 검색	Search OpdCTS options
 ColorOS 버전에 따라 값이 저장되어도 적용되지 않을 수 있습니다.	Some versions of ColorOS may ignore these settings even after saving them.
@@ -1099,9 +1096,7 @@ ColorOS 버전에 따라 값이 저장되어도 적용되지 않을 수 있습�
 모든 앱의 창 크기 조절 허용	Allow resizing all apps
 크기 조절 미지원 앱도 멀티 윈도우 허용	Allow non-resizable apps in multi-window mode
 게임 중 플로팅 창 자동 축소	Shrink floating windows during games
-앱과 권한	Apps and permissions
 앱 관리	Manage apps
-알림 접근 권한	Notification access
 다른 앱 위에 표시	Display over other apps
 기기 설정	Device settings
 언어 설정	Language settings
@@ -1169,3 +1164,141 @@ ColorOS 앱 설치 검사 설정을 바꾸지 못했습니다. 다시 시도하�
 원래대로 돌렸습니다. 소프트 재부팅하면 반영됩니다.	Restored. Applies after a soft reboot.
 ColorOS 앱 설치 검사를 건너뜁니다.	ColorOS install scan will be skipped.
 ColorOS 기본 앱 설치 검사로 돌렸습니다.	Restored ColorOS’s default install scan.
+0.0 (순수 블랙)	0.0 (Black)
+8.0 (중간)	8.0 (Mid)
+20.0 (부드러움)	20.0 (Soft)
+100 (기본)	100 (Default)
+88 (완화)	88 (Softer)
+80 (저휘도)	80 (Dim)
+1~64자, 앞뒤 공백·제어 문자·맨 앞 '-'는 쓸 수 없습니다.	Use 1 to 64 characters, without leading or trailing spaces, control characters or a leading '-'.
+ADFR 가변 주사율 OTI 비활성화	Disable ADFR variable refresh OTI
+AOSP 색상 모드	AOSP color mode
+AOSP 제스처 탐색 설정	AOSP gesture navigation settings
+AOSP 한 손 모드	AOSP one-handed mode
+APK 설치 사전 스캔	APK pre-install scan
+Bluetooth LE Audio 공유	Bluetooth LE Audio sharing
+ColorOS 분할/자유형 창 리사이즈 허용	Allow ColorOS split/freeform resizing
+ColorOS 하드웨어 화이트 포인트 감소	ColorOS hardware reduce white point
+ColorOS 한 손 모드	ColorOS one-handed mode
+Holo Audio 공간 음향	Holo Audio spatial sound
+OReality 음향 효과	OReality sound effects
+OpdCTS 메뉴의 기능과 화면, 앱 아이콘	OpdCTS menu features, screens and app icon
+OpdCTS는 같은 개발자가 만든 비루팅 앱입니다.	OpdCTS is an app for devices without root, made by the same developer.
+⚠ 90Hz를 지원하지 않는 앱에서 부자연스러운 움직임을 보일 수 있습니다.	⚠ Apps that do not support 90Hz may animate unevenly.
+⚠ 게임 등 지원 앱에서만 144Hz로 동작하며 발열·배터리 소모가 많아집니다.	⚠ Runs at 144Hz only in supported apps (for example games) and increases heat and battery use.
+⚠ 기기의 발열량과 배터리 소모량이 많아집니다.	⚠ Increases device heat and battery use.
+⚠ 오포 패드 미니에서 정상적으로 동작하지 않을 수 있습니다.	⚠ May not work properly on OPPO Pad Mini.
+가장자리 제스처 오터치 폭 축소	Reduce edge gesture mistouch zone
+강제 60Hz 고정	Force 60Hz refresh rate
+개발자 옵션의 ‘Disable system optimization’은 원래 영어에서만 보입니다. 켜면 한국어에서도 보입니다.	'Disable system optimization' in Developer options normally appears only in English. Turning this on also shows it in Korean.
+개인정보	Privacy
+검색	Search
+광고 방어 스위치	Ad defender switch
+광고 추적	Ad tracking
+권한 설정	Permissions
+기기 및 앱 알림	Device & app notifications
+기기 이름	Device name
+기기 이름 (시스템)	Device name (system)
+기기 이름 변경	Rename device
+기반 버전 %s · GPL-3.0-only	Based on version %s · GPL-3.0-only
+기본값	Default
+다크모드 배경 최대 휘도	Dark mode max background luma
+다크모드 상세 설정	Dark mode settings
+다크모드 텍스트 최소 휘도	Dark mode min text luma
+도구, 보호, 고급 설정	Tools, protection and advanced settings
+독 확장 영역	Dock expanded area
+돌비/HDR 밝기 부스트	Dolby/HDR brightness boost
+듀얼 블루투스 이어폰	Dual Bluetooth audio
+드래그 앤 드롭(멀티창) 설정	Drag & drop (multi-window) settings
+디스플레이	Display
+디스플레이 · 다크모드 · 블러 · 색감	Display · Dark mode · Blur · Color
+라이선스	License
+라이선스 전문	License text
+멀미 방지 (모션 큐)	Motion sickness relief (Motion cues)
+미지 APK 서버 업로드	Upload unknown APKs to server
+배터리 · 전력 소비 관리	Battery & power consumption
+배터리 · 충전 · 오디오 · 프라이버시	Battery · Charging · Audio · Privacy
+변경	Change
+부드러움	Smooth
+분할 화면 상세 설정	Split screen settings
+블루투스 이름	Bluetooth name
+비활성화된 앱 관리	Disabled apps manager
+빠름	Fast
+상단 알림창	Status bar
+상단바 터치 맨 위로 스크롤 활성화	Enable tap status bar to scroll to top
+상태바 실시간 네트워크 속도	Real-time network speed in status bar
+색상 대비	Color contrast
+서드파티 앱 예측 뒤로가기	Predictive back for third-party apps
+설정 내 맞춤형 추천	Personalized recommendations in Settings
+소스 코드	Source code
+숨겨진 보안 설정 열기	Open hidden security settings
+시스템 UI 튜너	System UI Tuner
+시스템 내비게이션 상세	System navigation settings
+시스템 최적화 비활성화 항목 표시	Show 'Disable system optimization'
+실험적 기능	Experimental features
+싱글 펄스 눈 보호 디밍	Single-pulse eye-care dimming
+아래 버튼은 작업 표시줄이 켜져 있어야 보입니다.	The buttons below show only while the taskbar is on.
+알림 빠른 답장 플로팅 창	Floating window quick reply
+알림 아이콘 앱 원본 색상 표시	Show original app icon colors in notifications
+알림창 · 제어센터 분리형	Split notifications & Control Center
+앱 배터리 사용량	App battery usage
+앱 실행 애니메이션 속도	App launch animation speed
+앱별 개별 볼륨 조절	Per-app volume control
+얼굴 인식 자동 회전	Face-detection auto-rotate
+예측 뒤로가기 · 네트워크 속도 · 제어센터 분리 · 맨 위로 스크롤	Predictive back · Network speed · Split quick settings · Scroll to top
+온라인 인증 없이 바꿉니다. 블루투스와 핫스팟 이름도 함께 바뀝니다.	Changes the name without online verification. Bluetooth and hotspot names change too.
+외부 모니터 강제 데스크톱 모드	Force desktop mode on external displays
+유리 질감 머티리얼 블러	Glass material blur
+유리 카드 테두리 스트로크	Glass card border stroke
+유체 클라우드 애니메이션 끄기	Disable Fluid Cloud animations
+이름을 입력하세요.	Enter a name.
+자동 밝기 설정	Adaptive brightness
+작업 표시줄: Breeno 버튼	Taskbar: Breeno button
+작업 표시줄: 전체 앱 서랍 버튼	Taskbar: All apps drawer button
+저발열 충전	Low-heat charging
+적응형 전력 모드	Adaptive power mode
+전원 메뉴 설정	Power menu settings
+전체화면 탄막 알림	Fullscreen bullet notifications
+제스처 · 상태바 · 알림 · 사이드바	Gestures · Status bar · Notifications · Sidebar
+초고주사율 / 극한 주사율 설정	Extreme refresh rate settings
+최근 앱 스타일 · 잠금 앱 관리	Recents style & locked apps
+충전 상한 · 오디오 · 추천/스캔	Charge limit · Audio · Recommendations/Scan
+충전 상한선 보호 기준	Charge limit protection threshold
+켜면 앱별 주사율과 최대 주사율 설정이 적용되지 않을 수 있습니다.	When on, per-app refresh rate and max refresh rate settings may not apply.
+터치패드 제스처 튜토리얼	Touchpad gesture tutorial
+특수 기능 (플로팅 창·사이드바·분할)	Special features (floating window, sidebar, split)
+플래시 알림	Flash notifications
+하단 작업 표시줄 활성화	Enable bottom taskbar
+하단 제스처 바 숨김	Hide bottom gesture bar
+하드웨어 화이트 포인트 강도	Hardware white point intensity
+하이퍼 모드 설정	Hyper mode settings
+한 번 재부팅해야 적용됩니다.	Takes effect after one reboot.
+핫스팟 이름	Hotspot name
+현재 선택: %s	Selected: %s
+앱마다 그리는 해상도를 낮춰 그래픽 부담을 줄입니다.	Lowers the resolution each app draws at to ease the graphics load.
+화면 더 어둡게	System Extra dim page
+화면 전환 애니메이션 블러	Transition animation blur
+화면 회전에 따른 볼륨키 반전	Invert volume keys on rotation
+화이트 포인트 · 다크모드 휘도 · 주사율	White point · dark mode luma · refresh rate
+OPDCTS란?	What is OPDCTS?
+OpdCTS를 쓰던 분이 Spectrum에서도 익숙한 화면으로 같은 기능을 쓸 수 있도록 원본의 기능을 같은 UI로 옮겨 왔습니다.	Its features are here with the same layout, so that people who used OpdCTS find their way around at once.
+빠른 설정 타일 · 홈 위젯 안내	Quick settings tiles · home widgets
+빠른 설정을 내린 뒤 편집(연필) 화면의 ‘더 많은 타일’에서도 추가할 수 있습니다.	You can also add them from “More tiles” on the quick settings edit screen.
+제스처 바를 길게 눌러 여는 서클 투 서치를 켜고 끕니다.	Turns Circle to Search on the held gesture bar on or off.
+서클 투 서치를 엽니다. 잠겨 있으면 잠금을 푼 뒤 열립니다.	Opens Circle to Search. Asks you to unlock first if the screen is locked.
+Gemini를 엽니다. 잠겨 있으면 잠금을 푼 뒤 열립니다.	Opens Gemini. Asks you to unlock first if the screen is locked.
+화면을 가장 낮은 밝기보다 더 어둡게 합니다.	Makes the screen darker than its lowest brightness.
+켜 두면 화면이 자동으로 꺼지지 않습니다.	The screen does not turn off by itself while this is on.
+화면을 흑백으로 바꿉니다.	Makes the screen grayscale.
+바로 추가	Add
+이미 추가된 타일입니다.	This tile is already added.
+타일을 추가할 수 없습니다. 빠른 설정 편집 화면에서 추가하세요.	Could not add the tile. Add it on the quick settings edit screen.
+홈 화면 위젯	Home screen widgets
+홈 화면을 길게 눌러 ‘위젯’에서 Spectrum을 고르세요.	Hold the home screen, open Widgets and choose Spectrum.
+한 번 더 누르면 앱을 닫습니다.	Press Back again to close the app.
+내비게이션 바 위치	Navigation bar position
+왼쪽	Left
+오른쪽	Right
+반대쪽으로 옮기기	Move to the other side
+맨 위로 옮기기	Move to the top
+맨 아래로 옮기기	Move to the bottom
