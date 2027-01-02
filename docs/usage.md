@@ -231,6 +231,10 @@ Temporarily replaces the default font (Roboto) with a file you choose. You see a
 - Turning it on or off shows after a soft reboot. The chosen file is kept when you turn it off.
 - A full reboot turns it off. Turn it on again with the switch.
 
+### Screen timeout (화면 자동 꺼짐)
+
+Only on the global ROM. Keeps the screen on until you press the power button. ColorOS knows this value but hides it in its settings. Turning it off brings back the time you used before. The battery drains faster, and a picture shown for a long time may leave a trace.
+
 ### Netflix HDR
 
 Changes the device name to one with HDR support, inside Netflix only. Widevine and other apps are not changed.

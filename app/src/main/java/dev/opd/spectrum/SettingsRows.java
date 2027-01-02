@@ -49,7 +49,7 @@ final class SettingsRows {
             case "google" -> Features.shows("wakeword") ? new String[]{"google", "wakeword"} : new String[]{"google"};
             case "links" -> Firmware.showsPage("links") ? new String[]{"picker", "browser", "market"} : new String[0];
             case "launcher" -> Features.shows("widgets") ? new String[]{"leftpage", "panel", "grid", "dock"} : new String[]{"leftpage", "grid", "dock"};
-            case "display" -> Features.shows("netflix") ? new String[]{"netflix", "theme"} : new String[0];
+            case "display" -> Features.shows("netflix") ? new String[]{"netflix", "theme"} : new String[]{"awake"};
             case "audio" -> new String[]{"codecs", "earbuds"};
             case "input" -> new String[]{"double", "powermenu", "split", "pen"};
             case "performance" -> new String[]{"keep"};
@@ -114,7 +114,7 @@ final class SettingsRows {
                 open("apps", R.string.apps_title, tr("앱마다 주사율, 저지연 오디오, 백그라운드 유지, 루팅 숨기기"), "apps");
                 if (Firmware.showsPage("links")) jump("links", R.string.links, tr("파일 선택기, 기본 브라우저, Google Play"));
                 jump("launcher", R.string.launcher, Features.shows("widgets") ? tr("왼쪽 페이지, 앱 위젯, 레이아웃, 작업 표시줄") : tr("왼쪽 페이지, 레이아웃, 작업 표시줄"));
-                jump("display", R.string.display, Features.shows("netflix") ? tr("Netflix HDR, 테마 스토어, 글꼴") : tr("앱별 주사율"));
+                jump("display", R.string.display, Features.shows("netflix") ? tr("Netflix HDR, 테마 스토어, 글꼴") : tr("화면 자동 꺼짐, 글꼴"));
                 open("bar", R.string.bar, tr("시계, 배터리 숫자, 아이콘, 알림 캡슐"), "bar");
                 jump("audio", R.string.sound, tr("Bluetooth 코덱, 블루투스 기기 이미지 및 아이콘, 볼륨 키"));
                 jump("input", R.string.input, tr("전원 버튼, 펜 저지연"));
@@ -211,6 +211,9 @@ final class SettingsRows {
                         theme.done = tr("켰습니다. 테마 스토어를 다시 여세요.");
                         if (item == THEMES[0]) describe(theme, R.string.theme_title, 0);
                     }
+                } else {
+                    group(text.apply(R.string.awake_title));
+                    toggle("awake", R.string.awake_title, "awakeset");
                 }
                 group(tr("Spectrum에서 설정"));
                 open("rates", R.string.display_rates, text.apply(R.string.rates_help), "apps");

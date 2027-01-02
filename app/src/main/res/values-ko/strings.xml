@@ -259,4 +259,8 @@
     <!-- Only where the ROM isn't the Chinese one: ToolsPanel.wording and the cards there. -->
     <string name="google_services_info_global">자동 완성, 비밀번호·패스키, 기기 백업에 Google을 쓰고 있는지 보여 줍니다.\n# 이 태블릿 찾기 설정\nGoogle에서 이 태블릿을 찾을 수 있게 할지 정합니다.\n# Find Hub 앱\n다른 기기를 찾는 앱을 엽니다. 열 수 없으면 Google Play로 연결합니다.\n# 모션 지원 열기\n차 안에서 화면을 볼 때 멀미를 줄여 주는 Google 기능입니다. ColorOS 설정에는 메뉴가 없어 여기서 엽니다.\n# 개인정보\nSpectrum은 위치를 조회하거나 설정을 바꾸지 않습니다.</string>
     <string name="left_page_info_global"># Shelf\n위젯을 모아 보는 페이지입니다. ColorOS 설정에는 왼쪽 페이지로 고르는 항목이 없습니다. 다른 페이지를 골라도 추가한 위젯은 지워지지 않습니다.\n# Google Discover\nGoogle 앱의 추천 피드입니다. Google 앱이 설치되고 켜져 있어야 합니다.\n# 적용\n고르면 바로 바뀌고, 재부팅해도 유지됩니다.</string>
+    <string name="awake_title">화면 자동 꺼짐</string>
+    <string name="awake_help">ColorOS 설정에 없는 ‘안 함’을 써서, 전원 버튼을 누를 때까지 화면을 켜 둡니다.</string>
+    <string name="awake_info">- 끄면 전에 쓰던 시간으로 돌아갑니다.\n- ColorOS 설정에서 다른 시간을 고르면 이 스위치도 꺼집니다.\n- 재부팅해도 유지됩니다.</string>
+    <string name="awake_warn">켜 두면 배터리가 빨리 줄고, 같은 화면이 오래 떠 있으면 잔상이 남을 수 있습니다.</string>
 </resources>

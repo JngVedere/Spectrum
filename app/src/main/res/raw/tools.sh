@@ -956,6 +956,26 @@ case "$1" in
         set_prop "persist.spectrum.theme.$2" "$new" || exit 52
         am force-stop "$themes" # Its code is searched when it starts.
         ;;
+    awake) # 86400000 is ColorOS's own value for "never", which its settings hide.
+        if [ "$(settings --user 0 get system screen_off_timeout)" = 86400000 ]; then echo on; else echo off; fi
+        ;;
+    awakeset)
+        now=$(settings --user 0 get system screen_off_timeout) || exit 92
+        case "$2" in
+            1)
+                [ "$now" = 86400000 ] || setprop persist.spectrum.timeout "$now" || exit 92
+                new=86400000
+                ;;
+            0)
+                new=$now # Another time was chosen in Settings since.
+                [ "$now" != 86400000 ] || new=$(getprop persist.spectrum.timeout)
+                case "$new" in ''|*[!0-9]*) new=120000 ;; esac
+                ;;
+            *) exit 92 ;;
+        esac
+        settings --user 0 put system screen_off_timeout "$new" && [ "$(settings --user 0 get system screen_off_timeout)" = "$new" ] || exit 92
+        [ "$2" = 1 ] || setprop persist.spectrum.timeout ''
+        ;;
 
     # --- Status Bar & Notifications ---
     bar)

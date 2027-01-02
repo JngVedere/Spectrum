@@ -259,4 +259,8 @@
     <!-- Only where the ROM isn't the Chinese one: ToolsPanel.wording and the cards there. -->
     <string name="google_services_info_global">Shows whether Google is used for autofill, passwords and passkeys, and device backup.\n# Settings for finding this tablet\nChooses whether Google may find this tablet.\n# Find Hub app\nOpens the app that finds your other devices, or its page in Google Play if it can\'t be opened.\n# Motion assist\nGoogle\'s feature against motion sickness while you use the screen in a car. ColorOS\'s settings have no entry for it, so it opens from here.\n# Privacy\nSpectrum does not read locations or change these settings.</string>
     <string name="left_page_info_global"># Shelf\nThe page that collects widgets. ColorOS\'s settings do not offer it as the left page. Choosing another page does not delete the widgets you added.\n# Google Discover\nThe feed of the Google app, which has to be installed and enabled.\n# When it applies\nRight away, and it stays after a reboot.</string>
+    <string name="awake_title">Screen timeout</string>
+    <string name="awake_help">Uses “never”, which ColorOS\'s settings do not offer: the screen stays on until you press the power button.</string>
+    <string name="awake_info">- Turning it off brings back the time you used before.\n- Choosing another time in ColorOS\'s settings turns this off as well.\n- It stays after a reboot.</string>
+    <string name="awake_warn">The battery drains faster, and a picture shown for a long time may leave a trace on the screen.</string>
 </resources>

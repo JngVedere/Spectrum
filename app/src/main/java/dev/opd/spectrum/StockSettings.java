@@ -75,6 +75,7 @@ final class StockSettings {
             if (saved < 0) throw new IOException(tr("상태를 확인하지 못했습니다."));
             return "" + saved;
         }, value -> root.toggleIfpc(gpu().gpu()))); // Only asked for when it has to change.
+        if (Features.shows("awake")) toggle("awake", tr("화면 자동으로 끄지 않기"), "0", () -> DeviceOptions.isOn(root.tool("awake")), on -> root.tool("awakeset " + (on ? 1 : 0)));
         toggle("wifi", tr("Wi-Fi 저지연 모드"), "0", () -> root.tool("wifi status").equals("4"), on -> root.tool("wifi " + (on ? "enabled" : "disabled")));
         toggle("unlock", tr("신뢰 Wi-Fi 잠금 해제"), "0", () -> !DeviceOptions.used(root.tool("wifiunlock")).isEmpty(), on -> KeptList.WIFI.set(context, root, on));
         toggle("ota", tr("시스템 업데이트 막기"), "0", () -> DeviceOptions.isOn(root.tool("ota")), on -> root.tool("otaset " + (on ? 1 : 0)));
