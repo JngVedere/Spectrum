@@ -41,8 +41,8 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 | [버튼 및 입력](docs/usage.md#input-버튼-및-입력) | 전원 버튼, 세로 화면 분할 보기 제스처, 펜 저지연, 컨트롤러 진동 시험 |
 | [성능](docs/usage.md#performance-성능) | GPU 최소 클럭, 백그라운드 유지, Wi-Fi 저지연 |
 | [시스템](docs/usage.md#system-시스템) | 루팅 숨기기, 시스템 업데이트 막기, 설정 앱에 표시, 신뢰 Wi-Fi 잠금 해제, 설정 백업 |
-| [OpdCTS](docs/usage.md#opdcts) | 딥 다크 모드와 강도, 독서 모드(흑백), 회전 제안, 애니메이션, 앱별 렌더링 해상도, 홈 화면·창 고급 설정, 시스템 바로가기, 항목별 복원 |
 | [개발자 설정](docs/usage.md#developer-개발자-설정) (숨김) | 게임 프레임 보간, 뒷면 두 번 두드리기, 전화 문자 연동 |
+| [OpdCTS](docs/usage.md#opdcts) | 독서 모드(흑백), 최대 주사율, 애니메이션, 기기 이름, 앱별 렌더링 해상도, ColorOS 17 상세 설정, 숨은 설정 화면 바로가기, 타일·위젯 안내, 항목별 복원 |
 | [설정](docs/usage.md#settings-설정) | 언어, 추천 옵션, 삭제 |
 | [정보](docs/usage.md#about-정보) | 앱 업데이트, 제보하기, 오픈소스 라이선스 |
 

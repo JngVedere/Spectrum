@@ -8,6 +8,7 @@ import android.media.MediaDrm;
 import android.media.UnsupportedSchemeException;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
@@ -51,12 +52,15 @@ public final class MainActivity extends HostActivity {
     private LinearLayout screen;
     private OpdPanel opd;
     private int selected = R.id.homeTab, previous = View.NO_ID;
-    private final android.window.OnBackInvokedCallback opdBack = this::backFromOpd;
+    private final android.window.OnBackInvokedCallback back = this::back;
+    /** Second Back before this time closes the app; 0 means the first Back has not been pressed. */
+    private long closeUntil;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT < 35) getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.main);
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
         screen = findViewById(R.id.screen);
         WallpaperBackdrop.attach(this, screen);
         View loadingView = findViewById(R.id.loading);
@@ -343,12 +347,12 @@ public final class MainActivity extends HostActivity {
                     if (opd == null) opd = new OpdPanel(this, root);
                     startReveal = opd.style.prepareReveal(screen, findViewById(R.id.opdTab));
                     opd.open(supported);
-                    getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, opdBack);
                 } else {
                     startReveal = opd.style.prepareReveal(screen, findViewById(R.id.opdExit));
                     previous = View.NO_ID;
-                    getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(opdBack);
                 }
+                NavigationRail.rename(findViewById(R.id.opdTab), getString(inside ? R.string.opd_home : R.string.opd),
+                        getDrawable(inside ? R.drawable.opd_home : R.drawable.nav_opd));
                 opd.style.frame(screen, inside);
                 for (int i = 0; i < tabs.getChildCount(); i++) {
                     View item = tabs.getChildAt(i);
@@ -400,9 +404,18 @@ public final class MainActivity extends HostActivity {
         });
     }
 
-    void backFromOpd() {
-        if (selected == R.id.opdTab) leaveOpd();
-        else if (OpdPanel.page(selected)) this.<RadioGroup>findViewById(R.id.tabs).check(R.id.opdTab);
+    void back() {
+        if (OpdPanel.page(selected)) {
+            closeUntil = 0;
+            leaveOpd();
+            return;
+        }
+        long now = SystemClock.uptimeMillis();
+        if (now < closeUntil) finish();
+        else {
+            closeUntil = now + 2000;
+            Toast.makeText(this, tr("한 번 더 누르면 앱을 닫습니다."), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void leaveOpd() {

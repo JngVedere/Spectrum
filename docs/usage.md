@@ -9,6 +9,7 @@
 - On the tabs, features marked **Zygisk Next** and **Vector** beside their title need both modules turned on. If one is missing or off, Spectrum tells you once when you open the app.
 - Features that hook into apps also show **OK (정상)** or **Needs checking (검사 필요)**. Tap it to see the apps and their versions. [Compatibility](compatibility.md#app-compatibility-of-each-feature) explains the marks.
 - When you come back to Spectrum from another app, it reads the open tab again.
+- Press **Back** twice within two seconds to close Spectrum.
 - Most switches are saved as soon as you tap them. Features that need a restart are listed in [Setup](setup.md#when-do-i-have-to-restart).
 - If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, widget page integration on the China ROM (unless Korean text fixes still need it) and device pictures remove their app from scope when turned off. On the global ROM, turning off app widgets leaves Shelf's scope and widget binding permission alone.
 - **Soft reboot (소프트 재부팅)** is always at the bottom of the menu. While an option you changed is waiting for a soft reboot, the button gets a warning outline and its name and tooltip say **Needs a soft reboot (소프트 재부팅 필요)**; tapping it then adds a line above the question saying some changed options need a soft reboot.
@@ -454,30 +455,35 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 
 ## OpdCTS
 
-Open **OpdCTS** just below **System**. Its own menu replaces Spectrum's until you tap the back arrow marked **Spectrum**. Android Back goes to OpdCTS home first, then to the Spectrum page you came from. No separate OpdCTS installation or Shizuku setup is needed. Inside the menu, pages and dialogs keep OpdCTS's own look (following system light and dark mode), and the **Compact / Detail** toggle in the header hides or shows extra descriptions.
+Open **OpdCTS**, the last of the tabs. Its own menu replaces Spectrum's until you tap the back arrow marked **Spectrum**. Back leaves OpdCTS for the Spectrum page you came from, from any of its pages. No separate OpdCTS installation or Shizuku setup is needed. Inside the menu, pages and dialogs keep OpdCTS's own look (following system light and dark mode), and the **Compact / Detail** toggle in the header hides or shows extra descriptions.
 
-- **OpdCTS**: extra dim and its strength, reading mode, rotation suggestions while rotation is locked, and separate window, transition and animator scales. Search covers all three pages.
-- **Advanced (고급 설정)**: memory in Recents, wallpaper blur, adding new apps to Home, widget padding, taskbar shortcuts, freeform windows, resizing, multi-window and shrinking floating windows during games. Not every ColorOS build honors every setting. Forcing an app to resize can break its layout.
-- **Shortcuts (바로가기)** opens system settings. Changes made there are not tracked.
+- **Home (홈)**: root permission, restoring changed settings, the license and source of the original OpdCTS app, and what OpdCTS is.
+- **Tools (도구)**: reading mode, maximum refresh rate, animation scales, rotation suggestions while rotation is locked, device name, per-app render resolution, and the quick settings tile and home widget guide. Changing the device name also changes the Bluetooth and hotspot names.
+- **Protection (보호)**: shortcuts to privacy, permission and app management screens.
+- **Advanced (고급 설정)**: option search and ColorOS 17 settings in five groups: layout and windows, launcher and taskbar, display, gestures and notifications, battery and sound. Not every ColorOS build honors every setting. Forcing an app to resize can break its layout.
 
-**Extra dim strength (딥 다크 강도)** goes from 0% (the weakest dimming, not none) to 100% (the darkest). The default is 39%. You only see it while extra dim is on.
+Shortcuts to hidden settings pages appear only when the firmware has them. Changes made there are not tracked.
+
+**Maximum refresh rate (최대 주사율)** in Tools shows the rates the display supports. Choosing one writes the same ColorOS setting and screen-mode request as the quick settings widget; choosing Auto releases the forced request.
 
 **Reading mode (독서 모드)** is the grayscale of Android's color correction. If you already use a color correction, it is saved and comes back when you turn reading mode off. A kind of correction Spectrum doesn't know is left alone, and the switch stays disabled.
 
-**Advanced → Per-app render resolution (앱별 렌더링 해상도)** uses Android compatibility flags, not display density or game mode. Choose a user-installed app with a launcher icon (excluding home apps and Spectrum), then select 30–90% in 5% steps. Lower resolutions can reduce graphics load but blur text. Save your work first: applying or resetting can close the app. Some builds reject these changes. Existing external overrides prevent new adjustments.
+**Tools → Experimental features → Per-app render resolution (앱별 렌더링 해상도)** uses Android compatibility flags, not display density or game mode. Choose a user-installed app with a launcher icon (excluding home apps and Spectrum), then select 30–90% in 5% steps. Lower resolutions can reduce graphics load but blur text. Save your work first: applying or resetting can close the app. Some builds reject these changes. Existing external overrides prevent new adjustments.
 
 To reset, open **Changed apps (변경한 앱)** and confirm the app, even after an interrupted change. This clears only the flags recorded by Spectrum, not other tools’ settings. Reset here before clearing Spectrum data or uninstalling; the general restore list below does not include app resolution.
 
-The switches and animation scales use root. **Restore (원복)** under **Permissions & restore (권한 및 원복)** lets you pick changed settings and see each original value. The original is the value before the first change, including the absence of a setting. Reading mode is not offered while an unrecognized color correction is set. These records are local, not part of a Spectrum backup. Restore what you need before clearing app data or uninstalling.
+The switches and animation scales use root. **Restore (원복)** under **Permissions & restore (권한 및 원복)** lets you pick changed settings and see each original value. The original is the value before the first change, including the absence of a setting. Settings changed together are restored together: reading mode and its color correction, and all four device names. Reading mode is not offered while an unrecognized color correction is set, and the device name change stays disabled while any of its four values is unknown. These records are local, not part of a Spectrum backup. Restore what you need before clearing app data or uninstalling.
+
+Controls respond at once; if a value could not be saved, the control goes back and a message says so.
 
 ### OpdCTS quick settings tiles & home widgets (빠른 설정 타일 · 홈 위젯)
 
 Spectrum also provides six quick settings tiles and two home screen widgets for OpdCTS without installing the standalone OpdCTS app or Shizuku.
 
-- **Adding tiles**: pull down Quick Settings, tap **Edit (편집)**, and drag any of the tiles under Spectrum into the panel.
+- **Adding tiles**: pull down Quick Settings, tap **Edit (편집)**, and drag any of the tiles under Spectrum into the panel. The guide under **OpdCTS → Tools** adds each tile with one tap.
   - **Switch (스위치)**: toggles Spectrum’s gesture-bar Circle to Search (`Hold gesture bar`). On the global ROM this syncs directly with ColorOS Settings; on the China ROM it toggles `persist.spectrum.google.cts` (shows **Soft reboot needed** if hooks are not loaded yet, or asks you to add Vector targets in Spectrum first).
   - **Search (검색)** / **Assistant (어시스턴트)**: collapse the shade first, then launch Circle to Search or Gemini Assistant over the original screen via root. Neither runs while the screen is locked; tapping while locked asks you to unlock first.
-  - **Deep Dark Mode (딥 다크 모드)**: toggles Extra Dim on or off while keeping your saved **Extra dim strength** untouched.
+  - **Deep Dark Mode (딥 다크 모드)**: toggles Extra Dim on or off while keeping your saved **Extra dim strength** untouched; the strength is set in ColorOS's own Extra dim screen, linked on Tools.
   - **Reading mode (독서 모드 (흑백))**: toggles grayscale using the same original-value record as the OpdCTS page, so turning it on in Spectrum and off from the tile restores your previous color correction. Unrecognized color correction modes are left untouched and the tile shows unavailable.
   - **Keep Awake (켜진채 유지)**: holds a temporary screen wake lock via a foreground service without changing `screen_off_timeout` or waking a sleeping screen. Turning the screen off releases the lock, and you can turn it off from the tile, widget, or ongoing notification.
 - **Adding home widgets**: long-press the home screen, open **Widgets**, and choose **Quick controls (빠른 제어, 3×1)** or **Quick controls (4×2)** (for ColorOS widget stacks). Both contain **Deep Dark**, **Keep Awake**, and **Refresh rate** buttons, adapt to horizontal, vertical, and compact sizes, and stay synchronized across instances.
