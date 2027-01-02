@@ -1,6 +1,6 @@
 # Usage
 
-> On the global ROM, options that are only for the China edition are missing: the whole Globalization and Default apps tabs, “Opening the assistant”, Netflix HDR, the theme store, app widgets in the widget page and “Swipe to clear notifications”. A few texts differ.
+> On the global ROM, options that are only for the China edition are missing: the whole Globalization and Default apps tabs, “Opening the assistant”, Netflix HDR, the theme store and “Swipe to clear notifications”. A few texts differ.
 
 [← README](../README.md)
 
@@ -10,7 +10,7 @@
 - Features that hook into apps also show **OK (정상)** or **Needs checking (검사 필요)**. Tap it to see the apps and their versions. [Compatibility](compatibility.md#app-compatibility-of-each-feature) explains the marks.
 - When you come back to Spectrum from another app, it reads the open tab again.
 - Most switches are saved as soon as you tap them. Features that need a restart are listed in [Setup](setup.md#when-do-i-have-to-restart).
-- If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, app widgets in the widget page and device pictures take their app out of the scope when turned off, so they ask again next time.
+- If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, widget page integration on the China ROM (unless Korean text fixes still need it) and device pictures remove their app from scope when turned off. On the global ROM, turning off app widgets leaves Shelf's scope and widget binding permission alone.
 - **Soft reboot (소프트 재부팅)** is always at the bottom of the menu.
 - Most switches can also be changed under **Spectrum** at the top of ColorOS **Settings → System & updates (시스템 및 업데이트)**, if [Spectrum in Settings](#spectrum-in-settings-설정-앱에-spectrum-표시) is on. Features that need their own screen, such as app lists, open the Spectrum app.
 
@@ -185,7 +185,9 @@ On the global ROM the widget page is called **Shelf**. ColorOS's settings there 
 
 ### App widgets in the widget page (위젯 모아보기에 앱 위젯)
 
-Adds ordinary app widgets to the widget page.
+**Global ROM (experimental):** Select **Shelf** as the left page, then turn on **Home screen → App widgets in Shelf (Shelf에 앱 위젯)**. This is not a recommended preset. After Shelf restarts, open its **+** list. Spectrum adds eligible widgets for apps not already represented there. It does not change the home screen picker or add suggestions. Spectrum does not add a size-change menu to Shelf's long-press menu in this build. Previous saved spectrum sizes are still applied when supported, including short sizes only for widgets that fit and when Shelf's layout hooks are available. Shelf needs its own widget binding permission. Before switching off, remove any widgets you added through this option; they may not load without it.
+
+**China ROM:**
 
 - **Adding**: pick one from the panel's **+** list. They also appear in the home screen's widget list.
 - **Size**: long-press an added widget and choose 2×1, 4×1, 2×2, 4×2 or 4×4. Stock OPPO cards only offer the sizes OPPO made. Suggested widgets change at once, too.

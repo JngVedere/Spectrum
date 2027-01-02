@@ -161,6 +161,7 @@ Google 어시스턴트	Google Assistant
 기본 앱	Default apps
 홈 화면	Home screen
 위젯 모아보기에 앱 위젯	App widgets in the widget page
+Shelf에 앱 위젯	App widgets in Shelf
 화면 및 테마	Display
 앱별 주사율	Per-app refresh rate
 앱별	Per app
@@ -598,6 +599,7 @@ OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확�
 Vector 대상에 홈 화면이 없습니다. 다른 항목을 골랐다가 다시 고르면 추가할 수 있습니다.	Vector's targets lack the home screen. Choose another item and then this one again to add it.
 Discover를 연결하지 못해 순정 홈 화면을 사용합니다.	Discover could not be connected, so the stock home screen is used.
 켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.	Turned on. Add app widgets with the + button of the panel.
+켰습니다. Shelf의 + 목록에서 앱 위젯을 추가하세요. 새로 설치한 앱은 Shelf를 다시 시작해야 보입니다.	Turned on. Add app widgets from Shelf's + list. Restart Shelf to see newly installed apps.
 켰습니다. 홈 화면을 길게 눌러 ‘레이아웃’에서 원하는 크기를 고르세요.	Turned on. Hold the home screen and choose a size under “Layout”.
 설치된 런처 버전에서 레이아웃 제한을 찾지 못했습니다.	The installed launcher version has no layout limit that Spectrum knows.
  Netflix 데이터를 지우고 다시 로그인하면 반영됩니다. 저장한 영상도 지워집니다.	 It takes effect once you clear Netflix's data and sign in again. That also deletes downloads.
@@ -742,6 +744,7 @@ Google Discover가 연결됐습니다.	Google Discover is connected.
 Google Discover 연결 대기 중입니다.	Waiting for Google Discover to connect.
 선택을 저장했습니다. 홈 화면을 열어 확인하세요.	Saved. Open the home screen to check.
 껐습니다. 추가한 앱 위젯은 패널에서 빠집니다.	Turned off. Added app widgets leave the panel.
+껐습니다. 추가한 앱 위젯은 Shelf에서 빠집니다.	Turned off. Added app widgets leave Shelf.
 껐습니다. 기본 6x4 제한으로 돌아갑니다.	Turned off. The stock 6x4 limit is back.
 설치된 런처 버전에서 레이아웃 제한 메서드를 찾지 못했습니다.	The installed launcher version has no layout limit method that Spectrum knows.
  알림 서랍과 빠른 설정까지 모두 바꾸려면 소프트 재부팅하세요.\n	 The notification shade and quick settings follow after a soft reboot.\n

@@ -319,6 +319,11 @@ left_choice() {
 }
 # On another ROM than the Chinese one, whose launcher has a choice of its own: 0 none, 1 Shelf, 2 Discover. Shelf also needs $shelf.
 global() { case "$(getprop ro.build.display.id)" in ''|*'(CN'*) return 1 ;; esac; }
+# EX already binds the panel: read its existing grant or the system BIND_APPWIDGET grant without changing anything.
+panel_bind() {
+    dumpsys appwidget 2>/dev/null | tr -d '\r' | awk -v pkg="package=$panel" '$2 == "user=0" && $3 == pkg { found = 1 } END { exit !found }' && return 0
+    dumpsys package "$panel" 2>/dev/null | tr -d '\r' | grep -Eq '^[[:space:]]*android\.permission\.BIND_APPWIDGET: granted=true[[:space:]]*$'
+}
 # On the global ROM ColorOS keeps the gesture-bar switch in Settings (on when unset).
 global_cts() {
     case "$(settings --user 0 get secure circle_to_search_enable_navi)" in 0) echo 0 ;; *) echo 1 ;; esac
@@ -744,16 +749,23 @@ case "$1" in
             1)
                 pm path "$panel" >/dev/null || exit 49
                 vector_target "$panel" || exit 38
-                appwidget grantbind --package "$panel" --user 0 >/dev/null || exit 49
+                case "$(getprop ro.build.display.id)" in
+                    *'(CN'*) appwidget grantbind --package "$panel" --user 0 >/dev/null || exit 49 ;;
+                    *) panel_bind || exit 49 ;; # Empty or non-CN ROMs must already have the grant/permission.
+                esac
                 new=1
                 ;;
             *) exit 49 ;;
         esac
         set_prop persist.spectrum.widgets "$new" || exit 49
         if [ -z "$new" ]; then
-            # The Korean switch has a hook there too.
-            case "$(getprop persist.spectrum.searchbox)" in 1|1s) ;; *) vector scope rm dev.opd.spectrum "$panel/0" >/dev/null ;; esac
-            appwidget revokebind --package "$panel" --user 0 >/dev/null
+            case "$(getprop ro.build.display.id)" in
+                *'(CN'*)
+                    # The Korean switch has a hook there too.
+                    case "$(getprop persist.spectrum.searchbox)" in 1|1s) ;; *) vector scope rm dev.opd.spectrum "$panel/0" >/dev/null ;; esac
+                    appwidget revokebind --package "$panel" --user 0 >/dev/null
+                    ;;
+            esac
         fi
         am force-stop "$panel" # The card list is read when the panel starts.
         ;;
