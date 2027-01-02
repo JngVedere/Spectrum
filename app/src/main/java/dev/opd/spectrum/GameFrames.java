@@ -103,6 +103,11 @@ public final class GameFrames {
         return DeviceOptions.hasLine(report, "ColorX apps unavailable");
     }
 
+    /** Spectrum was installed after system_server started, so its hook still looks beside the old APK. */
+    static boolean extraAppsNeedReboot(String report) {
+        return ready(report) && DeviceOptions.hasLine(report, "ColorX apps reboot");
+    }
+
     static boolean canChoose(String report, String pkg) {
         return ready(report) && (PACKAGES.contains(pkg) || !extraAppsUnavailable(report));
     }
