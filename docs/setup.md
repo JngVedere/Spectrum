@@ -4,7 +4,7 @@
 
 ## What you need
 
-- **Device**: a Chinese OPPO Pad Mini (OPD2515) on build `OPD2515_17.0.1.201(CN01)`. For other firmware, read [Compatibility](compatibility.md) first.
+- **Device**: a Chinese OPPO Pad Mini (OPD2515) on build `OPD2515_17.0.1.201(CN01)` or a global OPPO Pad Mini (OPD2516) on build `OPD2516_17.0.1.200(EX01)`. For other firmware, read [Compatibility](compatibility.md) first.
 - **Root**: root access through KernelSU. Spectrum does not root the device.
 - **Zygisk Next and Vector**: needed for the features marked with their names in the app. Vector has to support module API 102.
 - **APK**: from [Releases](https://github.com/JngVedere/Spectrum/releases/latest), or one you [built yourself](building.md)

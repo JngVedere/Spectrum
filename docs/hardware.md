@@ -2,7 +2,7 @@
 
 [← README](../README.md)
 
-As of 2026-12-26. The full list of app versions is in [`apps.json`](../app/src/main/assets/apps.json), and the apps each feature needs are in [`features.json`](../app/src/main/assets/features.json).
+As of 2027-01-02. The full list of app versions is in [`apps.json`](../app/src/main/assets/apps.json), and the apps each feature needs are in [`features.json`](../app/src/main/assets/features.json).
 
 ## Device
 
@@ -12,6 +12,14 @@ As of 2026-12-26. The full list of app versions is in [`apps.json`](../app/src/m
 | Chip | SM8845P |
 | Build | `OPD2515_17.0.1.201(CN01)`, Android 17 (API 37) |
 | Language | Korean (`ko-KR`) |
+
+Global model:
+
+| Item | Value |
+|---|---|
+| Model | Global OPPO Pad Mini, OPD2516 |
+| Build | `OPD2516_17.0.1.200(EX01)`, Android 17 (API 37) |
+| Security patch | 2026-11-01 |
 
 Other builds work if they run Android 17, but some features may not. Other ColorOS devices were not tested. See [Compatibility](compatibility.md) for details.
 
@@ -52,6 +60,15 @@ These features hook into the code of an app, so they may stop working when the a
 | Game manager `com.oplus.cosa` | 17.0.49 | Game frame interpolation |
 | Google app `com.google.android.googlequicksearchbox` | 17.84.16 | Circle to Search, Lens, Discover |
 
+On the global ROM (`OPD2516_17.0.1.200(EX01)`), as of 2027-01-02:
+
+| App | Version |
+|---|---|
+| Launcher `com.android.launcher` | 17.5.5 |
+| My Devices `com.heytap.mydevices` | 17.25.20 |
+| Widget page `com.coloros.assistantscreen` | 17.0.55 |
+| Bluetooth settings `com.oplus.wirelesssettings` | 17.7.0 |
+
 ## Checked on a real device
 
 - **Circle to Search**: opening it by long-pressing the gesture bar
@@ -85,6 +102,7 @@ These features hook into the code of an app, so they may stop working when the a
 | Automatic pause | A real system update |
 | App compatibility marks | **Needs checking (검사 필요)** on a real device |
 | Telling apps this is a global device | What else changes in other apps besides Quick Share, and whether Quick Share goes off again after turning it off |
+| Global ROM (`OPD2516_17.0.1.200(EX01)`) | Game frame interpolation in a real game, sound over SSC/L2HC, widgets in Shelf after a full restart |
 
 ## What is never changed
 

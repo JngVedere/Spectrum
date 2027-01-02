@@ -21,7 +21,7 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 - **기기 조정**: 앱별 주사율, 저지연 오디오, SSC·L2HC 코덱, GPU 최소 클럭, 펜 저지연
 
 > [!IMPORTANT]
-> **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`** 에서만 직접 확인했습니다. [다른 펌웨어](docs/compatibility.md)에서도 쓸 수 있지만, 일부 기능이 동작하지 않거나 시스템이 불안정해질 수 있습니다.
+> **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`** 및 **OPD2516 / Android 17 / `OPD2516_17.0.1.200(EX01)`** 에서만 직접 확인했습니다. [다른 펌웨어](docs/compatibility.md)에서도 쓸 수 있지만, 일부 기능이 동작하지 않거나 시스템이 불안정해질 수 있습니다.
 
 > [!NOTE]
 > 앱은 한국어와 영어를 지원합니다. 아래에서 연결되는 문서는 영어이며, 앱에 보이는 한국어 이름을 괄호 안에 적었습니다.
@@ -48,7 +48,7 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 
 ## 요구 사항
 
-- OPPO Pad Mini 중국판(OPD2515), 위에 적은 빌드를 권장
+- OPPO Pad Mini 중국판(OPD2515) 또는 글로벌판(OPD2516), 위에 적은 빌드를 권장
 - [Shark-en](https://github.com/kpgc10kai/Shark-en) 같은 루팅 앱으로 얻은 루트 권한. 임시 루트라 완전히 재부팅하면 풀립니다. Spectrum은 루트를 만들지 않습니다.
 - 소프트 재부팅 기능이 있는 [KernelSU](https://github.com/tiann/KernelSU)
 - [Vector](https://github.com/JingMatrix/Vector)(LSPosed)와 [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext). 앱에서 이 이름이 붙은 기능에 필요합니다.

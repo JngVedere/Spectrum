@@ -21,13 +21,14 @@
     ]},
     {"package": "com.oplus.wirelesssettings", "versions": [
       {"code": 17006006, "print": "b995277cb1ffd803", "name": "17.6.6", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["BtCodecs", "DevicePictureHooks"], "pinned": ["com.oplus.wirelesssettings.bluetooth.B"]},
-      {"code": 17007000, "print": "c114903ed769d1b9", "name": "17.7.0", "status": "tested", "date": "2026-12-29", "hook": "pinned", "classes": ["BtCodecs", "DevicePictureHooks"], "pinned": ["com.oplus.wirelesssettings.bluetooth.B"]}
+      {"code": 17007000, "print": "c114903ed769d1b9", "name": "17.7.0", "status": "verified", "date": "2027-01-02", "hook": "pinned", "classes": ["BtCodecs", "DevicePictureHooks"], "pinned": ["com.oplus.wirelesssettings.bluetooth.B"]}
     ]},
     {"package": "com.android.systemui", "versions": [
       {"code": 179902, "name": "17.99.02", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["SystemUiHooks", "VisibleCircleBridge", "PowerMenuHooks", "WifiUnlockHooks", "PhoneLinkHooks", "StatusBarHooks", "CapsuleHooks", "SettingsMenuHooks"]}
     ]},
     {"package": "com.android.launcher", "versions": [
-      {"code": 170050005, "print": "134b11e58f2a33dd", "name": "17.5.5", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["LauncherHooks", "LauncherDexScanner", "DiscoverHooks", "LeftPageSettingsHooks"], "pinned": ["wjb", "wa2", "l8b", "m8b", "ch4", "ip4", "kc2", "p02", "p48", "q97", "p18", "up3", "y18", "ac5", "bp5", "cg8", "tu9", "yq5", "com.android.launcher.settings.c"]}
+      {"code": 170050005, "print": "134b11e58f2a33dd", "name": "17.5.5", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["LauncherHooks", "LauncherDexScanner", "DiscoverHooks", "LeftPageSettingsHooks"], "pinned": ["wjb", "wa2", "l8b", "m8b", "ch4", "ip4", "kc2", "p02", "p48", "q97", "p18", "up3", "y18", "ac5", "bp5", "cg8", "tu9", "yq5", "com.android.launcher.settings.c"]},
+      {"code": 170050005, "print": "142b0aa3ce08eaeb", "name": "17.5.5", "status": "verified", "date": "2027-01-02", "hook": "pinned", "classes": ["LauncherHooks", "LauncherDexScanner"], "pinned": ["wjb", "wa2", "l8b", "m8b", "ch4", "ip4", "kc2", "p02", "p48", "q97", "bp5"]}
     ]},
     {"package": "com.google.android.googlequicksearchbox", "versions": [
       {"code": 301851796, "name": "17.84.16", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["GoogleAppSpoof", "ScrollTranslateHooks", "LensHooks"]}
@@ -36,10 +37,12 @@
       {"code": 74920, "name": "9.96.1", "status": "verified", "date": "2026-12-26", "hook": "name", "classes": ["GoogleAppSpoof"]}
     ]},
     {"package": "com.coloros.assistantscreen", "versions": [
-      {"code": 170000054, "print": "0538cb8362957e47", "name": "17.0.54", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PanelWidgetHooks", "LensHooks"], "pinned": ["An.o", "An.v", "J4.a", "Jn.p", "Kq.a", "Kq.c", "Lo.x", "Nq.g", "Nv.O", "Oj.d", "Qm.K0", "Qo.a", "Qo.b", "Qo.g", "Tr.n", "Xm.q", "Xr.g", "Xr.y", "Yw.h", "androidx.recyclerview.widget.Q0", "b3.b", "fo.n", "fx.j", "fx.x", "ix.a", "ix.i", "kx.f", "mp.r", "qs.b", "qs.e", "rs.f", "tn.h", "vz.d", "wr.b"]}
+      {"code": 170000054, "print": "0538cb8362957e47", "name": "17.0.54", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["PanelWidgetHooks", "LensHooks"], "pinned": ["An.o", "An.v", "J4.a", "Jn.p", "Kq.a", "Kq.c", "Lo.x", "Nq.g", "Nv.O", "Oj.d", "Qm.K0", "Qo.a", "Qo.b", "Qo.g", "Tr.n", "Xm.q", "Xr.g", "Xr.y", "Yw.h", "androidx.recyclerview.widget.Q0", "b3.b", "fo.n", "fx.j", "fx.x", "ix.a", "ix.i", "kx.f", "mp.r", "qs.b", "qs.e", "rs.f", "tn.h", "vz.d", "wr.b"]},
+      {"code": 17000055, "print": "3de8a153bcb66670", "name": "17.0.55", "status": "verified", "date": "2027-01-02", "hook": "pinned", "classes": ["PanelWidgetHooks"], "pinned": ["An.o", "Kq.a", "Kq.c", "Nq.g", "Yw.h", "fx.j", "kx.f", "mp.r", "vz.d", "wr.b"]}
     ]},
     {"package": "com.heytap.mydevices", "versions": [
-      {"code": 1725020, "print": "9f31d5b7b10f74ca", "name": "17.25.20", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["DevicePictureHooks"], "pinned": ["aa.hF"]}
+      {"code": 1725020, "print": "9f31d5b7b10f74ca", "name": "17.25.20", "status": "verified", "date": "2026-12-26", "hook": "pinned", "classes": ["DevicePictureHooks"], "pinned": ["aa.hF"]},
+      {"code": 1725020, "print": "fed169ab76e06f7e", "name": "17.25.20", "status": "verified", "date": "2027-01-02", "hook": "pinned", "classes": ["DevicePictureHooks"], "pinned": ["aa.hF"]}
     ]},
     {"package": "com.heytap.themestore", "versions": [
       {"code": 1711210, "name": "17.11.21", "status": "verified", "date": "2026-12-26", "hook": "scan", "classes": ["ThemeStoreHooks"]}
