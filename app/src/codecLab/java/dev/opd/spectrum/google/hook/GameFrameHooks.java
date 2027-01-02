@@ -2,17 +2,23 @@
 package dev.opd.spectrum.google.hook;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.Handler;
 import dev.opd.spectrum.GameFrames;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.json.JSONObject;
 
-/** OPD2515: offer extra ColorX profiles to Game Assistant, not a forced frame rate. */
+/** Offer extra ColorX profiles to Game Assistant, not a forced frame rate. */
 final class GameFrameHooks {
   static final String COSA = "com.oplus.cosa";
 
@@ -25,7 +31,7 @@ final class GameFrameHooks {
 
   /** COSA has settings for four games and never starts the engine for others, although Game Assistant shows the switch. */
   static void installCosa(ClassLoader cl) throws Exception {
-    Method config = cl.loadClass("com.oplus.feature.hypergraphic.HyperGraphicFeature").getDeclaredMethod("m", String.class); // loadGameConfig
+    Method config = CosaTarget.loadGameConfig(cl.loadClass("com.oplus.feature.hypergraphic.HyperGraphicFeature"));
     HookEnv.hook(config, chain -> {
       Object stock = chain.proceed();
       String pkg = (String) chain.getArg(0);
@@ -35,6 +41,45 @@ final class GameFrameHooks {
     HookEnv.info("Game interpolation ready");
   }
 
+  /**
+   * Resolves COSA's {@code loadGameConfig(String)} on every ROM by shape, uniqueness and hookability.
+   * Kept in a nested class so JVM unit tests can exercise it without loading {@code XposedInterface}.
+   */
+  static final class CosaTarget {
+    private CosaTarget() {}
+
+    static Method loadGameConfig(Class<?> feature) throws NoSuchMethodException {
+      if (feature == null || feature.isInterface()) throw new NoSuchMethodException("loadGameConfig");
+      Method found = null;
+      for (Method m : feature.getDeclaredMethods()) {
+        if (m.getReturnType() != JSONObject.class
+            || !Arrays.equals(m.getParameterTypes(), new Class<?>[] {String.class})) continue;
+        if (found != null) throw new NoSuchMethodException("more than one loadGameConfig");
+        found = m;
+      }
+      if (found == null || !hookable(found)) throw new NoSuchMethodException("loadGameConfig");
+      return found;
+    }
+
+    private static boolean hookable(Method method) {
+      int mods = method.getModifiers();
+      return !method.isSynthetic() && !method.isBridge() && !Modifier.isStatic(mods)
+          && !Modifier.isAbstract(mods) && !Modifier.isNative(mods);
+    }
+  }
+
+  /** The loaded Spectrum APK, checked once for this install; the shell matches this path against the current one. */
+  private static String moduleApk() {
+    try {
+      String apk = HookEnv.moduleApk();
+      if (apk == null || apk.isEmpty()) return null;
+      Path file = Path.of(apk);
+      return Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) ? apk : null;
+    } catch (Throwable unavailable) {
+      return null;
+    }
+  }
+
   static void install(ClassLoader cl) throws Exception {
     Class<?> game = cl.loadClass("com.android.server.app.features.GameColorx");
     Class<?> config = cl.loadClass("com.android.server.app.rus.GraphicEnhancementRusConfig");
@@ -42,8 +87,12 @@ final class GameFrameHooks {
     Method check = game.getDeclaredMethod("getGameListCapability", List.class);
     Field packages = game.getDeclaredField("mColorxWhiteList");
     packages.setAccessible(true);
+    // All of them before the first hook: another firmware gets everything or nothing.
+    Method boot = game.getDeclaredMethod("onBootCompleted", Context.class, Handler.class);
+    Method file = game.getDeclaredMethod("getRusFile", String.class, String.class, long.class);
+    Method layer = game.getDeclaredMethod("getColorxLayerPath", String.class);
     HookEnv.deoptimize(game.getDeclaredMethod("getGraphicCapability", String.class, String.class, JSONObject.class));
-    HookEnv.hook(game.getDeclaredMethod("onBootCompleted", Context.class, Handler.class), chain -> {
+    HookEnv.hook(boot, chain -> {
       Object service = chain.getThisObject();
       // ColorOS populates this list at boot, then clears and refills it on each cloud update.
       if (packages.get(service) instanceof ArrayList<?> list && list.isEmpty()) {
@@ -72,16 +121,22 @@ final class GameFrameHooks {
       } else HookEnv.info("ColorX list already in use");
       return chain.proceed();
     });
-    HookEnv.hook(game.getDeclaredMethod("getRusFile", String.class, String.class, long.class), chain ->
+    HookEnv.hook(file, chain ->
         GameFrames.engineFile((String) chain.getArg(0), (String) chain.getArg(1), (String) chain.proceed(), HookEnv.property(GameFrames.KEY)));
     // The stock answer is "<ColorX app>/base.apk!/lib/arm64-v8a". Without the copy, as after a ColorX update, the stock loader refuses the app.
-    HookEnv.hook(game.getDeclaredMethod("getColorxLayerPath", String.class), chain -> {
+    String productModule = moduleApk();
+    HookEnv.hook(layer, chain -> {
       String stock = (String) chain.proceed();
-      int apk = stock == null ? -1 : stock.indexOf("/base.apk!/");
-      if (apk < 0 || !app((String) chain.getArg(0))) return stock;
+      String pkg = (String) chain.getArg(0);
+      if (stock == null || !app(pkg)) return stock;
+      if (GameFrames.PRODUCT_LAYER.equals(stock)) return productModule == null ? stock
+          : GameFrames.productLayer(stock, true, GameFrames.productCopy(productModule), Build.FINGERPRINT);
+      int apk = stock.indexOf("/base.apk!/");
+      if (apk < 0) return stock;
       File copy = new File(stock.substring(0, apk), GameFrames.COPY);
       return new File(copy, GameFrames.LOADER).isFile() ? copy.getPath() : stock;
     });
+    if (productModule != null) HookEnv.info("ColorX product ready " + productModule);
     HookEnv.info("ColorX ready"); // Not at boot completion, when Vector drops lines.
   }
 }

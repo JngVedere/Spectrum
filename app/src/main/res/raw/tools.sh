@@ -56,6 +56,119 @@ frame_apps() { getprop | sed -n 's/^\[persist\.spectrum\.ofrc\.app\.\([A-Za-z0-9
 # Only the updated ColorX app: the one in the read-only system stays untouched.
 colorx() { pm path --user 0 com.oplus.colorx | sed -n '1s|^package:\(/data/app/.*\)/base\.apk$|\1|p'; }
 # The read-only ColorX product APK on EX: only this exact path and hash are supported; the original is never changed.
+product_colorx=/product/app/Colorx/Colorx.apk
+product_colorx_sha=09d4b2bfa9983cd99848686a1ee5c77ece29bd3a7e2f4cd6814b71c1d9198a49
+product_loader_size=85528
+colorx_product() { [ "$(pm path --user 0 com.oplus.colorx 2>/dev/null)" = "package:$product_colorx" ]; }
+# Spectrum's own /data/app code directory; only its dedicated lib/spectrum-colorx folder is written or removed.
+spectrum_base() {
+    path=$(pm path --user 0 dev.opd.spectrum 2>/dev/null) || return 1
+    printf '%s\n' "$path" | grep -Eq '^package:/data/app/~~[A-Za-z0-9._=+-]+/dev\.opd\.spectrum-[A-Za-z0-9._=+-]+/base\.apk$' || return 1
+    [ "$(printf '%s\n' "$path" | wc -l | tr -d ' ')" = 1 ] || return 1
+    printf '%s\n' "${path#package:}"
+}
+# Spectrum base and every existing component down to the dedicated copy must be real, not symlinked.
+product_base_ok() {
+    [ -n "${1-}" ] || return 1
+    pbase_check=$1
+    [ -f "$pbase_check" ] && [ ! -L "$pbase_check" ] || return 1
+    pdir_check=${pbase_check%/base.apk}
+    [ -d "$pdir_check" ] && [ ! -L "$pdir_check" ] || return 1
+    for part in lib lib/spectrum-colorx lib/spectrum-colorx/arm64-v8a lib/spectrum-colorx/.new lib/spectrum-colorx/.old; do
+        checked=$pdir_check/$part
+        if [ -e "$checked" ] || [ -L "$checked" ]; then [ -d "$checked" ] && [ ! -L "$checked" ] || return 1; fi
+    done
+}
+product_cleanup_stage() {
+    [ -n "${pstage-}" ] && [ -n "${proot-}" ] && [ -n "${pbase-}" ] && [ "$pstage" = "$proot/.new" ] &&
+        [ "$proot" = "${pbase%/base.apk}/lib/spectrum-colorx" ] || return 0
+    product_base_ok "$pbase" || return 0
+    [ ! -L "$pstage" ] || return 0
+    rm -rf "$pstage"
+}
+product_cleanup_root() {
+    [ -n "${proot-}" ] && [ -n "${pbase-}" ] && [ "$proot" = "${pbase%/base.apk}/lib/spectrum-colorx" ] || return 0
+    product_base_ok "$pbase" || return 0
+    [ ! -L "$proot" ] || return 0
+    rm -rf "$proot"
+}
+product_log() { [ -n "${1-}" ] && logged system_server | grep -Fxm1 "ColorX product ready $1" >/dev/null; }
+product_sha_checked=0
+product_sha_value=
+product_source_ok() {
+    if [ "$product_sha_checked" = 0 ]; then
+        product_sha_checked=1
+        product_sha_value=$(sha256sum "$product_colorx" 2>/dev/null | awk '{print $1}')
+    fi
+    [ "$product_sha_value" = "$product_colorx_sha" ]
+}
+product_libs() {
+    pdir=$1
+    [ -n "$pdir" ] && [ -d "$pdir" ] && [ ! -L "$pdir" ] || return 1
+    for so in libcolorx.so libcolorx-loader.so libMotionEngine_colorx.so libMotionEngineVk_colorx.so libgisbridge.so libtensorflowlite_c.so; do
+        [ -f "$pdir/$so" ] && [ ! -L "$pdir/$so" ] && [ -s "$pdir/$so" ] || return 1
+    done
+    [ "$(ls "$pdir"/*.so 2>/dev/null | wc -l | tr -d ' ')" = 6 ] || return 1
+    [ "$(wc -c < "$pdir/libcolorx-loader.so" | tr -d ' ')" = "$product_loader_size" ]
+}
+product_copy_valid() {
+    pdir=$1
+    product_libs "$pdir" || return 1
+    [ -f "$pdir/fingerprint" ] && [ ! -L "$pdir/fingerprint" ] && [ -s "$pdir/fingerprint" ] &&
+        [ "$(cat "$pdir/fingerprint" 2>/dev/null)" = "$(getprop ro.build.fingerprint)" ] || return 1
+    for app in $apps; do grep -qF "[$app]" "$pdir/libcolorx-loader.so" 2>/dev/null || return 1; done
+}
+# Builds the complete six-library copy under Spectrum's own code directory from the read-only product APK, swapping atomically.
+product_copy() {
+    product_base_ok "$pbase" || return 1
+    pstage=$proot/.new
+    product_cleanup_stage
+    mkdir -p "$pstage" || { product_cleanup_stage; return 1; }
+    cat > "$pstage/libcolorx-loader.so" || { product_cleanup_stage; return 1; }
+    [ "$(wc -c < "$pstage/libcolorx-loader.so" 2>/dev/null | tr -d ' ')" = "$product_loader_size" ] || { product_cleanup_stage; return 1; }
+    for app in $apps; do grep -qF "[$app]" "$pstage/libcolorx-loader.so" || { product_cleanup_stage; return 1; }; done
+    full=0
+    if ! product_libs "$pcopy" || [ ! -f "$pcopy/fingerprint" ] || [ -L "$pcopy/fingerprint" ] || [ ! -s "$pcopy/fingerprint" ] || [ "$(cat "$pcopy/fingerprint" 2>/dev/null)" != "$(getprop ro.build.fingerprint)" ]; then full=1; fi
+    if [ "$full" = 1 ]; then
+        unzip -qo "$product_colorx" 'lib/arm64-v8a/*' -x "lib/arm64-v8a/libcolorx-loader.so" -d "$pstage" || { product_cleanup_stage; return 1; }
+        mv "$pstage/lib/arm64-v8a/"*.so "$pstage" || { product_cleanup_stage; return 1; }
+        rm -r "$pstage/lib" || { product_cleanup_stage; return 1; }
+        product_libs "$pstage" || { product_cleanup_stage; return 1; }
+        patch_colorx_lib "$pstage/libcolorx.so" || { product_cleanup_stage; return 1; }
+        fp=$(getprop ro.build.fingerprint) || { product_cleanup_stage; return 1; }
+        [ -n "$fp" ] || { product_cleanup_stage; return 1; }
+        printf '%s\n' "$fp" > "$pstage/fingerprint" || { product_cleanup_stage; return 1; }
+        mkdir -p "$proot" || { product_cleanup_stage; return 1; }
+        chown -R system:system "$pstage" && chmod 755 "$pstage" && chmod 644 "$pstage"/*.so "$pstage/fingerprint" &&
+            chown system:system "$proot" && chmod 755 "$proot" &&
+            chcon -R "$(stat -c %C "$pbase")" "$pstage" && chcon "$(stat -c %C "$pbase")" "$proot" ||
+            { product_cleanup_stage; return 1; }
+        pold=$proot/.old
+        [ ! -L "$pold" ] && rm -rf "$pold" || { product_cleanup_stage; return 1; }
+        if [ -d "$pcopy" ]; then
+            [ ! -L "$pcopy" ] && mv "$pcopy" "$pold" || { product_cleanup_stage; return 1; }
+        fi
+        if ! mv "$pstage" "$pcopy"; then
+            [ ! -d "$pold" ] || mv "$pold" "$pcopy"
+            product_cleanup_stage
+            return 1
+        fi
+        rm -rf "$pold"
+    else
+        chown system:system "$pstage/libcolorx-loader.so" && chmod 644 "$pstage/libcolorx-loader.so" &&
+            chcon "$(stat -c %C "$pbase")" "$pstage/libcolorx-loader.so" || { product_cleanup_stage; return 1; }
+        mv "$pstage/libcolorx-loader.so" "$pcopy/libcolorx-loader.so" || { product_cleanup_stage; return 1; }
+        product_cleanup_stage
+    fi
+}
+# Patch one engine's 300-byte Free Fire settings block in place.
+patch_colorx_lib() {
+    at=$(grep -abo '"version": "20250703"' "$1" | cut -d: -f1)
+    case "$at" in ''|*[!0-9]*) return 1 ;; esac
+    dd if="$1" bs=1 skip="$at" count=300 2>/dev/null | sed 's/"UnityGfx|UnityGfxDeviceW"/"^(?!RenderThread$).+"    /; s/"scenes"/"scenez"/' > "$1.text" || return 1
+    if [ "$(wc -c < "$1.text")" -ne 300 ] || ! grep -qF '"^(?!RenderThread$).+"' "$1.text" || ! grep -qF '"scenez"' "$1.text"; then rm -f "$1.text"; return 1; fi
+    dd if="$1.text" of="$1" bs=1 seek="$at" conv=notrunc 2>/dev/null && rm -f "$1.text" || { rm -f "$1.text"; return 1; }
+}
 # A copy of ColorX's libraries for $apps, moved in whole because a running app may have the old one open. The loader with their names arrives on
 # stdin. In the engine only Free Fire's settings change: any thread may draw except Android's own, and the list of that game's scenes is ignored.
 frame_copy() {
@@ -63,11 +176,7 @@ frame_copy() {
     for app in $apps; do grep -qF "[$app]" "$stage/libcolorx-loader.so" || return 1; done
     if [ ! -d "$copy" ]; then
         unzip -qo "$engine/base.apk" 'lib/arm64-v8a/*' -x "lib/arm64-v8a/libcolorx-loader.so" -d "$stage" && mv "$stage/lib/arm64-v8a/"*.so "$stage" && rm -r "$stage/lib" || return 1
-        at=$(grep -abo '"version": "20250703"' "$stage/libcolorx.so" | cut -d: -f1)
-        case "$at" in ''|*[!0-9]*) return 1 ;; esac
-        dd if="$stage/libcolorx.so" bs=1 skip="$at" count=300 2>/dev/null | sed 's/"UnityGfx|UnityGfxDeviceW"/"^(?!RenderThread$).+"    /; s/"scenes"/"scenez"/' > "$stage/text"
-        [ "$(wc -c < "$stage/text")" -eq 300 ] && grep -qF '"^(?!RenderThread$).+"' "$stage/text" && grep -qF '"scenez"' "$stage/text" &&
-            dd if="$stage/text" of="$stage/libcolorx.so" bs=1 seek="$at" conv=notrunc 2>/dev/null && rm "$stage/text" || return 1
+        patch_colorx_lib "$stage/libcolorx.so" || return 1
     fi
     chown -R system:system "$stage" && chmod 755 "$stage" && chmod 644 "$stage"/*.so && chcon -R "$(stat -c %C "$engine/base.apk")" "$stage" || return 1
     if [ -d "$copy" ]; then mv "$stage/libcolorx-loader.so" "$copy/libcolorx-loader.so" && rmdir "$stage"; else mv "$stage" "$copy"; fi
@@ -679,9 +788,29 @@ case "$1" in
         saved=$(getprop persist.spectrum.ofrc) || exit 82
         apps=$(frame_apps)
         printf 'saved=%s' "$saved"; for app in $apps; do printf ',%s' "$app"; done; echo
-        # A ColorX update takes the copy away.
-        copy=$(colorx)/lib/arm64-v8a
-        for app in $apps; do grep -qF "[$app]" "$copy/libcolorx-loader.so" 2>/dev/null || { echo stale; break; }; done
+        # A ColorX update takes the copy away. Product support is checked cheaply before the APK hash.
+        engine=$(colorx)
+        copy=$engine/lib/arm64-v8a
+        have=0
+        [ -n "$engine" ] && have=1
+        if [ -z "$engine" ] && colorx_product; then
+            pbase=$(spectrum_base) || pbase=
+            [ -n "$pbase" ] && product_base_ok "$pbase" || pbase=
+            if [ -n "$pbase" ] && product_log "$pbase" && product_source_ok; then
+                have=1
+                copy=${pbase%/base.apk}/lib/spectrum-colorx/arm64-v8a
+            fi
+        fi
+        if [ "$have" = 1 ]; then
+            if [ -n "$engine" ]; then
+                for app in $apps; do grep -qF "[$app]" "$copy/libcolorx-loader.so" 2>/dev/null || { echo stale; break; }; done
+            else
+                product_copy_valid "$copy" || { [ -z "$apps" ] || echo stale; }
+            fi
+        else
+            for app in $apps; do [ -n "$engine" ] && grep -qF "[$app]" "$copy/libcolorx-loader.so" 2>/dev/null || { echo stale; break; }; done
+            echo 'ColorX apps unavailable'
+        fi
         logged system_server | grep -xm1 'ColorX ready' || :
         ;;
     ofrcset)
@@ -694,16 +823,53 @@ case "$1" in
             '') [ -n "$apps" ] || exit 82 ;;
             *) LC_ALL=C awk -v ids="$new" 'BEGIN { for (i=2; i<=length(ids); i++) if (substr(ids,i,1)<=substr(ids,i-1,1)) exit 1 }' || exit 82 ;;
         esac
+        old=$(frame_apps | tr '\n' ' ')
+        added=; removed=
+        for app in $apps; do case " $old " in *" $app "*) ;; *) added="$added $app" ;; esac; done
+        for app in $old; do case " $apps " in *" $app "*) ;; *) removed="$removed $app" ;; esac; done
         engine=$(colorx); copy=$engine/lib/arm64-v8a
+        product=0
+        if [ -z "$engine" ] && colorx_product; then
+            product=1
+            pbase=$(spectrum_base) || pbase=
+            [ -n "$pbase" ] && product_base_ok "$pbase" || pbase=
+            if [ -n "$pbase" ]; then
+                proot=${pbase%/base.apk}/lib/spectrum-colorx
+                pcopy=$proot/arm64-v8a
+                pstage=$proot/.new
+            else
+                proot=; pcopy=; pstage=
+            fi
+        fi
         if [ -n "$apps" ]; then
-            [ -n "$engine" ] || exit 85
-            frame_copy || { rm -rf "$engine/lib/.new"; exit 85; }
+            if [ -n "$engine" ]; then
+                frame_copy || { rm -rf "$engine/lib/.new"; exit 85; }
+            elif [ "$product" = 1 ]; then
+                if [ -n "$added" ] || [ -z "$removed" ]; then
+                    if [ -n "$added" ] || ! product_copy_valid "$pcopy"; then
+                        if [ -z "$pbase" ] || ! product_log "$pbase" || ! product_source_ok || [ -z "$(getprop ro.build.fingerprint)" ]; then exit 85; fi
+                        product_copy || { product_cleanup_stage; exit 85; }
+                    fi
+                elif [ -n "$pcopy" ] && product_libs "$pcopy" && [ -f "$pcopy/fingerprint" ] &&
+                    [ "$(cat "$pcopy/fingerprint" 2>/dev/null)" = "$(getprop ro.build.fingerprint)" ]; then
+                    # Removal-only: refresh the loader when possible, but never block clearing saved apps.
+                    product_copy >/dev/null 2>&1 || product_cleanup_stage
+                fi
+            else
+                [ -z "$added" ] || exit 85
+            fi
         fi
         set_prop persist.spectrum.ofrc "$new" || exit 82
-        for app in $(frame_apps); do case " $apps " in *" $app "*) ;; *) setprop "persist.spectrum.ofrc.app.$app" '' ;; esac; done
-        for app in $apps; do setprop "persist.spectrum.ofrc.app.$app" 1; done
+        for app in $old; do case " $apps " in *" $app "*) ;; *) setprop "persist.spectrum.ofrc.app.$app" '' ;; esac; done
+        for app in $added; do setprop "persist.spectrum.ofrc.app.$app" 1; done
         [ "$(frame_apps | tr '\n' ' ')" = "${apps# }${apps:+ }" ] || exit 82
-        [ -n "$apps" ] || [ -z "$engine" ] || rm -rf "$copy"
+        if [ -z "$apps" ]; then
+            if [ -n "$engine" ]; then
+                rm -rf "$copy"
+            elif [ "$product" = 1 ]; then
+                product_cleanup_root
+            fi
+        fi
         ;;
     netflix)
         # On only when Vector also loads Spectrum into Netflix.
@@ -1157,7 +1323,7 @@ if [ "$1" = dashboard ]; then
     # One scope and current system_server log snapshot per refresh, for the named actions. Never batch writes.
     scope_list=$(vector scope ls dev.opd.spectrum) || scope_list=
     answered "$scope_list" || scope_list=
-    system_ready=$(logged system_server | grep -E '( ready|^ready in system: [a-z ]*)$' || :)
+    system_ready=$(logged system_server | grep -E '( ready|^ColorX product ready .*/base\.apk|^ready in system: [a-z ]*)$' || :)
     overview=1
     shift
     for action; do

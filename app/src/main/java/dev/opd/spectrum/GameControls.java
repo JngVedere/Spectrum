@@ -51,8 +51,9 @@ final class GameControls {
         games = GameFrames.decode(on ? used : KeptList.GAMES.kept(runner.activity));
         String names = String.join(", ", games.stream().map(pkg -> Packages.label(runner.activity, pkg)).toList());
         String status = games.isEmpty() ? tr("선택한 게임 없음") : on ? tr("선택한 게임: %s", names) : tr("꺼짐  ·  저장된 게임: %s", names);
-        if (!report.endsWith("ColorX ready")) status += "\n" + (Firmware.verified()
-                ? tr("보간 기능 연결을 확인할 수 없습니다. 소프트 재부팅 후 다시 확인하세요.") : tr("이 펌웨어에서는 게임 보간을 지원하지 않습니다."));
+        if (!GameFrames.ready(report)) status += "\n" + (Firmware.verified()
+                ? tr("보간 기능 연결을 확인할 수 없습니다. 소프트 재부팅 후 다시 확인하세요.") : tr("이 펌웨어의 보간 기능이 확인된 것과 다르거나, 설치 후 아직 소프트 재부팅을 하지 않았습니다."));
+        else if (GameFrames.extraAppsUnavailable(report)) status += "\n" + tr("ColorOS가 인식하는 게임만 새로 선택할 수 있습니다.");
         else if (DeviceOptions.hasLine(report, "stale")) status += "\n" + tr("ColorOS 보간 프로그램이 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.");
         else if (on) status += "\n" + tr("게임을 다시 열고 게임 지원에서 보간을 확인하세요.");
         runner.message(status);
@@ -63,10 +64,9 @@ final class GameControls {
             String report = runner.root.tool("ofrc"), used = DeviceOptions.used(report);
             Set<String> saved = GameFrames.decode(used.isEmpty() ? KeptList.GAMES.kept(runner.activity) : used);
             List<Popup.Row> rows = new ArrayList<>();
-            boolean supported = Firmware.verified() || report.endsWith("ColorX ready");
             Set<String> pkgs = new LinkedHashSet<>(saved);
-            if (supported) for (Map.Entry<String, String> app : AppList.installed(runner.activity))
-                if (GameFrames.PACKAGES.contains(app.getKey()) || userApp(app.getKey())) pkgs.add(app.getKey());
+            if (GameFrames.ready(report)) for (Map.Entry<String, String> app : AppList.installed(runner.activity))
+                if (GameFrames.canChoose(report, app.getKey()) && (GameFrames.PACKAGES.contains(app.getKey()) || userApp(app.getKey()))) pkgs.add(app.getKey());
             for (String pkg : pkgs) rows.add(new Popup.Row(0, pkg, Packages.label(runner.activity, pkg), GameFrames.otherEdition(pkg) ? tr("다른 버전에만 보간 정보 있음")
                     : GameFrames.PACKAGES.contains(pkg) ? tr("ColorOS가 인식하는 게임") : null));
             rows.sort(Comparator.comparing((Popup.Row row) -> !saved.contains(row.app())).thenComparing(row -> !GameFrames.PACKAGES.contains(row.app()))
@@ -77,13 +77,20 @@ final class GameControls {
             gameStatus(report);
             List<Popup.Row> rows = result.getValue();
             if (rows.isEmpty()) {
-                if (!Firmware.verified() && !report.endsWith("ColorX ready")) return;
+                if (!GameFrames.ready(report) || GameFrames.extraAppsUnavailable(report)) return;
                 runner.message(tr("보간을 요청할 게임이 설치되어 있지 않습니다."));
                 return;
             }
             Set<String> saved = games, selected = new LinkedHashSet<>(saved);
-            Runnable apply = () -> games(() -> KeptList.GAMES.use(runner.activity, runner.root, GameFrames.encode(selected)));
+            boolean on = !DeviceOptions.used(report).isEmpty();
+            Runnable apply = () -> games(() -> {
+                String entries = GameFrames.encode(selected);
+                boolean onlyRemoves = !selected.equals(saved) && saved.containsAll(selected);
+                if (on || !onlyRemoves) KeptList.GAMES.use(runner.activity, runner.root, entries);
+                else KeptList.GAMES.keep(runner.activity, entries);
+            });
             new Popup(runner.activity, R.drawable.nav_controller, R.color.display_folder, tr("게임 선택"))
+                    .message(GameFrames.ready(report) && GameFrames.extraAppsUnavailable(report) ? tr("ColorOS가 인식하는 게임만 새로 선택할 수 있습니다.") : "")
                     .appPicker(rows, selected, null).cancel().primary(tr("적용"), () -> {
                         if (saved.equals(selected) && frames.isChecked() && !report.contains("\nstale")) return;
                         if (saved.containsAll(selected)) apply.run();
