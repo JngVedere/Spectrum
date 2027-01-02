@@ -1044,3 +1044,12 @@ Circle to Search, Google 서비스	Circle to Search, Google services
 AI 배터리 요약 설정을 저장하지 못했습니다. 다시 시도하세요.	The AI battery summary could not be saved. Try again.
 배터리	Battery
 AI 배터리 요약	AI battery summary
+설정값을 확인하지 못했습니다.	Could not read the settings.
+변경한 설정이 유지되지 않았습니다.	The new value was not saved.
+현재  ·  %s	Current  ·  %s
+지역 선택	Choose region
+원래대로	Restore
+언어 지역	Locale region
+지역을 %s로 바꿨습니다.	Region changed to %s.
+이전 로케일(%s)로 돌렸습니다.	Restored previous locale (%s).
+저장된 원래 로케일이 없습니다.	No saved original locale.

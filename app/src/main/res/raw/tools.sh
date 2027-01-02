@@ -590,6 +590,52 @@ case "$1" in
             homepage) am kill com.android.settings ;;
         esac
         ;;
+    localeregion)
+        apk=$(spectrum_apk)
+        [ -n "$apk" ] || exit 95
+        tags=$(timeout 8 env CLASSPATH="$apk" app_process /system/bin dev.opd.spectrum.LocaleRegion read 2>/dev/null) || exit 95
+        [ -n "$tags" ] || exit 95
+        printf '%s\n%s\n' "$tags" "$(getprop persist.spectrum.locale)"
+        ;;
+    localeregionset)
+        apk=$(spectrum_apk)
+        [ -n "$apk" ] || exit 95
+        prev_region=$(getprop persist.sys.oplus.region)
+        case "$2" in
+            set)
+                [ -n "$3" ] && [ -n "$4" ] || exit 95
+                # Keep ColorOS's region property aligned so opening Settings > Language & region does not revert the locale.
+                set_prop persist.sys.oplus.region "$4" || exit 97
+                after=$(timeout 8 env CLASSPATH="$apk" app_process /system/bin dev.opd.spectrum.LocaleRegion set "$3" 2>/dev/null)
+                if [ $? -ne 0 ] || [ "$after" != "$3" ]; then
+                    [ -z "$prev_region" ] || setprop persist.sys.oplus.region "$prev_region" 2>/dev/null
+                    exit 97
+                fi
+                if [ -n "$5" ]; then
+                    setprop persist.spectrum.locale "$5" || exit 97
+                fi
+                if [ -z "$(getprop persist.spectrum.locale.region)" ] && [ -n "$prev_region" ]; then
+                    setprop persist.spectrum.locale.region "$prev_region" || exit 97
+                fi
+                ;;
+            restore)
+                [ -n "$3" ] || exit 95
+                orig_region=$(getprop persist.spectrum.locale.region)
+                [ -n "$orig_region" ] || orig_region="$4"
+                if [ -n "$orig_region" ]; then
+                    set_prop persist.sys.oplus.region "$orig_region" || exit 97
+                fi
+                after=$(timeout 8 env CLASSPATH="$apk" app_process /system/bin dev.opd.spectrum.LocaleRegion set "$3" 2>/dev/null)
+                if [ $? -ne 0 ] || [ "$after" != "$3" ]; then
+                    [ -z "$prev_region" ] || setprop persist.sys.oplus.region "$prev_region" 2>/dev/null
+                    exit 97
+                fi
+                setprop persist.spectrum.locale '' || exit 97
+                setprop persist.spectrum.locale.region '' || exit 97
+                ;;
+            *) exit 95 ;;
+        esac
+        ;;
     korean)
         overlays=$(cmd overlay list) || exit 58
         if printf '%s\n' "$overlays" | grep -q '^\[x\] android:spectrum\.ko\.'; then echo on; else echo off; fi

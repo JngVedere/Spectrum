@@ -272,4 +272,7 @@
     <string name="ai_battery_title">AI battery summary</string>
     <string name="ai_battery_help">Shows the card with the daily summary that the battery page of the China edition has.</string>
     <string name="ai_battery_info">ColorOS picks one of its fixed sentences from the battery records on the tablet. Without enough records none shows yet.\n# What does not work\nThe detailed analysis behind the card needs OPPO\'s server in China, so it stays closed. No battery records are sent out.\n# Where to look\nThe battery page of ColorOS\'s settings</string>
+    <string name="locale_region_title">Locale region</string>
+    <string name="locale_region_help">Changes the primary system language\'s region to any Android-supported country, such as South Korea.</string>
+    <string name="locale_region_info">ColorOS\'s global region list omits some countries like South Korea, causing apps and games to see a foreign region and fall back to English.\n# Applying it\n- Keeps your current primary and secondary languages intact, and updates both the locale\'s country code and ColorOS\'s region setting together so opening ColorOS Settings does not revert it.\n- Lists every ISO country supported by Android with instant search by name or code.\n- Does not use a hook or modify system partitions.\n# Restoring\nTap Restore to bring back your saved original locale and ColorOS region. Picking another region in ColorOS Settings overwrites both again.</string>
 </resources>

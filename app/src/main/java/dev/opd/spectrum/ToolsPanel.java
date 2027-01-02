@@ -251,6 +251,12 @@ final class ToolsPanel {
                 card(R.id.systemPage, R.string.battery_title);
                 onOpen(R.id.systemTab, this::battery);
             }
+            if (Features.shows("localeregion")) {
+                LinearLayout localeRow = Controls.row(card(R.id.systemPage, R.string.locale_region_title));
+                action(localeRow, R.string.locale_region_title, tr("지역 선택"), this::chooseLocaleRegion);
+                action(localeRow, R.string.locale_region_title, tr("원래대로"), this::restoreLocaleRegion);
+                onOpen(R.id.systemTab, () -> localeRegion(null, false));
+            }
             hideRoot = toggle(card(R.id.systemPage, R.string.hide_root_title),
                     tr("루팅 숨기기 사용"), on -> hideRoot("hiderootset " + (on ? 1 : 0)));
             onOpen(R.id.systemTab, () -> hideRoot(null));
@@ -692,6 +698,61 @@ final class ToolsPanel {
             if (change != null) message(change.endsWith("1") ? tr("켰습니다. 테마 스토어를 다시 여세요.") : tr("껐습니다."));
             else if (ready.startsWith("ready missing")) message(tr("설치된 테마 스토어 버전에서 일부 기능을 찾지 못했습니다."));
         });
+    }
+
+    private void localeRegion(String regionCode, boolean restore) {
+        runner.runOn(R.string.locale_region_title, () -> {
+            String[] state = root.localeRegion();
+            String now = state[0], saved = state[1];
+            if (restore) {
+                if (!LocaleRegion.validTags(saved)) return new String[] {now, "", "none"};
+                root.localeRegionSet(true, saved, "");
+                state = root.localeRegion();
+                return new String[] {state[0], state[1], "restored"};
+            }
+            if (regionCode != null) {
+                String target = LocaleRegion.withRegion(now, regionCode);
+                String keep = saved.isEmpty() && !target.equals(now) ? now : "";
+                root.localeRegionSet(false, target, keep);
+                state = root.localeRegion();
+                return new String[] {state[0], state[1], "changed"};
+            }
+            return new String[] {state[0], state[1], ""};
+        }, result -> {
+            Locale ui = activity.getResources().getConfiguration().getLocales().get(0);
+            String shown = LocaleRegion.displayPrimary(result[0], ui);
+            if ("none".equals(result[2])) {
+                message(tr("현재  ·  %s", shown) + "\n" + tr("저장된 원래 로케일이 없습니다."));
+            } else if ("restored".equals(result[2])) {
+                message(tr("이전 로케일(%s)로 돌렸습니다.", shown));
+            } else if ("changed".equals(result[2])) {
+                message(tr("지역을 %s로 바꿨습니다.", shown));
+            } else {
+                message(shown.isEmpty() ? "" : tr("현재  ·  %s", shown));
+            }
+        });
+    }
+
+    private void chooseLocaleRegion() {
+        runOn(R.string.locale_region_title, root::localeRegion, state -> {
+            Locale ui = activity.getResources().getConfiguration().getLocales().get(0);
+            String currentCode = LocaleRegion.regionOf(state[0]);
+            List<LocaleRegion.Entry> entries = LocaleRegion.available(ui, currentCode);
+            List<Popup.Row> rows = new ArrayList<>(entries.size());
+            int selected = -1;
+            for (int i = 0; i < entries.size(); i++) {
+                LocaleRegion.Entry entry = entries.get(i);
+                if (entry.code().equals(currentCode)) selected = i;
+                rows.add(new Popup.Row(entry.name(), entry.code()));
+            }
+            new Popup(activity, R.drawable.nav_system, R.color.system_folder, tr("언어 지역"))
+                    .pick(rows, selected, which -> localeRegion(entries.get(which).code(), false))
+                    .cancel().show();
+        });
+    }
+
+    private void restoreLocaleRegion() {
+        localeRegion(null, true);
     }
 
     private void battery() {

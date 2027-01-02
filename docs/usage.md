@@ -397,6 +397,10 @@ Three switches for the whole device, off by default. To decide app by app, use *
 
 Only on the global ROM. Shows the maximum capacity, what the battery holds when fully charged and the charge cycles, as the charging hardware reports them. It changes nothing.
 
+### Locale region (언어 지역)
+
+Only on the global ROM. ColorOS's region list omits some countries such as South Korea, causing apps and games to see a foreign region (`ko-US`) and default to English. Choose any Android-supported ISO country (searchable by name or code such as `KR`, `JP`, `US`) to update both the primary locale's region and ColorOS's user region property (`persist.sys.oplus.region`) right away without a hook or reboot, keeping your primary and secondary languages intact and preventing ColorOS Settings from reverting the locale when opened. Tap **Restore (원래대로)** to return to your saved original locale and ColorOS region.
+
 ### Root hiding (루팅 숨기기)
 
 Some apps refuse to run on a rooted device. This hides installed root tools and the state of USB debugging and developer options from all apps, except root tools (KernelSU, Shark EN, Shizuku, Canta, Spectrum and others), OPPO and system apps, and apps that request the Shizuku permission.
