@@ -141,6 +141,8 @@ final class ToolsPanel {
                 }));
             }
             onOpen(R.id.launcherTab, () -> leftPage(null));
+            GlobalSearchControls globalSearchControls = new GlobalSearchControls(runner, card(R.id.launcherPage, R.string.global_search_title));
+            onOpen(R.id.launcherTab, globalSearchControls::refresh);
             plain(R.id.launcherPage, R.string.panel_title, tr("앱 위젯 추가 허용"), "panel",
                     Firmware.china() ? tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.")
                             : tr("켰습니다. Shelf의 + 목록에서 앱 위젯을 추가하세요. 새로 설치한 앱은 Shelf를 다시 시작해야 보입니다."),

@@ -594,6 +594,22 @@ case "$1" in
             homepage) am kill com.android.settings ;;
         esac
         ;;
+    globalsearch)
+        settings --user 0 get secure search_global_search_activity || exit 95
+        ;;
+    globalsearchset)
+        case "$2" in
+            default)
+                settings --user 0 delete secure search_global_search_activity >/dev/null || exit 97
+                [ "$(settings --user 0 get secure search_global_search_activity)" = null ] || exit 97
+                ;;
+            */*)
+                settings --user 0 put secure search_global_search_activity "$2" || exit 97
+                [ "$(settings --user 0 get secure search_global_search_activity)" = "$2" ] || exit 97
+                ;;
+            *) exit 95 ;;
+        esac
+        ;;
     localeregion)
         apk=$(spectrum_apk)
         [ -n "$apk" ] || exit 95

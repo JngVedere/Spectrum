@@ -272,6 +272,16 @@ final class RootControl {
         return result;
     }
 
+    String globalSearch() throws IOException, InterruptedException {
+        return new String(execute("set -- globalsearch\n", R.raw.tools, null), StandardCharsets.UTF_8).trim();
+    }
+
+    void globalSearchSet(String target) throws IOException, InterruptedException {
+        if (!GlobalSearch.validTarget(target)) throw new IOException(tr("지원하지 않는 작업입니다."));
+        // Single-quoted so an inner-class Activity name containing '$' is never expanded by sh.
+        execute("set -- globalsearchset '" + target + "'\n", R.raw.tools, null);
+    }
+
     String[] localeRegion() throws IOException, InterruptedException {
         String out = new String(execute("set -- localeregion\n", R.raw.tools, null), StandardCharsets.UTF_8);
         String[] lines = out.split("\n", -1);
