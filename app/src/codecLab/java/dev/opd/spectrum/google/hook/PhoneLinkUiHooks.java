@@ -28,6 +28,7 @@ import android.text.TextPaint;
 import android.text.style.CharacterStyle;
 import android.view.View;
 import dev.opd.spectrum.PhoneLinkPolicy;
+import dev.opd.spectrum.Firmware;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -79,14 +80,25 @@ final class PhoneLinkUiHooks {
   private static final AtomicInteger sentSeq = new AtomicInteger();
 
   static void installContacts(ClassLoader cl) throws ReflectiveOperationException {
-    Class<?> mgr = cl.loadClass("com.android.contacts.dialpad.view.DialerHeaderViewManager");
-    Method shouldShow = mgr.getDeclaredMethod("q0", Context.class);
-    Method showTips = mgr.getDeclaredMethod("K", CharSequence.class, int.class, CharSequence.class, CharSequence.class);
-    Method refreshHeader = mgr.getDeclaredMethod("T0");
-    Field fActivity = field(mgr, "a");
-    Field fType = field(mgr, "h");
-    Field fShownType = field(mgr, "i");
-    Method isRealVc = cl.loadClass("com.oplus.aiunit.vision.uz7").getDeclaredMethod("y", Context.class);
+    if (!Firmware.china()) return;
+    String mgr = "com.android.contacts.dialpad.view.DialerHeaderViewManager";
+    Method shouldShow = HookEnv.pinnedMethod(cl, mgr, "q0", Context.class);
+    Method showTips = HookEnv.pinnedMethod(cl, mgr, "K", CharSequence.class, int.class, CharSequence.class, CharSequence.class);
+    Method refreshHeader = HookEnv.pinnedMethod(cl, mgr, "T0");
+    Field fActivity = HookEnv.pinnedField(cl, mgr, "a");
+    Field fType = HookEnv.pinnedField(cl, mgr, "h");
+    Field fShownType = HookEnv.pinnedField(cl, mgr, "i");
+    Method isRealVc = HookEnv.pinnedMethod(cl, "com.oplus.aiunit.vision.uz7", "y", Context.class);
+    Class<?> owner = shouldShow.getDeclaringClass();
+    Class<?> showType = shouldShow.getReturnType();
+    if (showType != boolean.class) validateDialerConfig(showType);
+    if (showTips.getDeclaringClass() != owner || refreshHeader.getDeclaringClass() != owner
+        || fActivity.getDeclaringClass() != owner || fType.getDeclaringClass() != owner
+        || fShownType.getDeclaringClass() != owner || !Context.class.isAssignableFrom(fActivity.getType())
+        || fType.getType() != int.class || fShownType.getType() != int.class
+        || showTips.getReturnType() != void.class || refreshHeader.getReturnType() != void.class
+        || isRealVc.getReturnType() != boolean.class || !Modifier.isStatic(isRealVc.getModifiers()))
+      throw new NoSuchMethodException("dialer banner");
 
     HookEnv.hook(shouldShow, chain -> {
       Object self = chain.getThisObject();
@@ -103,10 +115,12 @@ final class PhoneLinkUiHooks {
           }
         });
       }
-      if (ctx != null && !Boolean.TRUE.equals(isRealVc.invoke(null, ctx))
+      if (showType == boolean.class && ctx != null
+          && !Boolean.TRUE.equals(isRealVc.invoke(null, ctx))
           && PhoneLinkHooks.connectedPhoneName(ctx) != null) {
         return Boolean.TRUE;
       }
+      // shortcut: type-6 path keeps stock null instead of creating a new banner; revisit if t0 stops building it.
       return chain.proceed();
     });
 
@@ -134,24 +148,35 @@ final class PhoneLinkUiHooks {
   }
 
   static void installMms(ClassLoader cl) throws ReflectiveOperationException {
+    if (!Firmware.china()) return;
     // Resolve every class, method, and field first so a signature mismatch leaves Messages stock.
-    Method isRealSmsShare = cl.loadClass("com.oplus.mms.framework.api.virtualcomm.b").getDeclaredMethod("o");
-    Class<?> guide = cl.loadClass("com.oplus.mms.business.virtualcommbusiness.guide.VirtualCommGuide");
-    Method guideShow = guide.getDeclaredMethod("b");
+    Method isRealSmsShare = HookEnv.pinnedMethod(cl, "com.oplus.mms.framework.api.virtualcomm.b", "o");
+    String guide = "com.oplus.mms.business.virtualcommbusiness.guide.VirtualCommGuide";
+    Method guideShow = HookEnv.pinnedMethod(cl, guide, "b");
     Class<?> topTips = cl.loadClass("com.coui.appcompat.tips.def.COUIDefaultTopTips");
-    Method guideBind = guide.getDeclaredMethod("r", topTips, Context.class);
-    guideBind.setAccessible(true);
-    Field fGuideRefresh = field(guide, "c");
-    Class<?> guideBinder = cl.loadClass("com.oplus.mms.foundation.libui.guide.d");
+    Method guideBind = HookEnv.pinnedMethod(cl, guide, "r", topTips, Context.class);
+    Field fGuideRefresh = HookEnv.pinnedField(cl, guide, "c");
+    Class<?> guideBinder = HookEnv.pinned(cl, "com.oplus.mms.foundation.libui.guide.d");
     Object binderInstance = singleton(guideBinder);
-    Method bindInfoOnly = guideBinder.getDeclaredMethod("h", topTips, Context.class, CharSequence.class, int.class);
-    int tipsIcon = cl.loadClass("com.oplus.mms.foundation.libui.c").getDeclaredField("c").getInt(null);
+    Method bindInfoOnly = HookEnv.pinnedMethod(cl, "com.oplus.mms.foundation.libui.guide.d", "h",
+        topTips, Context.class, CharSequence.class, int.class);
+    int tipsIcon = HookEnv.pinnedField(cl, "com.oplus.mms.foundation.libui.c", "c").getInt(null);
 
-    Method simFilter = cl.loadClass("com.oplus.mms.libbusinessutil.n").getDeclaredMethod("e", List.class);
-    Method qcomSubActive = cl.loadClass("com.oplus.mms.foundation.libbaseapi.compat.addonsdk.a")
-        .getDeclaredMethod("z", Context.class, int.class);
-    Method vcPopupCheck = cl.loadClass("com.oplus.mms.business.virtualcommbusiness.message.b")
-        .getDeclaredMethod("a", Context.class);
+    Method simFilter = HookEnv.pinnedMethod(cl, "com.oplus.mms.libbusinessutil.n", "e", List.class);
+    Method qcomSubActive = HookEnv.pinnedMethod(cl, "com.oplus.mms.foundation.libbaseapi.compat.addonsdk.a",
+        "z", Context.class, int.class);
+    Method vcPopupCheck = HookEnv.pinnedMethod(cl, "com.oplus.mms.business.virtualcommbusiness.message.b",
+        "a", Context.class);
+    if (guideShow.getDeclaringClass() != guideBind.getDeclaringClass()
+        || fGuideRefresh.getDeclaringClass() != guideBind.getDeclaringClass()
+        || !Runnable.class.isAssignableFrom(fGuideRefresh.getType())
+        || !bindInfoOnly.getDeclaringClass().isInstance(binderInstance)
+        || guideShow.getReturnType() != boolean.class || guideBind.getReturnType() != void.class
+        || bindInfoOnly.getReturnType() != void.class || isRealSmsShare.getReturnType() != boolean.class
+        || !Modifier.isStatic(isRealSmsShare.getModifiers())
+        || !List.class.isAssignableFrom(simFilter.getReturnType())
+        || qcomSubActive.getReturnType() != boolean.class || vcPopupCheck.getReturnType() != boolean.class)
+      throw new NoSuchMethodException("messages banner and SIM");
     Method isSmsCapable = TelephonyManager.class.getDeclaredMethod("isSmsCapable");
 
     List<Method> textSenders = new ArrayList<>();
@@ -193,13 +218,16 @@ final class PhoneLinkUiHooks {
       try {
         Class<?> row = cl.loadClass("com.android.mms.ui.conversationlist.ConversationListItemView");
         Method preview = row.getDeclaredMethod("setSnippetViewText", CharSequence.class);
+        Method snippet = row.getDeclaredMethod("setSnippet",
+            cl.loadClass("com.oplus.mms.business.conversationlist.viewmodel.ConversationListItemViewData"));
+        if (preview.getReturnType() != void.class) throw new NoSuchMethodException("message preview");
         UnicodeSet emoji = new UnicodeSet("[:RGI_Emoji:]").freeze();
         HookEnv.hook(preview, chain -> {
           CharSequence text = (CharSequence) chain.getArg(0);
           CharSequence styled = previewEmoji(text, emoji);
           return styled == text ? chain.proceed() : chain.proceed(new Object[] {styled});
         });
-        HookEnv.deoptimize(HookEnv.firstMethod(row, "setSnippet"));
+        HookEnv.deoptimize(snippet);
       } catch (ReflectiveOperationException | IllegalArgumentException e) {
         HookEnv.error("message preview emoji unavailable", e);
       }
@@ -308,6 +336,24 @@ final class PhoneLinkUiHooks {
     HookEnv.info("Phone link messages ready");
   }
 
+  /** .300+ q0/t0 returns a type-6 config; field order and constructor come from DEX. */
+  static void validateDialerConfig(Class<?> type) throws ReflectiveOperationException {
+    if (type.isPrimitive() || type.isArray()) throw new NoSuchMethodException("dialer config");
+    Class<?>[] expected = {int.class, CharSequence.class, int.class, CharSequence.class, CharSequence.class};
+    String[] names = {"a", "b", "c", "d", "e"};
+    Field action = null;
+    for (int i = 0; i < names.length; i++) {
+      Field field = type.getDeclaredField(names[i]);
+      if (Modifier.isStatic(field.getModifiers()) || field.getType() != expected[i])
+        throw new NoSuchMethodException("dialer config " + names[i]);
+    }
+    action = type.getDeclaredField("f");
+    if (Modifier.isStatic(action.getModifiers()) || action.getType().isPrimitive())
+      throw new NoSuchMethodException("dialer config f");
+    type.getDeclaredConstructor(
+        int.class, CharSequence.class, int.class, CharSequence.class, CharSequence.class, action.getType());
+  }
+
   // The preview's #8a text alpha also fades color glyphs. Keep status labels and ordinary text untouched.
   private static CharSequence previewEmoji(CharSequence text, UnicodeSet emoji) {
     if (text == null) return null;
@@ -330,50 +376,77 @@ final class PhoneLinkUiHooks {
    */
   private static void installMmsTexts(ClassLoader cl, Runnable refreshBanner) throws ReflectiveOperationException {
     String data = "com.android.mms.datamodel.";
-    Class<?> db = cl.loadClass(data + "q");
-    Class<?> syncManager = cl.loadClass(data + "g0");
-    Method syncNow = syncManager.getDeclaredMethod("l");
-    Method fullSync = syncManager.getDeclaredMethod("h");
-    Method syncing = syncManager.getDeclaredMethod("o");
+    Class<?> db = HookEnv.pinned(cl, data + "q");
+    Class<?> syncManager = HookEnv.pinned(cl, data + "g0");
+    Method syncNow = HookEnv.pinnedMethod(cl, data + "g0", "l");
+    Method fullSync = HookEnv.pinnedMethod(cl, data + "g0", "h");
+    Method syncing = HookEnv.pinnedMethod(cl, data + "g0", "o");
     Class<?> insert = cl.loadClass(data + "action.InsertNewMessageAction");
     Method getSelf = insert.getDeclaredMethod(
         "getSelf", db, String.class, cl.loadClass(data + "data.MessageData"));
+    Method executeAction = insert.getDeclaredMethod("executeAction");
     Method selfSubId = cl.loadClass(data + "data.ParticipantData").getDeclaredMethod("getSubId");
-    Method selfFor = cl.loadClass(data + "e").getDeclaredMethod("x0", db, int.class);
-    Class<?> compare = cl.loadClass(data + "action.z");
-    Method addText = HookEnv.firstMethod(compare, "q");
-    Method compareAll = HookEnv.firstMethod(compare, "r");
-    Class<?> batch = cl.loadClass(data + "action.a0");
-    Method storeBatch = batch.getDeclaredMethod("h");
-    Field newSms = field(batch, "d"), newMms = field(batch, "e");
-    Method notifyNew = cl.loadClass(data + "BugleNotifications")
-        .getDeclaredMethod("y0", boolean.class, String.class, int.class, int.class);
-    Method model = cl.loadClass(data + "DataModel").getDeclaredMethod("r");
-    Method modelDb = model.getDeclaringClass().getDeclaredMethod("v");
-    Method manager = model.getDeclaringClass().getDeclaredMethod("y");
-    Method smsWhere = compare.getDeclaredMethod("l"), mmsWhere = compare.getDeclaredMethod("g");
+    Method selfFor = HookEnv.pinnedMethod(cl, data + "e", "x0", db, int.class);
+    String compareName = data + "action.z";
+    Class<?> compare = HookEnv.pinned(cl, compareName);
+    Class<?> scanHelper = HookEnv.pinned(cl, "a0.g");
+    Class<?> scanState = HookEnv.pinned(cl, data + "g0$d");
+    Method addText = HookEnv.pinnedMethod(cl, compareName, "q", List.class, scanHelper,
+        HookEnv.pinned(cl, "com.android.mms.sms.DatabaseMessages$a"), scanState);
+    Method compareAll = HookEnv.pinnedMethod(cl, compareName, "r", int.class, int.class,
+        ArrayList.class, scanHelper, ArrayList.class, scanState);
+    String batch = data + "action.a0";
+    Method storeBatch = HookEnv.pinnedMethod(cl, batch, "h");
+    Field newSms = HookEnv.pinnedField(cl, batch, "d"), newMms = HookEnv.pinnedField(cl, batch, "e");
+    Method notifyNew = HookEnv.pinnedMethod(cl, data + "BugleNotifications",
+        "y0", boolean.class, String.class, int.class, int.class);
+    Method model = HookEnv.pinnedMethod(cl, data + "DataModel", "r");
+    Method modelDb = HookEnv.pinnedMethod(cl, data + "DataModel", "v");
+    Method manager = HookEnv.pinnedMethod(cl, data + "DataModel", "y");
+    Method smsWhere = HookEnv.pinnedMethod(cl, compareName, "l"), mmsWhere = HookEnv.pinnedMethod(cl, compareName, "g");
     var scan = compare.getDeclaredConstructor(long.class, long.class);
-    Method query = db.getDeclaredMethod(
+    Method query = HookEnv.pinnedMethod(cl, data + "q",
         "n", String.class, String[].class, String.class, String[].class, String.class, String.class, String.class);
-    Class<?> country = cl.loadClass("com.oplus.mms.foundation.libutil.network.c");
-    Method defaultCountry = country.getDeclaredMethod("f");
-    Class<?> area = cl.loadClass("com.oplus.mms.tool.ContactAreaHelper");
-    if (addText == null || compareAll == null) throw new NoSuchMethodException("text sync");
+    String country = "com.oplus.mms.foundation.libutil.network.c";
+    Method defaultCountry = HookEnv.pinnedMethod(cl, country, "f");
+    Method countryCaller = HookEnv.pinnedMethod(cl, country, "d");
+    String area = "com.oplus.mms.tool.ContactAreaHelper";
+    Method areaIso = HookEnv.pinnedMethod(cl, area, "l", String.class, int.class, boolean.class);
+    Method areaI = HookEnv.pinnedMethod(cl, area, "i", String.class, String.class, String.class, int.class, boolean.class);
+    Method areaJ = HookEnv.pinnedMethod(cl, area, "j", String.class, String.class, String.class, String.class, boolean.class);
+    if (addText.getDeclaringClass() != compare || compareAll.getDeclaringClass() != compare
+        || smsWhere.getDeclaringClass() != compare || mmsWhere.getDeclaringClass() != compare
+        || newSms.getDeclaringClass() != storeBatch.getDeclaringClass()
+        || newMms.getDeclaringClass() != storeBatch.getDeclaringClass()
+        || !List.class.isAssignableFrom(newSms.getType()) || !List.class.isAssignableFrom(newMms.getType())
+        || selfFor.getReturnType() != selfSubId.getDeclaringClass()
+        || modelDb.getReturnType() != db || manager.getReturnType() != syncManager
+        || syncing.getReturnType() != boolean.class || smsWhere.getReturnType() != String.class
+        || mmsWhere.getReturnType() != String.class || !Cursor.class.isAssignableFrom(query.getReturnType())
+        || areaIso.getReturnType() != String.class || defaultCountry.getReturnType() != String.class)
+      throw new NoSuchMethodException("text sync");
 
     // Without a SIM card the Chinese app takes every number for a Chinese one.
     HookEnv.hook(defaultCountry, chain -> PhoneLinkPolicy.homeCountry((String) chain.proceed()));
-    HookEnv.deoptimize(country.getDeclaredMethod("d"));
-    HookEnv.hook(area.getDeclaredMethod("l", String.class, int.class, boolean.class), chain -> {
+    HookEnv.deoptimize(countryCaller);
+    HookEnv.hook(areaIso, chain -> {
       String iso = (String) chain.proceed();
       return !(boolean) chain.getArg(2) && PhoneLinkHooks.connectedRemoteSim(HookEnv.application()) != null
           ? PhoneLinkPolicy.homeCountry(iso) : iso;
     });
-    for (String name : new String[] {"i", "j"}) HookEnv.deoptimize(HookEnv.firstMethod(area, name));
+    HookEnv.deoptimize(areaI);
+    HookEnv.deoptimize(areaJ);
 
     // Existing threads reuse the old area JSON without ever asking ContactAreaHelper again.
-    Class<?> header = HookEnv.optionalClass(cl, "com.oplus.mms.ui.selection.r");
-    Method subtitle = header == null ? null : HookEnv.firstMethod(header, "i3");
-    if (subtitle != null && subtitle.getReturnType() == String.class && subtitle.getParameterCount() == 5) {
+    try {
+      String header = "com.oplus.mms.ui.selection.r";
+      Method subtitle = HookEnv.pinnedMethod(cl, header, "i3", String.class, String.class,
+          String.class, String.class, boolean.class);
+      Method subtitleCaller = HookEnv.pinnedMethod(cl, header, "C3",
+          cl.loadClass("com.oplus.mms.ui.widget.CustomToolbar"), String.class, String.class, String.class,
+          boolean.class, HookEnv.pinned(cl, "com.oplus.mms.ui.overseaunknown.b"), HookEnv.pinned(cl, data + "data.l"));
+      if (subtitle.getReturnType() != String.class || subtitle.getDeclaringClass() != subtitleCaller.getDeclaringClass())
+        throw new NoSuchMethodException("message area subtitle");
       HookEnv.hook(subtitle, chain -> {
         String areaLabel = (String) chain.getArg(0);
         String corrected = PhoneLinkPolicy.linkedArea(areaLabel, (String) chain.getArg(1));
@@ -383,7 +456,9 @@ final class PhoneLinkUiHooks {
         args[0] = corrected;
         return chain.proceed(args);
       });
-      for (Method caller : HookEnv.methods(header, "C3")) HookEnv.deoptimize(caller);
+      HookEnv.deoptimize(subtitleCaller);
+    } catch (ReflectiveOperationException e) {
+      HookEnv.error("message area subtitle unavailable", e);
     }
 
     // Every link gets a new SIM id. The system refuses a text for an id that is gone, and Messages drops it silently.
@@ -393,7 +468,7 @@ final class PhoneLinkUiHooks {
       SubscriptionInfo remote = linkedSimFor(HookEnv.application(), (int) selfSubId.invoke(self));
       return remote == null ? self : selfFor.invoke(null, chain.getArg(0), remote.getSubscriptionId());
     });
-    HookEnv.deoptimize(insert.getDeclaredMethod("executeAction"));
+    HookEnv.deoptimize(executeAction);
 
     // Use the same filter for counts and scans. Only Messages' local index is reconciled, not the phone's DB.
     for (Method where : new Method[] {smsWhere, mmsWhere}) {
@@ -713,9 +788,4 @@ final class PhoneLinkUiHooks {
     }, filter, Context.RECEIVER_EXPORTED);
   }
 
-  private static Field field(Class<?> owner, String name) throws NoSuchFieldException {
-    Field f = owner.getDeclaredField(name);
-    f.setAccessible(true);
-    return f;
-  }
 }

@@ -2,6 +2,7 @@
 // Adapted from Ember's display ModuleEntry.
 package dev.opd.spectrum.google.hook;
 
+import dev.opd.spectrum.Firmware;
 import java.lang.reflect.Method;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,6 +36,12 @@ final class RefreshHooks {
           return mode > 0 ? mode : original;
         });
     HookEnv.info("Per-app refresh hook ready");
+    if (!Firmware.verified()) {
+      // tools.sh asks for a rate by this number, which depends on the build.
+      Class<?> service = Class.forName("com.oplus.screenmode.IOplusScreenMode", false, cl);
+      service.getMethod("requestGameRefreshRate", String.class, int.class);
+      HookEnv.info("Refresh request " + HookEnv.field(Class.forName(service.getName() + "$Stub", false, cl), "TRANSACTION_requestGameRefreshRate").getInt(null));
+    }
   }
 
   private static int mode(String reason) {

@@ -3,6 +3,7 @@ package dev.opd.spectrum;
 import static dev.opd.spectrum.Lang.tr;
 
 import android.content.Context;
+import android.content.pm.PackageInfo;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +16,8 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -26,6 +29,7 @@ import org.json.JSONObject;
 final class Support {
     static final String DEVICES = "devices.json", APPS = "apps.json", FEATURES = "features.json";
     private static final String SOURCE = "https://raw.githubusercontent.com/" + Updates.REPO + "/main/app/src/main/assets/";
+    private static final Map<String, String> PRINTS = new ConcurrentHashMap<>();
     private static final long DAY = 24 * 60 * 60 * 1000L;
 
     enum Level {
@@ -42,8 +46,8 @@ final class Support {
 
     record Device(Level level, String date, int reports) {}
 
-    /** {@code pinned}: the hooks use names that change with every version of the app. */
-    record AppVersion(long code, String name, Level level, boolean pinned) {}
+    /** {@code print}: see {@link AppBuild}, required for pinned hooks. {@code pinned}: the hooks use names that change with every version of the app. */
+    record AppVersion(long code, String print, String name, Level level, boolean pinned) {}
 
     private Support() {}
 
@@ -71,7 +75,7 @@ final class Support {
                 List<AppVersion> found = new ArrayList<>();
                 for (int j = 0; j < versions.length(); j++) {
                     JSONObject version = versions.getJSONObject(j);
-                    found.add(new AppVersion(version.getLong("code"), version.getString("name"), Level.of(version.getString("status")),
+                    found.add(new AppVersion(version.getLong("code"), version.optString("print"), version.getString("name"), Level.of(version.getString("status")),
                             version.optJSONArray("pinned") != null));
                 }
                 if (!found.isEmpty()) apps.put(list.getJSONObject(i).getString("package"), found);
@@ -100,10 +104,28 @@ final class Support {
         }
     }
 
-    /** The checked entry of the installed version, or null. */
-    static AppVersion checked(List<AppVersion> versions, long installed) {
-        for (AppVersion version : versions) if (version.code == installed && version.level != Level.UNTESTED) return version;
+    /** The checked entry of the installed version, or null. Pinned hooks also require a matching APK build print. */
+    static AppVersion checked(List<AppVersion> versions, long installed, Supplier<String> print) {
+        for (AppVersion version : versions)
+            if (version.code == installed && version.level != Level.UNTESTED
+                    && (version.print.isEmpty() ? !version.pinned : version.print.equals(print.get()))) return version;
         return null;
+    }
+
+    static AppVersion checked(List<AppVersion> versions, PackageInfo installed) {
+        return checked(versions, installed.getLongVersionCode(), () -> print(installed));
+    }
+
+    /** An app's {@link AppBuild}, or "?" if its APK can't be read. An update moves the APK, so each path is read once. */
+    static String print(PackageInfo app) {
+        String path = app.applicationInfo.sourceDir;
+        return path == null ? "?" : PRINTS.computeIfAbsent(path, apk -> { // An archived app has none.
+            try {
+                return AppBuild.print(apk);
+            } catch (IOException unreadable) {
+                return "?";
+            }
+        });
     }
 
     /** The last download, unless a newer Spectrum brought its own list since. */

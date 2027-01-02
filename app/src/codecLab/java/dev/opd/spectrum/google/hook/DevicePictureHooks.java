@@ -71,6 +71,8 @@ final class DevicePictureHooks {
   static final String WIRELESS = "com.oplus.wirelesssettings";
   static final String SWITCH = "persist.spectrum.earbuds";
   private static final String PROVIDER = "com.oplus.mydevices.quickapp.provider.DeviceQuickAppCardWidgetProvider";
+  private static final String WINDOW = "com.oplus.mydevices.bluetooth.BlueToothCardView";
+  private static final String HOME_CARD = "com.oplus.mydevices.deviceui.devicecard.view.homecard.HomeCardView";
   private static final Uri CARDS = Uri.parse("content://com.oplus.mydevices.authority.quickappcards");
   private static final Uri SHARED = Uri.parse("content://com.oplus.mydevices.fileprovider/deviceIcon"); // The same folder.
   private static final String CALL = "dev.opd.spectrum.picture";
@@ -157,6 +159,18 @@ final class DevicePictureHooks {
 
   // ---- Device app ----
 
+  private interface Step {
+    void run() throws Exception;
+  }
+
+  private static void optional(String label, Step step) {
+    try {
+      step.run();
+    } catch (Exception | LinkageError e) {
+      HookEnv.error(label + " hooks unavailable", e);
+    }
+  }
+
   static void installDevices(ClassLoader cl) throws Exception {
     HookEnv.hook(
         Instrumentation.class.getDeclaredMethod("callApplicationOnCreate", Application.class),
@@ -180,63 +194,8 @@ final class DevicePictureHooks {
             return address == null ? chain.proceed() : address;
           });
 
-    // The device window has its pictures built in. shortcut: c (address), g (picture) and k (draw) are names from
-    // version 17.25.20; look them up again when an update leaves the window's own picture.
-    Class<?> window = cl.loadClass("com.oplus.mydevices.bluetooth.BlueToothCardView");
-    Field mac = window.getDeclaredField("c"), view = window.getDeclaredField("g");
-    mac.setAccessible(true);
-    view.setAccessible(true);
-    for (Method draw : new Method[] {window.getDeclaredMethod("k"), window.getDeclaredMethod("setBluetoothAddress", String.class)})
-      HookEnv.hook(
-          draw,
-          chain -> {
-            Object result = chain.proceed();
-            String address = (String) mac.get(chain.getThisObject());
-            ImageView image = (ImageView) view.get(chain.getThisObject());
-            String picture = address == null || image == null ? null : choice(DevicePictures.id(address));
-            if (picture != null) image.setImageDrawable(drawable(app, picture));
-            return result;
-          });
-
-    // Holding a card: one more entry on top.
-    Class<?> card = cl.loadClass("com.oplus.mydevices.deviceui.devicecard.view.homecard.HomeCardView");
-    Class<?> item = cl.loadClass(entities + "cards.CardMenuItem");
-    Constructor<?> entry = item.getConstructor(int.class, String.class, Drawable.class, boolean.class);
-    Method type = item.getMethod("getType");
-    Field device = card.getDeclaredField("s"); // The device's id.
-    device.setAccessible(true);
-    HookEnv.hook(
-        card.getDeclaredMethod("getCardMenuItemList"),
-        chain -> {
-          List<Object> items = new ArrayList<>((List<?>) chain.proceed());
-          Context context = ((View) chain.getThisObject()).getContext();
-          if (device.get(chain.getThisObject()) != null && activity(context) != null)
-            items.add(0, entry.newInstance(MENU, tr("기기 이미지 변경"), pen(context), false));
-          return items;
-        });
-    for (Method click : card.getDeclaredMethods()) {
-      if (!Modifier.isStatic(click.getModifiers()) || !Arrays.asList(click.getParameterTypes()).contains(AdapterView.class)) continue;
-      HookEnv.hook(
-          click,
-          chain -> {
-            if ((int) type.invoke(((List<?>) chain.getArg(1)).get((int) chain.getArg(5))) != MENU) return chain.proceed();
-            ((PopupWindow) chain.getArg(2)).dismiss();
-            Activity activity = activity(((View) chain.getArg(0)).getContext());
-            String id = (String) device.get(chain.getArg(0));
-            pickPicture(
-                activity,
-                choice(id),
-                picture -> {
-                  try {
-                    choose(id, "", picture);
-                  } catch (IOException e) {
-                    HookEnv.error("device picture not saved", e);
-                  }
-                  activity.recreate();
-                });
-            return null;
-          });
-    }
+    optional("device window", () -> installWindow(cl));
+    optional("device card menu", () -> installHomeCard(cl, entities));
 
     // Answers the assistant panel's cards, and here also the settings page.
     HookEnv.hook(
@@ -313,18 +272,167 @@ final class DevicePictureHooks {
                   whole, Math.max(1, Math.round(whole.getWidth() * scale)), Math.max(1, Math.round(whole.getHeight() * scale)), true);
             });
 
+    optional("device list icons", () -> installListIcons(cl));
+    HookEnv.info("device pictures ready");
+  }
+
+  private static void installWindow(ClassLoader cl) throws Exception {
+    // The device window has its pictures built in; c (address), g (picture) and k (draw) are resolved via names.txt.
+    Class<?> window = HookEnv.pinned(cl, WINDOW);
+    Field mac = HookEnv.pinnedField(cl, WINDOW, "c"), view = HookEnv.pinnedField(cl, WINDOW, "g");
+    Method draw = HookEnv.pinnedMethod(cl, WINDOW, "k");
+    Method setAddress = window.getDeclaredMethod("setBluetoothAddress", String.class);
+    if (!Targets.windowReady(window, mac, view, draw, setAddress)) {
+      HookEnv.info("device window hooks skipped");
+      return;
+    }
+    for (Method hook : new Method[] {draw, setAddress})
+      HookEnv.hook(
+          hook,
+          chain -> {
+            Object result = chain.proceed();
+            String address = (String) mac.get(chain.getThisObject());
+            ImageView image = (ImageView) view.get(chain.getThisObject());
+            String picture = address == null || address.isEmpty() || image == null ? null : choice(DevicePictures.id(address));
+            Drawable icon = picture == null ? null : drawable(app, picture);
+            if (icon != null) image.setImageDrawable(icon);
+            return result;
+          });
+  }
+
+  private static void installHomeCard(ClassLoader cl, String entities) throws Exception {
+    // Holding a card: one more entry on top. The device id field (s on the verified CN build) is resolved via names.txt.
+    Class<?> card = HookEnv.pinned(cl, HOME_CARD);
+    Class<?> item = cl.loadClass(entities + "cards.CardMenuItem");
+    Constructor<?> entry = item.getConstructor(int.class, String.class, Drawable.class, boolean.class);
+    Method type = item.getMethod("getType");
+    Field device = HookEnv.pinnedField(cl, HOME_CARD, "s");
+    Method menu = card.getDeclaredMethod("getCardMenuItemList");
+    List<Method> clicks = Targets.cardClicks(card);
+    if (!Targets.homeCardReady(card, device, menu, clicks)) {
+      HookEnv.info("device card menu hooks skipped");
+      return;
+    }
+    HookEnv.hook(
+        menu,
+        chain -> {
+          List<Object> items = new ArrayList<>((List<?>) chain.proceed());
+          Context context = ((View) chain.getThisObject()).getContext();
+          String id = (String) device.get(chain.getThisObject());
+          if (id != null && !id.isEmpty() && activity(context) != null)
+            items.add(0, entry.newInstance(MENU, tr("기기 이미지 변경"), pen(context), false));
+          return items;
+        });
+    for (Method click : clicks)
+      HookEnv.hook(
+          click,
+          chain -> {
+            if ((int) type.invoke(((List<?>) chain.getArg(1)).get((int) chain.getArg(5))) != MENU) return chain.proceed();
+            ((PopupWindow) chain.getArg(2)).dismiss();
+            Activity activity = activity(((View) chain.getArg(0)).getContext());
+            String id = (String) device.get(chain.getArg(0));
+            if (activity == null || id == null || id.isEmpty()) return null;
+            pickPicture(
+                activity,
+                choice(id),
+                picture -> {
+                  try {
+                    choose(id, "", picture);
+                  } catch (IOException e) {
+                    HookEnv.error("device picture not saved", e);
+                  }
+                  activity.recreate();
+                });
+            return null;
+          });
+  }
+
+  private static void installListIcons(ClassLoader cl) throws Exception {
     // The lists where a device is chosen for a card or for the page.
-    // shortcut: aa.hF.d (a device's icon number) is a name from version 17.25.20; look it up again after an update.
+    // aa.hF.d gives a device's icon number.
     Class<?> listed = cl.loadClass("com.oplus.mydevices.domain.ports.device.IDevice");
     Method listedId = listed.getMethod("getMyDeviceId");
+    Method iconOf = HookEnv.pinnedMethod(cl, "aa.hF", "d", listed);
+    if (!Targets.listIconReady(iconOf, listed)) {
+      HookEnv.info("device list icons skipped");
+      return;
+    }
     HookEnv.hook(
-        cl.loadClass("aa.hF").getDeclaredMethod("d", listed),
+        iconOf,
         chain -> {
           String icon = DevicePictures.deviceIcon(choice((String) listedId.invoke(chain.getArg(0)), ICON));
           int number = icon == null ? 0 : app.getResources().getIdentifier(icon, "drawable", DEVICES);
           return number == 0 ? chain.proceed() : number;
         });
-    HookEnv.info("device pictures ready");
+  }
+
+  /**
+   * Validates resolved My Devices targets before hooking. Nested separately so JVM unit tests can
+   * exercise it without loading {@code XposedInterface}.
+   */
+  static final class Targets {
+    private Targets() {}
+
+    static boolean windowReady(Class<?> window, Field mac, Field image, Method draw, Method setAddress) {
+      return window != null
+          && instanceField(window, mac, String.class, true)
+          && instanceField(window, image, ImageView.class, false)
+          && instanceMethod(window, draw, void.class)
+          && instanceMethod(window, setAddress, void.class, String.class);
+    }
+
+    static boolean homeCardReady(Class<?> card, Field deviceId, Method menu, List<Method> clicks) {
+      if (card == null
+          || !instanceField(card, deviceId, String.class, true)
+          || !instanceMethod(card, menu, List.class)
+          || clicks == null
+          || clicks.isEmpty()) return false;
+      for (Method click : clicks) if (!isCardClick(card, click)) return false;
+      return true;
+    }
+
+    static List<Method> cardClicks(Class<?> card) {
+      List<Method> found = new ArrayList<>();
+      if (card == null) return found;
+      for (Method m : card.getDeclaredMethods()) if (isCardClick(card, m)) found.add(m);
+      return found;
+    }
+
+    static boolean listIconReady(Method iconOf, Class<?> listed) {
+      return iconOf != null
+          && listed != null
+          && !Modifier.isAbstract(iconOf.getModifiers())
+          && iconOf.getReturnType() == int.class
+          && Arrays.equals(iconOf.getParameterTypes(), new Class<?>[] {listed});
+    }
+
+    private static boolean isCardClick(Class<?> card, Method method) {
+      if (method == null || !Modifier.isStatic(method.getModifiers()) || Modifier.isAbstract(method.getModifiers()))
+        return false;
+      Class<?>[] params = method.getParameterTypes();
+      return params.length >= 6
+          && params[0] == card
+          && List.class.isAssignableFrom(params[1])
+          && PopupWindow.class.isAssignableFrom(params[2])
+          && params[3] == AdapterView.class
+          && params[5] == int.class;
+    }
+
+    private static boolean instanceField(Class<?> owner, Field field, Class<?> type, boolean exact) {
+      return field != null
+          && !Modifier.isStatic(field.getModifiers())
+          && field.getDeclaringClass().isAssignableFrom(owner)
+          && (exact ? field.getType() == type : type.isAssignableFrom(field.getType()));
+    }
+
+    private static boolean instanceMethod(Class<?> owner, Method method, Class<?> returnType, Class<?>... params) {
+      return method != null
+          && !Modifier.isStatic(method.getModifiers())
+          && !Modifier.isAbstract(method.getModifiers())
+          && method.getDeclaringClass().isAssignableFrom(owner)
+          && returnType.isAssignableFrom(method.getReturnType())
+          && Arrays.equals(method.getParameterTypes(), params);
+    }
   }
 
   /** Puts the chosen pictures in a prepared answer; the app makes those long before it is asked. */
@@ -363,21 +471,19 @@ final class DevicePictureHooks {
   // ---- Settings page ----
 
   static void installSettings(ClassLoader cl) throws Exception {
-    // shortcut: B and a0 are names from OPD2515_17.0.1.201; look them up again for another version.
-    Class<?> page = cl.loadClass("com.oplus.wirelesssettings.bluetooth.B");
+    String details = "com.oplus.wirelesssettings.bluetooth.B";
+    Class<?> page = HookEnv.pinned(cl, details);
     Class<?> preference = cl.loadClass("androidx.preference.Preference");
     Class<?> row = cl.loadClass("com.coui.appcompat.preference.COUIJumpPreference");
     Method find = page.getMethod("findPreference", CharSequence.class);
     Method add = cl.loadClass("androidx.preference.PreferenceGroup").getMethod("addPreference", preference);
     Method key = preference.getMethod("getKey"), value = row.getMethod("setAssignment", CharSequence.class);
     Method context = preference.getMethod("getContext");
-    Field device = page.getDeclaredField("a0");
-    device.setAccessible(true);
+    Field device = HookEnv.pinnedField(cl, details, "a0");
     Class<?> cached = cl.loadClass("com.android.settingslib.bluetooth.CachedBluetoothDevice");
     Method address = cached.getMethod("getAddress"), changed = cached.getDeclaredMethod("dispatchAttributesChanged");
     changed.setAccessible(true);
-    Field shown = page.getDeclaredField("e"); // The same device as the list knows it.
-    shown.setAccessible(true);
+    Field shown = HookEnv.pinnedField(cl, details, "e"); // The same device as the list knows it.
     // Every list in this app takes its icons from here: the Bluetooth page and the quick settings panel.
     HookEnv.hook(
         cl.loadClass("com.android.settingslib.bluetooth.BluetoothUtils")

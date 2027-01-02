@@ -10,13 +10,9 @@ import android.util.Log;
 import dev.opd.spectrum.google.hook.HookEnv;
 import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModule;
-import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,16 +24,20 @@ import java.util.Map;
 @TargetApi(35) // loaded only by Vector on the Android 17 pad
 public final class BtCodecs extends XposedModule {
     private static final String TAG = "SpectrumBt";
-    // Codec slots and object layout belong to this very file, so another firmware needs the same one.
-    private static final String STACK = "/system/lib64/libbluetooth_jni.so", STACK_SHA = "4cb165d65bea9eb818177414b6fc1489b04a360fd152c306a7a2f0af6f966d87";
-    private static final boolean VERIFIED = Firmware.verified()
-            || Firmware.supported() && STACK_SHA.equals(digest(STACK));
+    private static final String[] STACKS = {"/system/lib64/libbluetooth_jni.so", "/apex/com.android.bt/lib64/libbluetooth_jni.so"};
 
-    private static String digest(String file) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of(file))));
-        } catch (IOException | NoSuchAlgorithmException | RuntimeException unreadable) {
-            return "";
+    /** Codec places and object layout belong to the stack's code. Firmware we didn't verify is compared, once per process and only when asked. */
+    private static final class Stack {
+        static final String DIFFERENCE = Firmware.verified() ? null : difference();
+
+        private static String difference() {
+            try {
+                System.loadLibrary("spectrum_codecs");
+                for (String file : STACKS) if (Files.exists(Path.of(file))) return NativeCodecs.stackDifference(file);
+                return "library";
+            } catch (UnsatisfiedLinkError | RuntimeException unavailable) {
+                return "check";
+            }
         }
     }
 
@@ -51,6 +51,7 @@ public final class BtCodecs extends XposedModule {
     /** Codecs by place: what the Bluetooth process registered; elsewhere, those switched on in Spectrum now. */
     private Map<Integer, Codec> codecs() {
         if (loaded != null) return loaded;
+        if (Stack.DIFFERENCE != null) return Map.of();
         int[] slots = CodecSlots.parse(HookEnv.property("persist.spectrum.bt.slots"));
         Map<Integer, Codec> codecs = new LinkedHashMap<>();
         if (!"0".equals(HookEnv.property("persist.spectrum.bt.ssc"))) codecs.put(slots[0], SSC);
@@ -58,30 +59,38 @@ public final class BtCodecs extends XposedModule {
         return codecs;
     }
 
+    /** Ours only use 8 to 15, so the stock codecs never start the comparison. */
+    private Codec codec(int slot) {
+        return slot < 8 || slot > 15 ? null : codecs().get(slot);
+    }
+
     @Override
     public void onModuleLoaded(ModuleLoadedParam param) {
-        if (!VERIFIED) {
-            log(Log.WARN, TAG, "unverified firmware " + Build.DISPLAY + "; module inactive");
+        if (!Firmware.supported()) {
+            log(Log.WARN, TAG, "unsupported Android " + Build.DISPLAY + "; module inactive");
             return;
         }
-        boolean stack = "com.android.bluetooth".equals(param.getProcessName());
-        if (stack) {
-            System.loadLibrary("spectrum_bt");
-            loaded = codecs();
-            StringBuilder names = new StringBuilder("Bluetooth: ready:");
-            loaded.forEach((slot, codec) -> names.append(' ').append(codec.name).append(' ').append(slot));
-            log(Log.INFO, null, names.toString()); // tools.sh reads this line
-        }
+        // Other firmware waits for onPackageReady, where repeated crashes can be told.
+        if (STACK.equals(param.getProcessName()) && Firmware.verified()) startStack();
         hook(BluetoothCodecType.class, "createFromType", chain -> {
             int slot = (Integer) chain.getArg(0);
-            Codec codec = codecs().get(slot);
+            Codec codec = codec(slot);
             return codec != null ? type(slot, codec.id, codec.name) : chain.proceed();
         }, int.class);
         hook(BluetoothCodecConfig.class, "getCodecName", chain -> {
-            Codec codec = codecs().get((Integer) chain.getArg(0));
+            Codec codec = codec((Integer) chain.getArg(0));
             return codec != null ? codec.name : chain.proceed();
         }, int.class);
-        if (!stack) return;
+    }
+
+    private static final String STACK = "com.android.bluetooth";
+
+    private void startStack() {
+        System.loadLibrary("spectrum_bt");
+        loaded = codecs();
+        StringBuilder names = new StringBuilder("Bluetooth: ready:");
+        loaded.forEach((slot, codec) -> names.append(' ').append(codec.name).append(' ').append(slot));
+        log(Log.INFO, null, names.toString()); // tools.sh reads this line
         hook(BluetoothCodecType.class, "writeToParcel", chain -> {
             long id = ((BluetoothCodecType) chain.getThisObject()).getCodecId();
             for (Map.Entry<Integer, Codec> entry : loaded.entrySet()) {
@@ -103,7 +112,19 @@ public final class BtCodecs extends XposedModule {
 
     @Override
     public synchronized void onPackageReady(PackageReadyParam param) {
-        if (listed || !VERIFIED || !"com.android.settings".equals(param.getPackageName())) return;
+        if (listed || !Firmware.supported()) return;
+        if (STACK.equals(param.getPackageName()) && param.isFirstPackage() && !Firmware.verified()) {
+            listed = true;
+            boolean paused = HookEnv.paused(param.getApplicationInfo());
+            if (!paused && Stack.DIFFERENCE == null) {
+                startStack();
+                return;
+            }
+            loaded = Map.of();
+            log(Log.WARN, TAG, "codecs left out: " + (paused ? "Bluetooth kept crashing" : Stack.DIFFERENCE));
+            log(Log.INFO, null, "Bluetooth: ready: " + (paused ? "paused" : "unknown")); // tools.sh reads this line
+        }
+        if (!"com.android.settings".equals(param.getPackageName())) return;
         listed = true;
         for (String name : CODEC_LISTS) {
             try {

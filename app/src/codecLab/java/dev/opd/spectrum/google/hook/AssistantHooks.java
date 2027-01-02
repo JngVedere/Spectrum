@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.*;
 import android.provider.Settings;
+import dev.opd.spectrum.Firmware;
 import dev.opd.spectrum.google.GoogleSettings;
 import java.io.*;
 import java.lang.reflect.*;
@@ -391,6 +392,13 @@ final class AssistantHooks {
           "sendCheckWalletMessage",
           "sendGoToSleepDelayMessage"
         }) for (Method m : HookEnv.methods(ext, n)) HookEnv.deoptimize(m);
+    if (!Firmware.china()) { // The global ROM also asks whether it has that wallet at all.
+      HookEnv.hook(
+          wallet.getDeclaredMethod("isQuickLaunchSupport"),
+          chain -> doublePressApp() != null ? true : chain.proceed());
+      for (String n : new String[] {"oplusInterceptPowerKeyUp", "notifyPowerKeyUpForSystemApp"})
+        for (Method m : HookEnv.methods(ext, n)) HookEnv.deoptimize(m);
+    }
     HookEnv.info("Power double press ready");
   }
 

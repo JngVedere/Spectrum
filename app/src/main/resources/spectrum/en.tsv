@@ -42,6 +42,7 @@ Vector 대상 추가	Add Vector targets
 검사 필요	Needs checking
 이 기능에 필요한 모듈	Module this feature needs
 설치되지 않음	Not installed
+\n번호만 같은 다른 빌드	\nSame number, different build
 \n확인된 버전 %s	\nChecked version: %s
 호환됨	Compatible
 미검증	Unverified
@@ -206,6 +207,8 @@ Wi-Fi 저지연 모드	Low-latency Wi-Fi
 최대 32개까지 가능합니다.	Up to 32 are possible.
 Bluetooth를 다시 켜면 꺼집니다.	Turns off when Bluetooth restarts.
 Bluetooth를 다시 켜면 켜집니다.	Turns on when Bluetooth restarts.
+이 펌웨어의 Bluetooth 구조가 확인된 것과 달라 켤 수 없습니다.	This firmware's Bluetooth is built differently from the ones we know, so this cannot be turned on.
+Bluetooth가 반복해서 종료되어 꺼 두었습니다. 껐다 켜면 다시 시도합니다.	Kept off because Bluetooth kept crashing. Switch it off and on to try again.
 Bluetooth를 다시 켜면 %s번으로 옮깁니다.	Moves to place %s when Bluetooth restarts.
 사용 중	In use
 연결 기기에서 선택 가능	Available on the connected device
@@ -647,6 +650,7 @@ GPU의 최소 동작 클럭과 절전을 정합니다.	Sets the lowest GPU clock
 기능별 앱 목록을 읽지 못했습니다.	Could not read the list of apps for each feature.
 \n확인한 날: %s	\nChecked on: %s
 \n제보: %s건	\nReports: %s
+ (번호만 같은 다른 빌드)	 (same number, different build)
  (확인된 버전 %s)	 (checked version: %s)
  · 기능이 멈추기 쉬움	 · likely to break features
 제보하기	Report

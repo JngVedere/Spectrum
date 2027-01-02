@@ -22,7 +22,7 @@ final class HelpHooks {
 
   static void install(ClassLoader cl) throws Exception {
     HookEnv.hook(
-        cl.loadClass("com.coloros.operationManual.common.utils.v").getDeclaredMethod("h", String.class, String.class),
+        HookEnv.pinnedMethod(cl, "com.coloros.operationManual.common.utils.v", "h", String.class, String.class),
         chain -> {
           String value = GLOBAL.get((String) chain.getArg(0));
           return value != null ? value : chain.proceed();

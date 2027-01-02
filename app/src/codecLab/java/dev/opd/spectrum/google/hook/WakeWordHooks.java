@@ -11,6 +11,7 @@ import dev.opd.spectrum.google.GoogleSettings;
 import java.lang.reflect.*;
 import java.nio.file.*;
 import java.security.MessageDigest;
+import java.util.Arrays;
 import java.util.HexFormat;
 import org.json.JSONObject;
 
@@ -26,6 +27,10 @@ final class WakeWordHooks {
   static final String ACTION = "dev.opd.spectrum.WAKE_WORD";
   private static final String SWITCH = "persist.spectrum.wakeword";
   private static final String BREENO = "com.heytap.speechassist";
+  private static final String SDK = "com.oplus.bot.speech.sdk.wakeup.BwvSdk";
+  private static final String QOS = APP + ".quickoneshot.Qos";
+  private static final String MONITOR = APP + ".OplusAudioRecordingMonitor";
+  private static final String RECORD = APP + ".service.OVSHotwordRecord";
   private static final String TRAIN = APP + ".train.IOVoiceTrain";
   private static final String SYLLABLES = "[\"hei1\",\"yi1\",\"gu3\",\"gu1\"]"; // customKWPinyin below, as the app passes it on.
   private static final String SETTINGS = "ef78521ca91dcc21c66d13c775ba83f04764070a7d430e68391438d9a9b2e9f1";
@@ -33,6 +38,7 @@ final class WakeWordHooks {
 
   private static volatile boolean starting;
   private static volatile Lesson lesson; // Set on the main thread; a second start would reset the running engine.
+  private static volatile Compatibility.RecordingStop recordingStop;
 
   static void install(ClassLoader cl) throws Exception {
     // Only root and OPPO's own apps may start this service, so the action needs no further check.
@@ -65,7 +71,7 @@ final class WakeWordHooks {
             } else {
               HookEnv.info("wake word ignored (off)");
             }
-            new Handler(Looper.getMainLooper()).post(() -> endRecording(cl));
+            new Handler(Looper.getMainLooper()).post(WakeWordHooks::endRecording);
             return name.equals("startActivity") ? null : intent.getComponent();
           });
     // The lesson is refused while anyone records, and Google's own "Hey Google" does so whenever the screen is on.
@@ -74,7 +80,7 @@ final class WakeWordHooks {
         chain -> starting && "get_record_pid".equals(chain.getArg(0)) ? "" : chain.proceed());
     // OPPO's lesson also waits for a Chinese command after the word and fails every step without one.
     HookEnv.hook(
-        HookEnv.firstMethod(cl.loadClass("com.oplus.bot.speech.sdk.wakeup.BwvSdk"), "SetHParams"),
+        HookEnv.firstMethod(cl.loadClass(SDK), "SetHParams"),
         chain -> {
           Object setup = chain.getArg(0);
           Lesson active = lesson;
@@ -99,6 +105,13 @@ final class WakeWordHooks {
     } catch (Exception | LinkageError e) {
       HookEnv.error("Wake word sensitivity unchanged", e);
     }
+    try {
+      installRecordingStop(cl);
+    } catch (ClassNotFoundException | NoSuchMethodException missing) {
+      HookEnv.info("Wake word recording stop unsupported");
+    } catch (Exception | LinkageError e) {
+      HookEnv.error("Wake word recording stop unchanged", e);
+    }
     HookEnv.info("Wake word ready");
   }
 
@@ -107,12 +120,14 @@ final class WakeWordHooks {
    * count then stays above 0 and every wake word is dropped ("local_policy"). Count only what Android reports.
    */
   private static void installRecordingCount(ClassLoader cl) throws Exception {
-    if (!knownVersion()) return;
-    Class<?> monitor = cl.loadClass(APP + ".OplusAudioRecordingMonitor");
-    Field count = monitor.getDeclaredField("c");
-    if (count.getType() != int.class) return;
+    Method sync = HookEnv.pinnedMethod(cl, MONITOR, "j", AudioManager.class);
+    Field count = HookEnv.pinnedField(cl, MONITOR, "c");
+    if (!Compatibility.recordingCountReady(sync, count)) {
+      HookEnv.info("Wake word recording count unchanged");
+      return;
+    }
     count.setAccessible(true);
-    HookEnv.hook(monitor.getDeclaredMethod("j", AudioManager.class), chain -> {
+    HookEnv.hook(sync, chain -> {
       Object result = chain.proceed();
       AudioManager audio = (AudioManager) chain.getArg(0);
       if (audio != null) count.setInt(chain.getThisObject(), audio.getActiveRecordingConfigurations().size());
@@ -126,18 +141,20 @@ final class WakeWordHooks {
    * 0.95 23-24 do. The voice check still follows. Only a changed copy of its settings file is used, for our word only.
    */
   private static void installSensitivity(ClassLoader cl) throws Exception {
-    if (!knownVersion()) return;
-    Class<?> sdk = cl.loadClass("com.oplus.bot.speech.sdk.wakeup.BwvSdk");
-    for (String name : new String[] {"init", "reinit"})
-      for (Method m : HookEnv.methods(sdk, name)) {
-        Class<?>[] types = m.getParameterTypes();
-        if (types.length < 2 || types[0] != String.class || types[1] != String.class) continue;
-        HookEnv.hook(m, chain -> {
-          Object[] args = chain.getArgs().toArray();
-          if (args[0] != null && args[1] != null && ((String) args[1]).contains(SYLLABLES)) args[0] = sensitive((String) args[0]);
-          return chain.proceed(args);
-        });
-      }
+    Class<?> sdk = cl.loadClass(SDK);
+    Class<?> listener = cl.loadClass(SDK + "Listener");
+    Method init = sdk.getDeclaredMethod("init", String.class, String.class, listener);
+    Method reinit = sdk.getDeclaredMethod("reinit", String.class, String.class);
+    if (!Compatibility.sensitivityReady(init, reinit, listener)) {
+      HookEnv.info("Wake word sensitivity unchanged");
+      return;
+    }
+    for (Method m : new Method[] {init, reinit})
+      HookEnv.hook(m, chain -> {
+        Object[] args = chain.getArgs().toArray();
+        if (args[0] != null && args[1] != null && ((String) args[1]).contains(SYLLABLES)) args[0] = sensitive((String) args[0]);
+        return chain.proceed(args);
+      });
     HookEnv.info("Wake word sensitivity ready");
   }
 
@@ -169,29 +186,35 @@ final class WakeWordHooks {
    * After the wake word the app records on for Breeno, and hears no new wake word until that ends 9.5 s later. Ends it
    * the way the app itself does when a wake is cancelled.
    */
-  private static void endRecording(ClassLoader cl) {
+  private static void installRecordingStop(ClassLoader cl) throws Exception {
+    recordingStop = null;
+    Method generation = HookEnv.pinnedMethod(cl, RECORD, "b");
+    Method stop = HookEnv.pinnedMethod(cl, RECORD, "e", long.class);
+    Compatibility.RecordingStop handle = Compatibility.recordingStop(generation, stop);
+    if (handle == null) {
+      HookEnv.info("Wake word recording stop unchanged");
+      return;
+    }
+    recordingStop = handle;
+    HookEnv.info("Wake word recording stop ready");
+  }
+
+  private static void endRecording() {
+    Compatibility.RecordingStop stop = recordingStop;
+    if (stop == null) return;
     try {
-      if (!knownVersion()) return;
-      Class<?> type = cl.loadClass(APP + ".service.OVSHotwordRecord");
-      Object recorder = HookEnv.field(type, "e").get(null);
-      if (!type.isInstance(recorder)) return;
-      Object generation = type.getDeclaredMethod("b").invoke(recorder);
-      type.getDeclaredMethod("e", long.class).invoke(recorder, generation);
-      HookEnv.info("Wake word recording ended");
+      if (stop.run()) HookEnv.info("Wake word recording ended");
     } catch (Exception | LinkageError e) {
       HookEnv.error("Wake word recording goes on", e);
     }
   }
 
-  private static boolean knownVersion() throws Exception {
-    Context context = HookEnv.systemContext();
-    return context != null && context.getPackageManager().getPackageInfo(APP, 0).getLongVersionCode() == 171260L;
-  }
-
   private static void installQuickOneshotGate(ClassLoader cl) throws Exception {
-    if (!knownVersion()) return;
-    Method gate = cl.loadClass(APP + ".quickoneshot.Qos").getDeclaredMethod("u", Context.class);
-    if (!Modifier.isStatic(gate.getModifiers()) || gate.getReturnType() != boolean.class) return;
+    Method gate = HookEnv.pinnedMethod(cl, QOS, "u", Context.class);
+    if (!Compatibility.quickOneshotReady(gate)) {
+      HookEnv.info("Wake word QuickOneshot unchanged");
+      return;
+    }
     // Breeno advertises QuickOneshot even when disabled. Its binder wait costs 3 s after voice verification.
     HookEnv.hook(gate, chain -> {
       Object supported = chain.proceed();
@@ -201,6 +224,88 @@ final class WakeWordHooks {
       return !GoogleSettings.skipBreenoQuickStart(HookEnv.property(SWITCH), enabled);
     });
     HookEnv.info("Wake word QuickOneshot gate ready");
+  }
+
+  /**
+   * Per-feature target checks for {@link WakeWordHooks}. Kept in a nested class so JVM unit tests
+   * can exercise it without loading {@code XposedInterface}.
+   */
+  static final class Compatibility {
+    private Compatibility() {}
+
+    static boolean quickOneshotReady(Method gate) {
+      return matches(gate, true, boolean.class, Context.class);
+    }
+
+    static boolean recordingCountReady(Method sync, Field count) {
+      return matches(sync, false, void.class, AudioManager.class)
+          && count != null
+          && !Modifier.isStatic(count.getModifiers())
+          && !Modifier.isFinal(count.getModifiers())
+          && count.getType() == int.class
+          && count.getDeclaringClass().isAssignableFrom(sync.getDeclaringClass());
+    }
+
+    static boolean sensitivityReady(Method init, Method reinit, Class<?> listener) {
+      return listener != null
+          && matches(init, false, int.class, String.class, String.class, listener)
+          && matches(reinit, false, int.class, String.class, String.class)
+          && init.getDeclaringClass() == reinit.getDeclaringClass();
+    }
+
+    static RecordingStop recordingStop(Method generation, Method stop) {
+      if (!matches(generation, false, long.class)
+          || !matches(stop, false, void.class, long.class)
+          || generation.getDeclaringClass() != stop.getDeclaringClass()) return null;
+      Field instance = singletonField(generation.getDeclaringClass());
+      if (instance == null) return null;
+      instance.setAccessible(true);
+      generation.setAccessible(true);
+      stop.setAccessible(true);
+      return new RecordingStop(generation.getDeclaringClass(), instance, generation, stop);
+    }
+
+    private static Field singletonField(Class<?> type) {
+      // OVSHotwordRecord's static instance field shares the obfuscated name "e" with e(long), so it cannot share a
+      // NameFinder key with the method; accept only a single static self-typed field on the pinned class.
+      Field found = null;
+      for (Field f : type.getDeclaredFields()) {
+        if (!Modifier.isStatic(f.getModifiers()) || f.getType() != type) continue;
+        if (found != null) return null;
+        found = f;
+      }
+      return found;
+    }
+
+    private static boolean matches(Method method, boolean wantStatic, Class<?> returnType, Class<?>... params) {
+      return method != null
+          && Modifier.isStatic(method.getModifiers()) == wantStatic
+          && !Modifier.isAbstract(method.getModifiers())
+          && method.getReturnType() == returnType
+          && Arrays.equals(method.getParameterTypes(), params);
+    }
+
+    static final class RecordingStop {
+      final Class<?> type;
+      final Field instance;
+      final Method generation;
+      final Method stop;
+
+      private RecordingStop(Class<?> type, Field instance, Method generation, Method stop) {
+        this.type = type;
+        this.instance = instance;
+        this.generation = generation;
+        this.stop = stop;
+      }
+
+      boolean run() throws ReflectiveOperationException {
+        Object recorder = instance.get(null);
+        if (!type.isInstance(recorder)) return false;
+        Object token = generation.invoke(recorder);
+        stop.invoke(recorder, token);
+        return true;
+      }
+    }
   }
 
   private static void run(Service service, String what) {

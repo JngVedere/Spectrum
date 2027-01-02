@@ -36,6 +36,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `Recommended` | The options offered together on the overview and the Settings tab |
 | `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
 | `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
+| `AppBuild` | Tells builds of an app apart by their code |
 | `SettingsPanel`, `Updates`, `OpenSource` | Settings and Licenses tabs: language, app update and licenses |
 | `OptionSearch` | Lists the options of every tab by reading their cards, and opens the one picked |
 | `Lang` | Text written in the code, in the language in use |
@@ -47,6 +48,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `KoreanOverlay` | Runs through `app_process` and registers the translation overlays |
 | `VolumeKeys`, `VolumeTile` | Accessibility service and quick settings tile |
 | `google/*` | Setting names, link detection, and search and chart parsing shared by screens and hooks |
+| `google/NameFinder` | Finds the obfuscated names the hooks need in another build of an app (see [compatibility](compatibility.md#obfuscated-names-on-other-firmware)). Build-time `--extend` replacement targets are in `app/src/codecLab/names/extra.tsv`; they are not read at runtime |
 
 ### Adding a feature
 
@@ -126,14 +128,14 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | Launcher | `LeftPageSettingsHooks` | Brings back the hidden left page list in the stock home screen settings and removes the switch AssistantScreen adds. Restarts the launcher after you leave that screen if the page changed hands |
 | Google app | `GoogleAppSpoof`, `ScrollTranslateHooks`, `LensHooks` | Reports a Pixel inside the app only, scrolling translation, Lens links |
 | Photos | `GlobalHooks.installPhotos`, `LensHooks.installPhotos` | The hidden Quick Share button on the share screen and the hidden Google Lens button on the photo screen |
-| OPPO wake word app | `WakeWordHooks` | Opens the assistant on "헤이 구글" while the screen is off (`1`: registered and on; `0`: registered and off, opening neither Google nor Breeno; empty: stock). Covers registration, skipping Breeno's wait, correcting the number of recordings, a second-check sensitivity of 0.95, and ending recordings left after a call. Everything except registering and opening works only on version 17.1.260 |
-| Smart sidebar | `LensHooks.installSidebar` | The screen translation tool that opens Circle to Search. `ContextualSearchHooks` allows the call |
+| OPPO wake word app | `WakeWordHooks` | Opens the assistant on "헤이 구글" while the screen is off (`1`: registered and on; `0`: registered and off, opening neither Google nor Breeno; empty: stock). Covers registration, skipping Breeno's wait, correcting the number of recordings, a second-check sensitivity of 0.95, and ending recordings left after a call. The optional parts check their own target signatures and are skipped individually when they do not match. On .300 the old 17.0.146 recording-stop API is unsupported (`OVSHotwordRecord` is absent), so that part is skipped |
+| Smart sidebar | `LensHooks.installSidebar` | The screen translation tool that opens Circle to Search. `ContextualSearchHooks` allows the call. On .300 the `GoogleLensTool(Context)` constructor is absent, so this hook is skipped |
 | Netflix | `GoogleAppSpoof` | Reports the chosen device inside the app only |
 | Widget page | `PanelWidgetHooks`, `LensHooks` | App widgets, suggestions, quick services, Lens button |
-| OPPO search | `SearchHooks`, `PlaySearchHooks`, `RankHooks`, `CalendarSearchHooks`, `ResultTabHooks`, `LensHooks` | The search part of the Korean text fixes |
+| OPPO search | `SearchHooks`, `PlaySearchHooks`, `RankHooks`, `CalendarSearchHooks`, `ResultTabHooks`, `LensHooks` | The search part of the Korean text fixes. Each entry point is checked before hooking, so an unmatched part is skipped alone |
 | AI search | `AiSearchHooks` | Lifts the language limit and asks for answers in Korean |
-| Bluetooth and others | `PhoneLinkHooks`, `PhoneLinkUiHooks`, `PhoneLinkPolicy` | Calls and texts from your phone. See [Phone link](#phone-link) |
-| My Devices, Bluetooth settings | `DevicePictureHooks` | Device pictures and icons |
+| Bluetooth and others | `PhoneLinkHooks`, `PhoneLinkUiHooks`, `PhoneLinkPolicy` | Calls and texts from your phone. `PhoneLinkUiHooks` (Phone and Messages) is Chinese ROM only. See [Phone link](#phone-link) |
+| My Devices, Bluetooth settings | `DevicePictureHooks` | Device pictures and icons. Targets come from bundled clues and are shape-checked; the device window, card menu and list icon parts are skipped individually when they do not match |
 | Settings | `GlobalHooks.installSettings`, `installSettingsSearch` | The Google services entry and its search result |
 | Settings | `SettingsMenuHooks` | Answers "global edition" to the checks that hide the app languages and installer menus, and only while they ask |
 | Settings | `SettingsPageHooks` | The Spectrum card at the top of System & updates and the page behind it. Entries and states come from `SettingsProvider` (callable by the system UID only; `reboot` is also open to SystemUI), and the list is in `SettingsRows` |
@@ -143,6 +145,8 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | Bluetooth, Settings, Bluetooth settings | `BtCodecs`, `libspectrum_bt.so` | Registers SSC and L2HC and lists them in the developer options |
 
 ### Phone link
+
+`PhoneLinkUiHooks` (the Phone and Messages screens) runs only on the Chinese ROM.
 
 **Connection**
 
@@ -219,6 +223,7 @@ Only the left page is in `Settings.Secure` (`LeftPage`). The stock switch `disab
 | `/data/adb/spectrum-overlays` | The font and LHDC list in use |
 | `/data/format_unclear/.overlay` | Hard links to the files above. Every app can read where a mount came from in `mountinfo`, so they are mounted from this path instead of `/data/adb` |
 | `/data/user_de/0/com.android.systemui/spectrum_guard` | State of the crash guard, written by that process |
+| `/data/user_de/0/<app>/spectrum_names` | Names resolved by the app when its DEX fingerprint differs from the reference. The cache key includes the fingerprint and the CRC of the bundled clues. |
 | `/data/adb/emulated-soft-reboot.d/spectrum.sh` | Preparation script for KernelSU's soft reboot |
 | `android:spectrum.ko.<package>` | Overlays of the Korean text fixes |
 | `/data/oplus/os/effecttouch/sys_touch_scene_config.xml` | List of pen apps. Only the part between the `SPECTRUM_PEN` marks is used |

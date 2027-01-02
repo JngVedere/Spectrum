@@ -14,6 +14,7 @@ import dev.opd.spectrum.google.Rankings;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONException;
 
-/** OPPO's search app 11.67.4: Korea's rankings in the popular search card, in place of its Chinese ones. */
+/** OPPO's search app (verified on 11.67.4.20): Korea's rankings in the popular search card, in place of its Chinese ones. */
 final class RankHooks {
   private RankHooks() {}
 
@@ -78,6 +79,12 @@ final class RankHooks {
         HookEnv.error("Rankings not shown", e);
       }
     };
+    Class<?> builder = HookEnv.pinned(cl, QSB + "common.utils.e1$a");
+    HookEnv.pinned(cl, QSB + "common.utils.e1").getConstructor(builder);
+    for (String text : new String[] {"i", "g", "j"}) HookEnv.pinnedMethod(cl, QSB + "common.utils.e1$a", text, String.class);
+    HookEnv.pinnedMethod(cl, QSB + "common.utils.e1$a", "f", int.class);
+    HookEnv.pinnedMethod(cl, QSB + "common.utils.e1$a", "h", boolean.class);
+    taps(cl);
     HookEnv.hook(
         cl.loadClass(QSB + "common.manager.RankUserSwitchFilter").getMethod("filter", entity),
         chain -> {
@@ -107,7 +114,6 @@ final class RankHooks {
           if (more != null) more.setVisibility(View.GONE);
           return done;
         });
-    taps(cl);
     engine(cl);
     HookEnv.info("Korean rankings ready");
   }
@@ -143,16 +149,16 @@ final class RankHooks {
   }
 
   private static Object title(Tab tab, boolean selected) throws Exception {
-    Class<?> type = loader.loadClass(QSB + "common.utils.e1"), builder = loader.loadClass(QSB + "common.utils.e1$a");
+    Class<?> type = HookEnv.pinned(loader, QSB + "common.utils.e1"), builder = HookEnv.pinned(loader, QSB + "common.utils.e1$a");
     // The builder has no constructor left in the app.
     Class<?> unsafe = Class.forName("sun.misc.Unsafe");
     Field only = unsafe.getDeclaredField("theUnsafe");
     only.setAccessible(true);
     Object made = unsafe.getMethod("allocateInstance", Class.class).invoke(only.get(null), builder);
-    for (String text : new String[] {"i", "g"}) builder.getMethod(text, String.class).invoke(made, "");
-    builder.getMethod("j", String.class).invoke(made, tab.title);
-    builder.getMethod("f", int.class).invoke(made, tab.id);
-    builder.getMethod("h", boolean.class).invoke(made, selected);
+    for (String text : new String[] {"i", "g"}) HookEnv.pinnedMethod(loader, QSB + "common.utils.e1$a", text, String.class).invoke(made, "");
+    HookEnv.pinnedMethod(loader, QSB + "common.utils.e1$a", "j", String.class).invoke(made, tab.title);
+    HookEnv.pinnedMethod(loader, QSB + "common.utils.e1$a", "f", int.class).invoke(made, tab.id);
+    HookEnv.pinnedMethod(loader, QSB + "common.utils.e1$a", "h", boolean.class).invoke(made, selected);
     return type.getConstructor(builder).newInstance(made);
   }
 
@@ -194,27 +200,41 @@ final class RankHooks {
     Class<?> action = cl.loadClass(PROTO + "PbDockCommon$JumpAction");
     Method value = action.getMethod("getJumpValue"), extra = action.getMethod("getExtraValue");
     Method activity = cl.loadClass(QSB + "common.manager.AppManager").getMethod("getSearchHomeActivity");
-    int hooked = 0;
-    for (Method method : HookEnv.methods(cl.loadClass(QSB + "common.helper.c2"), "d")) {
-      if (method.getReturnType() != action || method.getParameterCount() != 13) continue;
-      hooked++;
-      HookEnv.hook(
-          method,
-          chain -> {
-            List<?> actions = (List<?>) chain.getArg(0);
-            String target = actions == null || actions.isEmpty() ? "" : (String) value.invoke(actions.get(0));
-            if (target.startsWith(GAME)) PlaySearchHooks.open(Uri.decode(target.substring(GAME.length())), true);
-            else if (target.startsWith(VIDEOS)) // Android always sends these to the official app, even next to Morphe.
-              HookEnv.application().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(target))
-                  .setPackage(installed(MORPHE) ? MORPHE : null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            else {
-              if (!target.isEmpty()) searchWith((String) extra.invoke(actions.get(0)), target, (Activity) activity.invoke(null));
-              return chain.proceed();
-            }
-            return actions.get(0);
-          });
+    Method method = Compatibility.tap(HookEnv.pinned(cl, QSB + "common.helper.c2"), action);
+    if (method == null) throw new NoSuchMethodException("row taps");
+    method.setAccessible(true);
+    HookEnv.hook(
+        method,
+        chain -> {
+          List<?> actions = (List<?>) chain.getArg(0);
+          String target = actions == null || actions.isEmpty() ? "" : (String) value.invoke(actions.get(0));
+          if (target.startsWith(GAME)) PlaySearchHooks.open(Uri.decode(target.substring(GAME.length())), true);
+          else if (target.startsWith(VIDEOS)) // Android always sends these to the official app, even next to Morphe.
+            HookEnv.application().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(target))
+                .setPackage(installed(MORPHE) ? MORPHE : null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+          else {
+            if (!target.isEmpty()) searchWith((String) extra.invoke(actions.get(0)), target, (Activity) activity.invoke(null));
+            return chain.proceed();
+          }
+          return actions.get(0);
+        });
+  }
+
+  static final class Compatibility {
+    /** The unique static List -> JumpAction dispatcher: 13 args before 17.0.2.300, 11 after it. */
+    static Method tap(Class<?> owner, Class<?> action) {
+      if (owner == null || action == null) return null;
+      Method found = null;
+      for (Method method : owner.getDeclaredMethods()) {
+        if (method.getReturnType() != action || !Modifier.isStatic(method.getModifiers())) continue;
+        int arity = method.getParameterCount();
+        if (arity != 13 && arity != 11) continue;
+        if (method.getParameterTypes()[0] != List.class) continue;
+        if (found != null) return null;
+        found = method;
+      }
+      return found;
     }
-    if (hooked != 1) throw new NoSuchMethodException("row taps: " + hooked);
   }
 
   /** The engine for the tapped word, until the search box holds something else. The user's own choice stays saved. */

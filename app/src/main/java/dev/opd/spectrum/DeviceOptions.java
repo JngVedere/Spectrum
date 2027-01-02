@@ -155,6 +155,8 @@ final class DeviceOptions {
         int at = loaded.indexOf(key.toUpperCase(Locale.ROOT));
         if (at >= 0) running = Integer.parseInt(loaded.get(at + 1));
         if (on ? running == slot : running < 0) return "";
+        if (on && loaded.contains("unknown")) return tr("이 펌웨어의 Bluetooth 구조가 확인된 것과 달라 켤 수 없습니다.");
+        if (on && loaded.contains("paused")) return tr("Bluetooth가 반복해서 종료되어 꺼 두었습니다. 껐다 켜면 다시 시도합니다.");
         return !on ? tr("Bluetooth를 다시 켜면 꺼집니다.") : running < 0 ? tr("Bluetooth를 다시 켜면 켜집니다.") : tr("Bluetooth를 다시 켜면 %s번으로 옮깁니다.", slot);
     }
 

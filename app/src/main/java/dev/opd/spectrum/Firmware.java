@@ -6,11 +6,18 @@ import android.os.Build;
 public final class Firmware {
     static final String VERIFIED = "OPD2515_17.0.1.201(CN01)";
     static final int SDK = 37;
+    /** Only tests change it. */
+    static String rom = Build.DISPLAY;
 
     private Firmware() {}
 
     public static boolean verified() {
         return VERIFIED.equals(Build.DISPLAY);
+    }
+
+    /** The hooks are written for the Chinese ROM. On any other they only use the names listed for its apps, see {@link AppBuild}. */
+    public static boolean china() {
+        return rom != null && rom.contains("(CN");
     }
 
     public static boolean supported() {

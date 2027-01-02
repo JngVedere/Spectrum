@@ -12,6 +12,9 @@ final class NativeCodecs {
     // One independent stream of 1–256 complete stereo PCM24LE frames, without A2DP packet headers.
     static synchronized native byte[] encode(long codecId, int hz, int kbps, byte[] pcm);
 
+    /** The first function of this Bluetooth library that differs where our codecs depend on it, or null. */
+    static synchronized native String stackDifference(String path);
+
     // The Bluetooth stack adds the 12-byte RTP header. The supplied MTU includes it.
     static byte[][] payloads(long id, byte[] frame, int mtu) {
         if (mtu <= 12 || mtu > 65535 || frame.length == 0) return null;
