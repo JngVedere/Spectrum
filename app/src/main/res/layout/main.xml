@@ -95,8 +95,9 @@
                 <TextView style="@style/Copy.Title.Page" android:text="@string/system" />
             </LinearLayout>
             <LinearLayout android:id="@+id/opdPage" style="@style/Page" android:visibility="gone" />
+            <LinearLayout android:id="@+id/opdToolsPage" style="@style/Page" android:visibility="gone" />
+            <LinearLayout android:id="@+id/opdGuardPage" style="@style/Page" android:visibility="gone" />
             <LinearLayout android:id="@+id/opdAdvancedPage" style="@style/Page" android:visibility="gone" />
-            <LinearLayout android:id="@+id/opdLinksPage" style="@style/Page" android:visibility="gone" />
             <LinearLayout android:id="@+id/developerPage" style="@style/Page" android:visibility="gone">
                 <TextView style="@style/Copy.Title.Page" android:text="@string/developer" />
             </LinearLayout>
@@ -142,8 +143,9 @@
             <RadioButton android:id="@+id/performanceTab" style="@style/Tab" android:text="@string/performance" android:drawableTop="@drawable/nav_gpu" />
             <RadioButton android:id="@+id/systemTab" style="@style/Tab" android:text="@string/system" android:drawableTop="@drawable/nav_system" />
             <RadioButton android:id="@+id/opdTab" style="@style/Tab" android:text="@string/opd" android:drawableTop="@drawable/nav_opd" />
+            <RadioButton android:id="@+id/opdToolsTab" style="@style/Tab" android:text="@string/opd_tools" android:drawableTop="@drawable/opd_tools" android:visibility="gone" />
+            <RadioButton android:id="@+id/opdGuardTab" style="@style/Tab" android:text="@string/opd_guard" android:drawableTop="@drawable/opd_shield" android:visibility="gone" />
             <RadioButton android:id="@+id/opdAdvancedTab" style="@style/Tab" android:text="@string/opd_advanced" android:drawableTop="@drawable/nav_opd_advanced" android:visibility="gone" />
-            <RadioButton android:id="@+id/opdLinksTab" style="@style/Tab" android:text="@string/opd_links" android:drawableTop="@drawable/nav_links" android:visibility="gone" />
             <!-- Appears after seven taps on the version in the settings. -->
             <RadioButton android:id="@+id/developerTab" style="@style/Tab" android:text="@string/developer" android:drawableTop="@drawable/nav_developer" android:visibility="gone" />
         </RadioGroup>

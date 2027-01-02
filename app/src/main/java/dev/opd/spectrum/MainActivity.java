@@ -8,6 +8,8 @@ import android.media.MediaDrm;
 import android.media.UnsupportedSchemeException;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
@@ -19,6 +21,8 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.window.BackEvent;
+import android.window.OnBackAnimationCallback;
 import dev.opd.spectrum.google.HookTargets;
 
 import java.io.IOException;
@@ -51,12 +55,24 @@ public final class MainActivity extends HostActivity {
     private LinearLayout screen;
     private OpdPanel opd;
     private int selected = R.id.homeTab, previous = View.NO_ID;
-    private final android.window.OnBackInvokedCallback opdBack = this::backFromOpd;
+    /** Second Back before this time closes the app; 0 means the first Back has not been pressed. */
+    private long closeUntil;
+    /** Last touch in window coordinates, or null before any real touch. */
+    private float[] lastTouch;
+    /** The touch point for the reveal of the menu leaving through Back, or null for the exit button. */
+    private float[] backAt;
+    private final OnBackAnimationCallback back = new OnBackAnimationCallback() {
+        @Override public void onBackStarted(BackEvent event) { rememberBackTouch(event); }
+        @Override public void onBackProgressed(BackEvent event) { rememberBackTouch(event); }
+        @Override public void onBackCancelled() {}
+        @Override public void onBackInvoked() { back(); }
+    };
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT < 35) getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.main);
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
         screen = findViewById(R.id.screen);
         WallpaperBackdrop.attach(this, screen);
         View loadingView = findViewById(R.id.loading);
@@ -127,6 +143,29 @@ public final class MainActivity extends HostActivity {
         }
         if (Updates.finished(this)) askSoftReboot(tr("새 버전을 설치했습니다. 바뀐 기능을 모두 적용하려면 소프트 재부팅이 필요합니다.\n\n"));
         check.performClick(); // KernelSU keeps an earlier approval, so opening the app is enough.
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP)
+            rememberTouch(event.getX(), event.getY());
+        return super.dispatchTouchEvent(event);
+    }
+
+    private void rememberTouch(float x, float y) {
+        if (Float.isFinite(x) && Float.isFinite(y) && !(x == 0f && y == 0f)) lastTouch = new float[]{x, y};
+    }
+
+    private void rememberBackTouch(BackEvent event) {
+        float x = event.getTouchX(), y = event.getTouchY();
+        if (!Float.isFinite(x) || !Float.isFinite(y) || (x == 0f && y == 0f)) return;
+        View decor = getWindow().getDecorView();
+        int[] at = new int[2];
+        decor.getLocationOnScreen(at);
+        x -= at[0];
+        y -= at[1];
+        if (!Float.isFinite(x) || !Float.isFinite(y) || x < 0 || y < 0 || x >= decor.getWidth() || y >= decor.getHeight()) return;
+        rememberTouch(x, y);
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {
@@ -341,14 +380,14 @@ public final class MainActivity extends HostActivity {
                 if (inside) {
                     if (previous == View.NO_ID) previous = selected;
                     if (opd == null) opd = new OpdPanel(this, root);
-                    startReveal = opd.style.prepareReveal(screen, findViewById(R.id.opdTab));
+                    startReveal = opd.style.prepareReveal(screen, findViewById(R.id.opdTab), null);
                     opd.open(supported);
-                    getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, opdBack);
                 } else {
-                    startReveal = opd.style.prepareReveal(screen, findViewById(R.id.opdExit));
+                    startReveal = opd.style.prepareReveal(screen, findViewById(R.id.opdExit), backAt);
                     previous = View.NO_ID;
-                    getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(opdBack);
                 }
+                NavigationRail.rename(findViewById(R.id.opdTab), getString(inside ? R.string.opd_home : R.string.opd),
+                        getDrawable(inside ? R.drawable.opd_home : R.drawable.nav_opd));
                 opd.style.frame(screen, inside);
                 for (int i = 0; i < tabs.getChildCount(); i++) {
                     View item = tabs.getChildAt(i);
@@ -400,9 +439,20 @@ public final class MainActivity extends HostActivity {
         });
     }
 
-    void backFromOpd() {
-        if (selected == R.id.opdTab) leaveOpd();
-        else if (OpdPanel.page(selected)) this.<RadioGroup>findViewById(R.id.tabs).check(R.id.opdTab);
+    void back() {
+        if (OpdPanel.page(selected)) {
+            closeUntil = 0;
+            backAt = lastTouch;
+            leaveOpd();
+            backAt = null;
+            return;
+        }
+        long now = SystemClock.uptimeMillis();
+        if (now < closeUntil) finish();
+        else {
+            closeUntil = now + 2000;
+            Toast.makeText(this, tr("한 번 더 누르면 앱을 닫습니다."), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void leaveOpd() {

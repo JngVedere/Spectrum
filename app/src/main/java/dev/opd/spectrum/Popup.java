@@ -122,9 +122,16 @@ final class Popup {
 
     /** One line to type in. {@code apply} returns what is wrong with the text, or null to close. */
     Popup field(CharSequence help, String hint, String text, String label, Function<String, String> apply) {
+        return field(help, hint, text, label, 0, apply);
+    }
+
+    /** The same, with at most {@code maxLength} characters when it is above 0. */
+    Popup field(CharSequence help, String hint, String text, String label, int maxLength, Function<String, String> apply) {
         View box = activity.getLayoutInflater().inflate(R.layout.popup_field, body, false);
+        if (style != null) style.popupField(box);
         ((TextView) box.findViewById(R.id.fieldHelp)).setText(help);
         EditText field = box.findViewById(R.id.field);
+        if (maxLength > 0) field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(maxLength)});
         field.setHint(hint);
         field.setText(text);
         TextView error = box.findViewById(R.id.fieldError);

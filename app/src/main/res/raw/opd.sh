@@ -7,6 +7,13 @@ case "$1" in
         shift
         timeout 6 am compat "$@" || exit 97
         ;;
+    opdall)
+        for table in global secure system; do
+            echo "= $table"
+            settings --user 0 list "$table" || exit 95
+        done
+        echo end
+        ;;
     opd)
         shift
         while [ "$#" -ge 2 ]; do

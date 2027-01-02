@@ -289,9 +289,19 @@ final class RootControl {
         return OpdSetting.parse(keys, new String(execute(args + "\n", R.raw.opd, null), StandardCharsets.UTF_8).trim());
     }
 
+    Map<OpdSetting, String> opdAll() throws IOException, InterruptedException {
+        String report = new String(execute("set -- opdall\n", R.raw.opd, null), StandardCharsets.UTF_8);
+        return OpdSetting.parseAll(report.stripTrailing());
+    }
+
     void opdSet(OpdSetting key, String before, String value) throws IOException, InterruptedException {
         if (!key.valid(before) || !key.valid(value)) throw new IOException(tr("지원하지 않는 작업입니다."));
-        execute("set -- opdset " + key.table + " " + key.key + " " + before + " " + value + "\n", R.raw.opd, null);
+        execute("set -- opdset " + key.table + " " + key.key + " " + quote(before) + " " + quote(value) + "\n", R.raw.opd, null);
+    }
+
+    /** One shell word; free text such as a device name is single-quoted. */
+    static String quote(String value) {
+        return value.matches("[A-Za-z0-9_.-]+") ? value : "'" + value.replace("'", "'\\''") + "'";
     }
 
     void opdTrigger(String action) throws IOException, InterruptedException {

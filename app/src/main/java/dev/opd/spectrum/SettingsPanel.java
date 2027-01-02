@@ -76,7 +76,7 @@ final class SettingsPanel {
         LinearLayout list = card(R.id.licensesPage, R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
         row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", "https://github.com/" + Updates.REPO, "licenses/GPL-3.0.txt"));
         heading(list, R.string.open_source_used);
-        for (OpenSource project : OpenSource.USED) if (text(project.file()) != null) row(list, project);
+        for (OpenSource project : OpenSource.USED) if (asset(activity, project.file()) != null) row(list, project);
         heading(list, R.string.open_source_read);
         for (OpenSource project : OpenSource.READ) row(list, project);
         announce();
@@ -193,7 +193,7 @@ final class SettingsPanel {
             return;
         }
         Popup popup = new Popup(activity, R.drawable.nav_licenses, R.color.system_folder, project.name())
-                .note(tr(project.license())).text(OpenSource.reflow(text(project.file())));
+                .note(tr(project.license())).text(OpenSource.reflow(asset(activity, project.file())));
         if (project.url() != null) popup.button(tr("프로젝트 열기"), () -> browse(activity, project.url()));
         popup.primary(tr("닫기"), () -> {}).show();
     }
@@ -206,8 +206,8 @@ final class SettingsPanel {
         }
     }
 
-    private String text(String file) {
-        try (InputStream in = activity.getAssets().open(file)) {
+    static String asset(android.content.Context context, String file) {
+        try (InputStream in = context.getAssets().open(file)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException missing) {
             return null;

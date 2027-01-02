@@ -176,7 +176,7 @@ public class OpdWidget extends AppWidgetProvider {
         views.setOnClickPendingIntent(btn, tap);
     }
 
-    private static int[] deviceSupportedRates(Context context) {
+    static int[] deviceSupportedRates(Context context) {
         try {
             DisplayManager dm = context.getSystemService(DisplayManager.class);
             Display display = dm == null ? null : dm.getDisplay(Display.DEFAULT_DISPLAY);

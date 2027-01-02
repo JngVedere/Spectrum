@@ -34,6 +34,7 @@ import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.WindowInsetsController;
 import android.view.animation.PathInterpolator;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -52,7 +53,7 @@ final class OpdStyle {
     static final int ACTION = 0xFF2165DF, DANGER = 0xFFBB2923; // White text on both, day and night.
     final Context context;
     final boolean night;
-    final int page, card, field, secondary, divider, accent, danger;
+    final int page, card, field, secondary, divider, accent, danger, warning;
     final ColorStateList primary;
     private final Activity activity;
     private final SharedPreferences view;
@@ -74,6 +75,7 @@ final class OpdStyle {
         divider = night ? 0x1FFFFFFF : 0x130E1727;
         accent = night ? 0xFF85B3FF : 0xFF165DDA;
         danger = night ? 0xFFFF938F : 0xFFBB2923;
+        warning = night ? 0xFFFFC36D : 0xFF915000;
         var colors = context.obtainStyledAttributes(new int[]{android.R.attr.textColorPrimaryDisableOnly});
         primary = colors.getColorStateList(0);
         colors.recycle();
@@ -110,7 +112,7 @@ final class OpdStyle {
         ((LinearLayout) bar).setDividerDrawable(inside ? line : activity.getDrawable(R.drawable.nav_divider));
         ColorStateList ink = inside ? new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{accent, secondary})
                 : activity.getColorStateList(R.color.tab_ink);
-        for (int id : new int[]{R.id.opdTab, R.id.opdAdvancedTab, R.id.opdLinksTab, R.id.opdExit}) {
+        for (int id : new int[]{R.id.opdTab, R.id.opdToolsTab, R.id.opdGuardTab, R.id.opdAdvancedTab, R.id.opdExit}) {
             TextView item = activity.findViewById(id);
             item.setTextColor(ink);
             item.setCompoundDrawableTintList(ink);
@@ -122,11 +124,24 @@ final class OpdStyle {
         if (controller != null) controller.setSystemBarsAppearance(inside && !night ? light : 0, light);
     }
 
+    /** Where the reveal circle starts: {@code at} in window coordinates, or the origin's centre when null. */
+    static int[] revealCenter(int width, int height, int[] screenAt, int[] originAt, int originWidth, int originHeight, float[] at) {
+        int x, y;
+        if (at != null && Float.isFinite(at[0]) && Float.isFinite(at[1])) {
+            x = Math.round(at[0] - screenAt[0]);
+            y = Math.round(at[1] - screenAt[1]);
+        } else {
+            x = originAt[0] - screenAt[0] + originWidth / 2;
+            y = originAt[1] - screenAt[1] + originHeight / 2;
+        }
+        return new int[]{Math.max(0, Math.min(width, x)), Math.max(0, Math.min(height, y))};
+    }
+
     /**
      * Freezes the current screen behind {@code screen} and returns a starter that expands the new
-     * screen in a circle from {@code origin}. Returns null when the view is not ready to animate.
+     * screen in a circle from {@code origin}, or from {@code at} when it is not null. Returns null when the view is not ready to animate.
      */
-    Runnable prepareReveal(View screen, View origin) {
+    Runnable prepareReveal(View screen, View origin, float[] at) {
         cancelReveal();
         if (!ValueAnimator.areAnimatorsEnabled() || !screen.isAttachedToWindow() || !screen.isLaidOut()) return null;
         if (!(screen.getParent() instanceof ViewGroup parent)) return null;
@@ -137,8 +152,8 @@ final class OpdStyle {
         int[] sLoc = new int[2], aLoc = new int[2];
         screen.getLocationInWindow(sLoc);
         anchor.getLocationInWindow(aLoc);
-        int cx = Math.max(0, Math.min(w, aLoc[0] - sLoc[0] + anchor.getWidth() / 2));
-        int cy = Math.max(0, Math.min(h, aLoc[1] - sLoc[1] + anchor.getHeight() / 2));
+        int[] center = revealCenter(w, h, sLoc, aLoc, anchor.getWidth(), anchor.getHeight(), at);
+        int cx = center[0], cy = center[1];
         Bitmap snapshot = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         screen.draw(new Canvas(snapshot));
         ImageView backdrop = new ImageView(activity);
@@ -317,6 +332,64 @@ final class OpdStyle {
         return card;
     }
 
+    /** A note on a card, visible in both views unless {@code compactHidden}. */
+    TextView note(LinearLayout parent, CharSequence note, boolean compactHidden) {
+        TextView view = text(note, 14, secondary);
+        view.setPadding(0, dp(6), 0, dp(10));
+        if (compactHidden) detail(view);
+        parent.addView(view, -1, -2);
+        return view;
+    }
+
+    /** An app icon and its name, with a line below that stays visible in the compact view. */
+    LinearLayout appRow(LinearLayout parent, int icon, String name, String below) {
+        return appRow(parent, icon, 44, false, name, below, null);
+    }
+
+    /** A quick settings tile row: small tinted icon, name, description and Add pill. */
+    LinearLayout tileRow(LinearLayout parent, int icon, String name, String below, Runnable action) {
+        return appRow(parent, icon, 28, true, name, below, line -> {
+            TextView add = pill(line, tr("바로 추가"), action);
+            add.setContentDescription(name + " " + tr("바로 추가"));
+        });
+    }
+
+    /** A row with a name and a line below, without an icon or button. */
+    LinearLayout textRow(LinearLayout parent, String name, String below) {
+        return appRow(parent, 0, 0, false, name, below, null);
+    }
+
+    private LinearLayout appRow(LinearLayout parent, int icon, int size, boolean tint, String name, String below, Consumer<LinearLayout> trailing) {
+        LinearLayout box = option(parent), line = new LinearLayout(context);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setMinimumHeight(dp(52));
+        if (icon != 0) {
+            ImageView mark = new ImageView(context);
+            mark.setImageResource(icon);
+            if (tint) mark.setColorFilter(accent);
+            mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            line.addView(mark, dp(size), dp(size));
+        }
+        LinearLayout labels = column();
+        labels.setPadding(dp(icon == 0 ? 0 : 12), 0, dp(trailing == null ? 0 : 10), 0);
+        labels.addView(title(name));
+        labels.addView(text(below, 14, secondary));
+        line.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+        if (trailing != null) trailing.accept(line);
+        box.addView(line, -1, -2);
+        return box;
+    }
+
+    /** A small heading above a group inside a card. */
+    TextView subHeading(LinearLayout parent, String text) {
+        TextView view = text(text, 14, secondary);
+        view.setTypeface(medium());
+        view.setPadding(0, dp(16), 0, dp(8));
+        view.setAccessibilityHeading(true);
+        parent.addView(view, -1, -2);
+        return view;
+    }
+
     /** Room for one more option, with a line above it unless it is the first. */
     LinearLayout option(LinearLayout parent) {
         divider(parent);
@@ -394,6 +467,7 @@ final class OpdStyle {
         box.addView(title);
         below.setPadding(0, dp(3), 0, dp(4));
         box.addView(below);
+        row.setBaselineAligned(false); // Chips of one and two lines are equally tall.
         row.setPadding(0, dp(8), 0, dp(4));
         List<TextView> chips = new ArrayList<>();
         for (int i = 0; i < values.size(); i++) {
@@ -404,8 +478,9 @@ final class OpdStyle {
             chip.setMinHeight(dp(48));
             chip.setPadding(dp(6), dp(9), dp(6), dp(9));
             chip.setContentDescription(name + " " + values.get(i));
+            chip.setTag(parent.getTag() == null ? field : card); // A fold already has the field color.
             chip.setOnClickListener(v -> picked.accept(index));
-            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(0, -2, 1);
+            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(0, -1, 1);
             if (i < values.size() - 1) place.setMarginEnd(dp(6));
             row.addView(chip, place);
             chips.add(chip);
@@ -419,7 +494,7 @@ final class OpdStyle {
         for (int i = 0; i < chips.size(); i++) {
             TextView chip = chips.get(i);
             boolean on = i == chosen;
-            chip.setBackground(round(on ? ACTION : field, 18));
+            chip.setBackground(round(on ? ACTION : (int) chip.getTag(), 18));
             chip.setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
             if (on) chip.setTextColor(Color.WHITE); else chip.setTextColor(primary);
             chip.setSelected(on);
@@ -427,12 +502,12 @@ final class OpdStyle {
     }
 
     /** A line that opens a box of options below it. Returns the box. */
-    LinearLayout fold(LinearLayout parent, String name, String below) {
+    LinearLayout fold(LinearLayout parent, String name, String below, boolean bold) {
         divider(parent);
         LinearLayout line = line(parent), labels = column(), box = column();
         labels.setPadding(0, dp(10), dp(8), dp(10));
         TextView title = title(name);
-        title.setTypeface(null, Typeface.BOLD);
+        if (bold) title.setTypeface(null, Typeface.BOLD);
         labels.addView(title);
         TextView hint = text(below, 14, secondary);
         hint.setPadding(0, dp(3), 0, 0);
@@ -576,6 +651,20 @@ final class OpdStyle {
     }
 
     void popupText(TextView text) { plain(text, 14).setTextColor(primary); }
+
+    void popupField(View box) {
+        TextView help = box.findViewById(R.id.fieldHelp);
+        plain(help, 14).setTextColor(secondary);
+        EditText field = box.findViewById(R.id.field);
+        plain(field, 16).setTextColor(primary);
+        field.setHintTextColor(secondary);
+        field.setBackground(round(card, 18));
+        field.setPadding(dp(14), dp(12), dp(14), dp(12));
+        field.setMinHeight(dp(52));
+        TextView error = box.findViewById(R.id.fieldError);
+        plain(error, 14).setTextColor(danger);
+        error.setPadding(0, dp(6), 0, 0);
+    }
 
     void popupSearch(TextView search) {
         plain(search, 16).setTextColor(primary);
