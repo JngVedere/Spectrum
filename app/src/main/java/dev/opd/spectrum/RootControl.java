@@ -168,7 +168,12 @@ final class RootControl {
             input = KoreanApps.without(script(R.raw.korean), skipped).getBytes(StandardCharsets.UTF_8);
             action += KoreanApps.off(skipped);
         }
-        if (action.startsWith("ofrcset ") && action.contains(",")) input = loader(GameFrames.apps(action));
+        if (action.startsWith("ofrcset ") && action.contains(",")) {
+            String requested = action.substring(8);
+            String current = new String(execute("set -- ofrc\n", R.raw.tools, null), StandardCharsets.UTF_8);
+            if (!GameFrames.extraAppsUnavailable(current) || GameFrames.adds(DeviceOptions.used(current), requested))
+                input = loader(GameFrames.apps(requested));
+        }
         Set<String> targets = HookTargets.forRom(action);
         if (action.startsWith("btphoneset ")) {
             for (String pkg : targets) {

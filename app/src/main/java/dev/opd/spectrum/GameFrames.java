@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package dev.opd.spectrum;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
@@ -68,6 +72,10 @@ public final class GameFrames {
      * tools.sh puts it beside the updated ColorX app. They run as Free Fire (36), whose settings in the copy fit any app that draws with OpenGL ES.
      */
     public static final String APP_KEY = "persist.spectrum.ofrc.app.", COLORX = "com.oplus.colorx", COPY = "lib/arm64-v8a", LOADER = "libcolorx-loader.so";
+    public static final String SPECTRUM = "dev.opd.spectrum", PRODUCT_APK = "/product/app/Colorx/Colorx.apk",
+            PRODUCT_LAYER = PRODUCT_APK + "!/lib/arm64-v8a", PRODUCT_COPY = "lib/spectrum-colorx/arm64-v8a", FINGERPRINT = "fingerprint";
+    public static final List<String> PRODUCT_LIBS = List.of("libMotionEngineVk_colorx.so", "libMotionEngine_colorx.so",
+            LOADER, "libcolorx.so", "libgisbridge.so", "libtensorflowlite_c.so");
     private static final String APP = "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+";
 
     private GameFrames() {}
@@ -87,6 +95,18 @@ public final class GameFrames {
         return changed;
     }
 
+    static boolean ready(String report) {
+        return report.endsWith("ColorX ready");
+    }
+
+    static boolean extraAppsUnavailable(String report) {
+        return DeviceOptions.hasLine(report, "ColorX apps unavailable");
+    }
+
+    static boolean canChoose(String report, String pkg) {
+        return ready(report) && (PACKAGES.contains(pkg) || !extraAppsUnavailable(report));
+    }
+
     static boolean otherEdition(String pkg) {
         return PACKAGES.indexOf(pkg) >= 'V' - 'A';
     }
@@ -103,6 +123,11 @@ public final class GameFrames {
     static List<String> apps(String saved) {
         int comma = saved.indexOf(',');
         return comma < 0 ? List.of() : List.of(saved.substring(comma + 1).split(",", -1));
+    }
+
+    /** Whether {@code next} selects an app outside ColorX's list that {@code saved} does not. */
+    static boolean adds(String saved, String next) {
+        return !apps(saved).containsAll(apps(next));
     }
 
     public static boolean valid(String saved) {
@@ -147,6 +172,53 @@ public final class GameFrames {
     /** Free Fire has no Vulkan code in ColorX. */
     public static int appCapability(String api, int stock) {
         return (stock & OFRC) == 0 && "gles".equals(api) ? stock | OFRC_LIB : stock;
+    }
+
+    private static final int MAX_FINGERPRINT = 256;
+
+    /** The copy beside the installed Spectrum APK, or null when its path is not the installed module layout. */
+    public static String productCopy(String moduleApk) {
+        String prefix = "/data/app/";
+        if (moduleApk == null || !moduleApk.startsWith(prefix)) return null;
+        String[] parts = moduleApk.substring(prefix.length()).split("/", -1);
+        if (parts.length != 3 || !parts[1].startsWith(SPECTRUM + "-") || !parts[2].equals("base.apk")) return null;
+        for (String part : parts) if (part.isEmpty() || part.equals(".") || part.equals("..") || part.indexOf('\\') >= 0 || part.indexOf('\0') >= 0) return null;
+        return moduleApk.substring(0, moduleApk.length() - "/base.apk".length()) + "/" + PRODUCT_COPY;
+    }
+
+    static boolean fingerprintMatches(String saved, String fingerprint) {
+        return saved != null && fingerprint != null && !fingerprint.isEmpty() && fingerprint.length() <= MAX_FINGERPRINT
+                && saved.length() <= MAX_FINGERPRINT + 1
+                && (saved.equals(fingerprint) || saved.equals(fingerprint + "\n"));
+    }
+
+    private static boolean completeFile(Path file) {
+        try {
+            return !Files.isSymbolicLink(file) && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) && Files.size(file) > 0;
+        } catch (IOException failed) {
+            return false;
+        }
+    }
+
+    /**
+     * The copy for an app outside ColorX's list. Only the unchanged product layer (checked by its
+     * fingerprint and complete libraries) uses the copy beside Spectrum; anything else stays stock.
+     */
+    public static String productLayer(String stock, boolean extraApp, String copyDir, String fingerprint) {
+        if (!extraApp || !PRODUCT_LAYER.equals(stock) || copyDir == null) return stock;
+        try {
+            Path copy = Path.of(copyDir);
+            if (Files.isSymbolicLink(copy) || !Files.isDirectory(copy, LinkOption.NOFOLLOW_LINKS)) return stock;
+            if (!completeFile(copy.resolve(FINGERPRINT))) return stock;
+            Path print = copy.resolve(FINGERPRINT);
+            if (Files.size(print) > MAX_FINGERPRINT + 1) return stock;
+            String saved = new String(Files.readAllBytes(print), StandardCharsets.ISO_8859_1);
+            if (!fingerprintMatches(saved, fingerprint)) return stock;
+            for (String lib : PRODUCT_LIBS) if (!completeFile(copy.resolve(lib))) return stock;
+            return copyDir;
+        } catch (IOException | RuntimeException failed) {
+            return stock;
+        }
     }
 
     public static int capability(String pkg, String api, int stock, String saved) {

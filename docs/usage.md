@@ -424,13 +424,13 @@ Each feature has its own switch. Turning it off keeps the selected games, back t
 
 ### Game frame interpolation (게임 프레임 보간)
 
-Asks ColorOS to offer its own frame interpolation in games that are not on its official list. It is off until you choose a game, which also turns on **Use game frame interpolation (게임 프레임 보간 사용)**, and it only runs on the verified firmware.
+Asks ColorOS to offer its own frame interpolation in games that are not on its official list. It is off until you choose a game, which also turns on **Use game frame interpolation (게임 프레임 보간 사용)**. On firmware other than the verified one it only runs if ColorOS has every part it needs.
 
-1. Tap **Choose games (게임 선택)**, select games and apply. Games that the ColorOS interpolation engine recognizes are marked. Your other installed apps are listed too, but only those that draw with OpenGL ES can work.
+1. Tap **Choose games (게임 선택)**, select games and apply. Games that the ColorOS interpolation engine recognizes are marked. Your other installed apps are listed too, but only those that draw with OpenGL ES can work. If Spectrum says that only games ColorOS recognizes can be newly selected, extra apps cannot be added then, but saved apps can still be deselected.
 2. Close the game completely and open it again.
 3. Turn on **Hyper frame rate** in Game Assistant. If the app is not in Game Assistant, add it there first with the **+** button. While it is on, the game itself stays at 60 fps or less. It does not work with the screen refresh rate set to 60 or 90 Hz.
 
-Video apps such as YouTube and Netflix gain nothing: their video goes straight to the screen without passing through this engine. After a ColorX update, apply your choice again if the app asks for it.
+Video apps such as YouTube and Netflix gain nothing: their video goes straight to the screen without passing through this engine. Extra apps on the verified EX stock ColorX build also need the system hook from the currently installed Spectrum APK. If the old hook is still running after an update, extra apps remain unavailable until the hook is reloaded. If Spectrum says the copy is stale, reapply your choice once the hook is ready.
 
 > [!WARNING]
 > The game may crash or show glitches, and anti-cheat software may suspend your account. In-between frames have only been confirmed in one game, Free Fire, and in a test app. In fast scenes, edges and text can tear or frames can repeat.
