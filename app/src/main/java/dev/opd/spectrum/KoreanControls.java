@@ -41,6 +41,7 @@ final class KoreanControls {
         }, lines -> {
             boolean on = lines.contains("on");
             toggle.setChecked(on);
+            if (change != null) runner.activity.needsReboot("korean", true);
             runner.message((change == null ? "" : (on ? tr("켰습니다.") : tr("껐습니다.")) + tr(" 알림 서랍과 빠른 설정까지 모두 바꾸려면 소프트 재부팅하세요.\n"))
                     .concat(on && !lines.contains("search") ? tr("OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확인한 뒤 껐다 켜세요.") + "\n" : "")
                     .concat(koreanSkipped()).trim());

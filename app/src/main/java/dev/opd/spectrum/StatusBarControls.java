@@ -101,15 +101,20 @@ final class StatusBarControls {
             swipe.setChecked(values.get("swipe").equals("1"));
             media.setChecked(values.get("capsule.media").equals("1"));
             names.forEach((option, name) -> buttons.get(option).setText(name + "\n" + BarOptions.label(option, values.get(option))));
-            boolean ready = report.endsWith("Status bar ready");
+            boolean ready = report.endsWith("Status bar ready"), barReboot = false;
             for (int card : List.of(R.string.clock_title, R.string.percent_title, R.string.speed_title, R.string.icons_title, R.string.swipe_title, R.string.capsule_look_title)) {
                 boolean on = values.entrySet().stream().anyMatch(option -> cardOf(option.getKey()) == card && !option.getValue().equals("0"));
+                if (on && !ready) barReboot = true;
                 List<String> lines = new ArrayList<>();
                 if (card == R.string.icons_title) for (String list : List.of("order", "folded"))
                     if (!values.get(list).equals("0")) lines.add((list.equals("order") ? tr("맨 왼쪽부터 · ") : tr("숨김 · ")) + BarOptions.label(list, values.get(list)));
                 if (on && !ready) lines.add(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
                 else if (key != null && card == cardOf(key)) lines.add(key.equals("order") ? tr("저장했습니다. 순서는 소프트 재부팅하면 바뀝니다.") : tr("적용했습니다."));
                 runner.message(card, String.join("\n", lines));
+            }
+            if (key != null) {
+                runner.activity.needsReboot("bar", barReboot);
+                if ("order".equals(key)) runner.activity.needsReboot("order", true);
             }
             if ("capsule.time".equals(key)) runner.message(R.string.capsule_title, tr("적용했습니다."));
         });
@@ -157,7 +162,9 @@ final class StatusBarControls {
                         .map(app -> Packages.label(runner.activity, app)).collect(Collectors.joining(", "));
                 if (!names.isEmpty()) lines.add((rule.equals("1") ? tr("모든 알림 · ") : tr("진행률만 · ")) + names);
             }
-            if (on && !state.endsWith("Status bar ready")) lines.add(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
+            boolean reboot = on && !state.endsWith("Status bar ready");
+            if (change != null) runner.activity.needsReboot("capsules", reboot);
+            if (reboot) lines.add(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
             runner.message(String.join("\n", lines));
         });
     }

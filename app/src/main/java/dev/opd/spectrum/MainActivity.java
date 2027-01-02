@@ -68,6 +68,7 @@ public final class MainActivity extends HostActivity {
                 });
         if (savedInstanceState != null) previous = savedInstanceState.getInt("beforeOpd", View.NO_ID);
         setupNavigation(screen);
+        paintReboot();
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             view.setPadding(bars.left, 0, bars.right, bars.bottom); // The pages reach behind the status bar.
@@ -229,15 +230,34 @@ public final class MainActivity extends HostActivity {
         };
     }
 
-    @Override void askSoftReboot(String reason) {
+    @Override void askSoftReboot(String key, String reason) {
+        if (!reason.isEmpty()) needsReboot(key, true);
+        String note = reason;
+        if (reason.isEmpty() && RebootNeeded.any(this)) note = tr("바꾼 옵션 중 소프트 재부팅해야 적용되는 것이 있습니다.") + "\n\n";
         new Popup(this, R.drawable.nav_reboot, R.color.system_folder, getString(R.string.soft_reboot_ask))
-                .message(reason + getString(R.string.soft_reboot_notice))
+                .message(note + getString(R.string.soft_reboot_notice))
                 .button(getString(reason.isEmpty() ? android.R.string.cancel : R.string.later), () -> Updates.seen(this))
                 .onCancel(() -> Updates.seen(this))
                 .primary(getString(R.string.soft_reboot), () -> {
                     Updates.seen(this);
                     softReboot();
                 }).show();
+    }
+
+    @Override void needsReboot(String key, boolean needed) {
+        RebootNeeded.set(this, key, needed);
+        paintReboot();
+    }
+
+    /** The navigation button shows a pending soft reboot by state, not only by colour. */
+    private void paintReboot() {
+        Button button = findViewById(R.id.softReboot);
+        if (button == null) return;
+        boolean needed = RebootNeeded.any(this);
+        String name = needed ? tr("소프트 재부팅 필요") : getString(R.string.soft_reboot);
+        button.setActivated(needed);
+        button.setContentDescription(name);
+        button.setTooltipText(needed ? name : null);
     }
 
     private void softReboot() {

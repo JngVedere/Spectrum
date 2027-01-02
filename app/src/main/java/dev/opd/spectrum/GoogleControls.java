@@ -11,7 +11,7 @@ import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 
 final class GoogleControls {
-    private final Activity activity;
+    private final HostActivity activity;
     private final BiConsumer<String, Integer> save;
     private final Map<String, String> titles = new HashMap<>();
     private final Map<String, Switch> toggles = new LinkedHashMap<>();
@@ -20,7 +20,7 @@ final class GoogleControls {
     private final TextView notice;
     private Map<String, Integer> values = Map.of();
 
-    GoogleControls(Activity activity, LinearLayout cts, LinearLayout assist, LinearLayout box, BiConsumer<String, Integer> save) {
+    GoogleControls(HostActivity activity, LinearLayout cts, LinearLayout assist, LinearLayout box, BiConsumer<String, Integer> save) {
         this.activity = activity;
         this.save = save;
         notice = new TextView(activity);
@@ -125,6 +125,13 @@ final class GoogleControls {
     /** SystemUI only lets the screen-off wake word open the assistant with one of these on. */
     boolean opensAssistant() {
         return values.isEmpty() || values.get(GoogleSettings.POWER_KEY) == 1 || values.get(GoogleSettings.CORNER_ASSIST) == 1;
+    }
+
+    /** Marks the setting whose status the main page just showed after a change. */
+    void markReboot(String key, String report) {
+        Map<String, String> raw = GoogleSettings.parseGetprop(report);
+        if (!raw.keySet().containsAll(GoogleSettings.KEYS)) return;
+        activity.needsReboot("google." + key.substring(GoogleSettings.PREFIX.length()), GoogleSettings.status(key, report, raw).reboot());
     }
 
     /** The switch of a setting, or null for a slider. */

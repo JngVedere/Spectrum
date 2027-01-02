@@ -375,7 +375,9 @@ final class ToolsPanel {
         }, lines -> {
             boolean on = lines.contains("on");
             control.setChecked(on);
-            if (!lines.contains(RootActions.ready(action))) message(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
+            boolean reboot = !lines.contains(RootActions.ready(action));
+            if (change != null) runner.activity.needsReboot(action, DeviceOptions.hookedNeedsReboot(lines, RootActions.ready(action)));
+            if (reboot) message(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
             else if (change != null) message(on ? enabled : tr("껐습니다. ColorOS 기본 동작으로 돌아갑니다."));
         });
     }
@@ -509,6 +511,7 @@ final class ToolsPanel {
             if (onBackground != null) onBackground.accept(report);
             String missing = DeviceOptions.backgroundState(report);
             if (key != null) {
+                runner.activity.needsReboot("keep", DeviceOptions.backgroundNeedsReboot(report));
                 boolean saved = report.contains("on " + key);
                 message(R.string.background_title, title + (saved ? tr(" 켜짐") : tr(" 꺼짐"))
                         + (missing.isEmpty() ? "" : " · " + missing));
@@ -663,7 +666,9 @@ final class ToolsPanel {
             boolean on = !lines.isEmpty() && "on".equals(lines.get(0));
             hideRoot.setChecked(on);
             if (onHideRoot != null) onHideRoot.accept(lines);
-            if (on && !lines.contains(RootActions.ready("hideroot"))) message(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
+            boolean reboot = on && !lines.contains(RootActions.ready("hideroot"));
+            if (change != null) runner.activity.needsReboot("hideroot", reboot);
+            if (reboot) message(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
             else if (change != null) message(on ? tr("켰습니다. 이미 열려 있는 앱은 완전히 닫았다가 다시 여세요.") : tr("껐습니다. 앱을 다시 열면 원래대로 보입니다."));
         });
     }
@@ -681,8 +686,9 @@ final class ToolsPanel {
                         ? tr("소프트 재부팅하면 반영됩니다. 재부팅 전에는 앱 설치마다 약 17초 지연될 수 있습니다.")
                         : tr("원래대로 돌렸습니다. 소프트 재부팅하면 반영됩니다.");
                 message(note);
-                if (change != null) activity.askSoftReboot(note + "\n\n");
+                if (change != null) activity.askSoftReboot("installscan", note + "\n\n");
             } else if (change != null) {
+                activity.needsReboot("installscan", false);
                 message(on ? tr("ColorOS 앱 설치 검사를 건너뜁니다.") : tr("ColorOS 기본 앱 설치 검사로 돌렸습니다."));
             }
         });
@@ -702,6 +708,7 @@ final class ToolsPanel {
             boolean touchReboot = lines.contains("touch_reboot") || result.getKey().contains("touch_reboot");
             pen.setChecked(on);
             boost.setChecked(lines.contains("boost"));
+            if (change != null) runner.activity.needsReboot("pen", touchReboot || (on && !lines.contains("Pen ready")));
             message((apps.isEmpty() ? tr("선택한 앱 없음") : tr("선택한 앱  ·  ") + String.join(", ", apps.stream().map(app -> Packages.label(activity, app)).toList()))
                     + (lines.contains("stale") ? tr("\nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요.") : "")
                     + (touchReboot ? "\n" + tr("펜 설정을 저장했습니다. 터치 설정을 적용하려면 소프트 재부팅하세요.") : "")
@@ -741,8 +748,10 @@ final class ToolsPanel {
             String used = DeviceOptions.used(state);
             cutoutApps = used.isEmpty() ? Set.of() : new LinkedHashSet<>(List.of(used.split(",")));
             boolean hooked = state.contains("Cutout ready");
+            boolean reboot = !cutoutApps.isEmpty() && !hooked;
+            if (change != null) runner.activity.needsReboot("cutout", reboot);
             String summary = cutoutApps.isEmpty() ? tr("선택한 앱 없음") : tr("컷아웃을 숨긴 앱 %s개", cutoutApps.size());
-            message(summary + (!cutoutApps.isEmpty() && !hooked ? tr("\n소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.") : ""));
+            message(summary + (reboot ? tr("\n소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.") : ""));
         });
     }
 
@@ -825,10 +834,11 @@ final class ToolsPanel {
         }, report -> {
             int steps = DeviceOptions.volumeSteps(report);
             boolean block = DeviceOptions.volumeBlock(report);
-            boolean hooked = DeviceOptions.volumeReady(report);
             volumeSteps.forEach((step, b) -> Controls.highlight(b, step == steps));
             volumeBlock.setChecked(block);
-            if ((steps > 0 || block) && !hooked) message(tr("저장했습니다. 소프트 재부팅하면 동작합니다."));
+            boolean reboot = DeviceOptions.volumeNeedsReboot(report);
+            if (change != null) runner.activity.needsReboot("volume", reboot);
+            if (reboot) message(tr("저장했습니다. 소프트 재부팅하면 동작합니다."));
             else if (change != null) message(tr("적용했습니다."));
             else message("");
         });
@@ -895,6 +905,7 @@ final class ToolsPanel {
     private void saveGoogle(String key, int value) {
         tap(integrations.control(key), () -> runner.runOn(GoogleControls.card(key), () -> root.saveGoogle(key, value), result -> {
             showGoogle(result, true);
+            integrations.markReboot(key, result);
             message(tr("저장했습니다."));
         }));
     }

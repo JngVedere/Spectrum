@@ -48,11 +48,12 @@ final class WifiUnlockControls {
             return runner.root.tool("wifiunlock");
         }, report -> {
             saved.run();
-            render(report);
+            boolean reboot = render(report);
+            if (change != null) runner.activity.needsReboot("wifiunlock", reboot);
         });
     }
 
-    private void render(String report) {
+    private boolean render(String report) {
         String used = DeviceOptions.used(report);
         boolean scopeOk = false, sysReady = false, uiReady = false, paused = false;
         for (String line : report.split("\n")) {
@@ -66,11 +67,11 @@ final class WifiUnlockControls {
         tokens = WifiUnlockPolicy.parseTokens(on ? used : KeptList.WIFI.kept(runner.activity));
         if (on && tokens.isEmpty()) {
             runner.message(tr("저장된 Wi-Fi 목록이 손상되어 동작하지 않습니다. 스위치를 끄고 다시 추가하세요."));
-            return;
+            return false;
         }
         if (tokens.isEmpty()) {
             runner.message(tr("등록된 Wi-Fi 없음"));
-            return;
+            return false;
         }
         List<String> shown = new ArrayList<>();
         for (int i = 0; i < tokens.size(); i++) shown.add(label(tokens.get(i), i));
@@ -78,12 +79,17 @@ final class WifiUnlockControls {
                 .append(" (" + shown.size() + "/" + WifiUnlockPolicy.MAX_TOKENS + ")  ·  " + String.join(", ", shown));
         if (!on) {
             runner.message(out.toString());
-            return;
+            return false;
         }
+        boolean reboot = false;
         if (paused) out.append(tr("\n반복 종료 보호로 시스템 UI 기능이 일시 중지되어 신뢰 해제도 꺼져 있습니다."));
         else if (!scopeOk) out.append(tr("\nVector 대상에 시스템 UI가 없어 동작하지 않습니다. 스위치를 껐다 켜면 추가할 수 있습니다."));
-        else if (!sysReady || !uiReady) out.append(tr("\n소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
+        else if (!sysReady || !uiReady) {
+            out.append(tr("\n소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
+            reboot = true;
+        }
         runner.message(out.toString());
+        return reboot;
     }
 
     private void addCurrent() {

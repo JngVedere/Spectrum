@@ -43,6 +43,11 @@ public final class DeviceOptions {
                 : tr("백그라운드 기능은 Vector에서 모듈을 켜고 소프트 재부팅하면 동작합니다.");
     }
 
+    /** A background switch is on and the hooks are not all loaded yet. */
+    static boolean backgroundNeedsReboot(Set<String> report) {
+        return report.stream().anyMatch(line -> line.startsWith("on ")) && !backgroundState(report).isEmpty();
+    }
+
     /** Lines such as "battery_soh 100" from the charging driver. A value it doesn't have is left out. */
     static String battery(String report) {
         Map<String, String> values = new HashMap<>();
@@ -89,6 +94,16 @@ public final class DeviceOptions {
 
     static boolean volumeReady(String report) {
         return hasLine(report, "Volume keys ready");
+    }
+
+    /** Volume steps or blocking are on but their hook is not loaded yet. */
+    static boolean volumeNeedsReboot(String report) {
+        return (volumeSteps(report) > 0 || volumeBlock(report)) && !volumeReady(report);
+    }
+
+    /** A hooked switch is on without its ready line. */
+    static boolean hookedNeedsReboot(List<String> lines, String ready) {
+        return lines.contains("on") && !lines.contains(ready);
     }
 
     /** Raw tri-state shared by overview display, counting and pause-resume without comparing translated text. */

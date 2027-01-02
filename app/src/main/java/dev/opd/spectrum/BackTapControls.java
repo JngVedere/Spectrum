@@ -41,7 +41,10 @@ final class BackTapControls {
         runner.runOn(R.string.back_tap_title, () -> {
             if (change != null) change.run();
             return runner.root.tool("backtap");
-        }, this::backTapStatus);
+        }, report -> {
+            backTapStatus(report);
+            if (change != null) runner.activity.needsReboot("backtap", !BackTap.value(report).equals(BackTap.OFF) && !report.endsWith("ready"));
+        });
     }
 
     private void backTapStatus(String report) {

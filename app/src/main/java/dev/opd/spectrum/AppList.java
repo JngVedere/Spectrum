@@ -45,4 +45,12 @@ final class AppList {
         return tr("여는 앱  ·  ") + Packages.label(context, pkg) + (!report.startsWith("on") || report.endsWith("ready") ? ""
                 : tr("\n소프트 재부팅하면 동작합니다. 그래도 안 되면 껐다가 다시 켜세요."));
     }
+
+    /** Whether doubleState would show its soft reboot note for {@code report}. */
+    static boolean doubleNeedsReboot(Context context, String report) {
+        String pkg = DeviceOptions.doubleApp(report);
+        return !pkg.isEmpty() && Packages.problem(context, pkg) == null
+                && context.getPackageManager().getLaunchIntentForPackage(pkg) != null
+                && report.startsWith("on") && !report.endsWith("ready");
+    }
 }

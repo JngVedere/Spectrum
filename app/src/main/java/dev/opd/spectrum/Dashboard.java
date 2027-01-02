@@ -48,6 +48,8 @@ final class Dashboard {
     private boolean pending;
     /** Names of the cards with a change on the way. Changes still run one after another. */
     private final Set<String> working = new HashSet<>();
+    /** Options whose change may need a soft reboot, checked against the next read on the main thread. */
+    private final Set<String> rebootAfterChange = new HashSet<>();
     private static final List<String> READS = LAB ? List.of("dashboard", "font", "lhdc", "wifi status", "audio") : List.of("google", "font", "lhdc", "wifi status");
     private static final String[] REPORTS = reports("google", "netflix", "panel", "double", "browser", "market", "korean", "ota",
             "saved", "wakeword", "dock", "btphone", "wifiunlock", "ofrc", "volume");
@@ -105,6 +107,7 @@ final class Dashboard {
         pending = false;
         if (next == null || !next.supported()) {
             reading = false;
+            rebootAfterChange.clear();
             values = Map.of();
             render();
             syncLoading();
@@ -146,12 +149,15 @@ final class Dashboard {
                 reading = pending = false;
                 values = read;
                 render();
+                checkReboot();
                 syncLoading();
             });
         });
     }
 
-    private void apply(Switch control, Change change, boolean on) {
+    private void apply(Switch control, Change change, boolean on) { apply(control, change, on, null); }
+
+    private void apply(Switch control, Change change, boolean on, String rebootKey) {
         String name = control.getContentDescription().toString();
         if (working.contains(name)) return;
         if (reading || state == null || !state.supported()) {
@@ -168,7 +174,7 @@ final class Dashboard {
             try {
                 change.set(on);
             } catch (MissingTargets missing) {
-                activity.runOnUiThread(() -> askTargets(missing, control, change));
+                activity.runOnUiThread(() -> askTargets(missing, control, change, rebootKey));
                 return;
             } catch (IOException | InterruptedException e) {
                 error = String.valueOf(e.getMessage());
@@ -184,6 +190,10 @@ final class Dashboard {
                 working.remove(name);
                 if (activity.isDestroyed()) return;
                 if (message != null) popup(tr("완료하지 못했습니다")).message(message).primary(tr("닫기"), () -> {}).show();
+                if (message == null && rebootKey != null) {
+                    if (rebootKey.equals("korean")) activity.needsReboot("korean", true);
+                    else rebootAfterChange.add(rebootKey);
+                }
                 quiet = true;
                 changed.accept(result);
                 quiet = false;
@@ -191,8 +201,35 @@ final class Dashboard {
         });
     }
 
+    /** Checks the options changed before the read against its report. */
+    private void checkReboot() {
+        if (rebootAfterChange.isEmpty()) return;
+        Set<String> keys = new HashSet<>(rebootAfterChange);
+        rebootAfterChange.clear();
+        for (String key : keys) {
+            if (key.equals("double")) {
+                String report = values.get("double");
+                if (report != null) activity.needsReboot("double", AppList.doubleNeedsReboot(activity, report));
+            } else if (key.equals("volume")) {
+                String report = values.get("volume");
+                if (report != null) activity.needsReboot("volume", DeviceOptions.volumeNeedsReboot(report));
+            } else if (key.equals("browser") || key.equals("market")) {
+                String report = values.get(key);
+                if (report != null) activity.needsReboot(key,
+                        DeviceOptions.hookedNeedsReboot(List.of(report.split("\n")), RootActions.ready(key)));
+            } else if (key.startsWith("google.")) {
+                String report = values.get("google");
+                if (report == null) continue;
+                Map<String, String> raw = GoogleSettings.parseGetprop(report);
+                if (!raw.keySet().containsAll(GoogleSettings.KEYS)) continue;
+                String setting = GoogleSettings.PREFIX + key.substring("google.".length());
+                activity.needsReboot(key, GoogleSettings.status(setting, report, raw).reboot());
+            }
+        }
+    }
+
     /** Nothing was changed yet; the switch already shows its old position. */
-    private void askTargets(MissingTargets missing, Switch control, Change change) {
+    private void askTargets(MissingTargets missing, Switch control, Change change, String rebootKey) {
         String name = control.getContentDescription().toString();
         TargetsDialog.ask(missing, activity, () -> {
             working.remove(name);
@@ -202,7 +239,7 @@ final class Dashboard {
                 if (missing.reboot()) activity.runOnUiThread(() -> {
                     if (!activity.isDestroyed()) activity.askSoftReboot(tr("Vector 대상을 추가했습니다. 소프트 재부팅하면 동작합니다.\n\n"));
                 });
-            }, true);
+            }, true, rebootKey);
         }, () -> {
             working.remove(name);
             quiet = true;
@@ -452,7 +489,7 @@ final class Dashboard {
         if (LAB && Firmware.showsTab(R.id.globalTab)) {
             section(tr("글로벌화"), R.drawable.nav_global, R.color.global_folder, R.id.globalTab);
             card(tr("한국어 보완"), help(R.string.korean_help),
-                    DeviceOptions.toggleStatus(values.get("korean")), R.id.globalTab, R.string.korean_title, change(on -> root.tool("koreanset " + (on ? 1 : 0))));
+                    DeviceOptions.toggleStatus(values.get("korean")), R.id.globalTab, R.string.korean_title, change("korean", on -> root.tool("koreanset " + (on ? 1 : 0))));
             integration(GoogleSettings.GUARD, R.id.globalTab);
             integration(GoogleSettings.GLOBAL, R.id.globalTab);
             integration(GoogleSettings.HOMEPAGE, R.id.globalTab);
@@ -473,9 +510,9 @@ final class Dashboard {
         if (LAB && Firmware.showsTab(R.id.linksTab)) {
             section(tr("기본 앱"), R.drawable.nav_links, R.color.links_folder, R.id.linksTab);
             card(activity.getString(R.string.browser_title), help(R.string.browser_help),
-                    DeviceOptions.toggleStatus(values.get("browser")), R.id.linksTab, R.string.browser_title, change(on -> root.tool("browserset " + (on ? 1 : 0))));
+                    DeviceOptions.toggleStatus(values.get("browser")), R.id.linksTab, R.string.browser_title, change("browser", on -> root.tool("browserset " + (on ? 1 : 0))));
             card(activity.getString(R.string.market_title), help(R.string.market_help),
-                    DeviceOptions.toggleStatus(values.get("market")), R.id.linksTab, R.string.market_title, change(on -> root.tool("marketset " + (on ? 1 : 0))));
+                    DeviceOptions.toggleStatus(values.get("market")), R.id.linksTab, R.string.market_title, change("market", on -> root.tool("marketset " + (on ? 1 : 0))));
         }
         if (LAB && Features.shows("widgets")) {
             section(tr("홈 화면"), R.drawable.nav_launcher, R.color.launcher_folder, R.id.launcherTab);
@@ -507,9 +544,9 @@ final class Dashboard {
             String volume = values.get("volume");
             int steps = volume == null ? -1 : DeviceOptions.volumeSteps(volume);
             boolean block = volume != null && DeviceOptions.volumeBlock(volume);
-            String volumeNote = volume != null && !DeviceOptions.volumeReady(volume) ? tr("\n소프트 재부팅하면 동작합니다.") : "";
+            String volumeNote = volume != null && DeviceOptions.volumeNeedsReboot(volume) ? tr("\n소프트 재부팅하면 동작합니다.") : "";
             card(tr("미세 볼륨"), (steps > 0 ? tr("음악 볼륨을 %s단계로 조절합니다.", steps) : tr("음악 볼륨을 더 잘게 조절합니다.")) + (steps > 0 ? volumeNote : ""),
-                    DeviceOptions.boolStatus(steps < 0 ? null : steps > 0), R.id.audioTab, R.string.key_title, change(on -> {
+                    DeviceOptions.boolStatus(steps < 0 ? null : steps > 0), R.id.audioTab, R.string.key_title, change("volume", on -> {
                         SharedPreferences prefs = activity.getSharedPreferences("media_keys", Activity.MODE_PRIVATE);
                         int target = on ? Math.max(20, prefs.getInt("last", 100)) : 0;
                         if (!on && steps > 0) prefs.edit().putInt("last", steps).apply();
@@ -517,7 +554,7 @@ final class Dashboard {
                     }));
             card(tr("볼륨 올림 키 차단"), tr("미디어 볼륨 올림 키 입력을 막습니다.") + (block ? volumeNote : ""),
                     DeviceOptions.boolStatus(volume == null ? null : block), R.id.audioTab, R.string.key_title,
-                    change(on -> root.tool("volumeset block " + (on ? 1 : 0))));
+                    change("volume", on -> root.tool("volumeset block " + (on ? 1 : 0))));
         }
         card(activity.getString(R.string.codecs), help(R.string.codecs_help), tr("확인"), R.id.audioTab, R.string.codecs, null);
         card(tr("LHDC v3 허용 목록"), help(R.string.lhdc_help), DeviceOptions.overlayStatus(codec), R.id.audioTab, R.string.lhdc,
@@ -526,7 +563,7 @@ final class Dashboard {
         if (LAB) {
             card(tr("전원 버튼 두 번 누르기"), help(R.string.double_help) + (!DeviceOptions.isOn(power) ? "" : "\n" + AppList.doubleState(activity, power)),
                     DeviceOptions.toggleStatus(power), R.id.inputTab, R.string.power_title,
-                    change(on -> root.tool("doubleset " + (on ? 1 : 0))));
+                    change("double", on -> root.tool("doubleset " + (on ? 1 : 0))));
         }
         card(tr("컨트롤러 진동"), help(R.string.pad_help), tr("테스트"), R.id.inputTab, R.string.pad_title, null);
         section(tr("성능"), R.drawable.nav_gpu, R.color.gpu_folder, R.id.performanceTab);
@@ -721,12 +758,14 @@ final class Dashboard {
             card(name, summary, GoogleSettings.paused(), tab, GoogleControls.card(key), null);
         } else {
             card(name, summary, DeviceOptions.boolStatus(raw == null ? null : GoogleSettings.value(key, raw) == 1),
-                    tab, GoogleControls.card(key), change(on -> root.saveGoogle(key, on ? 1 : 0)));
+                    tab, GoogleControls.card(key), change("google." + key.substring(GoogleSettings.PREFIX.length()), on -> root.saveGoogle(key, on ? 1 : 0)));
         }
     }
 
-    private BiConsumer<Switch, Boolean> change(Change change) {
-        return (control, on) -> apply(control, change, on);
+    private BiConsumer<Switch, Boolean> change(Change change) { return change(null, change); }
+
+    private BiConsumer<Switch, Boolean> change(String rebootKey, Change change) {
+        return (control, on) -> apply(control, change, on, rebootKey);
     }
 
     private String help(int text) { return activity.getString(FeatureMeta.wording(text)); }

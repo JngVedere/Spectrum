@@ -12,8 +12,14 @@ abstract class HostActivity extends Activity {
             {R.id.opdTab, R.id.opdPage}, {R.id.opdAdvancedTab, R.id.opdAdvancedPage}, {R.id.opdLinksTab, R.id.opdLinksPage},
             {R.id.developerTab, R.id.developerPage}, {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
 
-    /** {@code reason} is shown above the question. */
-    abstract void askSoftReboot(String reason);
+    /** {@code reason} is shown above the question. An empty reason marks nothing. */
+    void askSoftReboot(String reason) { askSoftReboot("other", reason); }
+
+    /** Marks {@code key} while asking, so a later off can clear the highlight. */
+    abstract void askSoftReboot(String key, String reason);
+
+    /** Marks or clears one option waiting for a soft reboot. Call on the main thread. */
+    abstract void needsReboot(String key, boolean needed);
 
     /** Whether the hidden developer page is open. */
     abstract boolean developer();
