@@ -16,7 +16,7 @@ final class RootActions {
     private RootActions() {}
 
     /** Switches read with "x" and changed with "xset 0|1" that report exactly on or off. */
-    static final Set<String> PLAIN = Set.of("panel", "ota", "dock", "earbuds", "entry", "exmenu", "awake");
+    static final Set<String> PLAIN = Set.of("panel", "ota", "dock", "earbuds", "entry", "exmenu", "awake", "aibattery");
 
     /** Switches read with "x" and changed with "xset 0|1" that only work once a hook runs, with the line the hook adds to the report. */
     static final Map<String, String> HOOKED = Map.of("picker", "File picker ready", "browser", "Browser links ready", "market", "Play links ready",

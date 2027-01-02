@@ -453,6 +453,10 @@ Hold the tablet still and tap its back twice, quickly, to take a screenshot, pla
 - A thick case can make taps harder to recognize, and now and then another bump can count as a tap.
 - While it is on, the motion sensor is read as long as the screen is on, which uses a little more battery.
 
+### AI battery summary (AI 배터리 요약)
+
+Only on the global ROM. Shows the card with the daily summary that the battery page of the China edition has. ColorOS picks the sentence from records on the tablet. The detailed analysis behind the card needs OPPO's server in China, so tapping the card does nothing.
+
 ### Calls and texts from your phone (전화 문자 연동)
 
 This moved from **Audio** to **Developer**. If you already used it, it stays on and the page appears by itself after the update.

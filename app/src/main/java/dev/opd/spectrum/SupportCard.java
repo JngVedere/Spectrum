@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.widget.TextView;
 import android.widget.Toast;
+import dev.opd.spectrum.google.HookTargets;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -88,6 +89,7 @@ final class SupportCard {
         int installed = 0, checked = 0;
         PackageManager pm = activity.getPackageManager();
         for (Map.Entry<String, List<Support.AppVersion>> app : apps.entrySet()) {
+            if (Firmware.china() && app.getKey().equals(HookTargets.BATTERY)) continue; // Only hooked on the global ROM.
             PackageInfo info;
             try {
                 info = pm.getPackageInfo(app.getKey(), 0);

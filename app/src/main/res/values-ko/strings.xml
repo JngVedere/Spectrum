@@ -266,4 +266,7 @@
     <string name="battery_title">배터리 상태</string>
     <string name="battery_help">ColorOS 설정에 나오지 않는 배터리 수명과 충전 횟수를 보여 줍니다.</string>
     <string name="battery_info">충전을 관리하는 부품이 기록한 값을 읽기만 합니다.\n# 최대 용량\n새 배터리와 비교해 남은 수명입니다.\n# 가득 충전했을 때\n지금 가득 채우면 담기는 양입니다. 새 배터리는 설계 용량보다 클 수 있습니다.\n# 충전 횟수\n충전한 양을 모두 더해 100%가 될 때마다 1회로 셉니다.</string>
+    <string name="ai_battery_title">AI 배터리 요약</string>
+    <string name="ai_battery_help">중국판의 배터리 화면에 있는 하루 사용 요약 카드를 보여 줍니다.</string>
+    <string name="ai_battery_info">ColorOS가 기기에 남긴 배터리 기록을 보고 정해진 문장 가운데 하나를 고릅니다. 기록이 모자라면 문장이 바로 나오지 않습니다.\n# 되지 않는 것\n카드를 눌러 여는 자세한 분석은 OPPO의 중국 서버가 있어야 해서 막아 두었습니다. 배터리 기록을 밖으로 보내지 않습니다.\n# 보는 곳\nColorOS 설정의 배터리 화면</string>
 </resources>

@@ -51,7 +51,7 @@ final class ToolsPanel {
     private PowerControls powerControls;
     private GameControls gameControls;
     private BackTapControls backTapControls;
-    private Switch pen, hideRoot, grid, entry, boost, wifi, audio, volumeBlock;
+    private Switch pen, hideRoot, grid, entry, aiBattery, boost, wifi, audio, volumeBlock;
     private final Map<Integer, Button> volumeSteps = new LinkedHashMap<>();
     Switch developer;
     private final Map<String, Switch> themes = new LinkedHashMap<>();
@@ -269,6 +269,8 @@ final class ToolsPanel {
             gameControls = new GameControls(runner, gameBox);
             LinearLayout tapBox = card(R.id.developerPage, R.string.back_tap_title);
             backTapControls = new BackTapControls(runner, tapBox);
+            if (Features.shows("battery.ai")) aiBattery = plain(R.id.developerPage, R.string.ai_battery_title, tr("요약 카드 표시"), "aibattery",
+                    tr("켰습니다. ColorOS 설정의 배터리 화면을 다시 열어 확인하세요."), tr("껐습니다. 배터리 화면을 다시 열면 카드가 사라집니다."));
             onOpen(R.id.developerTab, gameControls::refresh);
             onOpen(R.id.developerTab, backTapControls::refresh);
             bluetoothControls.attachPhoneLink(card(R.id.developerPage, R.string.bt_phone_title));
@@ -392,10 +394,11 @@ final class ToolsPanel {
                 KeptList.GAMES.set(activity, root, false);
                 KeptList.TAP.set(activity, root, false);
                 KeptList.PHONE.set(activity, root, false);
+                if (aiBattery != null) root.tool("aibatteryset 0");
             } catch (IOException failure) {
                 return failure; // An earlier switch may already be off. Read them all back.
             }
-            StockSettings.forget(activity, "ofrc", "backtap", "phone");
+            StockSettings.forget(activity, "ofrc", "backtap", "phone", "battery.ai");
             activity.developer(false);
             return null;
         }, failure -> {
@@ -407,6 +410,7 @@ final class ToolsPanel {
             gameControls.refresh();
             backTapControls.refresh();
             bluetoothControls.refreshPhoneLink();
+            if (aiBattery != null) reread(aiBattery, R.string.ai_battery_title, "aibattery");
         });
     }
 
@@ -541,10 +545,10 @@ final class ToolsPanel {
     }
 
     private boolean allowCard(int label) {
-        if (label == R.string.ofrc_title || label == R.string.back_tap_title || label == R.string.bt_phone_title)
+        if (label == R.string.ofrc_title || label == R.string.back_tap_title || label == R.string.bt_phone_title || label == R.string.ai_battery_title)
             return activity.developer() && !runner.busy(developer);
         if (label == R.string.developer) // Don't switch off while a picker is opening or a change is pending.
-            return !runner.busy(gameControls.frames()) && !runner.busy(backTapControls.backTap())
+            return !runner.busy(aiBattery) && !runner.busy(gameControls.frames()) && !runner.busy(backTapControls.backTap())
                     && !runner.busy(bluetoothControls.phoneSwitch())
                     && !runner.busy(runner.card(R.string.ofrc_title)) && !runner.busy(runner.card(R.string.back_tap_title))
                     && !runner.busy(runner.card(R.string.bt_phone_title));

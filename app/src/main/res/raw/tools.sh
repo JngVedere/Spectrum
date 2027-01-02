@@ -227,7 +227,7 @@ vector_apk=/data/adb/modules/zygisk_vector/daemon.apk # A zip that waits for the
 vector() { [ -e "$vector_apk" ] && /system/bin/app_process -Djava.class.path=$vector_apk /system/bin --nice-name=VectorCli org.matrix.vector.daemon.Cli "$@" 2>/dev/null; }
 targets='system com.android.systemui com.android.launcher com.google.android.googlequicksearchbox'
 # Everything scopeadd may add: META-INF/xposed/scope.list.
-addable='system com.android.bluetooth com.android.incallui com.android.contacts com.android.mms com.android.settings com.oplus.wirelesssettings com.android.systemui com.android.launcher com.google.android.googlequicksearchbox com.netflix.mediaclient com.coloros.assistantscreen com.heytap.mydevices com.heytap.themestore com.heytap.quicksearchbox com.oplus.dmp com.oplus.ovoicemanager.wakeup com.oplus.aimemory com.coloros.operationManual com.coloros.gallery3d com.coloros.smartsidebar com.oplus.cosa com.oplus.notificationmanager'
+addable='system com.android.bluetooth com.android.incallui com.android.contacts com.android.mms com.android.settings com.oplus.wirelesssettings com.android.systemui com.android.launcher com.google.android.googlequicksearchbox com.netflix.mediaclient com.coloros.assistantscreen com.heytap.mydevices com.heytap.themestore com.heytap.quicksearchbox com.oplus.dmp com.oplus.ovoicemanager.wakeup com.oplus.aimemory com.coloros.operationManual com.coloros.gallery3d com.coloros.smartsidebar com.oplus.cosa com.oplus.notificationmanager com.oplus.battery'
 # Whether Vector answered: a table, or this line while Spectrum has no target at all.
 answered() { case "$1" in *APP_PACKAGE*|*'No records found.'*) ;; *) return 1 ;; esac; }
 # "unknown", or the hook targets Vector doesn't list for Spectrum.
@@ -1324,6 +1324,16 @@ case "$1" in
         for file in battery_soh battery_cc battery_fcc design_capacity; do
             value=$(cat "/sys/class/oplus_chg/battery/$file" 2>/dev/null) && echo "$file $value"
         done | grep . || exit 93
+        ;;
+    aibattery)
+        if [ "$(getprop persist.spectrum.battery.ai)" = 1 ] && vector_target com.oplus.battery; then echo on; else echo off; fi
+        ;;
+    aibatteryset)
+        case "$2" in 0) new= ;; 1) vector_target com.oplus.battery || exit 38; new=1 ;; *) exit 94 ;; esac
+        old=$(getprop persist.spectrum.battery.ai)
+        set_prop persist.spectrum.battery.ai "$new" || exit 94
+        # Only the pages' own process: it asks once whether the assistant is there. The one that watches the battery goes on.
+        [ "$old" = "$new" ] || ! page=$(process com.oplus.battery:ui) || kill "$page"
         ;;
 
     # --- System & Security ---

@@ -126,6 +126,7 @@ final class FeatureMeta {
                 // Developer
                 plain(R.string.ofrc_title, R.id.developerTab, R.string.ofrc_help, R.string.ofrc_info, R.string.ofrc_warn, true),
                 plain(R.string.back_tap_title, R.id.developerTab, R.string.back_tap_help, R.string.back_tap_info, 0, true),
+                plain(R.string.ai_battery_title, R.id.developerTab, R.string.ai_battery_help, R.string.ai_battery_info, 0, true),
                 plain(R.string.bt_phone_title, R.id.developerTab, R.string.bt_phone_help, R.string.bt_phone_info, R.string.bt_phone_warn, true),
                 // CrashGuard banner
                 plain(R.string.guard_title, 0, 0, R.string.guard_info, 0, false)
