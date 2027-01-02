@@ -276,6 +276,21 @@
     <string name="ai_battery_title">AI 배터리 요약</string>
     <string name="ai_battery_help">중국판의 배터리 화면에 있는 하루 사용 요약 카드를 보여 줍니다.</string>
     <string name="ai_battery_info">ColorOS가 기기에 남긴 배터리 기록을 보고 정해진 문장 가운데 하나를 고릅니다. 기록이 모자라면 문장이 바로 나오지 않습니다.\n# 되지 않는 것\n카드를 눌러 여는 자세한 분석은 OPPO의 중국 서버가 있어야 해서 막아 두었습니다. 배터리 기록을 밖으로 보내지 않습니다.\n# 보는 곳\nColorOS 설정의 배터리 화면</string>
+    <!-- OpdCTS quick settings tiles & home widgets -->
+    <string name="opd_tile_switch">스위치</string>
+    <string name="opd_tile_search">검색</string>
+    <string name="opd_tile_assistant">어시스턴트</string>
+    <string name="opd_tile_dim">딥 다크 모드</string>
+    <string name="opd_tile_reading">독서 모드 (흑백)</string>
+    <string name="opd_tile_keep_awake">켜진채 유지</string>
+    <string name="opd_widget_label">빠른 제어</string>
+    <string name="opd_widget_4x2_label">빠른 제어 4×2</string>
+    <string name="opd_widget_desc">딥 다크, 켜진채 유지, 최대 주사율</string>
+    <string name="opd_widget_dim">딥 다크</string>
+    <string name="opd_widget_awake">켜진채 유지</string>
+    <string name="opd_widget_rate">주사율</string>
+    <string name="opd_widget_off">꺼짐</string>
+    <string name="opd_widget_auto">자동</string>
     <string name="global_search_title">전역 검색 앱</string>
     <string name="global_search_help">홈 화면에서 아래로 쓸어내릴 때 열리는 검색 앱을 바꿉니다.</string>
     <string name="global_search_info">Android 전역 검색 제공자를 바꿔 훅이나 재부팅 없이 홈 화면 아래로 쓸어내리기 검색 앱을 변경합니다.\n# 선택 가능한 앱\n- Pixel Search, Google, OPPO Global Search, ColorOS 검색 등 Android 전역 검색 인텐트를 지원하는 설치된 앱이 자동으로 표시됩니다.\n- 전역 검색 액티비티가 없는 일반 브라우저나 런처 앱은 목록에 나타나지 않습니다.\n# 되돌리기\n목록에서 ‘시스템 기본’을 고르면 지정값을 지우고 ColorOS 기본 동작으로 돌아갑니다.</string>

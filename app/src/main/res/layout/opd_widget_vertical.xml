@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/opd_widget_bg"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/space_xs">
+
+    <LinearLayout
+        android:id="@+id/widget_btn_dim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/opd_widget_btn_idle"
+        android:gravity="center"
+        android:minHeight="@dimen/size_touch"
+        android:minWidth="@dimen/size_touch"
+        android:orientation="vertical"
+        android:padding="@dimen/space_xxs">
+
+        <ImageView
+            android:id="@+id/widget_icon_dim"
+            android:layout_width="@dimen/size_mark"
+            android:layout_height="@dimen/size_mark"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_tile_dim" />
+
+        <TextView
+            android:id="@+id/widget_label_dim"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/opd_widget_dim"
+            android:textColor="@color/widget_text"
+            android:textSize="@dimen/text_label"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_state_dim"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/opd_widget_off"
+            android:textColor="@color/widget_sub"
+            android:textSize="@dimen/text_label" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_btn_awake"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_xs"
+        android:layout_weight="1"
+        android:background="@drawable/opd_widget_btn_idle"
+        android:gravity="center"
+        android:minHeight="@dimen/size_touch"
+        android:minWidth="@dimen/size_touch"
+        android:orientation="vertical"
+        android:padding="@dimen/space_xxs">
+
+        <ImageView
+            android:id="@+id/widget_icon_awake"
+            android:layout_width="@dimen/size_mark"
+            android:layout_height="@dimen/size_mark"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_tile_keep_awake" />
+
+        <TextView
+            android:id="@+id/widget_label_awake"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/opd_widget_awake"
+            android:textColor="@color/widget_text"
+            android:textSize="@dimen/text_label"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_state_awake"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/opd_widget_off"
+            android:textColor="@color/widget_sub"
+            android:textSize="@dimen/text_label" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_btn_rate"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_xs"
+        android:layout_weight="1"
+        android:background="@drawable/opd_widget_btn_idle"
+        android:gravity="center"
+        android:minHeight="@dimen/size_touch"
+        android:minWidth="@dimen/size_touch"
+        android:orientation="vertical"
+        android:padding="@dimen/space_xxs">
+
+        <ImageView
+            android:id="@+id/widget_icon_rate"
+            android:layout_width="@dimen/size_mark"
+            android:layout_height="@dimen/size_mark"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_widget_refresh" />
+
+        <TextView
+            android:id="@+id/widget_label_rate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/opd_widget_rate"
+            android:textColor="@color/widget_text"
+            android:textSize="@dimen/text_label"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_state_rate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/opd_widget_auto"
+            android:textColor="@color/widget_sub"
+            android:textSize="@dimen/text_label" />
+    </LinearLayout>
+
+</LinearLayout>

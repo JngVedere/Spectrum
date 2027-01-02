@@ -29,7 +29,9 @@ enum OpdSetting {
     FREEFORM("global", "enable_freeform_support", "자유형 창 지원", "0"),
     RESIZE("global", "force_resizable_activities", "모든 앱의 창 크기 조절 허용", "0"),
     MULTI("global", "enable_non_resizable_multi_window", "크기 조절 미지원 앱도 멀티 윈도우 허용", "0"),
-    SHRINK("system", "setting_zoomwindow_game_shrink", "게임 중 플로팅 창 자동 축소", "0");
+    SHRINK("system", "setting_zoomwindow_game_shrink", "게임 중 플로팅 창 자동 축소", "0"),
+    /** Changed by the widget, so it has no control here. "원복" gives it back. */
+    RATE("secure", OpdRefreshRate.KEY, "최대 주사율", "0");
 
     final String table, key, title, fallback;
     private static final String GRAY = "0";
@@ -47,6 +49,7 @@ enum OpdSetting {
     boolean valid(String value) {
         if (this == LEVEL) return value.matches("null|[0-9]{1,2}|100");
         if (this == COLOR) return value.matches("null|-1|0|1[123]"); // Another kind is left alone.
+        if (this == RATE) return OpdRefreshRate.validMode(value);
         return value.equals("null") || (scale() ? value.matches("[0-9]{1,2}(\\.[0-9]{1,8})?") && Double.parseDouble(value) <= 20
                 : value.equals("0") || value.equals("1"));
     }
@@ -54,6 +57,7 @@ enum OpdSetting {
     String label(String value) {
         if (value.equals("null")) return tr("시스템 기본값");
         if (this == LEVEL) return value + "%";
+        if (this == RATE) return OpdRefreshRate.label(OpdRefreshRate.hzForMode(value));
         return scale() ? value + "×" : value.equals("1") ? tr("켜짐") : tr("꺼짐");
     }
 
