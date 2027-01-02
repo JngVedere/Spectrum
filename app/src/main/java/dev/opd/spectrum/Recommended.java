@@ -16,10 +16,16 @@ final class Recommended {
 
     private Recommended() {}
 
+    /** Those this ROM shows. */
+    static Map<String, String> options() {
+        return OPTIONS.entrySet().stream().filter(option -> Features.shows(option.getKey()))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
     /** The settings with the {@code chosen} options added. One that couldn't be read is left alone. */
     static Map<String, String> over(Map<String, String> now, Predicate<String> chosen) {
         Map<String, String> target = new TreeMap<>(now);
-        OPTIONS.forEach((key, value) -> { if (now.containsKey(key) && chosen.test(key)) target.put(key, value); });
+        options().forEach((key, value) -> { if (now.containsKey(key) && chosen.test(key)) target.put(key, value); });
         return target;
     }
 

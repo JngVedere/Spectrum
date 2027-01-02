@@ -1015,3 +1015,6 @@ AI 검색과 도움말 포함	with AI search and Help
 자동 시작이 켜진 앱과 시스템 앱은 이 옵션 없이도 알림을 받아 목록에 없습니다.	Apps with auto start and system apps are not listed because they get notifications without this option.
 지금 서비스를 실행 중인 앱입니다. 실행 상태에 따라 목록이 바뀝니다.	These apps are running a service right now. The list changes with what is running.
 지금은 해당하는 앱이 없습니다.	There are no such apps right now.
+Circle to Search, Google 서비스	Circle to Search, Google services
+왼쪽 페이지, 레이아웃, 작업 표시줄	Left page, layout, taskbar
+모션 지원 열기	Motion assist

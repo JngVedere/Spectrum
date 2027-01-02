@@ -166,6 +166,11 @@ require() {
     # A mere check changes nothing.
     [ -z "$base" ] || [ "$1" = scopecheck ] || vector scope add dev.opd.spectrum system/0 >/dev/null || :
 }
+# Whether Google's app has the Discover page.
+discover() {
+    cmd package query-services --components --user 0 -a com.android.launcher3.WINDOW_OVERLAY -d app://com.android.launcher \
+        -p com.google.android.googlequicksearchbox | grep -q '^com.google.android.googlequicksearchbox/'
+}
 # The page left of home, as LeftPage.java reads it: which one, then ColorOS's own switch. The property is from older versions.
 left_choice() {
     page=$(settings --user 0 get secure spectrum_left_page) || exit 63
@@ -175,8 +180,19 @@ left_choice() {
         *) page=stock ;;
     esac
 }
+# On another ROM than the Chinese one, whose launcher has a choice of its own: 0 none, 1 Shelf, 2 Discover. Shelf also needs $shelf.
+global() { case "$(getprop ro.build.display.id)" in ''|*'(CN'*) return 1 ;; esac; }
+shelf=assistant_screen_type_left_enable
+global_page() {
+    page=$(settings --user 0 get secure assistant_screen_type) || exit 63
+    case "$page" in
+        1) if [ "$(settings --user 0 get secure $shelf)" = 1 ]; then page=stock; else page=none; fi ;;
+        2|null|'') page=google ;;
+        *) page=none ;;
+    esac
+}
 left_page() {
-    left_choice
+    if global; then global_page; else left_choice; fi
     switch=$(settings --user 0 get secure disable_assistant_screen) || exit 63
     case "$switch" in 0|null|'') ;; *) page=none ;; esac
 }
@@ -517,6 +533,7 @@ case "$1" in
         left_page
         echo "$page"
         [ "$page" = google ] || exit 0
+        if global; then exit 0; fi # No hook in between.
         if vector_target com.android.launcher; then
             logged com.android.launcher | grep -E '^Left page (google|attached|stock)$' | tail -n 1
         else
@@ -529,8 +546,7 @@ case "$1" in
         case "$2" in
             stock) ;;
             google)
-                cmd package query-services --components --user 0 -a com.android.launcher3.WINDOW_OVERLAY -d app://com.android.launcher \
-                    -p com.google.android.googlequicksearchbox | grep -q '^com.google.android.googlequicksearchbox/' || exit 64
+                discover || exit 64
                 vector_target com.android.launcher || exit 38 ;;
             none) off=1; new=$old; [ "$new" = google ] || new=stock ;; # The choice stays for when the page is on again.
             *) exit 63 ;;
@@ -542,6 +558,20 @@ case "$1" in
         [ "$page" = "$2" ] || exit 63
         # The launcher can only change the page's owner when it starts. On and off apply at once.
         [ "$off" = 1 ] || [ "$old" = "$new" ] || am force-stop --user 0 com.android.launcher || exit 63
+        ;;
+    shelfset) # The same for the global launcher, which shows the page at once.
+        global || exit 63
+        case "$2" in stock) new=1 ;; google) discover || exit 64; new=2 ;; none) new=0 ;; *) exit 63 ;; esac
+        old=$(getprop persist.spectrum.shelf)
+        if [ "$new" = 1 ]; then
+            enabled=$(settings --user 0 get secure $shelf) || exit 63
+            [ "$enabled" = 1 ] || { setprop persist.spectrum.shelf "$enabled" && settings --user 0 put secure $shelf 1; } || exit 63
+        elif [ -n "$old" ]; then
+            restore_setting secure $shelf "$old" && setprop persist.spectrum.shelf '' || exit 63
+        fi
+        settings --user 0 put secure assistant_screen_type "$new" && settings --user 0 put secure disable_assistant_screen 0 || exit 63
+        left_page
+        [ "$page" = "$2" ] || exit 63
         ;;
     panel)
         val=$(getprop persist.spectrum.widgets) || exit 49

@@ -84,23 +84,23 @@ final class ToolsPanel {
         // 2. 글로벌화 & 3. Google
         if (lab) {
             KoreanControls koreanControls = new KoreanControls(runner, card(R.id.globalPage, R.string.korean_title));
-            onOpen(R.id.globalTab, koreanControls::refresh);
+            if (Firmware.showsTab(R.id.globalTab)) onOpen(R.id.globalTab, koreanControls::refresh);
             LinearLayout cts = card(R.id.googlePage, R.string.cts_title),
                     assist = card(R.id.googlePage, R.string.assist_title),
                     box = card(R.id.globalPage, R.string.integrations);
             integrations = new GoogleControls(activity, cts, assist, box, this::saveGoogle);
             wakeWordControls = new WakeWordControls(runner, assist, () -> integrations.opensAssistant());
-            onOpen(R.id.globalTab, () -> google(R.string.integrations, false));
+            if (Firmware.showsTab(R.id.globalTab)) onOpen(R.id.globalTab, () -> google(R.string.integrations, false));
             action(Controls.row(box), R.string.integrations, tr("설정 새로고침"), () -> google(R.string.integrations, false));
             plain(R.id.globalPage, R.string.exmenu_title, tr("숨긴 메뉴 표시"), "exmenu",
-                    tr("켰습니다. 설정 앱에서 확인하세요."), tr("껐습니다. 메뉴가 다시 숨겨집니다."));
+                    tr("켰습니다. 설정 앱에서 확인하세요."), tr("껐습니다. 메뉴가 다시 숨겨집니다."), Firmware.showsTab(R.id.globalTab));
         }
         LinearLayout assistRow = Controls.row(card(R.id.googlePage, R.string.google_assist_title));
         action(assistRow, R.string.google_assist_title, tr("기본 어시스턴트 설정"), () -> launch(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
         action(assistRow, R.string.google_assist_title, tr("Google 어시스턴트"), new Intent(Intent.ACTION_ASSIST).setPackage(GOOGLE));
         action(assistRow, R.string.google_assist_title, "Gemini", () -> new Intent[]{activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard")});
         onOpen(R.id.googleTab, () -> google(R.string.google_assist_title, true));
-        if (lab) onOpen(R.id.googleTab, wakeWordControls::refresh);
+        if (lab && Features.shows("wakeword")) onOpen(R.id.googleTab, wakeWordControls::refresh);
         LinearLayout searchRow = Controls.row(card(R.id.googlePage, R.string.google_search_title));
         action(searchRow, R.string.google_search_title, "Google Lens", new Intent(Intent.ACTION_VIEW, Uri.parse("google://lens")).setPackage(GOOGLE));
         action(searchRow, R.string.google_search_title, tr("핸즈프리 음성 검색"), new Intent(Intent.ACTION_VOICE_COMMAND).setPackage(GOOGLE));
@@ -118,16 +118,19 @@ final class ToolsPanel {
         action(servicesRow, R.string.google_services_title, tr("Find Hub 앱"), () -> new Intent[]{
                 activity.getPackageManager().getLaunchIntentForPackage(FIND_HUB),
                 new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + FIND_HUB)).setPackage(PlayLinks.PLAY)});
+        if (!Firmware.china()) action(servicesRow, R.string.google_services_title, tr("모션 지원 열기"),
+                new Intent("com.google.android.gms.motionsicknessassist.settings.MOTION_SICKNESS_ASSIST").setPackage(GoogleSettings.GMS));
         // 5. 기본 앱 & 6. 홈 화면
         if (lab) {
+            boolean links = Firmware.showsTab(R.id.linksTab);
             hooked(R.id.linksPage, R.string.picker_title, tr("OPPO 파일 강제 연결 막기"), "picker",
-                    tr("켰습니다. 이제 Android 기본 파일 선택기를 씁니다."));
+                    tr("켰습니다. 이제 Android 기본 파일 선택기를 씁니다."), links);
             hooked(R.id.linksPage, R.string.browser_title, tr("OPPO 브라우저 강제 연결 막기"), "browser",
-                    tr("켰습니다. 웹 링크가 기본 브라우저로 열립니다."));
+                    tr("켰습니다. 웹 링크가 기본 브라우저로 열립니다."), links);
             hooked(R.id.linksPage, R.string.market_title, tr("Google Play 우선 연결"), "market",
-                    tr("켰습니다. 앱 상세·검색 링크는 Google Play를 우선합니다."));
+                    tr("켰습니다. 앱 상세·검색 링크는 Google Play를 우선합니다."), links);
             LinearLayout left = Controls.row(card(R.id.launcherPage, R.string.left_page_title));
-            for (String[] option : new String[][] {{"stock", tr("위젯 모아서 보기")}, {"google", "Google Discover"}, {"none", tr("사용 안 함")}}) {
+            for (String[] option : new String[][] {{"stock", LeftPage.widgets()}, {"google", "Google Discover"}, {"none", tr("사용 안 함")}}) {
                 String page = option[0];
                 leftPages.put(page, Controls.button(left, option[1], () -> {
                     if (!leftPages.get(page).isSelected()) leftPage(page);
@@ -136,7 +139,8 @@ final class ToolsPanel {
             onOpen(R.id.launcherTab, () -> leftPage(null));
             plain(R.id.launcherPage, R.string.panel_title, tr("앱 위젯 추가 허용"), "panel",
                     tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요."),
-                    tr("껐습니다. 추가한 앱 위젯은 패널에서 빠집니다."));
+                    tr("껐습니다. 추가한 앱 위젯은 패널에서 빠집니다."),
+                    Features.shows("widgets"));
             grid = toggle(card(R.id.launcherPage, R.string.grid_title), tr("레이아웃 제한 풀기 (6x4 ~ 10x6)"),
                     on -> grid("gridset " + (on ? 1 : 0)));
             onOpen(R.id.launcherTab, () -> grid(null));
@@ -150,11 +154,11 @@ final class ToolsPanel {
         onOpen(R.id.displayTab, fontControls::refresh);
         if (lab) {
             NetflixControls netflixControls = new NetflixControls(runner, card(R.id.displayPage, R.string.netflix_title));
-            onOpen(R.id.displayTab, netflixControls::refresh);
+            if (Features.shows("netflix")) onOpen(R.id.displayTab, netflixControls::refresh);
             LinearLayout theme = card(R.id.displayPage, R.string.theme_title);
             for (String[] row : SettingsRows.THEMES)
                 themes.put(row[0], toggle(theme, tr(row[1]) + "\n" + tr(row[2]), on -> theme("themeset " + row[0] + (on ? " 1" : " 0"))));
-            onOpen(R.id.displayTab, () -> theme(null));
+            if (Features.shows("theme.english")) onOpen(R.id.displayTab, () -> theme(null));
         }
         // 상태 표시줄
         if (lab) {
@@ -246,6 +250,10 @@ final class ToolsPanel {
             onOpen(R.id.developerTab, backTapControls::refresh);
             bluetoothControls.attachPhoneLink(card(R.id.developerPage, R.string.bt_phone_title));
             onOpen(R.id.developerTab, bluetoothControls::refreshPhoneLink);
+            for (int hidden : Features.hiddenCards()) {
+                View card = runner.card(hidden);
+                if (card != null) ((LinearLayout) card.getParent()).removeView(card);
+            }
         }
         setReady(false);
     }
@@ -256,9 +264,9 @@ final class ToolsPanel {
         LinearLayout card = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.tool_row, page, false);
         card.setTag(label);
         TextView title = card.findViewById(R.id.toolTitle);
-        title.setText(label);
-        LinearLayout row = Controls.info(title, meta.info());
-        if (meta.hooked()) {
+        title.setText(FeatureMeta.wording(label));
+        LinearLayout row = Controls.info(title, meta.infoRes());
+        if (meta.needsModules()) {
             row = Controls.beside(row);
             Controls.modules(row, "Zygisk Next", "Vector");
             versions.add(row, label);
@@ -266,7 +274,7 @@ final class ToolsPanel {
         TextView line = card.findViewById(R.id.toolHelp);
         int help = meta.help();
         if (help == 0) line.setVisibility(TextView.GONE);
-        else line.setText(Controls.warn(activity, activity.getString(help), meta.warn()));
+        else line.setText(Controls.warn(activity, activity.getString(FeatureMeta.wording(help)), meta.warnRes()));
         runner.register(label, card);
         page.addView(card);
         return card.findViewById(R.id.toolControls);
@@ -277,10 +285,14 @@ final class ToolsPanel {
     }
 
     private Switch plain(int page, int label, String text, String action, String on, String off) {
+        return plain(page, label, text, action, on, off, true);
+    }
+
+    private Switch plain(int page, int label, String text, String action, String on, String off, boolean readOnOpen) {
         LinearLayout box = card(page, label);
         Switch[] control = new Switch[1];
         control[0] = runner.toggle(box, text, value -> plain(control[0], label, action, action + "set " + (value ? 1 : 0), on, off));
-        onOpen(FeatureMeta.card(label).tab(), () -> plain(control[0], label, action, null, on, off));
+        if (readOnOpen) onOpen(FeatureMeta.card(label).tab(), () -> plain(control[0], label, action, null, on, off));
         return control[0];
     }
 
@@ -299,10 +311,14 @@ final class ToolsPanel {
     }
 
     private Switch hooked(int page, int label, String text, String action, String on) {
+        return hooked(page, label, text, action, on, true);
+    }
+
+    private Switch hooked(int page, int label, String text, String action, String on, boolean readOnOpen) {
         LinearLayout box = card(page, label);
         Switch[] control = new Switch[1];
         control[0] = runner.toggle(box, text, value -> linkStatus(control[0], label, action, action + "set " + (value ? 1 : 0), on));
-        onOpen(FeatureMeta.card(label).tab(), () -> linkStatus(control[0], label, action, null, on));
+        if (readOnOpen) onOpen(FeatureMeta.card(label).tab(), () -> linkStatus(control[0], label, action, null, on));
         return control[0];
     }
 
@@ -557,11 +573,12 @@ final class ToolsPanel {
     /** Runs the change, if any, then reads the switch back. */
     private void leftPage(String page) {
         runner.runOn(R.string.left_page_title, () -> {
-            if (page != null) root.tool("leftset " + page);
+            if (page != null) root.tool(LeftPage.COMMAND + " " + page);
             return root.tool("leftpage").split("\n");
         }, lines -> {
             leftPages.forEach((key, button) -> Controls.highlight(button, key.equals(lines[0])));
-            if (!lines[0].equals("google")) return;
+            if (!Firmware.china() && page != null) message(tr("선택을 저장했습니다. 홈 화면을 열어 확인하세요."));
+            if (!Firmware.china() || !lines[0].equals("google")) return;
             message(switch (lines.length > 1 ? lines[1] : "") {
                 case "missing" -> tr("Vector 대상에 홈 화면이 없습니다. 다른 항목을 골랐다가 다시 고르면 추가할 수 있습니다.");
                 case "Left page stock" -> tr("Discover를 연결하지 못해 순정 홈 화면을 사용합니다.");

@@ -110,7 +110,7 @@ final class AppCheck {
                         : tr("앱 상태나 버전에 따라 일부 기능이 동작하지 않을 수 있습니다."));
         if (title == R.string.korean_title) rows.addAll(translated(apps));
         return new Popup(activity, R.drawable.nav_apps, R.color.system_folder, tr("호환 목록"))
-                .note(activity.getString(title)).message(notes).show(rows).primary(tr("닫기"), () -> {});
+                .note(activity.getString(FeatureMeta.wording(title))).message(notes).show(rows).primary(tr("닫기"), () -> {});
     }
 
     /** The installed apps whose texts are replaced without a hook. Unknown texts are skipped, so any version works. */

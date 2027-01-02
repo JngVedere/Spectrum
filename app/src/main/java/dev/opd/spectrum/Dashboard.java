@@ -460,7 +460,7 @@ final class Dashboard {
         String wifi = values.get("wifi status"), codec = values.get("lhdc"), google = values.get("google"),
                 netflix = values.get("netflix"), panel = values.get("panel"), power = values.get("double");
         if (LAB && google != null) guard(google);
-        if (LAB) {
+        if (LAB && Firmware.showsTab(R.id.globalTab)) {
             section(tr("글로벌화"), R.drawable.nav_global, R.color.global_folder, R.id.globalTab);
             card(tr("한국어 보완"), help(R.string.korean_help),
                     DeviceOptions.toggleStatus(values.get("korean")), R.id.globalTab, R.string.korean_title, change(on -> root.tool("koreanset " + (on ? 1 : 0))));
@@ -471,6 +471,8 @@ final class Dashboard {
         section("Google", R.drawable.nav_google, R.color.google_folder, R.id.googleTab);
         if (LAB) {
             integration(GoogleSettings.CTS, "Circle to Search", help(R.string.cts_help), R.id.googleTab);
+        }
+        if (LAB && Features.shows("google.hotword")) {
             integration(GoogleSettings.HOTWORD, R.id.googleTab);
             integration(GoogleSettings.POWER_KEY, R.id.googleTab);
             integration(GoogleSettings.CORNER_ASSIST, R.id.googleTab);
@@ -479,14 +481,14 @@ final class Dashboard {
         card(tr("Google 어시스턴트"), help(R.string.google_assist_help),
                 DeviceOptions.boolStatus(google == null || google.startsWith("unknown\n") ? null : google.startsWith("google\n")),
                 R.id.googleTab, R.string.google_assist_title, null);
-        if (LAB) {
+        if (LAB && Firmware.showsTab(R.id.linksTab)) {
             section(tr("기본 앱"), R.drawable.nav_links, R.color.links_folder, R.id.linksTab);
             card(activity.getString(R.string.browser_title), help(R.string.browser_help),
                     DeviceOptions.toggleStatus(values.get("browser")), R.id.linksTab, R.string.browser_title, change(on -> root.tool("browserset " + (on ? 1 : 0))));
             card(activity.getString(R.string.market_title), help(R.string.market_help),
                     DeviceOptions.toggleStatus(values.get("market")), R.id.linksTab, R.string.market_title, change(on -> root.tool("marketset " + (on ? 1 : 0))));
         }
-        if (LAB) {
+        if (LAB && Features.shows("widgets")) {
             section(tr("홈 화면"), R.drawable.nav_launcher, R.color.launcher_folder, R.id.launcherTab);
             card(activity.getString(R.string.panel_title), help(R.string.panel_help),
                     DeviceOptions.toggleStatus(panel), R.id.launcherTab, R.string.panel_title,
@@ -503,7 +505,7 @@ final class Dashboard {
                         if (!activity.isDestroyed()) activity.askSoftReboot(tr("시스템과 앱에 글꼴을 반영하려면 소프트 재부팅이 필요합니다.\n\n"));
                     });
                 }));
-        if (LAB) {
+        if (LAB && Features.shows("netflix")) {
             NetflixPresets.Preset nf = NetflixPresets.fromReport(netflix);
             card("Netflix HDR", help(R.string.netflix_help)
                             + (nf == null ? "" : tr("\n표시 기기 · ") + nf.label()),
@@ -569,13 +571,13 @@ final class Dashboard {
     /** How many recommended options are off, or 0 while that isn't known. */
     private int unused() {
         if (saved == null || values.get("korean") == null || values.get("dock") == null || values.get("ota") == null) return 0;
-        return (int) Recommended.OPTIONS.keySet().stream().filter(key -> !on(key)).count();
+        return (int) Recommended.options().keySet().stream().filter(key -> !on(key)).count();
     }
 
     private void offerRecommended(int unused, boolean idle) {
         View card = activity.getLayoutInflater().inflate(R.layout.tool_row, bulk, false);
         ((TextView) card.findViewById(R.id.toolTitle)).setText(R.string.recommend_title);
-        ((TextView) card.findViewById(R.id.toolHelp)).setText(tr("추천 옵션 %s개 중 아직 쓰지 않는 %s개를 목록에서 확인하고 한 번에 적용합니다.", Recommended.OPTIONS.size(), unused));
+        ((TextView) card.findViewById(R.id.toolHelp)).setText(tr("추천 옵션 %s개 중 아직 쓰지 않는 %s개를 목록에서 확인하고 한 번에 적용합니다.", Recommended.options().size(), unused));
         card.findViewById(R.id.toolStatus).setVisibility(View.GONE);
         LinearLayout buttons = Controls.row(card.findViewById(R.id.toolControls));
         Controls.button(buttons, tr("숨기기"), () -> {
@@ -604,7 +606,7 @@ final class Dashboard {
         }, read -> {
             Map<String, String> now = read.getKey().values();
             List<StockSettings.Row> lines = byPage(stock.rows(now, Recommended.over(now, key -> true)));
-            List<String> unread = Recommended.OPTIONS.keySet().stream().filter(key -> !now.containsKey(key)).map(stock::title).sorted().toList();
+            List<String> unread = Recommended.options().keySet().stream().filter(key -> !now.containsKey(key)).map(stock::title).sorted().toList();
             String left = unread.isEmpty() ? "" : tr("\n# 확인하지 못해 그대로 두는 항목\n- ") + String.join("\n- ", unread);
             if (lines.isEmpty()) {
                 popup(tr("추천 옵션을 모두 쓰고 있습니다")).message(left.trim()).primary(tr("닫기"), () -> {}).show();
@@ -732,7 +734,7 @@ final class Dashboard {
         return (control, on) -> apply(control, change, on);
     }
 
-    private String help(int text) { return activity.getString(text); }
+    private String help(int text) { return activity.getString(FeatureMeta.wording(text)); }
 
     private int size(int dimen) { return activity.getResources().getDimensionPixelSize(dimen); }
 

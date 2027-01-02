@@ -40,7 +40,7 @@ final class OptionSearch {
 
     private void read(int tab, ViewGroup page) {
         TextView name = activity.findViewById(tab);
-        if (name == null || tab == R.id.homeTab || tab == R.id.developerTab && !activity.developer()) return;
+        if (name == null || name.getVisibility() == View.GONE || tab == R.id.homeTab || tab == R.id.developerTab && !activity.developer()) return;
         int heading = rows.size();
         if (tab == R.id.appsTab) for (String option : List.of(SettingsBackup.title("rr"), activity.getString(R.string.audio_title), SettingsBackup.title("keep"), SettingsBackup.title("hide")))
             add(tab, null, null, option, null);
