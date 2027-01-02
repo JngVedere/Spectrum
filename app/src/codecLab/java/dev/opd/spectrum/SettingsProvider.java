@@ -79,7 +79,7 @@ public final class SettingsProvider extends ContentProvider {
 
     private Bundle set(RootControl root, String page, SettingsRows.Row row, String value, String[] accept) throws InterruptedException {
         Context context = getContext();
-        String error = null;
+        String error = null, out = "";
         MissingTargets missing = null;
         try {
             boolean google = row.command.startsWith(GoogleSettings.PREFIX);
@@ -92,7 +92,7 @@ public final class SettingsProvider extends ContentProvider {
                 root.addTargets(List.of(accept));
             }
             if (google) root.saveGoogle(row.command, Integer.parseInt(value));
-            else root.tool(action);
+            else out = root.tool(action);
             if (row.key.equals("netflix_device")) NetflixControls.saveNetflix(context, value);
         } catch (MissingTargets needed) {
             missing = needed;
@@ -107,7 +107,9 @@ public final class SettingsProvider extends ContentProvider {
             result.putStringArray("targets", missing.targets.toArray(String[]::new));
         }
         boolean reboot = accept != null && new MissingTargets("", List.of(accept)).reboot();
+        boolean touchReboot = row.command.equals("penswitch") && out.contains("touch_reboot");
         if (error != null) result.putString("error", error);
+        else if (touchReboot) result.putString("message", tr("펜 설정을 저장했습니다. 터치 설정을 적용하려면 소프트 재부팅하세요."));
         else if (!value.equals("0") && (row.done != null || reboot))
             result.putString("message", (row.done == null ? tr("켰습니다.") : row.done) + (reboot ? tr(" 소프트 재부팅하면 동작합니다.") : ""));
         return result;

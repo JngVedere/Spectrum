@@ -108,7 +108,7 @@ final class RootActions {
                 case "leftpage" -> value.matches("(stock|google|none)(\n(missing|Left page [a-z]+))?");
                 case "grid" -> value.matches("(on|off)(\nTablet grid (ready|missing))?");
                 case "theme", "pen", "keep" -> value.equals("off")
-                        || value.lines().allMatch(line -> line.matches("(on|off|pen|keep) .+|ready( .+)?|boost|stale|Pen ready"));
+                        || value.lines().allMatch(line -> line.matches("(on|off|pen|keep) .+|ready( .+)?|boost|stale|Pen ready|touch_reboot"));
                 case "codecs" -> value.contains("saved ssc ") && value.contains("saved l2hc ");
                 case "wakeword" -> value.equals("off") || value.equals("off\nlearned") || value.equals("on\nlearned");
                 case "saved" -> value.endsWith("\nend");

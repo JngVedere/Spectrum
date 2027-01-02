@@ -250,6 +250,7 @@ final class SettingsRows {
                 pen.on = pens.lines().anyMatch(line -> line.startsWith("pen "));
                 describe(pen, R.string.pen_title, 0);
                 if (pen.on && !has("pen", "Pen ready")) pen.status(this.reboot);
+                if (has("pen", "touch_reboot")) pen.status(tr("펜 설정을 저장했습니다. 터치 설정을 적용하려면 소프트 재부팅하세요."));
                 Row boost = part("penboost", tr(PEN_BOOST_TITLE), tr(PEN_BOOST_HELP), "pen", "boost", "penboost");
                 if (boost.on && !has("pen", "Pen ready")) boost.status(this.reboot);
                 Row apps = open("pen_apps", tr("펜 저지연을 적용할 앱"), chosen.isEmpty() ? tr("먼저 앱을 선택하세요.") : chosen, "input");
