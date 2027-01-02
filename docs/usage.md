@@ -455,7 +455,7 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 
 ## OpdCTS
 
-Open **OpdCTS** just below **System**. Its own menu replaces Spectrum's until you tap the back arrow marked **Spectrum**. Back leaves OpdCTS for the Spectrum page you came from, from any of its pages. No separate OpdCTS installation or Shizuku setup is needed. Inside the menu, pages and dialogs keep OpdCTS's own look (following system light and dark mode), and the **Compact / Detail** toggle in the header hides or shows extra descriptions.
+Open **OpdCTS**, the last of the tabs. Its own menu replaces Spectrum's until you tap the back arrow marked **Spectrum**. Back leaves OpdCTS for the Spectrum page you came from, from any of its pages. No separate OpdCTS installation or Shizuku setup is needed. Inside the menu, pages and dialogs keep OpdCTS's own look (following system light and dark mode), and the **Compact / Detail** toggle in the header hides or shows extra descriptions.
 
 - **Home (홈)**: root permission, restoring changed settings, the license and source of the original OpdCTS app, and what OpdCTS is.
 - **Tools (도구)**: reading mode, maximum refresh rate, animation scales, rotation suggestions while rotation is locked, device name, per-app render resolution, and the quick settings tile and home widget guide. Changing the device name also changes the Bluetooth and hotspot names.
