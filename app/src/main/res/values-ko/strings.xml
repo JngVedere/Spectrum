@@ -193,12 +193,11 @@
     <string name="font_title">시스템 글꼴</string>
     <string name="key_title">미디어 볼륨 키</string>
     <string name="block_up">볼륨 올림 차단</string>
-    <string name="key_disclosure">볼륨 키만 처리합니다. 화면 내용을 읽거나 입력을 저장·전송하지 않습니다.</string>
-    <string name="key_info">접근성 설정에서 Spectrum 서비스를 켜야 동작합니다.\n- 음악을 재생할 때만 동작하고, 통화 중에는 동작하지 않습니다.\n- Android가 키 입력을 전달하지만 Spectrum은 볼륨 키만 씁니다.\n- 빠른 설정 편집에서 ‘볼륨 올림 차단’ 타일을 추가할 수 있습니다.</string>
+    <string name="key_info">접근성 권한 없이 Vector로 시스템의 볼륨 조절 경로를 후킹합니다.\n- 볼륨 키로 미디어 볼륨을 조절할 때(재생 중 화면 꺼짐 포함) 동작하고, 통화 중에는 동작하지 않습니다.\n- 처음 한 번은 소프트 재부팅이 필요하고, 이후 단계 변경과 차단 전환은 바로 적용됩니다.\n- 빠른 설정 편집에서 ‘볼륨 올림 차단’ 타일을 추가할 수 있습니다.</string>
     <string name="wifi_title">Wi-Fi 저지연 모드</string>
     <string name="backup_title">설정 백업 · 복원</string>
     <string name="backup_help">Spectrum 설정을 파일로 저장하고 다시 가져옵니다.</string>
-    <string name="backup_info"># 가져올 때\n- 바뀔 항목을 먼저 보여 줍니다.\n- 앱별 설정은 파일과 똑같아집니다. 파일에 없는 앱은 꺼집니다.\n- 마지막으로 가져오기 전 상태로 한 번 되돌릴 수 있습니다.\n# 저장하지 않는 것\n- 신뢰 Wi-Fi, 연동 원본 기기, 등록한 목소리\n- 한국어 보완, 시스템 업데이트 막기, 작업 표시줄 앱 검색 아이콘\n- 글꼴, LHDC 목록, 저지연 오디오, 볼륨 키\n- GPU, Wi-Fi 저지연 모드, 게임 프레임 보간</string>
+    <string name="backup_info"># 가져올 때\n- 바뀔 항목을 먼저 보여 줍니다.\n- 앱별 설정은 파일과 똑같아집니다. 파일에 없는 앱은 꺼집니다.\n- 마지막으로 가져오기 전 상태로 한 번 되돌릴 수 있습니다.\n# 저장하지 않는 것\n- 신뢰 Wi-Fi, 연동 원본 기기, 등록한 목소리\n- 한국어 보완, 시스템 업데이트 막기, 작업 표시줄 앱 검색 아이콘\n- 글꼴, LHDC 목록, 저지연 오디오\n- GPU, Wi-Fi 저지연 모드, 게임 프레임 보간</string>
     <string name="backup_warn">파일에는 설정한 앱의 이름이 들어갑니다.</string>
     <string name="wifi_unlock_title">신뢰 Wi-Fi 잠금 해제</string>
     <string name="wifi_unlock_help">등록한 Wi-Fi에 연결된 동안 잠금화면을 건너뜁니다.</string>

@@ -99,7 +99,7 @@ final class FeatureMeta {
                 plain(R.string.capsule_look_title, R.id.barTab, R.string.capsule_look_help, R.string.capsule_look_info, 0, true),
                 // Audio
                 plain(R.string.audio_title, R.id.audioTab, R.string.audio_help, R.string.audio_info, R.string.audio_ready, false),
-                plain(R.string.key_title, R.id.audioTab, R.string.keys_help, R.string.key_info, 0, false),
+                plain(R.string.key_title, R.id.audioTab, R.string.keys_help, R.string.key_info, 0, true),
                 plain(R.string.codecs, R.id.audioTab, 0, R.string.codecs_info, R.string.codecs_warn, true),
                 plain(R.string.lhdc, R.id.audioTab, R.string.lhdc_help, R.string.lhdc_info, 0, false),
                 plain(R.string.earbuds_title, R.id.audioTab, R.string.earbuds_help, R.string.earbuds_info, R.string.earbuds_warn, true),

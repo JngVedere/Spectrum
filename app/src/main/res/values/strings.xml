@@ -193,12 +193,11 @@
     <string name="font_title">System font</string>
     <string name="key_title">Media volume keys</string>
     <string name="block_up">Block volume up</string>
-    <string name="key_disclosure">Only handles the volume keys. It does not read the screen, or save or send what you type.</string>
-    <string name="key_info">Turn on the Spectrum service in the accessibility settings to use this.\n- It only works while music plays, and not during calls.\n- Android passes key presses on, but Spectrum only uses the volume keys.\n- You can add the “Block volume up” tile when editing quick settings.</string>
+    <string name="key_info">Hooks the system volume path through Vector, so no accessibility permission is needed.\n- Applies whenever volume keys adjust media volume (including with the screen off while playing), and not during calls.\n- The first time needs a soft reboot; changing steps or the block applies right away.\n- You can add the “Block volume up” tile when editing quick settings.</string>
     <string name="wifi_title">Low-latency Wi-Fi</string>
     <string name="backup_title">Settings backup</string>
     <string name="backup_help">Saves Spectrum\'s settings to a file and imports them again.</string>
-    <string name="backup_info"># Importing\n- You see what would change first.\n- Per-app settings become exactly those of the file. Apps that are not in it are turned off.\n- You can go back once to the state before the last import.\n# Not saved\n- Trusted Wi-Fi, source devices, your voice\n- Korean text fixes, block system updates, app search icon in the taskbar\n- Font, LHDC list, low-latency audio, volume keys\n- GPU, Low-latency Wi-Fi, game frame interpolation</string>
+    <string name="backup_info"># Importing\n- You see what would change first.\n- Per-app settings become exactly those of the file. Apps that are not in it are turned off.\n- You can go back once to the state before the last import.\n# Not saved\n- Trusted Wi-Fi, source devices, your voice\n- Korean text fixes, block system updates, app search icon in the taskbar\n- Font, LHDC list, low-latency audio\n- GPU, Low-latency Wi-Fi, game frame interpolation</string>
     <string name="backup_warn">The file contains the names of the apps you set.</string>
     <string name="wifi_unlock_title">Trusted Wi-Fi unlock</string>
     <string name="wifi_unlock_help">Skips the lock screen while a Wi-Fi you added is connected.</string>

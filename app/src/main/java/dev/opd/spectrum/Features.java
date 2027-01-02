@@ -126,6 +126,8 @@ final class Features {
         both("bt.l2hc", R.string.codecs).listed().saved("btset l2hc", "L2HC 코덱", "[01]", "1");
         both("bt.slots", R.string.codecs).choice("btslots", "SSC·L2HC 위치", CodecSlots.VALUES, CodecSlots.DEFAULT);
         both("earbuds", R.string.earbuds_title).listed().saved("earbudsset", "블루투스 기기 이미지 및 아이콘").recommended("1");
+        both("volume.steps", R.string.key_title).saved("volumeset steps", "미세 볼륨", "0|20|50|100|160", "0");
+        both("volume.block", R.string.key_title).saved("volumeset block", "볼륨 올림 키 차단");
         both("power.app", R.string.power_title).choice("doubleset", "전원 버튼 두 번 누르기 · 앱", APP, null);
         both("power.double", R.string.power_title).saved("doubleset", "전원 버튼 두 번 누르기"); // After the app: picking one switches it on.
         both("power.menu", R.string.power_title).listed().saved("powermenuset", "전원 메뉴에서 소프트 재부팅").recommended("1");
@@ -154,8 +156,6 @@ final class Features {
         both("unlock", R.string.wifi_unlock_title).listed();
         both("font", R.string.font_title);
         both("lhdc", R.string.lhdc);
-        both("steps", R.string.key_title);
-        both("block", R.string.key_title);
         both("floor", R.string.floor);
         both("ifpc", R.string.ifpc);
         both("wifi", R.string.wifi_title);

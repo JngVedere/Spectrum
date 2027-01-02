@@ -3,11 +3,9 @@ package dev.opd.spectrum;
 import static dev.opd.spectrum.Lang.tr;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
@@ -52,7 +50,7 @@ final class Dashboard {
     private final Set<String> working = new HashSet<>();
     private static final List<String> READS = LAB ? List.of("dashboard", "font", "lhdc", "wifi status", "audio") : List.of("google", "font", "lhdc", "wifi status");
     private static final String[] REPORTS = reports("google", "netflix", "panel", "double", "browser", "market", "korean", "ota",
-            "saved", "wakeword", "dock", "btphone", "wifiunlock", "ofrc");
+            "saved", "wakeword", "dock", "btphone", "wifiunlock", "ofrc", "volume");
     private static String[] reports(String... all) {
         List<String> more = new ArrayList<>(List.of(all));
         return more.toArray(String[]::new);
@@ -430,22 +428,6 @@ final class Dashboard {
         });
     }
 
-    /** Volume keys need no root, only the accessibility service the user turns on. */
-    private void volume(boolean fine, boolean on) {
-        SharedPreferences prefs = activity.getSharedPreferences(VolumeKeys.PREFS, Activity.MODE_PRIVATE);
-        SharedPreferences.Editor edit = prefs.edit();
-        int steps = prefs.getInt("steps", 0);
-        if (!fine) edit.putBoolean("block", on);
-        else if (!on) edit.putInt("last", steps).putInt("steps", 0);
-        else if (steps == 0) edit.putInt("steps", Math.max(20, prefs.getInt("last", 100)));
-        edit.apply();
-        render();
-        if (on && !VolumeKeys.enabled(activity)) {
-            Toast.makeText(activity, tr("접근성 설정에서 Spectrum 볼륨 키 서비스를 켜야 동작합니다."), Toast.LENGTH_LONG).show();
-            activity.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-        }
-    }
-
     /** From the reports, once for each render: the cards ask for them many times. */
     private Map<String, String> saved, googleValues;
 
@@ -514,14 +496,22 @@ final class Dashboard {
         }
         section(tr("오디오"), R.drawable.nav_audio, R.color.audio_folder, R.id.audioTab);
         card(activity.getString(R.string.audio_title), help(R.string.audio_help), tr("앱별"), R.id.appsTab, R.string.audio_title, null);
-        SharedPreferences prefs = activity.getSharedPreferences(VolumeKeys.PREFS, Activity.MODE_PRIVATE);
-        boolean service = VolumeKeys.enabled(activity);
-        int steps = prefs.getInt("steps", 0);
-        String need = service ? "" : tr("\n접근성 서비스를 켜야 동작합니다.");
-        card(tr("미세 볼륨"), (steps > 0 ? tr("음악 볼륨을 %s단계로 조절합니다.", steps) : tr("음악 볼륨을 더 잘게 조절합니다.")) + need,
-                DeviceOptions.boolStatus(service && steps > 0), R.id.audioTab, R.string.key_title, (v, on) -> volume(true, on));
-        card(tr("볼륨 올림 키 차단"), tr("음악 재생 중 볼륨 올림 키 입력을 막습니다.") + need,
-                DeviceOptions.boolStatus(service && prefs.getBoolean("block", false)), R.id.audioTab, R.string.key_title, (v, on) -> volume(false, on));
+        if (LAB) {
+            String volume = values.get("volume");
+            int steps = volume == null ? -1 : DeviceOptions.volumeSteps(volume);
+            boolean block = volume != null && DeviceOptions.volumeBlock(volume);
+            String volumeNote = volume != null && !DeviceOptions.volumeReady(volume) ? tr("\n소프트 재부팅하면 동작합니다.") : "";
+            card(tr("미세 볼륨"), (steps > 0 ? tr("음악 볼륨을 %s단계로 조절합니다.", steps) : tr("음악 볼륨을 더 잘게 조절합니다.")) + (steps > 0 ? volumeNote : ""),
+                    DeviceOptions.boolStatus(steps < 0 ? null : steps > 0), R.id.audioTab, R.string.key_title, change(on -> {
+                        SharedPreferences prefs = activity.getSharedPreferences("media_keys", Activity.MODE_PRIVATE);
+                        int target = on ? Math.max(20, prefs.getInt("last", 100)) : 0;
+                        if (!on && steps > 0) prefs.edit().putInt("last", steps).apply();
+                        root.tool("volumeset steps " + target);
+                    }));
+            card(tr("볼륨 올림 키 차단"), tr("미디어 볼륨 올림 키 입력을 막습니다.") + (block ? volumeNote : ""),
+                    DeviceOptions.boolStatus(volume == null ? null : block), R.id.audioTab, R.string.key_title,
+                    change(on -> root.tool("volumeset block " + (on ? 1 : 0))));
+        }
         card(activity.getString(R.string.codecs), help(R.string.codecs_help), tr("확인"), R.id.audioTab, R.string.codecs, null);
         card(tr("LHDC v3 허용 목록"), help(R.string.lhdc_help), DeviceOptions.overlayStatus(codec), R.id.audioTab, R.string.lhdc,
                 codec == null || codec.equals("stock") ? null : change(on -> root.overlay(on ? "lhdc on" : "lhdc off", null)));
@@ -548,7 +538,7 @@ final class Dashboard {
                     DeviceOptions.toggleStatus(values.get("ota")), R.id.systemTab, R.string.ota_title, change(on -> root.tool("otaset " + (on ? 1 : 0))));
         }
         if (LAB) others();
-        int paused = stock.remembered(key -> on(key) || stock.idle(key));
+        int paused = stock.remembered(this::on);
         stat(DeviceOptions.Status.ON, tr("활성"), "", R.color.active);
         stat(DeviceOptions.Status.OFF, tr("꺼짐"), paused == 0 ? "" : tr(" (일시 정지 %s개)", paused), R.color.inactive);
         stat(DeviceOptions.Status.UNKNOWN, tr("미확인"), "", R.color.secondary_text);
@@ -695,8 +685,6 @@ final class Dashboard {
             case "unlock" -> DeviceOptions.keptStatus(values.get("wifiunlock"));
             case "wifi" -> DeviceOptions.wifiStatus(values.get("wifi status"));
             case "floor" -> DeviceOptions.boolStatus(gpu == null ? null : gpu.floor() != Gpu.AUTO);
-            case "steps" -> DeviceOptions.boolStatus(activity.getSharedPreferences(VolumeKeys.PREFS, Activity.MODE_PRIVATE).getInt("steps", 0) > 0);
-            case "block" -> DeviceOptions.boolStatus(activity.getSharedPreferences(VolumeKeys.PREFS, Activity.MODE_PRIVATE).getBoolean("block", false));
             case "ifpc" -> DeviceOptions.boolStatus(gpu == null || gpu.ifpc() < 0 ? null : gpu.ifpc() == 1);
             default -> DeviceOptions.boolStatus(saved == null ? null : SettingsBackup.on(saved, feature));
         };

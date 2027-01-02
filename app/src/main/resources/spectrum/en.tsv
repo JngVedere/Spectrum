@@ -143,7 +143,6 @@ Vector 대상에 다시 추가할 앱: 	Apps to add to Vector's targets again:
 다시 켰습니다.	Resumed.
 작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요.	Could not finish. Check root access and the state of the device.
 완료하지 못했습니다	Could not finish
-접근성 설정에서 Spectrum 볼륨 키 서비스를 켜야 동작합니다.	Turn on Spectrum's volume key service in the accessibility settings to use this.
 글로벌화	Globalization
 한국어 보완	Korean text fixes
 Google 앱 보호	Protect Google apps
@@ -169,12 +168,14 @@ Shelf에 앱 위젯	App widgets in Shelf
 시스템과 앱에 글꼴을 반영하려면 소프트 재부팅이 필요합니다.\n\n	The system and apps need a soft reboot to use the font.\n\n
 \n표시 기기 · 	\nShown as · 
 오디오	Audio
-\n접근성 서비스를 켜야 동작합니다.	\nNeeds the accessibility service.
+\n소프트 재부팅하면 동작합니다.	\nWorks after a soft reboot.
+저장했습니다. 소프트 재부팅하면 동작합니다.	Saved. Works after a soft reboot.
+미디어 볼륨 키 설정을 저장하지 못했습니다. 다시 시도하세요.	Could not save the media volume key setting. Try again.
 미세 볼륨	Fine volume
 음악 볼륨을 %s단계로 조절합니다.	Music volume in %s steps.
 음악 볼륨을 더 잘게 조절합니다.	Smaller steps for the music volume.
 볼륨 올림 키 차단	Block volume up
-음악 재생 중 볼륨 올림 키 입력을 막습니다.	Ignores the volume up key while music plays.
+미디어 볼륨 올림 키 입력을 막습니다.	Ignores the volume up key for media volume.
 Bluetooth 코덱	Bluetooth codecs
 확인	Check
 LHDC v3 허용 목록	LHDC v3 allowlist
@@ -888,9 +889,9 @@ su를 실행할 수 없습니다. 루트 환경을 확인하세요.	Could not ru
 설치하지 못했습니다. 	The installation failed. 
 시스템 기본 간격	System steps
 미디어 재생 중 볼륨 올림 키 차단	Block volume up while media plays
-접근성 설정에서 서비스 켜기 / 끄기	Turn the service on or off in accessibility settings
 미디어 재생 중	While media plays
-접근성 설정 필요	Needs accessibility
+소프트 재부팅 필요	Needs a soft reboot
+루트 권한 필요	Needs root access
 이어폰	Earbuds
 오픈형 이어폰	Open earbuds
 넥밴드	Neckband

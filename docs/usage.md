@@ -33,7 +33,7 @@ Both buttons undo everything Spectrum changed, including what the overview does 
 - **Tablet home screen layout** puts the home screen back to 6x4 and turns off. Turning it on again brings back the size and the icon positions.
 - **Block system updates** is turned off too, so the system may update. Untick it to keep updates blocked.
 - Registered Wi-Fi networks and phones, the LHDC list, the font file and your voice are kept even after **Turn off all**, so you can turn them on again with their switches.
-- The Vector module, the accessibility permission and the apps you installed are not touched.
+- The Vector module and the apps you installed are not touched.
 
 **Search all options (모든 옵션 검색)**, above the cards, finds an option on any tab by its name and opens it there. The tab's name works too.
 
@@ -303,7 +303,7 @@ Applies to the apps you chose on the [Apps](#apps-앱별-설정) tab. Turning th
 
 ### Media volume keys (미디어 볼륨 키)
 
-Splits the volume range into 20, 50, 100 or 160 steps while music plays, or blocks the volume up key. Spectrum has to be turned on in the accessibility settings. It handles only the volume keys and does not read the screen. You can add the **Block volume up (볼륨 올림 차단)** tile while editing the quick settings.
+Splits the media volume range into 20, 50, 100 or 160 steps whenever volume keys control media (including with the screen off while playing), or blocks the volume up key. Uses a `system_server` hook through Vector, so no accessibility permission is needed. The first time needs a soft reboot; changing the step count or block switch applies right away. You can add the **Block volume up (볼륨 올림 차단)** tile while editing the quick settings.
 
 ### SSC · L2HC
 
@@ -415,7 +415,7 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 - Per-app settings (refresh rate, pen latency, background, root hiding exceptions, notification capsules) become exactly what the file says. Apps that are not in the file are turned off or go back to the default rule, and apps that are not installed are skipped.
 - A single unknown entry or invalid value makes Spectrum reject the whole file.
 - **Undo (되돌리기)** goes back to the settings from just before the last import.
-- Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, volume keys, GPU, low-latency Wi-Fi, game frame interpolation.
+- Not saved: trusted Wi-Fi, linked source devices, the registered voice, Korean text fixes, the app search icon in the taskbar, blocking system updates, font, LHDC list, low-latency audio, GPU, low-latency Wi-Fi, game frame interpolation.
 - The file contains the package names of the apps you set.
 
 ## Developer (개발자 설정)

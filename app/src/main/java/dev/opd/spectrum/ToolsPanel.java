@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.net.wifi.ScanResult;
@@ -50,7 +51,8 @@ final class ToolsPanel {
     private PowerControls powerControls;
     private GameControls gameControls;
     private BackTapControls backTapControls;
-    private Switch pen, hideRoot, grid, entry, boost, wifi, audio;
+    private Switch pen, hideRoot, grid, entry, boost, wifi, audio, volumeBlock;
+    private final Map<Integer, Button> volumeSteps = new LinkedHashMap<>();
     Switch developer;
     private final Map<String, Switch> themes = new LinkedHashMap<>();
     private final Map<String, Button> leftPages = new LinkedHashMap<>();
@@ -182,11 +184,24 @@ final class ToolsPanel {
         audio = toggle(audioBox, tr("고른 앱에 저지연 오디오 허용"), this::audio);
         onOpen(R.id.audioTab, () -> audio(null));
         action(Controls.row(audioBox), R.string.audio_title, activity.getString(R.string.audio_apps), openApps);
-        VolumeKeys.configure(activity, card(R.id.audioPage, R.string.key_title));
+        if (lab) {
+            LinearLayout keyBox = card(R.id.audioPage, R.string.key_title);
+            AudioManager audioManager = activity.getSystemService(AudioManager.class);
+            int maxVolume = audioManager == null ? 160 : audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC) - audioManager.getStreamMinVolume(AudioManager.STREAM_MUSIC);
+            LinearLayout volumeRow = Controls.row(keyBox);
+            volumeRow.setContentDescription(tr("미세 볼륨"));
+            for (int steps : new int[]{0, 20, 50, 100, 160}) {
+                if (steps > maxVolume) continue;
+                volumeSteps.put(steps, action(volumeRow, R.string.key_title, steps == 0 ? tr("시스템 기본 간격") : tr("%s단계", steps),
+                        () -> volume("volumeset steps " + steps)));
+            }
+            volumeBlock = toggle(keyBox, tr("미디어 재생 중 볼륨 올림 키 차단"), on -> volume("volumeset block " + (on ? 1 : 0)));
+        }
         bluetoothControls = new BluetoothControls(runner,
                 card(R.id.audioPage, R.string.codecs),
                 card(R.id.audioPage, R.string.lhdc), lab);
         onOpen(R.id.audioTab, bluetoothControls::refreshBluetooth);
+        if (lab) onOpen(R.id.audioTab, () -> volume(null));
         if (lab) {
             plain(R.id.audioPage, R.string.earbuds_title, tr("기기 이미지 및 아이콘 변경"), "earbuds",
                     tr("켰습니다. 내 기기에서 기기를 길게 눌러 이미지를 고르세요."), tr("껐습니다. 원래 이미지로 보이며, 고른 이미지는 다시 켜면 돌아옵니다."));
@@ -664,6 +679,22 @@ final class ToolsPanel {
             String ready = lines.get(lines.size() - 1);
             if (change != null) message(change.endsWith("1") ? tr("켰습니다. 테마 스토어를 다시 여세요.") : tr("껐습니다."));
             else if (ready.startsWith("ready missing")) message(tr("설치된 테마 스토어 버전에서 일부 기능을 찾지 못했습니다."));
+        });
+    }
+
+    private void volume(String change) {
+        runner.runOn(R.string.key_title, () -> {
+            if (change != null) root.tool(change);
+            return root.tool("volume");
+        }, report -> {
+            int steps = DeviceOptions.volumeSteps(report);
+            boolean block = DeviceOptions.volumeBlock(report);
+            boolean hooked = DeviceOptions.volumeReady(report);
+            volumeSteps.forEach((step, b) -> Controls.highlight(b, step == steps));
+            volumeBlock.setChecked(block);
+            if ((steps > 0 || block) && !hooked) message(tr("저장했습니다. 소프트 재부팅하면 동작합니다."));
+            else if (change != null) message(tr("적용했습니다."));
+            else message("");
         });
     }
 

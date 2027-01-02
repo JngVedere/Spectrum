@@ -58,6 +58,8 @@ final class RootActions {
             "penset( " + PKG + ")*",
             "theme",
             "themeset (english|region|local|trial|update) [01]",
+            "volume",
+            "volumeset (steps (0|20|50|100|160)|block [01])",
             "leftpage",
             "leftset (stock|google|none)",
             "shelfset (stock|google|none)",
@@ -101,6 +103,7 @@ final class RootActions {
                 case "netflix" -> value.matches("(off|on [a-z0-9_]+)(\nember)?");
                 case "double" -> value.matches("(on|off)\napp=[A-Za-z0-9_.]*(\nready)?");
                 case "backtap" -> value.matches("(0|shot|media|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)(\nBack tap ready)?");
+                case "volume" -> value.matches("steps=(0|20|50|100|160)\nblock=[01](\nVolume keys ready)?");
                 case "hideroot" -> value.matches("(on|off)(\nRoot hiding ready)?(\nhide [A-Za-z0-9_.]+ [01])*");
                 case "ofrc" -> value.matches("saved=[A-X]*(,[A-Za-z0-9_.,]+)?(\nstale)?(\nColorX apps unavailable)?(\nColorX ready)?") && GameFrames.valid(DeviceOptions.used(value));
                 case "btphone" -> value.matches("saved=([0-9a-f]{12}(,[0-9a-f]{12}){0,3})?(\nPhone link ready)?");

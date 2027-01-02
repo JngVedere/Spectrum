@@ -1110,6 +1110,24 @@ case "$1" in
         pkill -f "^$devices" # Not force-stop: the app also watches for headsets.
         am force-stop "$panel"
         ;;
+    volume)
+        steps=$(getprop persist.spectrum.volume.steps)
+        case "$steps" in 20|50|100|160) ;; *) steps=0 ;; esac
+        if [ "$(getprop persist.spectrum.volume.block)" = 1 ]; then block=1; else block=0; fi
+        echo "steps=$steps"
+        echo "block=$block"
+        logged system_server | grep -xm1 'Volume keys ready' || : # Not hooked yet is no failure.
+        ;;
+    volumeset)
+        case "$2:$3" in
+            steps:0) key=steps; new= ;;
+            steps:20|steps:50|steps:100|steps:160) key=steps; new=$3 ;;
+            block:0) key=block; new= ;;
+            block:1) key=block; new=1 ;;
+            *) exit 98 ;;
+        esac
+        set_prop "persist.spectrum.volume.$key" "$new" || exit 98
+        ;;
 
     # --- Buttons & Input ---
     double)

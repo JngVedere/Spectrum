@@ -52,7 +52,7 @@ Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For Col
 - [KernelSU](https://github.com/tiann/KernelSU) with soft reboot support
 - [Vector](https://github.com/JingMatrix/Vector) (LSPosed) and [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext), for the features marked with their names in the app
 
-Without Vector and Zygisk Next, these still work: system font, low-latency audio, media volume keys, LHDC v3 allowlist, GPU settings, low-latency Wi-Fi, blocking system updates, settings backup, the rumble test and the Google shortcuts. Refresh rates per app work until the next reboot.
+Without Vector and Zygisk Next, these still work: system font, low-latency audio, LHDC v3 allowlist, GPU settings, low-latency Wi-Fi, blocking system updates, settings backup, the rumble test and the Google shortcuts. Refresh rates per app work until the next reboot.
 
 ## Getting started
 

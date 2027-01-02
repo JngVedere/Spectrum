@@ -53,7 +53,6 @@ final class StockSettings {
         paused = context.getSharedPreferences("paused", Context.MODE_PRIVATE);
         update = context.getSharedPreferences("update_pause", Context.MODE_PRIVATE);
         audio = new AudioStore(context, root);
-        SharedPreferences volume = context.getSharedPreferences(VolumeKeys.PREFS, Context.MODE_PRIVATE);
         toggle("korean", tr("한국어 보완"), "0", () -> DeviceOptions.isOn(root.tool("korean")), on -> root.tool("koreanset " + (on ? 1 : 0)));
         toggle("wakeword", tr("화면 꺼짐 “Hey Google” 호출"), "0", () -> DeviceOptions.isOn(root.tool("wakeword")),
                 on -> root.tool("wakewordset " + (on ? "enable" : "disable")));
@@ -65,9 +64,6 @@ final class StockSettings {
         toggle("ofrc", context.getString(R.string.ofrc_title), "0", () -> !DeviceOptions.used(root.tool("ofrc")).isEmpty(), on -> KeptList.GAMES.set(context, root, on));
         toggle("phone", tr("전화 문자 연동"), "0", () -> !DeviceOptions.used(root.tool("btphone")).isEmpty(), on -> KeptList.PHONE.set(context, root, on));
         extras.put("audio", new Extra(tr("앱별 저지연 오디오"), "0", () -> audio.load().changes().isEmpty() ? "0" : "1", value -> audio.set(!value.equals("0"))));
-        extras.put("steps", new Extra(tr("미세 볼륨"), "0", () -> "" + volume.getInt("steps", 0),
-                value -> volume.edit().putInt("steps", Integer.parseInt(value)).apply()));
-        toggle("block", tr("볼륨 올림 키 차단"), "0", () -> volume.getBoolean("block", false), on -> volume.edit().putBoolean("block", on).apply());
         extras.put("floor", new Extra(tr("GPU 최소 클럭"), "" + Gpu.AUTO, () -> "" + gpu().gpu().floor(), value -> {
             RootControl.State state = gpu();
             int floor = Integer.parseInt(value);
@@ -121,12 +117,7 @@ final class StockSettings {
 
     /** Stock values for {@code chosen}; everything else as it is. */
     Map<String, String> off(Map<String, String> now, Predicate<String> chosen) {
-        return off(now, key -> chosen.test(key) && !idle(key), this::stock);
-    }
-
-    /** Saved, but without effect while the accessibility service is off; the overview counts it as off too. */
-    boolean idle(String key) {
-        return (key.equals("steps") || key.equals("block")) && !VolumeKeys.enabled(context);
+        return off(now, chosen, this::stock);
     }
 
     static Map<String, String> off(Map<String, String> now, Predicate<String> chosen, BinaryOperator<String> stock) {
@@ -267,7 +258,6 @@ final class StockSettings {
     private static String shown(String key, String value) {
         return switch (key) {
             case "floor" -> Gpu.label(Integer.parseInt(value));
-            case "steps" -> value.equals("0") ? tr("끔") : tr("%s단계", value);
             case "audio" -> value.equals(REST) ? tr("꺼 둔 앱까지 켬") : value.equals("1") ? tr("켬") : tr("끔");
             default -> value.equals("1") ? tr("켬") : tr("끔");
         };
