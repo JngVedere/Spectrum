@@ -108,7 +108,7 @@ final class RootActions {
                 case "backtap" -> value.matches("(0|shot|media|[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)(\nBack tap ready)?");
                 case "volume" -> value.matches("steps=(0|20|50|100|160)\nblock=[01](\nVolume keys ready)?");
                 case "hideroot" -> value.matches("(on|off)(\nRoot hiding ready)?(\nhide [A-Za-z0-9_.]+ [01])*");
-                case "ofrc" -> value.matches("saved=[A-X]*(,[A-Za-z0-9_.,]+)?(\nstale)?(\nColorX apps unavailable)?(\nColorX ready)?") && GameFrames.valid(DeviceOptions.used(value));
+                case "ofrc" -> value.matches("saved=[A-X]*(,[A-Za-z0-9_.,]+)?(\nstale)?(\nColorX apps unavailable(\nColorX apps reboot)?)?(\nColorX ready)?") && GameFrames.valid(DeviceOptions.used(value));
                 case "btphone" -> value.matches("saved=([0-9a-f]{12}(,[0-9a-f]{12}){0,3})?(\nPhone link ready)?");
                 case "korean" -> value.matches("(on|off)(\nsearch)?");
                 case "leftpage" -> value.matches("(stock|google|none)(\n(missing|Left page [a-z]+))?");

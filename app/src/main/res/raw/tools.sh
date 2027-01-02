@@ -898,7 +898,7 @@ case "$1" in
         # A ColorX update takes the copy away. Product support is checked cheaply before the APK hash.
         engine=$(colorx)
         copy=$engine/lib/arm64-v8a
-        have=0
+        have=0 pbase=
         [ -n "$engine" ] && have=1
         if [ -z "$engine" ] && colorx_product; then
             pbase=$(spectrum_base) || pbase=
@@ -917,6 +917,8 @@ case "$1" in
         else
             for app in $apps; do [ -n "$engine" ] && grep -qF "[$app]" "$copy/libcolorx-loader.so" 2>/dev/null || { echo stale; break; }; done
             echo 'ColorX apps unavailable'
+            # The running hook still has the path of the previous Spectrum install.
+            if [ -n "${pbase-}" ] && ! product_log "$pbase" && logged system_server | grep '^ColorX product ready ' >/dev/null; then echo 'ColorX apps reboot'; fi
         fi
         logged system_server | grep -xm1 'ColorX ready' || :
         ;;

@@ -704,6 +704,7 @@ Bluetooth 다시 켜기	Restart Bluetooth
 선택한 앱 %s개	Selected: %s
 게임 선택	Choose games
 ColorOS가 인식하는 게임만 새로 선택할 수 있습니다.	You can only add games that ColorOS recognizes.
+Spectrum을 새로 설치했습니다. 소프트 재부팅하면 다른 게임과 앱도 선택할 수 있습니다.	Spectrum was newly installed. After a soft reboot you can also choose other games and apps.
 ColorOS가 인식하는 게임	Recognized by ColorOS
 ColorOS 보간 프로그램이 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.	ColorOS updated its interpolation program, which turned this off for some apps. Apply again in ‘Choose games’.
 설치된 ColorOS 보간 프로그램으로는 이 앱들에 보간을 쓸 수 없습니다.	The installed ColorOS interpolation program can't be used with these apps.
