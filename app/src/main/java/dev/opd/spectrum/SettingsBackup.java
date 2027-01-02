@@ -1,8 +1,9 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Features.app;
+import static dev.opd.spectrum.Features.kind;
 import static dev.opd.spectrum.Lang.tr;
 
-import dev.opd.spectrum.google.GoogleSettings;
 import dev.opd.spectrum.google.HookTargets;
 import dev.opd.spectrum.google.NetflixPresets;
 
@@ -10,14 +11,13 @@ import java.io.IOException;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Spectrum's saved switches as a file and back. Only the keys listed here leave or enter the device, and a file never
- * reaches setprop: every change goes through the same root action as its switch, which also restarts what it has to.
+ * Spectrum's saved switches as a file and back. Only the keys listed in {@link Features} leave or enter the device, and a file
+ * never reaches setprop: every change goes through the same root action as its switch, which also restarts what it has to.
  */
 final class SettingsBackup {
     private SettingsBackup() {}
@@ -32,84 +32,16 @@ final class SettingsBackup {
     /** {@code skipped} are apps that aren't installed; {@code failed} is a label and the reason. */
     record Result(int done, List<String> failed, Set<String> skipped) {}
 
-    /** {@code values} are what tools.sh takes, {@code unset} what an unset property means, or null. */
-    private record Item(String command, String label, Pattern values, String unset) {
-        Item(String command, String label, String values, String unset) { this(command, label, Pattern.compile(values), unset); }
-    }
-
     static final int MAX_BYTES = 256 * 1024;
     private static final String PREFIX = "persist.spectrum.", FORMAT = "spectrum-settings";
     private static final int VERSION = 1;
-    private static final String APP = "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+";
-    private static final Pattern PACKAGE = Pattern.compile(APP);
-    private static final Map<String, Set<String>> PER_APP = Map.of("rr", Set.of("1", "2", "3", "4"), "pen", Set.of("1", "2"), "keep", Set.of("1"),
-            "hide", Set.of("0", "1"), "capsule", Set.of("1", "2"));
     /** Removed keys that older backup files may still carry. */
     private static final Set<String> RETIRED = Set.of("qs.vertical", "gpu.reset");
-    /** In the order they are applied; the last two restart the home screen. */
-    private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
 
-    private static void item(String key, String command, String label) {
-        ITEMS.put(key, new Item(command, label, "[01]", "0"));
-    }
-
-    static {
-        item("google.cts", "gset cts", "Circle to Search");
-        // tools.sh takes less than GoogleSettings.valid does.
-        ITEMS.put("google.hold", new Item("gset hold", "길게 누르는 시간", "0|1[5-9]0|[2-9][0-9]0|1000", "0"));
-        ITEMS.put("google.delay", new Item("gset delay", "실행 지연", "0|[1-9]0|[1-4][0-9]0|500", "" + GoogleSettings.DEFAULT_DELAY_MS));
-        ITEMS.put("google.area", new Item("gset area", "터치 영역", "[0-9]|1[0-6]", "0"));
-        item("google.cornerassist", "gset cornerassist", "하단 모서리 스와이프");
-        item("google.hotword", "gset hotword", "Hey Google");
-        item("google.powerkey", "gset powerkey", "전원 버튼 어시스턴트");
-        item("google.indicator", "gset indicator", "페이지 표시기로 Gemini 열기");
-        item("google.guard", "gset guard", "Google 앱 보호");
-        item("google.global", "gset global", "앱에 글로벌판으로 알리기");
-        item("google.homepage", "gset homepage", "설정 첫 화면에 Google 서비스 표시");
-        item("exmenu", "exmenuset", "글로벌 시스템 설정");
-        item("filepicker", "pickerset", "Android 파일 선택기");
-        item("browser", "browserset", "웹 링크를 기본 브라우저로 열기");
-        item("market", "marketset", "앱 링크를 Google Play로 열기");
-        ITEMS.put("netflix", new Item("nfset", "Netflix HDR",
-                "0|" + NetflixPresets.ALL.stream().map(NetflixPresets.Preset::id).collect(Collectors.joining("|")), "0"));
-        item("theme.english", "themeset english", "테마 스토어 · 해외 스토어");
-        item("theme.region", "themeset region", "테마 스토어 · 중국 지역 제한 풀기");
-        item("theme.local", "themeset local", "테마 스토어 · 서명 없는 테마");
-        item("theme.trial", "themeset trial", "테마 스토어 · 체험 만료 막기");
-        item("theme.update", "themeset update", "테마 스토어 · 업데이트 막기");
-        ITEMS.put("bt.ssc", new Item("btset ssc", "SSC 코덱", "[01]", "1"));
-        ITEMS.put("bt.l2hc", new Item("btset l2hc", "L2HC 코덱", "[01]", "1"));
-        ITEMS.put("bt.slots", new Item("btslots", "SSC·L2HC 위치", CodecSlots.VALUES, CodecSlots.DEFAULT));
-        item("earbuds", "earbudsset", "블루투스 기기 이미지 및 아이콘");
-        ITEMS.put("power.app", new Item("doubleset", "전원 버튼 두 번 누르기 · 앱", APP, null));
-        item("power.double", "doubleset", "전원 버튼 두 번 누르기"); // After the app: picking one switches it on.
-        item("power.menu", "powermenuset", "전원 메뉴에서 소프트 재부팅");
-        item("split", "splitset", "세로 화면 분할 보기 제스처");
-        ITEMS.put("backtap", new Item("backtapset", "뒷면 두 번 두드리기", "0|shot|media|" + APP, BackTap.OFF));
-        item("penboost", "penboost", "펜 입력 중 CPU/GPU 부스트 (UAH)");
-        BarOptions.ALL.forEach((key, option) -> ITEMS.put("bar." + key, new Item("barset " + key, option.name(),
-                option.values().isEmpty() ? "0|[A-N]{1,14}" : String.join("|", option.values().keySet()), "0")));
-        item("bg.push", "keepset push", "백그라운드 · 푸시");
-        item("bg.relax", "keepset relax", "백그라운드 · 메모리 정리 완화");
-        item("bg.services", "keepset services", "백그라운드 · 서비스 유지");
-        item("hideroot", "hiderootset", "루팅 숨기기");
-        item("entry", "entryset", "설정 앱에 Spectrum 표시");
-        item("widgets", "panelset", "위젯 모아보기에 앱 위젯");
-        item("grid", "gridset", "태블릿 홈 화면 레이아웃");
-        ITEMS.put("leftpage", new Item("leftset", "홈 화면 왼쪽 페이지", "stock|google|none", "stock"));
-    }
-
-    /** The package a per-app key is about, or null. */
-    private static String app(String key) {
-        int dot = key.indexOf('.');
-        // The length also keeps a hostile name from exhausting the regex.
-        return dot > 0 && key.length() <= 255 && PER_APP.containsKey(key.substring(0, dot))
-                && PACKAGE.matcher(key.substring(dot + 1)).matches() ? key.substring(dot + 1) : null;
-    }
-
-    /** rr, pen, keep or hide, or "" when the key isn't about an app. */
-    private static String kind(String key) {
-        return app(key) == null ? "" : key.substring(0, key.indexOf('.'));
+    /** The saved row for a key, or null. */
+    private static Features.Saved saved(String key) {
+        Features.Feature feature = Features.ALL.get(key);
+        return feature == null || feature.saved() == null ? null : feature.saved();
     }
 
     static boolean valid(String key, String value) {
@@ -117,36 +49,36 @@ final class SettingsBackup {
         // These two also refuse the same icon or place twice, as the root action does.
         if (key.startsWith("bar.")) return BarOptions.valid(key.substring(4), value);
         if (key.equals("bt.slots")) return CodecSlots.valid(value);
-        Item item = ITEMS.get(key);
-        if (item != null) return item.values.matcher(value).matches();
-        return app(key) != null && PER_APP.get(kind(key)).contains(value);
+        Features.Saved item = saved(key);
+        if (item != null) return item.values().matcher(value).matches();
+        return app(key) != null && Features.ALL.get(kind(key)).perApp().contains(value);
     }
-
-    /** The choices of a switch, which do nothing while it is off. */
-    private static final Set<String> CHOICES = Set.of("google.hold", "google.delay", "google.area", "bt.slots", "power.app");
 
     /** Every switch, and each kind of app setting as one. A choice, or an app left out of root hiding, is no feature of its own. */
     static Set<String> features() {
-        Set<String> keys = new TreeSet<>(ITEMS.keySet());
-        keys.removeAll(CHOICES);
-        keys.addAll(PER_APP.keySet());
+        Set<String> keys = new TreeSet<>();
+        for (String key : Features.ALL.keySet()) {
+            Features.Saved item = saved(key);
+            if ((item != null && !item.choice()) || Features.ALL.get(key).perApp() != null) keys.add(key);
+        }
         keys.remove("hide");
         return keys;
     }
 
-    static String feature(String key) {
-        return app(key) == null ? key : kind(key);
+    private static String featureLabel(String key, Features.Saved item) {
+        return tr(item.label());
     }
 
     static String title(String feature) {
         if (feature.equals("capsule")) return kindLabel(feature); // It has a card of its own.
-        Item item = ITEMS.get(feature);
-        return item != null ? tr(item.label) : feature.equals("pen") ? kindLabel(feature) : tr("앱별 %s", kindLabel(feature)); // The pen has a card of its own.
+        Features.Saved item = saved(feature);
+        return item != null ? featureLabel(feature, item) : feature.equals("pen") ? kindLabel(feature) : tr("앱별 %s", kindLabel(feature)); // The pen has a card of its own.
     }
 
     /** Whether Spectrum changes it, on this device or for any app. */
     static boolean on(Map<String, String> values, String feature) {
-        if (PER_APP.containsKey(feature)) return values.keySet().stream().anyMatch(key -> kind(key).equals(feature));
+        Features.Feature row = Features.ALL.get(feature);
+        if (row != null && row.perApp() != null) return values.keySet().stream().anyMatch(key -> kind(key).equals(feature));
         return !Objects.equals(values.get(feature), stock(feature, null));
     }
 
@@ -157,7 +89,7 @@ final class SettingsBackup {
         now.forEach((key, value) -> {
             if (value.equals(stock.get(key))) return;
             if (app(key) != null) apps.merge(kind(key), 1, Integer::sum);
-            else on.add(value.equals("1") ? key : key + "=" + (PACKAGE.matcher(value).matches() ? "app" : value));
+            else on.add(value.equals("1") ? key : key + "=" + (Features.PACKAGE.matcher(value).matches() ? "app" : value));
         });
         apps.forEach((kind, count) -> on.add(kind + " x" + count));
         return String.join(", ", on);
@@ -165,9 +97,10 @@ final class SettingsBackup {
 
     /** What the stock system has instead, or null for an app without a setting of its own. */
     static String stock(String key, String now) {
-        if (CHOICES.contains(key) || kind(key).equals("hide")) return now;
+        Features.Feature row = Features.ALL.get(key);
+        if ((row != null && row.saved() != null && row.saved().choice()) || kind(key).equals("hide")) return now;
         if (app(key) != null) return null;
-        return key.equals("bt.ssc") || key.equals("bt.l2hc") ? "0" : ITEMS.get(key).unset; // Unset, Spectrum's codecs are on.
+        return key.equals("bt.ssc") || key.equals("bt.l2hc") ? "0" : saved(key).unset(); // Unset, Spectrum's codecs are on.
     }
 
     /** The changes as lines of a question: one for each switch and one for each kind of app setting. */
@@ -176,7 +109,7 @@ final class SettingsBackup {
         Map<String, List<String>> kinds = new TreeMap<>();
         for (String key : changes(now, target)) {
             if (app(key) != null) kinds.computeIfAbsent(kind(key), kind -> new ArrayList<>()).add(key);
-            else rows.add(new StockSettings.Row(tr(ITEMS.get(key).label), shown(key, now.get(key), name) + " → " + shown(key, target.get(key), name), List.of(key)));
+            else rows.add(new StockSettings.Row(featureLabel(key, saved(key)), shown(key, now.get(key), name) + " → " + shown(key, target.get(key), name), List.of(key)));
         }
         kinds.forEach((kind, keys) -> rows.add(new StockSettings.Row(tr("앱별 %s %s개", kindLabel(kind), keys.size()),
                 keys.stream().map(key -> name.apply(app(key))).collect(Collectors.joining(", ")), keys)));
@@ -193,12 +126,14 @@ final class SettingsBackup {
             if (line.startsWith("[" + PREFIX) && middle > 0 && line.endsWith("]"))
                 raw.put(line.substring(1 + PREFIX.length(), middle), line.substring(middle + 4, line.length() - 1));
         }
-        ITEMS.forEach((key, item) -> {
+        for (String key : Features.ALL.keySet()) {
+            Features.Saved item = saved(key);
+            if (item == null) continue;
             String value = raw.getOrDefault(key, "");
-            if (value.isEmpty()) value = item.unset;
+            if (value.isEmpty()) value = item.unset();
             if (key.equals("netflix") && value.equals("1")) value = NetflixPresets.DEFAULT;
             if (value != null && valid(key, value)) values.put(key, value);
-        });
+        }
         raw.forEach((key, value) -> { if (app(key) != null && valid(key, value)) values.put(key, value); });
         // 2 means Spectrum also chose 120 Hz, which goes away with the pen switch. Any other rate was chosen since.
         for (String key : List.copyOf(values.keySet()))
@@ -271,7 +206,7 @@ final class SettingsBackup {
             String app = app(key);
             if (app == null || installed.test(app)) continue;
             skipped.add(app);
-            for (String kind : PER_APP.keySet()) keep(now, target, kind + "." + app);
+            for (Features.Feature row : Features.ALL.values()) if (row.perApp() != null) keep(now, target, row.key() + "." + app);
         }
         return target;
     }
@@ -283,7 +218,8 @@ final class SettingsBackup {
 
     /** The keys that differ, in the order they are applied. */
     static List<String> changes(Map<String, String> now, Map<String, String> target) {
-        List<String> keys = new ArrayList<>(ITEMS.keySet());
+        List<String> keys = new ArrayList<>();
+        for (String key : Features.ALL.keySet()) if (saved(key) != null) keys.add(key);
         Set<String> apps = new TreeSet<>(now.keySet());
         apps.addAll(target.keySet());
         apps.removeIf(key -> app(key) == null);
@@ -295,8 +231,10 @@ final class SettingsBackup {
     /** Every Vector target the changes need. */
     static Set<String> targets(Map<String, String> now, Map<String, String> target) {
         Set<String> targets = new LinkedHashSet<>();
-        for (String key : changes(now, target)) if (ITEMS.containsKey(key))
-            targets.addAll(HookTargets.of(ITEMS.get(key).command + " " + target.get(key)));
+        for (String key : changes(now, target)) {
+            Features.Saved item = saved(key);
+            if (item != null) targets.addAll(HookTargets.of(item.command() + " " + target.get(key)));
+        }
         // The other app settings only need the system, which is added without asking.
         String capsules = capsules(now, target);
         if (capsules != null) targets.addAll(HookTargets.of(capsules));
@@ -313,7 +251,10 @@ final class SettingsBackup {
 
     /** The name of the switch a root action belongs to, or null if it isn't in the settings file. */
     static String option(String action) {
-        for (Item item : ITEMS.values()) if (action.startsWith(item.command + " ")) return tr(item.label);
+        for (String key : Features.ALL.keySet()) {
+            Features.Saved item = saved(key);
+            if (item != null && action.startsWith(item.command() + " ")) return featureLabel(key, item);
+        }
         return null;
     }
 
@@ -323,7 +264,7 @@ final class SettingsBackup {
 
     private static String label(String key, UnaryOperator<String> name) {
         String app = app(key);
-        if (app == null) return tr(ITEMS.get(key).label);
+        if (app == null) return featureLabel(key, saved(key));
         return name.apply(app) + " · " + kindLabel(kind(key));
     }
 
@@ -364,8 +305,8 @@ final class SettingsBackup {
         List<String> changes = changes(now, target);
         Map<String, String> errors = new HashMap<>();
         for (String key : changes) {
-            Item item = ITEMS.get(key);
-            if (item != null) attempt(root, item.command + " " + target.get(key), List.of(key), errors);
+            Features.Saved item = saved(key);
+            if (item != null) attempt(root, item.command() + " " + target.get(key), List.of(key), errors);
             if (key.equals("power.app") && "0".equals(target.get("power.double")))
                 attempt(root, "doubleset 0", List.of("power.double"), errors); // Picking the app switched it on.
         }

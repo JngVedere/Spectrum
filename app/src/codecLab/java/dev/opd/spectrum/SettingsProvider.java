@@ -68,7 +68,7 @@ public final class SettingsProvider extends ContentProvider {
     /** Waits its turn behind the app's own checks and changes. */
     private static Bundle work(Callable<Bundle> task) {
         try {
-            return MainActivity.WORK.submit(task).get();
+            return RootControl.WORK.submit(task).get();
         } catch (ExecutionException failed) {
             throw new IllegalStateException(failed.getCause());
         } catch (InterruptedException stopped) {
@@ -85,7 +85,7 @@ public final class SettingsProvider extends ContentProvider {
             boolean google = row.command.startsWith(GoogleSettings.PREFIX);
             String action = google ? "gset " + row.command.substring(GoogleSettings.PREFIX.length()) + " " + value
                     : row.command.equals("wakewordset") ? "wakewordset " + (value.equals("1") ? "enable" : "disable")
-                    : row.command + " " + (row.key.equals("netflix") && value.equals("1") ? ToolsPanel.savedNetflix(context) : value);
+                    : row.command + " " + (row.key.equals("netflix") && value.equals("1") ? NetflixControls.savedNetflix(context) : value);
             // The targets the user accepted in the Settings app, only as far as this row needs them.
             if (accept != null) {
                 if (!HookTargets.of(action).containsAll(List.of(accept))) throw new IllegalArgumentException("Unknown target");
@@ -93,7 +93,7 @@ public final class SettingsProvider extends ContentProvider {
             }
             if (google) root.saveGoogle(row.command, Integer.parseInt(value));
             else root.tool(action);
-            if (row.key.equals("netflix_device")) ToolsPanel.saveNetflix(context, value);
+            if (row.key.equals("netflix_device")) NetflixControls.saveNetflix(context, value);
         } catch (MissingTargets needed) {
             missing = needed;
             error = tr("Vector 대상을 추가해야 합니다. Spectrum 앱에서 켜세요."); // For a Settings that still runs the previous version's hook.
@@ -103,7 +103,7 @@ public final class SettingsProvider extends ContentProvider {
         Bundle result = read(root, page);
         result.putBoolean("reopen", error == null && row.reopen);
         if (missing != null) {
-            result.putString("consent", Paragraphs.plain(missing.question(context)));
+            result.putString("consent", Paragraphs.plain(TargetsDialog.question(missing, context)));
             result.putStringArray("targets", missing.targets.toArray(String[]::new));
         }
         boolean reboot = accept != null && new MissingTargets("", List.of(accept)).reboot();
@@ -132,7 +132,7 @@ public final class SettingsProvider extends ContentProvider {
 
     private Bundle page(String id, Map<String, String> states) {
         Context context = getContext();
-        SettingsRows page = new SettingsRows(id, states, context::getString, pkg -> ToolsPanel.label(context, pkg), ToolsPanel.savedNetflix(context));
+        SettingsRows page = new SettingsRows(id, states, context::getString, pkg -> Packages.label(context, pkg), NetflixControls.savedNetflix(context));
         ArrayList<Bundle> rows = new ArrayList<>();
         for (SettingsRows.Row row : page.rows) {
             Bundle item = new Bundle();

@@ -20,13 +20,19 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | Class | Role |
 |---|---|
 | `MainActivity`, `NavigationRail` | Tabs and switching between pages |
+| `HostActivity` | What pages and cards may ask of the activity, so that they don't depend on `MainActivity` |
+| `Features` | One row per feature: card, settings file, values per app, recommendation |
+| `FeatureMeta` | The cards: title, tab, help, warning and badge |
 | `Dashboard` | Overview |
 | `AppsPanel` | Refresh rate, low latency, background and root hiding per app |
-| `ToolsPanel`, `GoogleControls` | Cards on the other tabs |
-| `RootControl` | Runs `su` and turns exit codes into error messages |
-| `MissingTargets` | Asks about the Vector targets to add when a root command was refused |
+| `ToolsPanel`, `…Controls` | Cards on the other tabs. `ToolsPanel` builds them, and each registers what to read when its tab opens (`onOpen`). Cards with more than a switch have a class of their own |
+| `ToolRunner` | Runs the root work of a card and locks the card, or the whole page, meanwhile |
+| `RootControl` | Runs `su` |
+| `RootActions`, `RootErrors` | The commands `tools.sh` may be asked for and the form of its reports, and the messages for its exit codes |
+| `MissingTargets`, `TargetsDialog` | The Vector targets a refused root command needs, and the question about adding them |
+| `Packages` | Whether an app is installed and usable, and its name |
 | `AudioPolicy`, `AudioStore` | Edits the low-latency policy, keeps the original and checks hashes |
-| `SettingsBackup` | Allowlist, validation and comparison for the settings file. Values are applied through each switch's `tools.sh` command, not `setprop` |
+| `SettingsBackup` | Validation and comparison for the settings file. Values are applied through each switch's `tools.sh` command, not `setprop` |
 | `Recommended` | The options offered together on the overview and the Settings tab |
 | `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
 | `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
@@ -41,6 +47,14 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `KoreanOverlay` | Runs through `app_process` and registers the translation overlays |
 | `VolumeKeys`, `VolumeTile` | Accessibility service and quick settings tile |
 | `google/*` | Setting names, link detection, and search and chart parsing shared by screens and hooks |
+
+### Adding a feature
+
+1. Add a row to `Features`. It decides the settings file and the recommendation, and a feature in the settings file is also paused and resumed. One that isn't needs an entry in `StockSettings` for that.
+2. Add the card to `FeatureMeta`, unless the feature goes on an existing one.
+3. Add the command to `tools.sh` and to `RootActions`: `PLAIN` for a switch that answers on or off, `HOOKED` for one that waits for a hook, `PATTERNS` for anything else. Say in `google/HookTargets` which Vector targets it needs.
+4. Add the switch in `ToolsPanel`: `plain` or `hooked` for a single one, or a `…Controls` class.
+5. For the page inside the Settings app, add it to `SettingsRows`.
 
 ### Languages
 
@@ -72,7 +86,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 ### Vector targets
 
 - Only `system` is in scope by default and is added without asking. Every other target is added only when the user accepts it while turning on a feature that needs it.
-- The table in `google/HookTargets` says which command needs which target. If you hook another app or add a command to `RootControl.known`, update that table and, for an app, [`features.json`](compatibility.md#editing-the-lists).
+- The table in `google/HookTargets` says which command needs which target. If you hook another app or add a command to `RootActions`, update that table and, for an app, [`features.json`](compatibility.md#editing-the-lists).
 - `RootControl` passes the required targets as `need`. Before changing anything, `require` in `tools.sh` compares them with Vector's list, and refuses with `missing …` and exit code 38 if one is not there. The app then asks, adds the targets with `scopeadd` if the user accepts, and runs the same command again. The page inside the Settings app asks through the `consent` that `SettingsProvider` returns.
 - **Do not shorten `scope.list`.** With `staticScope=true`, Vector removes existing targets that are not in the list when the module is updated. The list is only the widest scope that can be added; it is not applied by itself when the module is turned on.
 

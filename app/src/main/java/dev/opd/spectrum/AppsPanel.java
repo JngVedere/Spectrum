@@ -156,7 +156,7 @@ final class AppsPanel extends BaseAdapter {
                     }
                 }
                 boolean hideOn = hideReport != null && !hideReport.isEmpty() && "on".equals(hideReport.get(0));
-                boolean hideReadyFlag = hideReport != null && hideReport.contains("Root hiding ready");
+                boolean hideReadyFlag = hideReport != null && hideReport.contains(RootActions.ready("hideroot"));
                 Map<String, Boolean> hideMap = hideReport == null ? null : RootTraces.parseOverrides(hideReport);
                 PackageManager pm = activity.getPackageManager();
                 Set<String> homes = new HashSet<>();
@@ -370,7 +370,7 @@ final class AppsPanel extends BaseAdapter {
             try {
                 root.tool(change + " " + value);
                 saved = List.of(root.tool("hideroot").split("\n"));
-                boolean readyAfter = saved.contains("Root hiding ready");
+                boolean readyAfter = saved.contains(RootActions.ready("hideroot"));
                 if (!app.installed) message = tr("%s 루팅 숨기기 설정을 해제했습니다.", app.label);
                 else message = tr("%s 루팅 숨기기 %s", app.label, target ? tr("켜짐") : tr("꺼짐"))
                         + (clear ? tr(" (기본값)") : "") + (readyAfter ? "" : tr(" · 소프트 재부팅하면 동작합니다."));

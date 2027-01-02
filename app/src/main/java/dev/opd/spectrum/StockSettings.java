@@ -49,21 +49,21 @@ final class StockSettings {
     StockSettings(Context context, RootControl root) {
         this.context = context;
         this.root = root;
-        name = pkg -> ToolsPanel.label(context, pkg);
+        name = pkg -> Packages.label(context, pkg);
         paused = context.getSharedPreferences("paused", Context.MODE_PRIVATE);
         update = context.getSharedPreferences("update_pause", Context.MODE_PRIVATE);
         audio = new AudioStore(context, root);
         SharedPreferences volume = context.getSharedPreferences(VolumeKeys.PREFS, Context.MODE_PRIVATE);
-        toggle("korean", tr("한국어 보완"), "0", () -> lines("korean").contains("on"), on -> root.tool("koreanset " + (on ? 1 : 0)));
-        toggle("wakeword", tr("화면 꺼짐 “Hey Google” 호출"), "0", () -> lines("wakeword").contains("on"),
+        toggle("korean", tr("한국어 보완"), "0", () -> DeviceOptions.isOn(root.tool("korean")), on -> root.tool("koreanset " + (on ? 1 : 0)));
+        toggle("wakeword", tr("화면 꺼짐 “Hey Google” 호출"), "0", () -> DeviceOptions.isOn(root.tool("wakeword")),
                 on -> root.tool("wakewordset " + (on ? "enable" : "disable")));
-        toggle("dock", tr("작업 표시줄 앱 검색 아이콘"), "1", () -> lines("dock").contains("on"), on -> root.tool("dockset " + (on ? 1 : 0)));
-        toggle("font", tr("시스템 글꼴"), "0", () -> root.overlay("font status", null).startsWith("active"),
+        toggle("dock", tr("작업 표시줄 앱 검색 아이콘"), "1", () -> DeviceOptions.isOn(root.tool("dock")), on -> root.tool("dockset " + (on ? 1 : 0)));
+        toggle("font", tr("시스템 글꼴"), "0", () -> DeviceOptions.overlayActive(root.overlay("font status", null)),
                 on -> root.overlay("font " + (on ? "on" : "off"), null));
-        toggle("lhdc", tr("LHDC v3 허용 목록"), "0", () -> root.overlay("lhdc status", null).startsWith("active"),
+        toggle("lhdc", tr("LHDC v3 허용 목록"), "0", () -> DeviceOptions.overlayActive(root.overlay("lhdc status", null)),
                 on -> root.overlay("lhdc " + (on ? "on" : "off"), null));
-        toggle("ofrc", context.getString(R.string.ofrc_title), "0", () -> !KeptList.used(root.tool("ofrc")).isEmpty(), on -> KeptList.GAMES.set(context, root, on));
-        toggle("phone", tr("전화 문자 연동"), "0", () -> !KeptList.used(root.tool("btphone")).isEmpty(), on -> KeptList.PHONE.set(context, root, on));
+        toggle("ofrc", context.getString(R.string.ofrc_title), "0", () -> !DeviceOptions.used(root.tool("ofrc")).isEmpty(), on -> KeptList.GAMES.set(context, root, on));
+        toggle("phone", tr("전화 문자 연동"), "0", () -> !DeviceOptions.used(root.tool("btphone")).isEmpty(), on -> KeptList.PHONE.set(context, root, on));
         extras.put("audio", new Extra(tr("앱별 저지연 오디오"), "0", () -> audio.load().changes().isEmpty() ? "0" : "1", value -> audio.set(!value.equals("0"))));
         extras.put("steps", new Extra(tr("미세 볼륨"), "0", () -> "" + volume.getInt("steps", 0),
                 value -> volume.edit().putInt("steps", Integer.parseInt(value)).apply()));
@@ -80,8 +80,8 @@ final class StockSettings {
             return "" + saved;
         }, value -> root.toggleIfpc(gpu().gpu()))); // Only asked for when it has to change.
         toggle("wifi", tr("Wi-Fi 저지연 모드"), "0", () -> root.tool("wifi status").equals("4"), on -> root.tool("wifi " + (on ? "enabled" : "disabled")));
-        toggle("unlock", tr("신뢰 Wi-Fi 잠금 해제"), "0", () -> !KeptList.used(root.tool("wifiunlock")).isEmpty(), on -> KeptList.WIFI.set(context, root, on));
-        toggle("ota", tr("시스템 업데이트 막기"), "0", () -> lines("ota").contains("on"), on -> root.tool("otaset " + (on ? 1 : 0)));
+        toggle("unlock", tr("신뢰 Wi-Fi 잠금 해제"), "0", () -> !DeviceOptions.used(root.tool("wifiunlock")).isEmpty(), on -> KeptList.WIFI.set(context, root, on));
+        toggle("ota", tr("시스템 업데이트 막기"), "0", () -> DeviceOptions.isOn(root.tool("ota")), on -> root.tool("otaset " + (on ? 1 : 0)));
     }
 
     private interface IsOn { boolean get() throws IOException, InterruptedException; }
@@ -89,10 +89,6 @@ final class StockSettings {
 
     private void toggle(String key, String label, String stock, IsOn read, TurnOn write) {
         extras.put(key, new Extra(label, stock, () -> read.get() ? "1" : "0", value -> write.set(value.equals("1"))));
-    }
-
-    private List<String> lines(String action) throws IOException, InterruptedException {
-        return List.of(root.tool(action).split("\n"));
     }
 
     private RootControl.State gpu() throws IOException, InterruptedException {
@@ -181,7 +177,7 @@ final class StockSettings {
 
     /** The same without those that are {@code on} again. */
     int remembered(Predicate<String> on) {
-        return (int) paused.getAll().keySet().stream().map(SettingsBackup::feature).distinct().filter(on.negate()).count();
+        return (int) paused.getAll().keySet().stream().map(Features::feature).distinct().filter(on.negate()).count();
     }
 
     String title(String feature) {
@@ -270,7 +266,7 @@ final class StockSettings {
 
     private static String shown(String key, String value) {
         return switch (key) {
-            case "floor" -> MainActivity.label(Integer.parseInt(value));
+            case "floor" -> Gpu.label(Integer.parseInt(value));
             case "steps" -> value.equals("0") ? tr("끔") : tr("%s단계", value);
             case "audio" -> value.equals(REST) ? tr("꺼 둔 앱까지 켬") : value.equals("1") ? tr("켬") : tr("끔");
             default -> value.equals("1") ? tr("켬") : tr("끔");

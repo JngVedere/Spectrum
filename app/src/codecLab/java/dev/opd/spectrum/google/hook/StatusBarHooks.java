@@ -17,7 +17,6 @@ import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;

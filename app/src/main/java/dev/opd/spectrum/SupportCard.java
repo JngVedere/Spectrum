@@ -2,6 +2,7 @@ package dev.opd.spectrum;
 
 import static dev.opd.spectrum.Lang.tr;
 
+import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -18,13 +19,13 @@ import java.util.function.Consumer;
 
 /** The mark beside the firmware on the overview: whether somebody checked this device, and the versions of the hooked apps. */
 final class SupportCard {
-    private final MainActivity activity;
+    private final Activity activity;
     /** Asks root what Spectrum changes and what its hooks logged; null without an answer. */
     private final Consumer<Consumer<Map.Entry<String, String>>> diagnosis;
     private Support.Device device = new Support.Device(Support.Level.UNTESTED, "", 0);
     private Map<String, List<Support.AppVersion>> apps = Map.of();
 
-    SupportCard(MainActivity activity, Runnable onNewList, Consumer<Consumer<Map.Entry<String, String>>> diagnosis) {
+    SupportCard(Activity activity, Runnable onNewList, Consumer<Consumer<Map.Entry<String, String>>> diagnosis) {
         this.activity = activity;
         this.diagnosis = diagnosis;
         activity.findViewById(R.id.support).setOnClickListener(v -> explain());

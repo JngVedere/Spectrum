@@ -20,17 +20,17 @@ final class OptionSearch {
     /** {@code option} is the card or a switch in it. Both are null for the whole page. */
     private record Place(int tab, View card, View option) {}
 
-    private final MainActivity activity;
+    private final HostActivity activity;
     private final List<Popup.Row> rows = new ArrayList<>();
     private final List<Place> places = new ArrayList<>(); // One for each row, null for a heading.
 
-    private OptionSearch(MainActivity activity) {
+    private OptionSearch(HostActivity activity) {
         this.activity = activity;
     }
 
-    static void open(MainActivity activity) {
+    static void open(HostActivity activity) {
         OptionSearch search = new OptionSearch(activity);
-        for (int[] page : MainActivity.PAGES) search.read(page[0], activity.findViewById(page[1]));
+        for (int[] page : HostActivity.PAGES) search.read(page[0], activity.findViewById(page[1]));
         new Popup(activity, R.drawable.nav_home, R.color.system_folder, activity.getString(R.string.option_search))
                 .pick(search.rows, -1, index -> {
                     Place place = search.places.get(index);
@@ -81,7 +81,7 @@ final class OptionSearch {
     }
 
     /** Scrolls to the option and lights it up for a moment, as several are on the screen. */
-    static void show(MainActivity activity, int tab, View card, View option) {
+    static void show(HostActivity activity, int tab, View card, View option) {
         activity.<RadioButton>findViewById(tab).setChecked(true);
         if (card == null) return;
         option.post(() -> {

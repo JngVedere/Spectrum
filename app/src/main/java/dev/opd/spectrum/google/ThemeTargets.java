@@ -99,8 +99,12 @@ public final class ThemeTargets {
     for (Target t : TARGETS) if (groups.contains(t.group)) hits.put(t, new ArrayList<>());
     List<ThemeDex.MethodRef> fallbackReceiver = groups.contains(TRIAL) ? new ArrayList<>() : null;
     try (ZipFile zip = new ZipFile(apk)) {
-      for (ZipEntry e : Collections.list(zip.entries()))
-        if (CODE.matcher(e.getName()).matches()) scan(zip.getInputStream(e).readAllBytes(), hits, fallbackReceiver);
+      for (ZipEntry e : Collections.list(zip.entries())) {
+        if (!CODE.matcher(e.getName()).matches()) continue;
+        try (var in = zip.getInputStream(e)) {
+          scan(in.readAllBytes(), hits, fallbackReceiver);
+        }
+      }
     }
     Map<String, ThemeDex.MethodRef> found = new LinkedHashMap<>();
     hits.forEach((t, refs) -> {
