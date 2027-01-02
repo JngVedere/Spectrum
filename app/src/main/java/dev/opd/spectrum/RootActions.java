@@ -37,6 +37,8 @@ final class RootActions {
             "bar",
             "capsule",
             "capsuleset (clear|" + PKG + ":[12](," + PKG + ":[12])*)",
+            "cutout",
+            "cutoutset (clear|" + PKG + "(," + PKG + ")*)",
             "saved",
             "codecs",
             "btoptions",

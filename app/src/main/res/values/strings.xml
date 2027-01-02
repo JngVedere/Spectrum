@@ -275,6 +275,9 @@
     <string name="locale_region_title">Locale region</string>
     <string name="locale_region_help">Changes the primary system language\'s region to any Android-supported country, such as South Korea.</string>
     <string name="locale_region_info">ColorOS\'s global region list omits some countries like South Korea, causing apps and games to see a foreign region and fall back to English.\n# Applying it\n- Keeps your current primary and secondary languages intact, and updates both the locale\'s country code and ColorOS\'s region setting together so opening ColorOS Settings does not revert it.\n- Lists every ISO country supported by Android with instant search by name or code.\n- Does not use a hook or modify system partitions.\n# Restoring\nTap Restore to bring back your saved original locale and ColorOS region. Picking another region in ColorOS Settings overwrites both again.</string>
+    <string name="cutout_title">Hide display cutout</string>
+    <string name="cutout_help">Removes the landscape camera cutout margin in chosen apps so they use the full screen.</string>
+    <string name="cutout_info">Extends ColorOS\'s tablet landscape cutout removal to apps ColorOS skips by default, such as preinstalled system apps like Chrome and YouTube.\n# Applying it\n- Works in full-screen landscape without adding each app to Vector.\n- Requires one soft reboot after installing Spectrum; after that, adding or removing apps applies when you rotate or reopen the app.\n# What stays the same\nSplit-screen and floating windows keep ColorOS\'s normal layout. Clearing all chosen apps returns to stock behavior.</string>
     <string name="install_scan_title">Skip ColorOS install scan</string>
     <string name="install_scan_help">Skips the ColorOS-only security scan screen shown when installing external APKs.</string>
     <string name="install_scan_warn">Without a soft reboot after changing this, each app install may pause for about 17 seconds.</string>

@@ -85,6 +85,7 @@ final class FeatureMeta {
                 plain(R.string.dock_title, R.id.launcherTab, R.string.dock_help, R.string.dock_info, R.string.dock_warn, true),
                 // Display & theme
                 plain(R.string.display_rates, R.id.displayTab, R.string.rates_help, R.string.rates_info, 0, true),
+                plain(R.string.cutout_title, R.id.displayTab, R.string.cutout_help, R.string.cutout_info, 0, true),
                 plain(R.string.font_title, R.id.displayTab, R.string.font_help, R.string.font_info, R.string.font_warn, false),
                 plain(R.string.awake_title, R.id.displayTab, R.string.awake_help, R.string.awake_info, R.string.awake_warn, false),
                 plain(R.string.netflix_title, R.id.displayTab, R.string.netflix_help, R.string.netflix_info, R.string.netflix_warn, true),
