@@ -51,7 +51,7 @@ public final class MainActivity extends HostActivity {
     private LinearLayout screen;
     private OpdPanel opd;
     private int selected = R.id.homeTab, previous = View.NO_ID;
-    private final android.window.OnBackInvokedCallback opdBack = this::backFromOpd;
+    private final android.window.OnBackInvokedCallback opdBack = this::leaveOpd;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -349,6 +349,8 @@ public final class MainActivity extends HostActivity {
                     previous = View.NO_ID;
                     getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(opdBack);
                 }
+                NavigationRail.rename(findViewById(R.id.opdTab), getString(inside ? R.string.opd_home : R.string.opd),
+                        getDrawable(inside ? R.drawable.opd_home : R.drawable.nav_opd));
                 opd.style.frame(screen, inside);
                 for (int i = 0; i < tabs.getChildCount(); i++) {
                     View item = tabs.getChildAt(i);
@@ -398,11 +400,6 @@ public final class MainActivity extends HostActivity {
             for (RadioButton other : below) if (other != tab) other.setChecked(false);
             show.accept(tab.getId());
         });
-    }
-
-    void backFromOpd() {
-        if (selected == R.id.opdTab) leaveOpd();
-        else if (OpdPanel.page(selected)) this.<RadioGroup>findViewById(R.id.tabs).check(R.id.opdTab);
     }
 
     private void leaveOpd() {

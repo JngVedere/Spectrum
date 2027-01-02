@@ -214,24 +214,38 @@ final class OpdStore {
             if (!RATE.valid(beforeRaw)) throw new IOException(tr("설정값을 확인하지 못했습니다.")); // Could not be given back.
             int current = OpdRefreshRate.hzForMode(beforeRaw);
             int next = OpdRefreshRate.nextRate(current, supported);
-            String mode = OpdRefreshRate.modeForHz(next);
-            if (mode == null) return new RateResult(OpdRefreshRate.Change.FAILED, current, tr("지원하지 않는 작업입니다."));
-            if (!originals.contains(RATE.key) && !originals.putAll(Map.of(RATE.key, beforeRaw)))
-                throw new IOException(tr("지금 상태를 저장하지 못해 바꾸지 않았습니다."));
-            OpdRefreshRate.Change change = backend.opdRateSet(mode);
-            if (change == OpdRefreshRate.Change.APPLIED) { // Otherwise an earlier request may still be in force.
-                if (next != 0) widgetStore.putAll(Map.of(KEY_REFRESH_REQUEST, mode));
-                else widgetStore.removeAll(List.of(KEY_REFRESH_REQUEST));
-            }
-            String afterRaw = backend.opdRate();
-            int actual = OpdRefreshRate.hzForMode(afterRaw);
-            if (!mode.equals(afterRaw)) {
-                return new RateResult(OpdRefreshRate.Change.FAILED, actual, tr("변경한 설정이 유지되지 않았습니다."));
-            }
-            return new RateResult(change, actual, "");
+            return setRefreshRate(originals, widgetStore, backend, next, current, beforeRaw);
         } catch (IOException | InterruptedException error) {
             return new RateResult(OpdRefreshRate.Change.FAILED, OpdRefreshRate.UNKNOWN, message(error));
         }
+    }
+
+    /** Writes the chosen max refresh rate the same way the widget does. */
+    static RateResult setRefreshRate(Store originals, Store widgetStore, Backend backend, int hz) {
+        try {
+            String beforeRaw = backend.opdRate();
+            if (!RATE.valid(beforeRaw)) throw new IOException(tr("설정값을 확인하지 못했습니다.")); // Could not be given back.
+            return setRefreshRate(originals, widgetStore, backend, hz, OpdRefreshRate.hzForMode(beforeRaw), beforeRaw);
+        } catch (IOException | InterruptedException error) {
+            return new RateResult(OpdRefreshRate.Change.FAILED, OpdRefreshRate.UNKNOWN, message(error));
+        }
+    }
+
+    private static RateResult setRefreshRate(Store originals, Store widgetStore, Backend backend, int hz, int current, String beforeRaw)
+            throws IOException, InterruptedException {
+        String mode = OpdRefreshRate.modeForHz(hz);
+        if (mode == null) return new RateResult(OpdRefreshRate.Change.FAILED, current, tr("지원하지 않는 작업입니다."));
+        if (!originals.contains(RATE.key) && !originals.putAll(Map.of(RATE.key, beforeRaw)))
+            throw new IOException(tr("지금 상태를 저장하지 못해 바꾸지 않았습니다."));
+        OpdRefreshRate.Change change = backend.opdRateSet(mode);
+        if (change == OpdRefreshRate.Change.APPLIED) { // Otherwise an earlier request may still be in force.
+            if (hz != 0) widgetStore.putAll(Map.of(KEY_REFRESH_REQUEST, mode));
+            else widgetStore.removeAll(List.of(KEY_REFRESH_REQUEST));
+        }
+        String afterRaw = backend.opdRate();
+        int actual = OpdRefreshRate.hzForMode(afterRaw);
+        if (!mode.equals(afterRaw)) return new RateResult(OpdRefreshRate.Change.FAILED, actual, tr("변경한 설정이 유지되지 않았습니다."));
+        return new RateResult(change, actual, "");
     }
 
     static CtsResult readCts(Backend backend) {
