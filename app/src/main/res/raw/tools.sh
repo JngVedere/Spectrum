@@ -1056,7 +1056,25 @@ case "$1" in
         case "$2" in 0) pm default-state --user 0 "$updater" ;; 1) pm disable-user --user 0 "$updater" ;; *) exit 59 ;; esac >/dev/null 2>&1 || exit 59
         now=0; pm list packages -d | grep -qx "package:$updater" && now=1
         [ "$now" = "$2" ] || exit 59
-        am kill com.android.settings # Lists the update entry when it starts; on screen, its Spectrum page reopens what is open.
+        case "$(getprop ro.build.display.id 2>/dev/null)" in
+            ''|*'(CN'*)
+                am kill com.android.settings # Lists the update entry when it starts; on screen, its Spectrum page reopens what is open.
+                ;;
+            *)
+                # Global ROM: also set ColorOS's uncached enterprise OTA flag and force-stop background Settings
+                # so OtaUpdateController does not keep a cached mIsOtaEnabled=true across am kill.
+                if [ "$2" = 1 ]; then
+                    settings put secure ota_enable_config_custom 0 >/dev/null 2>&1 || :
+                else
+                    settings delete secure ota_enable_config_custom >/dev/null 2>&1 || :
+                fi
+                if dumpsys activity activities 2>/dev/null | grep -q 'ResumedActivity:.* com\.android\.settings/'; then
+                    am kill com.android.settings
+                else
+                    am force-stop com.android.settings
+                fi
+                ;;
+        esac
         ;;
     entry|exmenu)
         if [ "$(getprop "persist.spectrum.$1")" = 1 ] && vector_target com.android.settings && { [ "$1" = entry ] || { vector_target com.oplus.notificationmanager && vector_target com.android.systemui; }; }; then echo on; else echo off; fi

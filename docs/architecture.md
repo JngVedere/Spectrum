@@ -140,7 +140,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | My Devices, Bluetooth settings | `DevicePictureHooks` | Device pictures and icons. Targets come from bundled clues and are shape-checked; the device window, card menu and list icon parts are skipped individually when they do not match |
 | Settings | `GlobalHooks.installSettings`, `installSettingsSearch` | The Google services entry and its search result |
 | Settings | `SettingsMenuHooks` | Answers "global edition" to the checks that hide the app languages and installer menus, and only while they ask |
-| Settings | `SettingsPageHooks` | The Spectrum card at the top of System & updates and the page behind it. Entries and states come from `SettingsProvider` (callable by the system UID only; `reboot` is also open to SystemUI), and the list is in `SettingsRows` |
+| Settings | `SettingsPageHooks` | The Spectrum card at the top of System & updates and the page behind it. Entries and states come from `SettingsProvider` (callable by the system UID only; `reboot` is also open to SystemUI), and the list is in `SettingsRows`. On non-CN builds, also syncs `pref_software_update` and `key_ota_update` visibility on resume because `OtaUpdateController.onResume` returns before hiding them |
 | Theme store | `ThemeStoreHooks` | Overseas store, region, signature and trial checks |
 | Breeno Memory | `MindSpaceHooks` | Send to Gemini |
 | Help | `HelpHooks` | Screens and servers of the global edition |
