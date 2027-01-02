@@ -5,6 +5,14 @@
             <solid android:color="@color/tab_selected" />
             <stroke android:width="@dimen/stroke" android:color="@color/rim" />
         </shape></item>
+        <item android:state_activated="true" android:state_focused="true"><shape>
+            <corners android:radius="@dimen/corner_inner" />
+            <stroke android:width="@dimen/stroke_focus" android:color="@color/accent" />
+        </shape></item>
+        <item android:state_activated="true"><shape>
+            <corners android:radius="@dimen/corner_inner" />
+            <stroke android:width="@dimen/stroke_focus" android:color="@color/warning" />
+        </shape></item>
         <item android:state_focused="true"><shape>
             <corners android:radius="@dimen/corner_inner" />
             <stroke android:width="@dimen/stroke_focus" android:color="@color/accent" />

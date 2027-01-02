@@ -62,6 +62,7 @@ final class PowerControls {
                 boolean on = lines.contains("on");
                 powerMenu.setChecked(on);
                 Controls.label(powerMenu, powerMenuLabel(on));
+                if (change != null) runner.activity.needsReboot("powermenu", on && !lines.contains(RootActions.ready("powermenu")));
                 if (on && !lines.contains(RootActions.ready("powermenu")))
                     powerMenuStatus = tr("전원 메뉴  ·  소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다.");
                 else if (change != null)
@@ -92,6 +93,7 @@ final class PowerControls {
             if (result[0] != null) {
                 power.setChecked(result[0].startsWith("on"));
                 doubleStatus = AppList.doubleState(runner.activity, result[0]);
+                if (change != null) runner.activity.needsReboot("double", AppList.doubleNeedsReboot(runner.activity, result[0]));
             } else {
                 doubleStatus = result[1] == null ? tr("작업을 완료할 수 없습니다. 권한과 기기 상태를 확인하세요.") : result[1];
             }

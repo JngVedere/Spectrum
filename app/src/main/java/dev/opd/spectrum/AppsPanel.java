@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 final class AppsPanel extends BaseAdapter {
     private record App(String pkg, String label, Drawable icon, boolean installed, boolean system, boolean home,
             boolean shizuku, boolean hideDefault, boolean hideable, boolean sharedUid) {}
-    private final Activity activity;
+    private final HostActivity activity;
     private final Executor worker;
     private final RootControl root;
     private final AudioStore store;
@@ -61,7 +61,7 @@ final class AppsPanel extends BaseAdapter {
     /** The policy the next audio change starts from; set on the worker, so a waiting change sees the one before it. */
     private volatile AudioStore.State savedAudio;
 
-    AppsPanel(Activity activity, Executor worker, RootControl root, Consumer<Boolean> onLoading) {
+    AppsPanel(HostActivity activity, Executor worker, RootControl root, Consumer<Boolean> onLoading) {
         this.activity = activity;
         this.worker = worker;
         this.root = root;
@@ -367,10 +367,11 @@ final class AppsPanel extends BaseAdapter {
         worker.execute(() -> {
             List<String> saved = null;
             String message;
+            boolean readyAfter = false;
             try {
                 root.tool(change + " " + value);
                 saved = List.of(root.tool("hideroot").split("\n"));
-                boolean readyAfter = saved.contains(RootActions.ready("hideroot"));
+                readyAfter = saved.contains(RootActions.ready("hideroot"));
                 if (!app.installed) message = tr("%s 루팅 숨기기 설정을 해제했습니다.", app.label);
                 else message = tr("%s 루팅 숨기기 %s", app.label, target ? tr("켜짐") : tr("꺼짐"))
                         + (clear ? tr(" (기본값)") : "") + (readyAfter ? "" : tr(" · 소프트 재부팅하면 동작합니다."));
@@ -378,11 +379,14 @@ final class AppsPanel extends BaseAdapter {
                 message = e.getMessage();
             }
             List<String> verified = saved;
+            boolean hideReady = readyAfter;
             String result = message;
             activity.runOnUiThread(() -> {
                 if (verified != null && !verified.isEmpty()) {
-                    hideRootOn = "on".equals(verified.get(0));
+                    boolean hideOn = "on".equals(verified.get(0));
+                    hideRootOn = hideOn;
                     hideOverrides = RootTraces.parseOverrides(verified);
+                    activity.needsReboot("hideroot", hideOn && !hideReady);
                 }
                 done(change, result);
             });
@@ -400,20 +404,24 @@ final class AppsPanel extends BaseAdapter {
         worker.execute(() -> {
             Set<String> saved = null;
             String message;
+            boolean missing = false;
             try {
                 root.tool(action + (on ? " 1" : " 0"));
                 saved = Set.copyOf(List.of(root.tool("keep").split("\n")));
                 String state = DeviceOptions.backgroundState(saved);
+                missing = DeviceOptions.backgroundNeedsReboot(saved);
                 message = title + (on ? tr(" 켜짐") : tr(" 꺼짐")) + (state.isEmpty() ? "" : " · " + state);
             } catch (IOException | InterruptedException e) {
                 message = e.getMessage();
             }
             Set<String> verified = saved;
+            boolean waiting = missing;
             String result = message;
             activity.runOnUiThread(() -> {
                 if (verified != null) {
                     background = verified;
                     if (onBackground != null) onBackground.accept(verified);
+                    activity.needsReboot("keep", waiting);
                 }
                 done(action, result);
             });

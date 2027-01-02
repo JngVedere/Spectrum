@@ -11,7 +11,7 @@
 - When you come back to Spectrum from another app, it reads the open tab again.
 - Most switches are saved as soon as you tap them. Features that need a restart are listed in [Setup](setup.md#when-do-i-have-to-restart).
 - If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, widget page integration on the China ROM (unless Korean text fixes still need it) and device pictures remove their app from scope when turned off. On the global ROM, turning off app widgets leaves Shelf's scope and widget binding permission alone.
-- **Soft reboot (소프트 재부팅)** is always at the bottom of the menu.
+- **Soft reboot (소프트 재부팅)** is always at the bottom of the menu. While an option you changed is waiting for a soft reboot, the button gets a warning outline and its name and tooltip say **Needs a soft reboot (소프트 재부팅 필요)**; tapping it then adds a line above the question saying some changed options need a soft reboot.
 - Most switches can also be changed under **Spectrum** at the top of ColorOS **Settings → System & updates (시스템 및 업데이트)**, if [Spectrum in Settings](#spectrum-in-settings-설정-앱에-spectrum-표시) is on. Features that need their own screen, such as app lists, open the Spectrum app.
 
 [Overview](#overview-개요) · [Globalization](#globalization-글로벌화) · [Google](#google) · [Apps](#apps-앱별-설정) · [Default apps](#default-apps-기본-앱) · [Home screen](#home-screen-홈-화면) · [Display](#display-화면-및-테마) · [Status bar](#status-bar-상태-표시줄) · [Audio](#audio-오디오) · [Input](#input-버튼-및-입력) · [Performance](#performance-성능) · [System](#system-시스템) · [Settings](#settings-설정)

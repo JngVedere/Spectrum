@@ -896,6 +896,7 @@ su를 실행할 수 없습니다. 루트 환경을 확인하세요.	Could not ru
 미디어 재생 중 볼륨 올림 키 차단	Block volume up while media plays
 미디어 재생 중	While media plays
 소프트 재부팅 필요	Needs a soft reboot
+바꾼 옵션 중 소프트 재부팅해야 적용되는 것이 있습니다.	Some options you changed need a soft reboot to take effect.
 루트 권한 필요	Needs root access
 이어폰	Earbuds
 오픈형 이어폰	Open earbuds
