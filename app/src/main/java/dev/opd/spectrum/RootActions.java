@@ -20,7 +20,7 @@ final class RootActions {
 
     /** Switches read with "x" and changed with "xset 0|1" that only work once a hook runs, with the line the hook adds to the report. */
     static final Map<String, String> HOOKED = Map.of("picker", "File picker ready", "browser", "Browser links ready", "market", "Play links ready",
-            "powermenu", "Power menu ready", "split", "Split gesture ready");
+            "powermenu", "Power menu ready", "holdmenu", "Power hold ready", "split", "Split gesture ready");
 
     /** Switches read with "x" and changed with "xset 0|1" whose report has more than on or off. */
     static final Set<String> OWN = Set.of("korean", "grid", "hideroot");

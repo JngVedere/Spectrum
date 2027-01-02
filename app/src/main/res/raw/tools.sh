@@ -1182,6 +1182,8 @@ case "$1" in
         [ "$2" != 1 ] || vector_target com.android.systemui || exit 38
         bool_set persist.spectrum.power.menu "$2" 71
         ;;
+    holdmenu) hook_toggle_status persist.spectrum.power.hold system_server 'Power hold ready' ;;
+    holdmenuset) bool_set persist.spectrum.power.hold "$2" 91 ;;
     split) hook_toggle_status persist.spectrum.split system_server 'Split gesture ready' ;;
     splitset) bool_set persist.spectrum.split "$2" 90 ;;
     pen)

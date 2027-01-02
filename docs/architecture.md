@@ -107,6 +107,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | `PenHooks` | VSync offset for chosen apps, UAH boost during pen input |
 | `BrowserHooks` | Changes the target of web links, web searches and store links. User 0 only |
 | `FilePickerHooks` | Stops file requests from being forced into OPPO's My Files |
+| `PowerHoldHooks` | Not on the Chinese ROM. Opens the power menu on the very long press of the power button (`StrategyShutdown`), which the global ROM leaves unused while a hold opens the assistant |
 | `SplitGestureHooks` | In portrait on a tablet, passes the two-finger Split View gesture (mode 1 of `toggleFlexibleWindowMode`) on as the menu above an app (mode 5), which ColorOS allows there |
 | `VolumeKeyHooks` | Intercepts `AudioService.adjustStreamVolume` for `STREAM_MUSIC` hardware key events (`FLAG_FROM_KEY`) to step media volume in 20/50/100/160 steps (`persist.spectrum.volume.steps`) or block Volume Up (`persist.spectrum.volume.block`) without an accessibility service |
 | `WifiUnlockHooks` | Skips the lock screen while on a trusted Wi-Fi network. Also runs in SystemUI. `WifiUnlockPolicy` makes the decision |
@@ -213,6 +214,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `earbuds` | Bluetooth device pictures and icons |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
+| `power.hold` | Power menu by holding the power button (global ROM) |
 | `battery.ai` | AI battery summary (global ROM) |
 | `shelf`, `timeout` | What the left page and the screen timeout had before (global ROM). Not in the settings file |
 | `split` | Split View gesture in portrait |

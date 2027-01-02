@@ -213,6 +213,8 @@ final class ToolsPanel {
             LinearLayout powerBox = card(R.id.inputPage, R.string.power_title);
             powerControls = new PowerControls(runner, powerBox);
             onOpen(R.id.inputTab, powerControls::refresh);
+            if (Features.shows("power.hold")) hooked(R.id.inputPage, R.string.hold_menu_title, tr("계속 누르면 전원 메뉴 열기"), "holdmenu",
+                    tr("켰습니다. 전원 버튼을 2.5초 동안 눌러 보세요."));
             hooked(R.id.inputPage, R.string.split_title, tr("세로 화면에서도 제스처 사용"), "split",
                     tr("켰습니다. 화면 위쪽 가운데에서 두 손가락으로 쓸어내리세요."));
             LinearLayout penBox = card(R.id.inputPage, R.string.pen_title);

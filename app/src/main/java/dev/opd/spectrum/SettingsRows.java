@@ -51,7 +51,7 @@ final class SettingsRows {
             case "launcher" -> Features.shows("widgets") ? new String[]{"leftpage", "panel", "grid", "dock"} : new String[]{"leftpage", "grid", "dock"};
             case "display" -> Features.shows("netflix") ? new String[]{"netflix", "theme"} : new String[]{"awake"};
             case "audio" -> new String[]{"codecs", "earbuds"};
-            case "input" -> new String[]{"double", "powermenu", "split", "pen"};
+            case "input" -> Features.shows("power.hold") ? new String[]{"double", "powermenu", "holdmenu", "split", "pen"} : new String[]{"double", "powermenu", "split", "pen"};
             case "performance" -> new String[]{"keep"};
             case "system" -> new String[]{"hideroot", "ota", "entry"};
             default -> throw new IllegalArgumentException("Unknown page");
@@ -246,6 +246,7 @@ final class SettingsRows {
                 if (power.on && !has("double", "ready")) power.status(this.reboot);
                 open("double_app", tr("두 번 눌러 열 앱"), pkg.isEmpty() ? tr("열 앱을 먼저 선택하세요.") : app.apply(pkg), "input");
                 link("powermenu", R.string.power_menu_title);
+                if (Features.shows("power.hold")) link("holdmenu", R.string.hold_menu_title);
                 group(text.apply(R.string.split_title));
                 link("split", R.string.split_title);
                 group(text.apply(R.string.pen_title));
