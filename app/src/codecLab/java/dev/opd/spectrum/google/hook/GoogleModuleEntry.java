@@ -62,7 +62,7 @@ public final class GoogleModuleEntry extends XposedModule {
     run("power menu provider", () -> PowerMenuHooks.installSystem(cl));
     run("phone link microphone", () -> PhoneLinkHooks.installSystem(cl));
     if ("1".equals(HookEnv.property(RootTraces.KEY))) run("root hiding", () -> RootHideHooks.install(cl));
-    if (HookEnv.on(GoogleSettings.CTS)) run("contextual search", () -> ContextualSearchHooks.install(cl));
+    if (Firmware.china() && HookEnv.on(GoogleSettings.CTS)) run("contextual search", () -> ContextualSearchHooks.install(cl));
     if (HookEnv.on(GoogleSettings.HOTWORD)) {
       run("Hey Google", () -> AssistantHooks.installHotword(cl));
       run("Hey Google single answer", () -> AssistantHooks.installOneAnswer(cl));
@@ -214,6 +214,7 @@ public final class GoogleModuleEntry extends XposedModule {
       if ("1".equals(HookEnv.property(LauncherHooks.GRID)))
         run("tablet grid", () -> LauncherHooks.installGrid(param.getClassLoader()));
       if (Firmware.china()) run("left page", () -> DiscoverHooks.install(param.getClassLoader()));
+      else run("Circle to Search tuning", () -> LauncherHooks.installGlobalCts(param.getClassLoader()));
       if (HookEnv.on(GoogleSettings.INDICATOR)) run("page indicator", () -> LauncherHooks.installIndicator(param.getClassLoader()));
     }
     // Before the pause below: it keeps SystemUI from crashing while a phone is linked.
@@ -224,6 +225,8 @@ public final class GoogleModuleEntry extends XposedModule {
     if (param.getPackageName().equals("com.android.systemui")) {
       run("wifi unlock ui", () -> WifiUnlockHooks.installSystemUi(param.getClassLoader()));
       run("notification snooze", () -> SettingsMenuHooks.installSnooze(param.getClassLoader()));
+      if (!Firmware.china())
+        run("Circle to Search tuning", () -> SystemUiHooks.installGlobalCts(param.getClassLoader()));
       if ("1".equals(HookEnv.property(PowerMenuHooks.KEY)))
         run("power menu", () -> PowerMenuHooks.install(param.getClassLoader()));
       if (StatusBarHooks.wanted()) {
@@ -233,6 +236,7 @@ public final class GoogleModuleEntry extends XposedModule {
     }
     if (param.getPackageName().equals(ContextualSearchHooks.GSA) && (SearchHooks.korean('s') || SearchHooks.korean('w') || HookEnv.on(GoogleSettings.GLOBAL)))
       run("Google Lens links", LensHooks::installLinks);
+    if (!Firmware.china()) return;
     boolean cts = HookEnv.on(GoogleSettings.CTS);
     boolean corner = HookEnv.on(GoogleSettings.CORNER_ASSIST);
     boolean power = HookEnv.on(GoogleSettings.POWER_KEY);

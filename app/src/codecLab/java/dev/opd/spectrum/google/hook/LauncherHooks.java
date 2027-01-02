@@ -32,8 +32,11 @@ final class LauncherHooks {
   private LauncherHooks() {}
 
   private static final String SECURE_CORNER_ASSIST = "circle_to_search_corner_assist_enable_navi";
+  private static final String SECURE_CTS_NAVI = "circle_to_search_enable_navi";
+  private static final String SECURE_HIDE_BAR = "hide_gesture_bar_enable";
 
   private static volatile boolean installed;
+  private static volatile boolean globalCtsInstalled;
   private static volatile long lastTrigger;
   private static volatile Field detectorField, holdField;
   private static final float[] NONE = {0, 0};
@@ -495,6 +498,119 @@ final class LauncherHooks {
     } catch (Throwable t) {
       HookEnv.error("obfuscated C17 launcher CUI hook install failed", t);
     }
+  }
+
+  /**
+   * Global ROM: ColorOS already routes taskbar stashed-handle and hidden-bar long presses natively
+   * (following {@code circle_to_search_enable_navi} in Settings) into SystemUI's
+   * {@code OplusCircleToSearchManagerExImpl}. Hook only hold time and expanded touch area here.
+   */
+  static synchronized void installGlobalCts(ClassLoader cl) throws Exception {
+    if (globalCtsInstalled) return;
+    if (HookEnv.optionalClass(cl, "com.android.quickstep.TouchInteractionService") == null) return;
+    globalCtsInstalled = true;
+
+    LauncherDexScanner.Result r = LauncherDexScanner.resolve(cl);
+    if (r != null && r.cuiConsumerClass != null) {
+      HookEnv.hook(
+          r.cuiConsumerClass.getDeclaredMethod("onMotionEvent", MotionEvent.class),
+          chain -> {
+            if (chain.getArg(0) instanceof MotionEvent e
+                && e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+              int hold = HookEnv.setting(GoogleSettings.HOLD);
+              if (hold != 0 || holdField != null) {
+                setHold(chain.getThisObject(), hold == 0 ? GoogleSettings.STOCK_HOLD_MS : hold);
+              }
+            }
+            return chain.proceed();
+          });
+    } else {
+      HookEnv.info("global launcher CUI consumer not found");
+    }
+
+    try {
+      installGlobalArea(cl);
+    } catch (Throwable t) {
+      HookEnv.error("global gesture bar area", t);
+    }
+
+    HookEnv.info("Circle to Search tuning ready");
+  }
+
+  /**
+   * Expanded touch area for Launcher's taskbar stashed handle or hidden gesture bar. Skips when
+   * the taskbar is off and the gesture bar is visible, since SystemUI owns that path.
+   */
+  private static void installGlobalArea(ClassLoader cl) throws Exception {
+    Method taskbarPresent =
+        cl.loadClass("com.android.launcher3.taskbar.TaskbarStateUtils")
+            .getDeclaredMethod("isTaskbarPresent");
+    Method context =
+        cl.loadClass("com.android.launcher3.taskbar.TaskbarUtils")
+            .getDeclaredMethod("getTaskbarActivityContext");
+    Method handleOf = HookEnv.firstMethod(context.getReturnType(), "getStashedHandleController");
+    Method widthOf = HookEnv.firstMethod(handleOf.getReturnType(), "getStashedHandleWidth");
+    HookEnv.hook(
+        HookEnv.pinnedMethod(cl, "q97", "y", MotionEvent.class),
+        chain -> {
+          MotionEvent event = (MotionEvent) chain.getArg(0);
+          int action = event.getActionMasked();
+          if (action == MotionEvent.ACTION_DOWN) {
+            nudge = NONE;
+            int area = HookEnv.setting(GoogleSettings.AREA);
+            if (area > 0) {
+              Context ctx = null;
+              int bar = 0;
+              if (Boolean.TRUE.equals(taskbarPresent.invoke(null))
+                  && context.invoke(null) instanceof Context taskbar) {
+                ctx = taskbar;
+                Object handle = handleOf.invoke(taskbar);
+                if (handle != null) bar = (int) widthOf.invoke(handle);
+              } else {
+                Context app = HookEnv.application();
+                if (app != null
+                    && Settings.Secure.getInt(app.getContentResolver(), SECURE_HIDE_BAR, 0) == 1) {
+                  ctx = app;
+                }
+              }
+              if (ctx != null
+                  && Settings.Secure.getInt(ctx.getContentResolver(), SECURE_CTS_NAVI, 1) == 1) {
+                Rect screen =
+                    ctx.getSystemService(WindowManager.class).getMaximumWindowMetrics().getBounds();
+                if (bar <= 0) bar = systemGestureBarWidth(screen.width() > screen.height());
+                if (bar > 0) {
+                  nudge =
+                      GoogleSettings.nudge(
+                          event.getX(),
+                          event.getY(),
+                          screen.width(),
+                          screen.height(),
+                          bar,
+                          ctx.getResources().getDisplayMetrics().density,
+                          area);
+                }
+              }
+            }
+          }
+          float[] by = nudge;
+          if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) nudge = NONE;
+          if (by[0] == 0 && by[1] == 0) return chain.proceed();
+          MotionEvent moved = MotionEvent.obtain(event);
+          moved.offsetLocation(by[0], by[1]);
+          try {
+            return chain.proceed(new Object[] {moved});
+          } finally {
+            moved.recycle();
+          }
+        });
+    HookEnv.info("Gesture bar area ready");
+  }
+
+  private static int systemGestureBarWidth(boolean landscape) {
+    Resources system = Resources.getSystem();
+    String name = landscape ? "navigation_gesture_view_landscape_width" : "navigation_gesture_view_width";
+    int id = system.getIdentifier(name, "dimen", "oplus");
+    return id > 0 ? system.getDimensionPixelSize(id) : 0;
   }
 
   /**

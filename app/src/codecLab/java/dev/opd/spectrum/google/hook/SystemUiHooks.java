@@ -7,9 +7,14 @@ package dev.opd.spectrum.google.hook;
 import android.app.ActivityManager;
 import android.app.Application;
 import android.content.Context;
+import android.graphics.Point;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.view.MotionEvent;
+import android.view.View;
 import dev.opd.spectrum.google.GoogleSettings;
 import io.github.libxposed.api.XposedInterface;
 import java.lang.reflect.*;
@@ -41,7 +46,13 @@ final class SystemUiHooks {
   private static final String GOOGLE_ASSISTANT_APP_FEATURE =
       "com.android.systemui.google_assistant_supported";
   private static final String SECURE_ASSISTANT_TUTORIAL = "op_assist_started";
+  private static final String SECURE_CTS_NAVI = "circle_to_search_enable_navi";
   private static final String SYSTEM_QUICK_TURN_ON_VOICE = "quick_turn_on_voice_assistant";
+  private static final float[] NONE = {0, 0};
+  private static float[] areaNudge = NONE;
+  private static final ThreadLocal<Boolean> DELAY_PASS = new ThreadLocal<>();
+  private static volatile Handler delayHandler;
+  private static volatile boolean globalCtsInstalled;
 
   private static final String[] FEATURE_OPTION = {
     "com.oplusos.systemui.common.feature.CustomizeFeatureOption",
@@ -513,6 +524,182 @@ final class SystemUiHooks {
     } catch (Throwable t) {
       HookEnv.error("pilfer failed", t);
     }
+  }
+
+  /**
+   * Global ROM: Circle to Search itself is native and follows {@code circle_to_search_enable_navi}
+   * in Settings. Hook SystemUI's visible gesture bar for hold time and expanded touch area, plus
+   * {@code OplusCircleToSearchManagerExImpl.startCircleToSearchWithNavHandle()} (reached by both
+   * SystemUI's handle and Launcher's taskbar/hidden handle) for the launch delay.
+   */
+  @android.annotation.SuppressLint({
+    "BlockedPrivateApi",
+    "PrivateApi",
+    "SoonBlockedPrivateApi",
+    "DiscouragedPrivateApi"
+  })
+  static synchronized void installGlobalCts(ClassLoader cl) throws Exception {
+    if (globalCtsInstalled) return;
+    Class<?> handleClass =
+        HookEnv.optionalClass(
+            cl, "com.oplus.systemui.navigationbar.gesture.sidegesture.OplusNavigationHandle");
+    if (handleClass == null) return;
+    globalCtsInstalled = true;
+
+    // 1. Hold time on SystemUI's visible gesture bar (used when the taskbar is off).
+    Field detector = HookEnv.field(handleClass, "mGestureDetector");
+    Field detectorOld = HookEnv.field(handleClass, "mGestureDetectorOld");
+    Class<?> detectorClass =
+        cl.loadClass("com.oplus.systemui.navigationbar.gesture.sidegesture.NavigationGestureDetector");
+    Field longPress = HookEnv.field(detectorClass, "mLongPressThreshold");
+    Field showPress = HookEnv.field(detectorClass, "mShowPressThresholds");
+    if ((detector != null || detectorOld != null) && longPress != null) {
+      HookEnv.hook(
+          handleClass.getDeclaredMethod("handleValidTouchEvent", MotionEvent.class),
+          chain -> {
+            if (chain.getArg(0) instanceof MotionEvent e
+                && e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+              int hold = HookEnv.setting(GoogleSettings.HOLD);
+              int target = hold == 0 ? GoogleSettings.STOCK_HOLD_MS : hold;
+              int show = Math.min(200, Math.max(50, target - 50));
+              Object self = chain.getThisObject();
+              for (Field f : new Field[] {detector, detectorOld}) {
+                if (f == null) continue;
+                Object d = f.get(self);
+                if (d == null) continue;
+                longPress.setInt(d, target);
+                if (showPress != null) showPress.setInt(d, show);
+              }
+            }
+            return chain.proceed();
+          });
+    }
+
+    // 2. Launch delay for every gesture-bar entry point (SystemUI handle + Launcher taskbar/hidden handle).
+    Class<?> manager =
+        HookEnv.optionalClass(
+            cl,
+            "com.oplus.systemui.navigationbar.gesture.otherbusiness.circlesearch.OplusCircleToSearchManagerExImpl");
+    if (manager != null) {
+      Method startWithNavHandle = manager.getDeclaredMethod("startCircleToSearchWithNavHandle");
+      startWithNavHandle.setAccessible(true);
+      for (Method m : manager.getDeclaredMethods()) {
+        if (m.getName().equals("onLongPressed")
+            || m.getName().equals("interceptStartAssistInternal")) {
+          HookEnv.deoptimize(m);
+        }
+      }
+      Class<?> recentsCb =
+          HookEnv.optionalClass(cl, manager.getName() + "$onLongPressed$2");
+      if (recentsCb != null) {
+        for (Method m : recentsCb.getDeclaredMethods()) {
+          if (!Modifier.isAbstract(m.getModifiers()) && !Modifier.isNative(m.getModifiers()))
+            HookEnv.deoptimize(m);
+        }
+      }
+      HookEnv.hook(
+          startWithNavHandle,
+          chain -> {
+            if (Boolean.TRUE.equals(DELAY_PASS.get())) return chain.proceed();
+            int delay = HookEnv.setting(GoogleSettings.DELAY);
+            if (delay <= 0) return chain.proceed();
+            Object self = chain.getThisObject();
+            if (self == null) return chain.proceed();
+            Handler h = delayHandler;
+            if (h == null) {
+              h = new Handler(Looper.getMainLooper());
+              delayHandler = h;
+            }
+            h.removeCallbacksAndMessages(null);
+            h.postDelayed(
+                () -> {
+                  DELAY_PASS.set(Boolean.TRUE);
+                  try {
+                    startWithNavHandle.invoke(self);
+                  } catch (Throwable t) {
+                    HookEnv.error("delayed Circle to Search failed", t);
+                  } finally {
+                    DELAY_PASS.remove();
+                  }
+                },
+                delay);
+            return null;
+          });
+    }
+
+    // 3. Expanded touch area on SystemUI's visible gesture bar.
+    Class<?> sideDetector =
+        HookEnv.optionalClass(
+            cl, "com.oplus.systemui.navigationbar.gesture.sidegesture.SideGestureDetector");
+    if (sideDetector != null) {
+      Field mainHandlerField = HookEnv.field(sideDetector, "mMainHandler");
+      Field animField = HookEnv.field(sideDetector, "mSideGestureHomeHandleAnimation");
+      Method onMotion = sideDetector.getDeclaredMethod("onMotionEventImpl", MotionEvent.class, Map.class);
+      if (animField != null) {
+        Class<?> animClass = animField.getType();
+        Field homeField = HookEnv.field(animClass, "mHome");
+        Field sizeField = HookEnv.field(animClass, "mDisplaySize");
+        Field cfgField = HookEnv.field(animClass, "mSideGestureConfiguration");
+        Method bottomHeight =
+            cfgField == null
+                ? null
+                : HookEnv.firstMethod(cfgField.getType(), "getBottomGestureAreaHeight");
+        HookEnv.hook(
+            onMotion,
+            chain -> {
+              if (!(chain.getArg(0) instanceof MotionEvent event)) return chain.proceed();
+              int action = event.getActionMasked();
+              if (action == MotionEvent.ACTION_DOWN) {
+                areaNudge = NONE;
+                int area = HookEnv.setting(GoogleSettings.AREA);
+                Object anim = area > 0 ? animField.get(chain.getThisObject()) : null;
+                Object home = anim != null && homeField != null ? homeField.get(anim) : null;
+                Object size = anim != null && sizeField != null ? sizeField.get(anim) : null;
+                if (home instanceof View view
+                    && size instanceof Point p
+                    && view.getWidth() > 0
+                    && p.x > 0
+                    && p.y > 0
+                    && Settings.Secure.getInt(
+                            view.getContext().getContentResolver(), SECURE_CTS_NAVI, 1)
+                        == 1) {
+                  float density = view.getResources().getDisplayMetrics().density;
+                  float[] shift =
+                      GoogleSettings.nudge(
+                          event.getX(), event.getY(), p.x, p.y, view.getWidth(), density, area);
+                  if (shift[0] != 0 || shift[1] != 0) {
+                    // SideGestureDetector truncates y to int before comparing with bottom area height.
+                    int bottom = 0;
+                    Object cfg = cfgField != null ? cfgField.get(anim) : null;
+                    if (cfg != null && bottomHeight != null) bottom = (int) bottomHeight.invoke(cfg);
+                    if (bottom > 0 && (int) (event.getY() + shift[1]) < p.y - bottom)
+                      shift[1] = (p.y - bottom + 1) - event.getY();
+                    areaNudge = shift;
+                  }
+                }
+              }
+              float[] by = areaNudge;
+              if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)
+                areaNudge = NONE;
+              if (by[0] == 0 && by[1] == 0) return chain.proceed();
+              MotionEvent moved = MotionEvent.obtain(event);
+              moved.offsetLocation(by[0], by[1]);
+              try {
+                return chain.proceed(new Object[] {moved, chain.getArg(1)});
+              } finally {
+                // onMotionEventImpl posts a lambda holding this MotionEvent to mMainHandler; recycle after it runs.
+                Handler h =
+                    mainHandlerField != null && mainHandlerField.get(chain.getThisObject()) instanceof Handler mh
+                        ? mh
+                        : null;
+                if (h != null) h.post(moved::recycle);
+                else moved.recycle();
+              }
+            });
+      }
+    }
+
+    HookEnv.info("Circle to Search tuning ready");
   }
 
   private static void fireWithoutPilfer(String source) {

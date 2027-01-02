@@ -182,6 +182,10 @@ left_choice() {
 }
 # On another ROM than the Chinese one, whose launcher has a choice of its own: 0 none, 1 Shelf, 2 Discover. Shelf also needs $shelf.
 global() { case "$(getprop ro.build.display.id)" in ''|*'(CN'*) return 1 ;; esac; }
+# On the global ROM ColorOS keeps the gesture-bar switch in Settings (on when unset).
+global_cts() {
+    case "$(settings --user 0 get secure circle_to_search_enable_navi)" in 0) echo 0 ;; *) echo 1 ;; esac
+}
 shelf=assistant_screen_type_left_enable
 global_page() {
     page=$(settings --user 0 get secure assistant_screen_type) || exit 63
@@ -304,8 +308,12 @@ case "$1" in
         left_page
         printf '[persist.spectrum.leftpage]: [%s]\n' "$page"
         skip=
+        if global; then
+            skip='/^\[persist\.spectrum\.google\.cts\]/d; '
+            printf '[persist.spectrum.google.cts]: [%s]\n' "$(global_cts)"
+        fi
         if untargeted com.android.bluetooth; then # See codecs.
-            skip='/^\[persist\.spectrum\.bt\.ssc\]/d; /^\[persist\.spectrum\.bt\.l2hc\]/d; '
+            skip="$skip"'/^\[persist\.spectrum\.bt\.ssc\]/d; /^\[persist\.spectrum\.bt\.l2hc\]/d; '
             printf '[persist.spectrum.bt.%s]: [0]\n' ssc l2hc
         fi
         getprop | sed -n "$skip"'/^\[persist\.spectrum\.leftpage\]/d; /^\[persist\.spectrum\.wifi\.unlock\]/d; /^\[persist\.spectrum\.bt\.phone\]/d; /^\[persist\.spectrum\.wakeword\]/d; /^\[persist\.spectrum\./p; s/^\[ro\.build\.display\.id\].*/end/p'
@@ -384,7 +392,11 @@ case "$1" in
                 list && $1=="*" { list=0; print "transport=" $2 }'
         fi
         for key in cts cornerassist hotword powerkey indicator guard global homepage hold delay area; do
-            value=$(getprop persist.spectrum.google.$key) || exit 37
+            if [ "$key" = cts ] && global; then
+                value=$(global_cts) || exit 37
+            else
+                value=$(getprop persist.spectrum.google.$key) || exit 37
+            fi
             echo "[persist.spectrum.google.$key]: [$value]"
             case "$key" in hold|delay|area|homepage) continue ;; esac
             if [ "$(getprop persist.ember.google.$key)" = 1 ]; then echo "ember=$key"; fi
@@ -392,6 +404,12 @@ case "$1" in
         if [ "$overview" = 0 ]; then scope_list=$(vector scope ls dev.opd.spectrum) || scope_list=; fi
         echo "$scope_list" | grep -q '^com\.android\.settings ' || echo homepage=missing
         echo "missing=$(missing_targets "$scope_list" | tr '\n' ' ')"
+        if global; then
+            if ! answered "$scope_list"; then echo cts=unknown
+            elif ! printf '%s\n' "$scope_list" | grep -q '^com\.android\.systemui ' || ! printf '%s\n' "$scope_list" | grep -q '^com\.android\.launcher '; then echo cts=missing
+            elif logged com.android.systemui | grep -Fxq 'Circle to Search tuning ready' && logged com.android.launcher | grep -Fxq 'Circle to Search tuning ready'; then echo cts=ready
+            else echo cts=reboot; fi
+        fi
         guards
         # Which switches the hooks picked up when this boot's system_server started.
         if [ "$overview" = 1 ]; then
@@ -410,6 +428,11 @@ case "$1" in
             *) exit 37 ;;
         esac
         key=persist.spectrum.google.$2
+        if [ "$2" = cts ] && global; then
+            settings --user 0 put secure circle_to_search_enable_navi "$3" >/dev/null || exit 37
+            [ "$(global_cts)" = "$3" ] || exit 37
+            exit 0
+        fi
         if [ "$2" = cts ]; then old=$(getprop "$key") || exit 37; fi
         set_prop "$key" "$3" || exit 37
         case "$2" in

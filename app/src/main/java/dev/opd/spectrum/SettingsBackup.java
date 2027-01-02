@@ -234,7 +234,7 @@ final class SettingsBackup {
         Set<String> targets = new LinkedHashSet<>();
         for (String key : changes(now, target)) {
             Features.Saved item = saved(key);
-            if (item != null) targets.addAll(HookTargets.of(item.command() + " " + target.get(key)));
+            if (item != null) targets.addAll(HookTargets.forRom(item.command() + " " + target.get(key)));
         }
         // The other app settings only need the system, which is added without asking.
         String capsules = capsules(now, target);
