@@ -8,15 +8,18 @@ import android.app.Application;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
 import android.os.UserHandle;
+import android.provider.Settings;
 import android.text.SpannableStringBuilder;
 import android.text.style.ForegroundColorSpan;
 import android.view.View;
 import android.widget.Toast;
+import dev.opd.spectrum.Firmware;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -56,6 +59,17 @@ final class SettingsPageHooks {
       entry(cl, chain.getThisObject());
       return result;
     });
+    if (!Firmware.china()) try {
+      // Global ROM: OtaUpdateController.onResume returns before setVisible(false) when OTA is disabled while Settings stays alive.
+      Class<?> info = cl.loadClass("com.oplus.settings.feature.deviceinfo.aboutphone.DeviceInfoFragment");
+      HookEnv.hook(info.getDeclaredMethod("onResume"), chain -> {
+        Object result = chain.proceed();
+        syncOta(call(chain.getThisObject(), "getPreferenceScreen"), (Activity) call(chain.getThisObject(), "getActivity"), "key_ota_update");
+        return result;
+      });
+    } catch (ReflectiveOperationException ignored) {
+      // Non-fatal: tools.sh also sets ota_enable_config_custom and force-stops background Settings.
+    }
     HookEnv.info("Settings entry ready");
   }
 
@@ -63,17 +77,22 @@ final class SettingsPageHooks {
     Object screen = call(fragment, "getPreferenceScreen");
     Activity activity = (Activity) call(fragment, "getActivity");
     if (screen == null || activity == null) return;
+    Object update = find(screen, "pref_software_update");
+    if (!Firmware.china()) syncOta(screen, activity, "pref_software_update");
     Object card = find(screen, CARD);
     boolean show = "1".equals(HookEnv.property("persist.spectrum.entry"))
         && activity.getPackageManager().getLaunchIntentForPackage(SPECTRUM) != null;
-    if (show == (card != null)) return;
+    if (show == (card != null)) {
+      if (card != null && !Firmware.china())
+        set(card, "setOrder", int.class, update != null && (boolean) call(update, "isVisible") ? 1 : 49);
+      return;
+    }
     if (!show) {
       set(screen, "removePreference", cl.loadClass(ROW), card);
       return;
     }
     card = create(cl, "com.oplus.settings.widget.preference.SettingsPreferenceCategory", activity, CARD);
     // OPPO's update card is at 48 and keeps its margin while its row is hidden, so go below it then.
-    Object update = find(screen, "pref_software_update");
     set(card, "setOrder", int.class, update != null && (boolean) call(update, "isVisible") ? 1 : 49);
     View list = (View) call(fragment, "getListView");
     boolean top = list != null && !list.canScrollVertically(-1);
@@ -88,6 +107,23 @@ final class SettingsPageHooks {
     add(cl, card, row);
     // The list otherwise stays at the card that used to be first, with this one behind the title.
     if (top) set(list, "scrollToPosition", int.class, 0);
+  }
+
+  private static void syncOta(Object screen, Activity activity, String key) throws ReflectiveOperationException {
+    if (screen == null || activity == null) return;
+    Object pref = find(screen, key);
+    if (pref == null) return;
+    boolean visible = otaEnabled(activity);
+    if ((boolean) call(pref, "isVisible") != visible) set(pref, "setVisible", boolean.class, visible);
+  }
+
+  private static boolean otaEnabled(Context context) {
+    if (Settings.Secure.getInt(context.getContentResolver(), "ota_enable_config_custom", 1) == 0) return false;
+    try {
+      return context.getPackageManager().getApplicationInfo("com.oplus.ota", 0).enabled;
+    } catch (PackageManager.NameNotFoundException missing) {
+      return false;
+    }
   }
 
   private static Intent page(String page, String title) {
