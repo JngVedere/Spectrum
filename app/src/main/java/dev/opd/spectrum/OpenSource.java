@@ -20,11 +20,11 @@ record OpenSource(String name, String use, String license, String url, String fi
             new OpenSource("XZ Embedded", "Bluetooth 라이브러리 기호 읽기", "0BSD", "https://tukaani.org/xz/embedded.html", "licenses/XZ-Embedded.txt"),
             new OpenSource("AndroidHiddenApiBypass", "비공개 Android API 호출", "Apache-2.0", GITHUB + "LSPosed/AndroidHiddenApiBypass", APACHE),
             new OpenSource("libxposed API", "Vector 모듈 연결", "Apache-2.0", GITHUB + "libxposed/api", APACHE),
-            new OpenSource("Rumblebridge", "Kishi V3 Pro 진동 형식", "MIT", GITHUB + "Mokomis/rumblebridge", "NOTICE-Rumblebridge.txt"));
+            new OpenSource("Rumblebridge", "Kishi V3 Pro 진동 형식", "MIT", GITHUB + "Mokomis/rumblebridge", "NOTICE-Rumblebridge.txt"),
+            new OpenSource("OpdCTS", "OpdCTS 메뉴의 기능과 화면, 앱 아이콘", "GPL-3.0", GITHUB + "JngVedere/OPD2515_CST", GPL));
 
     /** Read while making it; no code taken. */
     static final List<OpenSource> READ = List.of(
-            new OpenSource("OpdCTS", "화면 조절, 고급 설정, 시스템 바로가기", "GPL-3.0", GITHUB + "JngVedere/OPD2515_CST", null),
             new OpenSource("Ember 1.0", "ColorOS 16용 원본", "GPL-3.0", GITHUB + "Mokomis/ember", null),
             new OpenSource("Vector", "후킹 환경의 동작", "GPL-3.0", GITHUB + "JingMatrix/Vector", null),
             new OpenSource("CodecInjectorL2HC", "L2HC 구현 비교", "GPL-3.0", GITHUB + "LostMyMind/CodecInjectorL2HC", null),

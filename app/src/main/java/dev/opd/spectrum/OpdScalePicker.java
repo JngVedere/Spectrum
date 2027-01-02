@@ -79,7 +79,7 @@ final class OpdScalePicker {
                 if (activity.isDestroyed() || activity.isFinishing()) return;
                 busy = false;
                 enable(ready);
-                if (!ready || activity.findViewById(R.id.opdAdvancedPage).getVisibility() != View.VISIBLE) return;
+                if (!ready || activity.findViewById(R.id.opdToolsPage).getVisibility() != View.VISIBLE) return;
                 if (value != null) done.accept(value);
                 else popup(activity.getString(R.string.opd_scale)).message(activity.getString(R.string.opd_scale_failed)).primary(tr("닫기"), () -> {}).show();
             });

@@ -34,7 +34,8 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 | `AudioPolicy`, `AudioStore` | Edits the low-latency policy, keeps the original and checks hashes |
 | `SettingsBackup` | Validation and comparison for the settings file. Values are applied through each switch's `tools.sh` command, not `setprop` |
 | `OpdScale`, `OpdScalePicker` | Per-app render resolution. Check Android compatibility overrides before editing and after each operation, journaling individual flags locally for recovery |
-| `OpdPanel`, `OpdSetting` | OpdCTS pages, created on first entry. Fixed Settings keys, validated values and device-local originals, independent of Spectrum presets |
+| `OpdPanel`, `OpdPages`, `OpdSetting` | OpdCTS pages, created on first entry. Fixed Settings keys, validated values and device-local originals, independent of Spectrum presets |
+| `OpdLink` | Hidden ColorOS 17 settings pages, shown only when the package manager resolves the activity |
 | `Recommended` | The options offered together on the overview and the Settings tab |
 | `StockSettings` | Finds what differs from the stock system, for pausing, resuming and turning everything off |
 | `Support`, `SupportCard`, `AppCheck` | Reads `devices.json`, `apps.json` and `features.json`, and shows the firmware and app compatibility marks |
