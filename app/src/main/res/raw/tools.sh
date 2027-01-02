@@ -215,6 +215,8 @@ finder=com.heytap.quicksearchbox
 manual=com.coloros.operationManual
 aisearch=com.oplus.dmp
 updater=com.oplus.ota
+stdsp=com.oplus.stdsp
+stdsp_receiver=com.oplus.stdsp/com.oplus.cloud.cloudscan.stdspcore.PackageVerifyReceiver
 frro=/data/resource-cache
 # Android deletes the shell's own overlays when it starts, so these belong to "android" (KoreanOverlay.java).
 spectrum_apk() { pm path dev.opd.spectrum | sed -n '1s/^package://p'; }
@@ -1431,6 +1433,33 @@ case "$1" in
                 fi
                 ;;
         esac
+        ;;
+    installscan)
+        pm path "$stdsp" >/dev/null 2>&1 || { echo off; exit 0; }
+        if pm list packages -d 2>/dev/null | grep -Fxq "package:$stdsp" ||
+            dumpsys package "$stdsp" 2>/dev/null | awk '/disabledComponents:/{f=1;next} f && (/^      [^ ]/ || /^$/){exit} f{print}' | grep -Fq 'PackageVerifyReceiver'; then
+            state=on
+        else
+            state=off
+        fi
+        echo "$state"
+        verifiers=$(dumpsys package verifiers 2>/dev/null || :)
+        if [ -n "$verifiers" ]; then
+            in_list=0; printf '%s\n' "$verifiers" | grep -Fq "$stdsp" && in_list=1
+            if [ "$state" = on ] && [ "$in_list" = 1 ]; then echo reboot
+            elif [ "$state" = off ] && [ "$in_list" = 0 ]; then echo reboot; fi
+        fi
+        ;;
+    installscanset)
+        pm path "$stdsp" >/dev/null 2>&1 || exit 77
+        case "$2" in
+            0) pm default-state "$stdsp_receiver" >/dev/null 2>&1 || exit 77 ;;
+            1) pm disable "$stdsp_receiver" >/dev/null 2>&1 || exit 77 ;;
+            *) exit 77 ;;
+        esac
+        now=0
+        dumpsys package "$stdsp" 2>/dev/null | awk '/disabledComponents:/{f=1;next} f && (/^      [^ ]/ || /^$/){exit} f{print}' | grep -Fq 'PackageVerifyReceiver' && now=1
+        [ "$now" = "$2" ] || exit 77
         ;;
     entry|exmenu)
         if [ "$(getprop "persist.spectrum.$1")" = 1 ] && vector_target com.android.settings && { [ "$1" = entry ] || { vector_target com.oplus.notificationmanager && vector_target com.android.systemui; }; }; then echo on; else echo off; fi

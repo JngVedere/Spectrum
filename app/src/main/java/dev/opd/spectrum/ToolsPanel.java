@@ -51,7 +51,7 @@ final class ToolsPanel {
     private PowerControls powerControls;
     private GameControls gameControls;
     private BackTapControls backTapControls;
-    private Switch pen, hideRoot, grid, entry, aiBattery, boost, wifi, audio, volumeBlock;
+    private Switch pen, installScan, hideRoot, grid, entry, aiBattery, boost, wifi, audio, volumeBlock;
     private final Map<Integer, Button> volumeSteps = new LinkedHashMap<>();
     Switch developer;
     private final Map<String, Switch> themes = new LinkedHashMap<>();
@@ -256,6 +256,11 @@ final class ToolsPanel {
                 action(localeRow, R.string.locale_region_title, tr("지역 선택"), this::chooseLocaleRegion);
                 action(localeRow, R.string.locale_region_title, tr("원래대로"), this::restoreLocaleRegion);
                 onOpen(R.id.systemTab, () -> localeRegion(null, false));
+            }
+            if (Features.shows("installscan")) {
+                installScan = toggle(card(R.id.systemPage, R.string.install_scan_title),
+                        tr("ColorOS 앱 설치 검사 건너뛰기"), on -> installScan("installscanset " + (on ? 1 : 0)));
+                onOpen(R.id.systemTab, () -> installScan(null));
             }
             hideRoot = toggle(card(R.id.systemPage, R.string.hide_root_title),
                     tr("루팅 숨기기 사용"), on -> hideRoot("hiderootset " + (on ? 1 : 0)));
@@ -652,6 +657,26 @@ final class ToolsPanel {
             if (onHideRoot != null) onHideRoot.accept(lines);
             if (on && !lines.contains(RootActions.ready("hideroot"))) message(tr("소프트 재부팅하면 동작합니다. 이후에는 바로 켜고 끌 수 있습니다."));
             else if (change != null) message(on ? tr("켰습니다. 이미 열려 있는 앱은 완전히 닫았다가 다시 여세요.") : tr("껐습니다. 앱을 다시 열면 원래대로 보입니다."));
+        });
+    }
+
+    /** Runs the change, if any, then reads the switch and running verifier state back. */
+    private void installScan(String change) {
+        runner.runOn(R.string.install_scan_title, () -> {
+            if (change != null) root.tool(change);
+            return List.of(root.tool("installscan").split("\n"));
+        }, lines -> {
+            boolean on = lines.contains("on"), reboot = lines.contains("reboot");
+            installScan.setChecked(on);
+            if (reboot) {
+                String note = on
+                        ? tr("소프트 재부팅하면 반영됩니다. 재부팅 전에는 앱 설치마다 약 17초 지연될 수 있습니다.")
+                        : tr("원래대로 돌렸습니다. 소프트 재부팅하면 반영됩니다.");
+                message(note);
+                if (change != null) activity.askSoftReboot(note + "\n\n");
+            } else if (change != null) {
+                message(on ? tr("ColorOS 앱 설치 검사를 건너뜁니다.") : tr("ColorOS 기본 앱 설치 검사로 돌렸습니다."));
+            }
         });
     }
 

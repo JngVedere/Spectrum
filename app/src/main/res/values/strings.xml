@@ -275,4 +275,8 @@
     <string name="locale_region_title">Locale region</string>
     <string name="locale_region_help">Changes the primary system language\'s region to any Android-supported country, such as South Korea.</string>
     <string name="locale_region_info">ColorOS\'s global region list omits some countries like South Korea, causing apps and games to see a foreign region and fall back to English.\n# Applying it\n- Keeps your current primary and secondary languages intact, and updates both the locale\'s country code and ColorOS\'s region setting together so opening ColorOS Settings does not revert it.\n- Lists every ISO country supported by Android with instant search by name or code.\n- Does not use a hook or modify system partitions.\n# Restoring\nTap Restore to bring back your saved original locale and ColorOS region. Picking another region in ColorOS Settings overwrites both again.</string>
+    <string name="install_scan_title">Skip ColorOS install scan</string>
+    <string name="install_scan_help">Skips the ColorOS-only security scan screen shown when installing external APKs.</string>
+    <string name="install_scan_warn">Without a soft reboot after changing this, each app install may pause for about 17 seconds.</string>
+    <string name="install_scan_info">Skips the ColorOS-only scan screen when installing external APKs so installs proceed immediately.\n# Applying it\n- Soft-reboot after changing this so the system updates its required verifier list.\n- Google Play Protect stays untouched.\n# Turning off\n- Switch off and soft-reboot to restore ColorOS\'s stock install scan.</string>
 </resources>

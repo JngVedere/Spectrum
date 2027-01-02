@@ -275,4 +275,8 @@
     <string name="locale_region_title">언어 지역</string>
     <string name="locale_region_help">시스템 기본 언어의 지역을 대한민국 등 Android가 지원하는 모든 국가·지역으로 바꿉니다.</string>
     <string name="locale_region_info">글로벌 ColorOS의 지역 목록에는 대한민국 등 일부 국가가 빠져 있어 앱과 게임이 외국 지역으로 인식해 영어로 열리는 경우가 있습니다.\n# 적용\n- 현재 기본 언어와 보조 언어는 유지한 채, 로케일 국가 코드와 ColorOS 지역 설정을 함께 맞춰 ColorOS 설정의 ‘언어 및 지역’을 열어도 되돌아가지 않게 합니다.\n- Android가 지원하는 모든 국가·지역을 이름이나 ISO 코드(KR, JP 등)로 검색해 고를 수 있습니다.\n- 훅이나 시스템 파티션 수정 없이 동작합니다.\n# 되돌리기\n‘원래대로’를 누르면 처음 변경 전 로케일과 ColorOS 지역 설정으로 돌아갑니다. ColorOS 설정의 ‘지역’에서 다른 나라를 고르면 함께 다시 바뀝니다.</string>
+    <string name="install_scan_title">ColorOS 앱 설치 검사 건너뛰기</string>
+    <string name="install_scan_help">외부 APK 설치 시 뜨는 ColorOS 전용 보안 검사 화면을 건너뜁니다.</string>
+    <string name="install_scan_warn">바꾼 뒤 소프트 재부팅하지 않으면 앱 설치마다 약 17초 지연될 수 있습니다.</string>
+    <string name="install_scan_info">외부 APK를 설치할 때 뜨는 ColorOS 전용 검사 화면을 건너뛰고 바로 설치합니다.\n# 적용\n- 바꾼 뒤 소프트 재부팅해야 시스템 검증자 목록에서 빠집니다.\n- Google Play 프로텍트는 그대로 유지됩니다.\n# 끌 때\n- 스위치를 끄고 소프트 재부팅하면 ColorOS 기본 설치 검사로 돌아갑니다.</string>
 </resources>

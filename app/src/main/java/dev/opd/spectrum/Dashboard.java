@@ -54,6 +54,7 @@ final class Dashboard {
     private static String[] reports(String... all) {
         List<String> more = new ArrayList<>(List.of(all));
         if (Features.shows("awake")) more.add("awake");
+        if (Features.shows("installscan")) more.add("installscan");
         return more.toArray(String[]::new);
     }
 
@@ -679,7 +680,7 @@ final class Dashboard {
     private DeviceOptions.Status statusOf(String feature) {
         Gpu gpu = state == null ? null : state.gpu();
         return switch (feature) {
-            case "korean", "wakeword", "ota", "audio", "awake", "dock" -> DeviceOptions.toggleStatus(values.get(feature));
+            case "korean", "wakeword", "ota", "audio", "awake", "installscan", "dock" -> DeviceOptions.toggleStatus(values.get(feature));
             case "font", "lhdc" -> DeviceOptions.overlayStatus(values.get(feature));
             case "ofrc" -> DeviceOptions.keptStatus(values.get(feature));
             case "phone" -> DeviceOptions.keptStatus(values.get("btphone"));
