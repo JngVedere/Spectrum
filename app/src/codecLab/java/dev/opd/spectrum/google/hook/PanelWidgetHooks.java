@@ -15,6 +15,7 @@ import android.content.ContentProviderClient;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -82,6 +83,18 @@ final class PanelWidgetHooks {
   private PanelWidgetHooks() {}
 
   private static boolean addsWidgets, inKorean; // The two switches, set once when the panel starts.
+  private static volatile boolean exPanel; // EX minimal widget list path is fully installed.
+  private static volatile boolean exLow, exWide; // EX low sizes: exLow = layout/picker hooks, exWide = picker conversion installed.
+  private static final Object EX_LOCK = new Object();
+  private static final Map<Integer, ComponentName> EX_ACTIVE = new HashMap<>();
+  private static final String[] EX_FIELDS = {
+    "type", "size", "name", "packageName", "componentName", "reservedFlag", "displayArea", "category",
+    "groupId", "groupTitle", "groupIcon", "preview", "previewSw480", "desc", "serviceId", "settingUrl",
+    "defaultSubscribed", "bizPkgName", "groupOrder", "orderInGroup", "resizable", "operatingIcon",
+    "minWidth", "minHeight", "loadingIcon", "loadingBgIcon", "dragonFlyType", "dragonFlySecure",
+    "dragonFlyService", "skeletonPicPath", "skeletonDarkPicPath", "loadFailPicPath", "loadFailDp",
+    "showTitle", "miniAppIcon", "isDarkStyle", "showWhenLocked", "instantCardUrl", "cardMaintainProto", "extras"
+  };
 
   static final String PANEL = "com.coloros.assistantscreen";
   private static final String DISPLAY = "com.oplus.card.display.domain.model.CardDisplayInfo";
@@ -189,7 +202,13 @@ final class PanelWidgetHooks {
   }
 
   static void install(ClassLoader cl, boolean widgets, boolean korean) throws Exception {
-    if (!Firmware.china()) return;
+    if (!Firmware.china()) {
+      if (widgets) installEx(cl);
+      return;
+    }
+    exPanel = false;
+    exLow = false;
+    exWide = false;
     addsWidgets = widgets;
     inKorean = korean;
     if (korean) {
@@ -316,11 +335,11 @@ final class PanelWidgetHooks {
           return out;
         });
     // Turns a saved card into its place in the panel. A low card is laid out as one twice as high, with half the height.
-    installLowPlace(cl);
-    offerEmptyPlace(cl);
-    arrange(HookEnv.pinnedMethod(cl, "rs.f", "a", List.class), "cardConfig");
-    arrange(HookEnv.pinnedMethod(cl, "Xr.y", "g", int.class, List.class), "cardConfig");
-    arrange(HookEnv.pinnedMethod(cl, "fx.j", "a", ArrayList.class), "displayInfo");
+    installLowPlace(cl, false);
+    offerEmptyPlace(cl, false);
+    arrange(HookEnv.pinnedMethod(cl, "rs.f", "a", List.class), "cardConfig", false);
+    arrange(HookEnv.pinnedMethod(cl, "Xr.y", "g", int.class, List.class), "cardConfig", false);
+    arrange(HookEnv.pinnedMethod(cl, "fx.j", "a", ArrayList.class), "displayInfo", false);
     // The + list leaves out cards of a size it doesn't know, so it gets 4x1 ones as 4x2. Adding one goes by its number.
     Class<?> update = HookEnv.pinned(cl, "Kq.c"), success = HookEnv.pinned(cl, "Kq.a");
     for (Method fill :
@@ -343,14 +362,15 @@ final class PanelWidgetHooks {
             mappedField(got, "Kq.a", "a").set(got, shown);
             return chain.proceed(new Object[] {got});
           });
-    installWidgetProviderCalls();
+    installWidgetProviderCalls(false);
     holdUpdates(cl);
   }
 
-  private static void installLowPlace(ClassLoader cl) throws Exception {
+  private static void installLowPlace(ClassLoader cl, boolean exOnly) throws Exception {
     HookEnv.hook(
         HookEnv.pinnedMethod(cl, "wr.b", "a", HookEnv.pinned(cl, DISPLAY), String.class),
         chain -> {
+          if (exOnly && !exLow) return chain.proceed();
           Object saved = chain.getArg(0);
           if (!isLowCard(saved)) return chain.proceed();
           Object shown = copy(saved);
@@ -361,13 +381,55 @@ final class PanelWidgetHooks {
         });
   }
 
-  private static void installWidgetProviderCalls() throws Exception {
+  private static void installWidgetProviderCalls(boolean ex) throws Exception {
     HookEnv.hook(
         ContentProviderClient.class.getMethod("call", String.class, String.class, Bundle.class),
         chain -> {
+          if (ex && !exPanel) return chain.proceed();
           Object result = chain.proceed();
           Bundle in = (Bundle) chain.getArg(2);
           String method = String.valueOf(chain.getArg(0));
+          if (ex) {
+            if ("get_widget_info".equals(method)) {
+              if (in == null) return result;
+              AppWidgetProviderInfo info = widget(in.getInt("type"));
+              if (info == null) return result;
+              Object existing = result instanceof Bundle ? ((Bundle) result).get("result") : null;
+              if (existing != null) return result;
+              Bundle answer = result instanceof Bundle ? new Bundle((Bundle) result) : new Bundle();
+              answer.putParcelable("result", info);
+              return answer;
+            }
+            if ("get_installed_widgets".equals(method)) {
+              if (in == null) return result;
+              String pkg = in.getString("pkgName");
+              if (pkg == null || pkg.isEmpty()) return result;
+              if (!Process.myUserHandle().equals(in.get("user"))) return result;
+              List<AppWidgetProviderInfo> ours = exActiveWidgets(pkg);
+              if (ours.isEmpty()) return result;
+              Parcelable[] known = result instanceof Bundle ? ((Bundle) result).getParcelableArray("result") : null;
+              List<AppWidgetProviderInfo> all = new ArrayList<>();
+              Set<String> seen = new HashSet<>();
+              if (known != null)
+                for (Parcelable p : known)
+                  if (p instanceof AppWidgetProviderInfo) {
+                    AppWidgetProviderInfo info = (AppWidgetProviderInfo) p;
+                    all.add(info);
+                    addProviderIdentity(seen, info);
+                  }
+              boolean added = false;
+              for (AppWidgetProviderInfo info : ours)
+                if (seen.add(providerIdentity(info))) {
+                  all.add(info);
+                  added = true;
+                }
+              if (!added) return result;
+              Bundle list = result instanceof Bundle ? new Bundle((Bundle) result) : new Bundle();
+              list.putParcelableArray("result", all.toArray(new AppWidgetProviderInfo[0]));
+              return list;
+            }
+            return result;
+          }
           if ("get_widget_info".equals(method)) {
             AppWidgetProviderInfo info = in == null ? null : widget(in.getInt("type"));
             if (info == null) return result;
@@ -388,6 +450,271 @@ final class PanelWidgetHooks {
         });
   }
 
+  /** EX 17.0.55: widgets=true only. Keep stock cards untouched and append missing general app widgets. */
+  private static void installEx(ClassLoader cl) throws Exception {
+    exLow = false;
+    exWide = false;
+    Method load = HookEnv.pinnedMethod(cl, "Nq.g", "a", List.class);
+    if (load.getReturnType() != void.class) throw new NoSuchMethodException("EX panel card list");
+    Class<?> model = cl.loadClass("pantanal.app.bean.CardConfigInfo");
+    checkExModel(model);
+    try {
+      installWidgetProviderCalls(true);
+      HookEnv.hook(
+          load,
+          chain -> {
+            if (!exPanel) return chain.proceed();
+            Object arg = chain.getArg(0);
+            if (!(arg instanceof List)) return chain.proceed();
+            List<Object> all = withWidgetsEx((List<?>) arg, model);
+            return all == null ? chain.proceed() : chain.proceed(new Object[] {all});
+          });
+    } catch (Exception | LinkageError e) {
+      HookEnv.error("Panel EX widgets", e);
+      exLow = false;
+      exWide = false;
+      clearExActive();
+      return;
+    }
+    boolean lowOk = false, wideOk = false;
+    try {
+      wideOk = installExLow(cl);
+      lowOk = true;
+      HookEnv.info("Panel EX low widgets ready");
+    } catch (Exception | LinkageError e) {
+      HookEnv.error("Panel EX low widgets skipped", e);
+    }
+    exLow = lowOk;
+    exWide = lowOk && wideOk;
+    exPanel = true;
+    HookEnv.info("Panel EX widget list ready");
+  }
+
+  private static boolean installExLow(ClassLoader cl) throws Exception {
+    Class<?> from = cl.loadClass("com.oplus.card.display.domain.From");
+    Method emptyPlace = emptyPlaceMethod(cl, from);
+    if (emptyPlace.getReturnType() != void.class || Modifier.isStatic(emptyPlace.getModifiers()))
+      throw new NoSuchMethodException("EX empty place method shape");
+    emptyPlaceListIndex(emptyPlace.getParameterTypes(), from);
+    installLowPlace(cl, true);
+    offerEmptyPlace(cl, true);
+    arrange(HookEnv.pinnedMethod(cl, "fx.j", "a", ArrayList.class), "displayInfo", true);
+    boolean pickerInstalled = false;
+    try {
+      Class<?> success = HookEnv.pinned(cl, "Kq.a");
+      Class<?> update = HookEnv.pinned(cl, "Kq.c");
+      Method fill = HookEnv.pinnedMethod(cl, "An.o", "p", update);
+      Field list = HookEnv.pinnedField(cl, "Kq.a", "a"); // DEX: Qa.a.a is Object, holds List<CardConfig> in Ta.g.a.
+      if (fill.getReturnType() != void.class || Modifier.isStatic(fill.getModifiers())
+          || Modifier.isStatic(list.getModifiers()) || list.getType() != Object.class)
+        throw new NoSuchMethodException("EX picker shape");
+      list.setAccessible(true);
+      HookEnv.hook(
+          fill,
+          chain -> {
+            if (!exLow || !exWide) return chain.proceed();
+            Object got = chain.getArg(0);
+            if (!success.isInstance(got)) return chain.proceed();
+            List<?> cards = (List<?>) list.get(got);
+            if (cards == null) return chain.proceed();
+            List<Object> shown = new ArrayList<>(cards);
+            boolean changed = false;
+            for (int i = 0; i < shown.size(); i++) {
+              Object card = shown.get(i);
+              int type = (int) get(card, "type");
+              if ((int) get(card, "size") == WIDE && isExActive(type)) {
+                shown.set(i, copy(card));
+                set(shown.get(i), "size", usual(WIDE));
+                changed = true;
+              }
+            }
+            if (!changed) return chain.proceed();
+            got = copy(got);
+            list.set(got, shown);
+            return chain.proceed(new Object[] {got});
+          });
+      pickerInstalled = true;
+    } catch (ReflectiveOperationException | RuntimeException optionalPicker) {
+      HookEnv.info("Panel EX 4x1 picker skipped: " + optionalPicker);
+    }
+    return pickerInstalled;
+  }
+
+  static void checkExModel(Class<?> model) throws NoSuchFieldException {
+    for (String name : EX_FIELDS) {
+      Field f = fieldIn(model, name);
+      if (f == null) throw new NoSuchFieldException("EX panel card " + name);
+    }
+    if (model.getDeclaredField("type").getType() != int.class
+        || model.getDeclaredField("size").getType() != int.class
+        || model.getDeclaredField("name").getType() != String.class
+        || model.getDeclaredField("packageName").getType() != String.class
+        || model.getDeclaredField("componentName").getType() != String.class
+        || model.getDeclaredField("reservedFlag").getType() != int.class
+        || model.getDeclaredField("displayArea").getType() != int.class)
+      throw new NoSuchFieldException("EX panel card shape");
+  }
+
+  private static Field fieldIn(Class<?> type, String name) {
+    for (Class<?> c = type; c != null; c = c.getSuperclass())
+      try {
+        return c.getDeclaredField(name);
+      } catch (NoSuchFieldException ignored) {
+      }
+    return null;
+  }
+
+  static int exPanelSize(int minWidthPx, int minHeightPx, float density) {
+    if (density <= 0) return 1;
+    float width = minWidthPx / density, height = minHeightPx / density;
+    return height > 160 ? 3 : width > 180 ? 2 : 1;
+  }
+
+  static boolean exOffersSize(int size, boolean lowProvider, boolean low, boolean wide) {
+    if (size >= 1 && size <= 3) return true;
+    if (!low || !lowProvider) return false;
+    if (size == LOW) return true;
+    return size == WIDE && wide;
+  }
+
+  static int exSavedSize(int saved, int fallback) {
+    return exSavedSize(saved, fallback, false, false, false);
+  }
+
+  static int exSavedSize(int saved, int fallback, boolean lowProvider, boolean low, boolean wide) {
+    return exOffersSize(saved, lowProvider, low, wide) ? saved : fallback;
+  }
+
+  private static int exSize(int type, AppWidgetProviderInfo info) {
+    float density = HookEnv.application().getResources().getDisplayMetrics().density;
+    int own = exPanelSize(info.minWidth, info.minHeight, density);
+    return exSavedSize(sizes().getInt(String.valueOf(type), own), own, isLow(info), exLow, exWide);
+  }
+
+  static boolean exDuplicate(
+      Set<String> packages, Set<String> providers, String pkg, String providerKey, String className) {
+    return packages.contains(pkg) || providers.contains(providerKey) || providers.contains(className);
+  }
+
+  private static void clearExActive() {
+    synchronized (EX_LOCK) {
+      EX_ACTIVE.clear();
+    }
+  }
+
+  static List<Object> withWidgetsEx(List<?> cards, Class<?> model) {
+    Context context = HookEnv.application();
+    if (cards == null || context == null) {
+      clearExActive();
+      return null;
+    }
+    try {
+      for (Object card : cards) if (!model.isInstance(card)) {
+        clearExActive();
+        return null;
+      }
+      Set<String> packages = new HashSet<>(), providers = new HashSet<>();
+      Set<Integer> stockTypes = new HashSet<>();
+      for (Object card : cards) {
+        addString(packages, get(card, "packageName"));
+        addString(packages, get(card, "bizPkgName"));
+        Object stockType = get(card, "type");
+        if (stockType instanceof Integer) stockTypes.add((Integer) stockType);
+        String component = (String) get(card, "componentName");
+        if (!TextUtils.isEmpty(component)) {
+          providers.add(component);
+          int slash = component.indexOf('/');
+          if (slash >= 0) providers.add(component.substring(slash + 1));
+        }
+      }
+      List<Object> all = new ArrayList<>(cards.size() + 4);
+      all.addAll(cards);
+      Map<Integer, ComponentName> active = new HashMap<>();
+      appendWidgetsEx(context, all, model, packages, providers, stockTypes, active);
+      synchronized (EX_LOCK) {
+        EX_ACTIVE.clear();
+        EX_ACTIVE.putAll(active);
+      }
+      return all.size() == cards.size() ? null : all;
+    } catch (Exception | LinkageError e) {
+      HookEnv.error("Panel EX widget list", e);
+      clearExActive();
+      return null;
+    }
+  }
+
+  private static void addString(Set<String> set, Object value) {
+    if (value instanceof String && !((String) value).isEmpty()) set.add((String) value);
+  }
+
+  private static void appendWidgetsEx(
+      Context context, List<Object> all, Class<?> model, Set<String> packages, Set<String> providers,
+      Set<Integer> stockTypes, Map<Integer, ComponentName> active)
+      throws ReflectiveOperationException {
+    PackageManager manager = context.getPackageManager();
+    Map<File, Supplier<Drawable>> pictures = new HashMap<>();
+    Set<String> seen = new HashSet<>(providers);
+    for (AppWidgetProviderInfo info : widgets(null)) {
+      ComponentName provider = info == null ? null : info.provider;
+      if (provider == null) continue;
+      String pkg = provider.getPackageName(), className = provider.getClassName();
+      String key = provider.flattenToString();
+      if (pkg == null || className == null || exDuplicate(packages, providers, pkg, key, className) || !seen.add(key))
+        continue;
+      ApplicationInfo app = app(pkg);
+      if (app == null || !app.enabled || (app.flags & ApplicationInfo.FLAG_SUSPENDED) != 0) continue;
+      try {
+        ActivityInfo activity = info.getActivityInfo();
+        if (activity != null && !activity.enabled) continue;
+        CharSequence label = info.loadLabel(manager);
+        String name = label == null ? null : label.toString();
+        if (TextUtils.isEmpty(name)) continue;
+        int type = type(provider, stockTypes);
+        if (stockTypes.contains(type)) continue;
+        String[] images = widgetImages(context, manager, app, info, pkg, pictures);
+        Object card = blank(model);
+        int size = exSize(type, info);
+        set(card, "type", type);
+        set(card, "groupId", FIRST_TYPE | pkg.hashCode() & 0xFFFFF);
+        set(card, "groupTitle", app.loadLabel(manager).toString());
+        set(card, "groupIcon", images[0]);
+        set(card, "groupOrder", 0);
+        set(card, "orderInGroup", 0);
+        set(card, "category", WIDGET);
+        set(card, "displayArea", PANEL_ONLY);
+        set(card, "size", size);
+        set(card, "name", name);
+        set(card, "packageName", pkg);
+        set(card, "componentName", className);
+        set(card, "bizPkgName", "");
+        set(card, "preview", images[1]);
+        set(card, "previewSw480", images[1]);
+        set(card, "defaultSubscribed", 0);
+        set(card, "reservedFlag", 0);
+        set(card, "resizable", false);
+        set(card, "operatingIcon", 0);
+        set(card, "minWidth", info.minWidth);
+        set(card, "minHeight", info.minHeight);
+        set(card, "dragonFlyType", 0);
+        set(card, "dragonFlySecure", false);
+        set(card, "showTitle", 0);
+        set(card, "isDarkStyle", false);
+        set(card, "showWhenLocked", false);
+        set(card, "cardMaintainProto", null);
+        for (String text : new String[] {
+          "desc", "serviceId", "settingUrl", "loadingIcon", "loadingBgIcon", "dragonFlyService",
+          "skeletonPicPath", "skeletonDarkPicPath", "loadFailPicPath", "loadFailDp", "miniAppIcon",
+          "instantCardUrl", "extras"
+        }) set(card, text, "");
+        all.add(card);
+        active.put(type, provider);
+      } catch (ReflectiveOperationException | RuntimeException e) {
+        HookEnv.error("Panel EX widget " + pkg, e);
+      }
+    }
+    if (!pictures.isEmpty()) new Thread(() -> draw(new File(context.getCacheDir(), PICTURES), pictures)).start();
+  }
+
   private static String[] widgetImages(
       Context context, PackageManager packages, ApplicationInfo app, AppWidgetProviderInfo info, String pkg,
       Map<File, Supplier<Drawable>> pictures) {
@@ -404,6 +731,45 @@ final class PanelWidgetHooks {
       preview = "file://" + drawn;
     }
     return new String[] {"file://" + icon, preview};
+  }
+
+  private static Object blank(Class<?> model) throws ReflectiveOperationException {
+    try {
+      Constructor<?> empty = model.getDeclaredConstructor();
+      empty.setAccessible(true);
+      return empty.newInstance();
+    } catch (NoSuchMethodException missingConstructor) {
+      Class<?> unsafe = Class.forName("sun.misc.Unsafe");
+      return unsafe.getMethod("allocateInstance", Class.class)
+          .invoke(HookEnv.field(unsafe, "theUnsafe").get(null), model);
+    }
+  }
+
+  private static void addProviderIdentity(Set<String> set, Parcelable p) {
+    if (!(p instanceof AppWidgetProviderInfo)) return;
+    AppWidgetProviderInfo info = (AppWidgetProviderInfo) p;
+    if (info.provider != null) set.add(providerIdentity(info));
+  }
+
+  private static String providerIdentity(AppWidgetProviderInfo info) {
+    return info.provider == null ? "" : info.provider.flattenToString();
+  }
+
+  private static List<AppWidgetProviderInfo> exActiveWidgets(String pkg) {
+    List<ComponentName> active;
+    synchronized (EX_LOCK) {
+      if (EX_ACTIVE.isEmpty()) return List.of();
+      active = new ArrayList<>(EX_ACTIVE.values());
+    }
+    List<AppWidgetProviderInfo> out = new ArrayList<>();
+    for (AppWidgetProviderInfo info : widgets(null)) {
+      String p = info.provider == null ? null : info.provider.getPackageName();
+      if (p == null || (pkg != null && !pkg.equals(p)) || !active.contains(info.provider)) continue;
+      ApplicationInfo application = app(p);
+      if (application == null || !application.enabled || (application.flags & ApplicationInfo.FLAG_SUSPENDED) != 0) continue;
+      out.add(info);
+    }
+    return out;
   }
 
   private static void installKorean(ClassLoader cl) throws Exception {
@@ -781,22 +1147,27 @@ final class PanelWidgetHooks {
    * The panel moves 2x2 cards up to fill its lines, and when their number is odd, it puts a "위젯 추가" place after the
    * last one. This makes 2x1 cards count as 2x2 and 4x1 as 4x2, and gives the place the height of the card before it.
    */
-  private static void offerEmptyPlace(ClassLoader cl) throws Exception {
+  private static void offerEmptyPlace(ClassLoader cl, boolean exOnly) throws Exception {
     AtomicBoolean low = new AtomicBoolean();
     AtomicReference<Runnable> fit = new AtomicReference<>(() -> {});
     ThreadLocal<Map<Object, Object>> filling = new ThreadLocal<>();
     // Fills the lines, then calls the next one, which puts the original cards back.
-    Method emptyPlace = HookEnv.pinnedMethod(cl, "kx.f", "c", cl.loadClass("com.oplus.card.display.domain.From"), List.class);
+    Class<?> from = cl.loadClass("com.oplus.card.display.domain.From");
+    Method emptyPlace = emptyPlaceMethod(cl, from);
+    int listIndex = emptyPlaceListIndex(emptyPlace.getParameterTypes(), from);
     if (emptyPlace.getReturnType() != void.class || Modifier.isStatic(emptyPlace.getModifiers()))
       throw new NoSuchMethodException("kx.f.c");
     HookEnv.hook(
         emptyPlace,
         chain -> {
+          if (exOnly && !exLow) return chain.proceed();
           Map<Object, Object> originals = new IdentityHashMap<>();
-          List<Object> counted = usual((List<?>) chain.getArg(1), null, originals);
+          List<Object> counted = usual((List<?>) chain.getArg(listIndex), null, originals);
           filling.set(originals);
           try {
-            return chain.proceed(new Object[] {chain.getArg(0), counted});
+            Object[] args = chain.getArgs().toArray();
+            args[listIndex] = counted;
+            return chain.proceed(args);
           } finally {
             filling.remove();
           }
@@ -804,6 +1175,7 @@ final class PanelWidgetHooks {
     HookEnv.hook(
         HookEnv.pinnedMethod(cl, "kx.f", "a", ArrayList.class),
         chain -> {
+          if (exOnly && !exLow) return chain.proceed();
           @SuppressWarnings("unchecked")
           List<Object> cards = (List<Object>) chain.getArg(0);
           Map<Object, Object> originals = filling.get() == null ? new IdentityHashMap<>() : filling.get();
@@ -821,6 +1193,7 @@ final class PanelWidgetHooks {
         HookEnv.pinned(cl, "Yw.h").getDeclaredConstructor(Context.class),
         chain -> {
           Object result = chain.proceed();
+          if (exOnly && !exLow) return result;
           View view = (View) chain.getThisObject();
           int[] full = {0};
           Runnable size =
@@ -848,12 +1221,35 @@ final class PanelWidgetHooks {
         });
   }
 
+  /** CN takes (From, List); EX reversed them to (List, From). */
+  private static Method emptyPlaceMethod(ClassLoader cl, Class<?> from) throws ReflectiveOperationException {
+    try {
+      return HookEnv.pinnedMethod(cl, "kx.f", "c", from, List.class);
+    } catch (NoSuchMethodException oldOrder) {
+      try {
+        return HookEnv.pinnedMethod(cl, "kx.f", "c", List.class, from);
+      } catch (NoSuchMethodException swapped) {
+        swapped.addSuppressed(oldOrder);
+        throw swapped;
+      }
+    }
+  }
+
+  static int emptyPlaceListIndex(Class<?>[] parameters, Class<?> from) throws NoSuchMethodException {
+    if (parameters.length == 2) {
+      if (parameters[0] == from && parameters[1] == List.class) return 1;
+      if (parameters[0] == List.class && parameters[1] == from) return 0;
+    }
+    throw new NoSuchMethodException("kx.f.c parameters");
+  }
+
   /** The recommended area sorts and cuts its cards by size too, with their sizes in this part of them. */
-  private static void arrange(Method sort, String part) {
+  private static void arrange(Method sort, String part, boolean exOnly) {
     int list = sort.getParameterCount() - 1;
     HookEnv.hook(
         sort,
         chain -> {
+          if (exOnly && !exLow) return chain.proceed();
           Map<Object, Object> originals = new IdentityHashMap<>();
           Object[] args = chain.getArgs().toArray();
           args[list] = usual((List<?>) args[list], part, originals);
@@ -898,7 +1294,19 @@ final class PanelWidgetHooks {
     int cardSize = (int) size(card).get(card);
     int type = HookEnv.pinned(card.getClass().getClassLoader(), DISPLAY).isInstance(card)
         ? displayValue(card, "d") : HookEnv.field(card.getClass(), "type").getInt(card);
+    if (exPanel) return exLowSelected(type, cardSize, exLow, isExActive(type));
     return cardSize >= LOW && type >= FIRST_TYPE;
+  }
+
+  static boolean exLowSelected(int type, int cardSize, boolean lowOn, boolean active) {
+    return lowOn && active && cardSize >= LOW && type >= FIRST_TYPE;
+  }
+
+  private static boolean isExActive(int type) {
+    if (!exPanel) return false;
+    synchronized (EX_LOCK) {
+      return EX_ACTIVE.containsKey(type);
+    }
   }
 
   /** Two 2x1 cards and the gap fill a 2x2 card. */
@@ -1026,25 +1434,36 @@ final class PanelWidgetHooks {
   private static AppWidgetProviderInfo widget(int type) {
     if (type < FIRST_TYPE) return null;
     ComponentName target = null;
-    SharedPreferences saved = HookEnv.application().getSharedPreferences("spectrum_widgets", Context.MODE_PRIVATE);
-    for (Map.Entry<String, ?> entry : saved.getAll().entrySet())
-      if (entry.getValue() instanceof Integer && (Integer) entry.getValue() == type) {
-        target = ComponentName.unflattenFromString(entry.getKey());
-        break;
+    if (exPanel) {
+      synchronized (EX_LOCK) {
+        target = EX_ACTIVE.get(type);
       }
-    if (target == null) return null;
+      if (target == null) return null;
+    } else {
+      SharedPreferences saved = HookEnv.application().getSharedPreferences("spectrum_widgets", Context.MODE_PRIVATE);
+      for (Map.Entry<String, ?> entry : saved.getAll().entrySet())
+        if (entry.getValue() instanceof Integer && (Integer) entry.getValue() == type) {
+          target = ComponentName.unflattenFromString(entry.getKey());
+          break;
+        }
+      if (target == null) return null;
+    }
     for (AppWidgetProviderInfo info : widgets(null)) if (target.equals(info.provider)) return info;
     return null;
   }
 
   /** The panel saves cards by number, so a widget keeps the number it got first. */
-  private static synchronized int type(ComponentName widget) {
+  private static int type(ComponentName widget) {
+    return type(widget, Set.of());
+  }
+
+  private static synchronized int type(ComponentName widget, Set<Integer> reserved) {
     SharedPreferences saved =
         HookEnv.application().getSharedPreferences("spectrum_widgets", Context.MODE_PRIVATE);
     String key = widget.flattenToString();
     int type = saved.getInt(key, 0);
     if (type >= FIRST_TYPE) return type;
-    Set<Integer> used = new HashSet<>();
+    Set<Integer> used = new HashSet<>(reserved);
     for (Object value : saved.getAll().values()) if (value instanceof Integer) used.add((Integer) value);
     int next = FIRST_TYPE;
     while (used.contains(next)) next++;

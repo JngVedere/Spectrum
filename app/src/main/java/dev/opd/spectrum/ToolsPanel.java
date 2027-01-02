@@ -138,8 +138,10 @@ final class ToolsPanel {
             }
             onOpen(R.id.launcherTab, () -> leftPage(null));
             plain(R.id.launcherPage, R.string.panel_title, tr("앱 위젯 추가 허용"), "panel",
-                    tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요."),
-                    tr("껐습니다. 추가한 앱 위젯은 패널에서 빠집니다."),
+                    Firmware.china() ? tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.")
+                            : tr("켰습니다. Shelf의 + 목록에서 앱 위젯을 추가하세요. 새로 설치한 앱은 Shelf를 다시 시작해야 보입니다."),
+                    Firmware.china() ? tr("껐습니다. 추가한 앱 위젯은 패널에서 빠집니다.")
+                            : tr("껐습니다. 추가한 앱 위젯은 Shelf에서 빠집니다."),
                     Features.shows("widgets"));
             grid = toggle(card(R.id.launcherPage, R.string.grid_title), tr("레이아웃 제한 풀기 (6x4 ~ 10x6)"),
                     on -> grid("gridset " + (on ? 1 : 0)));

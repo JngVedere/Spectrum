@@ -178,7 +178,9 @@ final class SettingsRows {
                 left.value = first("leftpage", "stock");
                 if (has("leftpage", "missing")) left.status(tr("Vector 대상에 홈 화면이 없습니다. 다른 항목을 골랐다가 다시 고르면 추가할 수 있습니다."));
                 if (has("leftpage", "Left page stock")) left.status(tr("Discover를 연결하지 못해 순정 홈 화면을 사용합니다."));
-                if (Features.shows("widgets")) toggle("panel", R.string.panel_title, "panelset").done = tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.");
+                if (Features.shows("widgets")) toggle("panel", R.string.panel_title, "panelset").done = Firmware.china()
+                        ? tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.")
+                        : tr("켰습니다. Shelf의 + 목록에서 앱 위젯을 추가하세요. 새로 설치한 앱은 Shelf를 다시 시작해야 보입니다.");
                 Row grid = toggle("grid", R.string.grid_title, "gridset");
                 grid.done = tr("켰습니다. 홈 화면을 길게 눌러 ‘레이아웃’에서 원하는 크기를 고르세요.");
                 if (has("grid", "Tablet grid missing")) grid.status(tr("설치된 런처 버전에서 레이아웃 제한을 찾지 못했습니다."));

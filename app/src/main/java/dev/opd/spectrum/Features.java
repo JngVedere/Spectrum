@@ -139,7 +139,7 @@ final class Features {
         both("bg.services", R.string.background_title).listed().saved("keepset services", "백그라운드 · 서비스 유지").recommended("1");
         both("hideroot", R.string.hide_root_title).listed().saved("hiderootset", "루팅 숨기기").recommended("1");
         both("entry", R.string.entry_title).listed().saved("entryset", "설정 앱에 Spectrum 표시").recommended("1");
-        china("widgets", R.string.panel_title).saved("panelset", "위젯 모아보기에 앱 위젯").recommended("1");
+        both("widgets", R.string.panel_title).saved("panelset", "위젯 모아보기에 앱 위젯").recommended("1");
         both("grid", R.string.grid_title).listed().saved("gridset", "태블릿 홈 화면 레이아웃").recommended("1");
         both("leftpage", R.string.left_page_title).listed().saved(LeftPage.COMMAND, "홈 화면 왼쪽 페이지", "stock|google|none", Firmware.china() ? "stock" : "google");
 

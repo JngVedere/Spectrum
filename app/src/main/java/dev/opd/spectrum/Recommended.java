@@ -19,6 +19,7 @@ final class Recommended {
     /** Those this ROM shows. */
     static Map<String, String> options() {
         return OPTIONS.entrySet().stream().filter(option -> Features.shows(option.getKey()))
+                .filter(option -> Firmware.china() || !option.getKey().equals("widgets")) // EX opts in manually.
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 

@@ -66,7 +66,7 @@ final class SettingsBackup {
     }
 
     private static String featureLabel(String key, Features.Saved item) {
-        return tr(item.label());
+        return !Firmware.china() && key.equals("widgets") ? tr("Shelf에 앱 위젯") : tr(item.label());
     }
 
     static String title(String feature) {

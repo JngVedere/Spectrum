@@ -490,7 +490,7 @@ final class Dashboard {
         }
         if (LAB && Features.shows("widgets")) {
             section(tr("홈 화면"), R.drawable.nav_launcher, R.color.launcher_folder, R.id.launcherTab);
-            card(activity.getString(R.string.panel_title), help(R.string.panel_help),
+            card(activity.getString(FeatureMeta.wording(R.string.panel_title)), help(R.string.panel_help),
                     DeviceOptions.toggleStatus(panel), R.id.launcherTab, R.string.panel_title,
                     change(on -> root.tool("panelset " + (on ? 1 : 0))));
         }

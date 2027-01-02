@@ -55,7 +55,9 @@ final class FeatureMeta {
     /** Global-ROM wording overrides for individual string resources. */
     private static final Map<Integer, Integer> GLOBAL_TEXT = Map.of(
             R.string.google_services_info, R.string.google_services_info_global,
-            R.string.left_page_info, R.string.left_page_info_global);
+            R.string.left_page_info, R.string.left_page_info_global,
+            R.string.panel_title, R.string.panel_title_global,
+            R.string.panel_help, R.string.panel_help_global);
 
     static {
         Map<Integer, Card> cards = new LinkedHashMap<>();
@@ -78,7 +80,7 @@ final class FeatureMeta {
                 // Launcher
                 rom(R.string.left_page_title, R.id.launcherTab, R.string.left_page_help, R.string.left_page_info,
                         R.string.left_page_info_global, R.string.left_page_warn, true, true, true),
-                plain(R.string.panel_title, R.id.launcherTab, R.string.panel_help, R.string.panel_info, R.string.panel_warn, true),
+                rom(R.string.panel_title, R.id.launcherTab, R.string.panel_help, R.string.panel_info, R.string.panel_info_global, R.string.panel_warn, false, true, false),
                 plain(R.string.grid_title, R.id.launcherTab, R.string.grid_help, R.string.grid_info, R.string.grid_warn, true),
                 plain(R.string.dock_title, R.id.launcherTab, R.string.dock_help, R.string.dock_info, R.string.dock_warn, true),
                 // Display & theme

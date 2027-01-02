@@ -101,6 +101,9 @@
     <string name="panel_help">Adds ordinary app widgets to the page left of the home screen.</string>
     <string name="panel_info"># Adding\nChoose from the + list of the panel or the widget list of the home screen.\n# Size\nHold an added widget to resize it. Stock OPPO cards only have fixed sizes.\n# Recommended\nTurn on the recommended services in the panel\'s settings to see widgets of the apps you used most in the last 7 days.\n# Not in the list\n- Widgets that need a setup screen\n- Cards of disabled apps. Cards already on the panel stay.\n- Newly installed apps. They show once the panel has restarted.</string>
     <string name="panel_warn">A change restarts the panel.</string>
+    <string name="panel_title_global">App widgets in Shelf</string>
+    <string name="panel_help_global">Adds ordinary app widgets to Shelf\'s + list.</string>
+    <string name="panel_info_global"># Adding\nChoose ordinary app widgets from Shelf\'s + list.\n# Not in the list\n- Widgets that need a setup screen\n- Widgets of apps that already have a card\n# When it applies\nRestart Shelf to show the + list and newly installed apps.</string>
     <string name="grid_title">Tablet home screen layout</string>
     <string name="grid_help">Lets you choose home screen sizes up to 10x6 instead of only 6x4.</string>
     <string name="grid_info"># Choosing a size\nHold the home screen and choose under “Layout”. In portrait the two numbers swap.\n6x4, 6x5, 7x5, 8x4, 8x5, 8x6, 10x6\n# Turning it off\nThe home screen goes back to 6x4. Turning it on again brings back the size and icon positions.\n# Normal restart\nWithout root the home screen shows as 6x4. Your own comes back after you root again and soft reboot.</string>
