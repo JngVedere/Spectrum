@@ -9,6 +9,7 @@
 - On the tabs, features marked **Zygisk Next** and **Vector** beside their title need both modules turned on. If one is missing or off, Spectrum tells you once when you open the app.
 - Features that hook into apps also show **OK (정상)** or **Needs checking (검사 필요)**. Tap it to see the apps and their versions. [Compatibility](compatibility.md#app-compatibility-of-each-feature) explains the marks.
 - When you come back to Spectrum from another app, it reads the open tab again.
+- Press **Back** twice within two seconds to close Spectrum.
 - Most switches are saved as soon as you tap them. Features that need a restart are listed in [Setup](setup.md#when-do-i-have-to-restart).
 - If an app the feature needs is not in Vector's scope yet, Spectrum first asks which apps to add. **Accept (수락)** adds them and turns the feature on; **Cancel (취소)** changes nothing. It does not ask if they are all in scope. Netflix HDR, widget page integration on the China ROM (unless Korean text fixes still need it) and device pictures remove their app from scope when turned off. On the global ROM, turning off app widgets leaves Shelf's scope and widget binding permission alone.
 - **Soft reboot (소프트 재부팅)** is always at the bottom of the menu. While an option you changed is waiting for a soft reboot, the button gets a warning outline and its name and tooltip say **Needs a soft reboot (소프트 재부팅 필요)**; tapping it then adds a line above the question saying some changed options need a soft reboot.
