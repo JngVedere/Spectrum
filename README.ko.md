@@ -42,8 +42,8 @@ OPPO Pad Mini 중국판을 글로벌판처럼, 또는 그보다 편하게.<br>�
 | [성능](docs/usage.md#performance-성능) | GPU 최소 클럭, 백그라운드 유지, Wi-Fi 저지연 |
 | [시스템](docs/usage.md#system-시스템) | 루팅 숨기기, 시스템 업데이트 막기, 설정 앱에 표시, 신뢰 Wi-Fi 잠금 해제, 설정 백업 |
 | [개발자 설정](docs/usage.md#developer-개발자-설정) (숨김) | 게임 프레임 보간, 뒷면 두 번 두드리기, 전화 문자 연동 |
-| [설정](docs/usage.md#settings-설정) | 언어, 앱 업데이트 |
-| [라이선스](docs/usage.md#licenses-라이선스) | 오픈소스 라이선스 |
+| [설정](docs/usage.md#settings-설정) | 언어, 추천 옵션, 삭제 |
+| [정보](docs/usage.md#about-정보) | 앱 업데이트, 제보하기, 오픈소스 라이선스 |
 
 ## 요구 사항
 

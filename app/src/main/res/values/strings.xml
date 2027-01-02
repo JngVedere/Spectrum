@@ -219,7 +219,7 @@
     <string name="notice">It can cause more heat and battery use. A full reboot removes it.</string>
     <string name="gpu_info"># Minimum clock\nKeeps the GPU from going slower than the value you choose. “Set by the system” is the default.\nTry a higher one when the frame rate of a game is uneven. How much it helps depends on the game.\n# Inter-frame power saving (IFPC)\nRests the GPU between frames to save battery.\n# After a full reboot\nBoth go back to the default.\n# After a soft reboot\nBoth stay.</string>
     <string name="settings">Settings</string>
-    <string name="licenses">Licenses</string>
+    <string name="licenses">About</string>
     <string name="developer">Developer</string>
     <string name="language_title">Language</string>
     <string name="language_help">Changes the language of Spectrum. What Spectrum adds to other apps and the system follows the language of the device.</string>
@@ -229,6 +229,8 @@
     <string name="update_title">App update</string>
     <string name="update_found">Update available</string>
     <string name="update_version">Current version %1$s\nBuild number %2$s</string>
+    <string name="feedback_title">Feedback</string>
+    <string name="feedback_help">Report a problem or compatibility result as a GitHub issue.</string>
     <string name="uninstall_title">Uninstall Spectrum</string>
     <string name="uninstall_help">Returns everything Spectrum changed to stock, then uninstalls it.</string>
     <string name="open_source_title">Open source licenses</string>

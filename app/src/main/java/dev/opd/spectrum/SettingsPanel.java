@@ -41,7 +41,7 @@ final class SettingsPanel {
     private int taps;
     private Toast told;
 
-    SettingsPanel(HostActivity activity, Executor worker, Runnable recommend, Runnable uninstall) {
+    SettingsPanel(HostActivity activity, Executor worker, Runnable recommend, Runnable uninstall, Runnable feedback) {
         this.activity = activity;
         this.worker = worker;
         language();
@@ -49,7 +49,9 @@ final class SettingsPanel {
             View options = card(R.id.settingsPage, R.string.recommend_title, tr("추천 옵션 %s개 중 아직 쓰지 않는 것을 목록에서 확인하고 한 번에 적용합니다.", Recommended.options().size()));
             Controls.button(Controls.row(options.findViewById(R.id.toolControls)), activity.getString(R.string.recommend_use), recommend);
         }
-        View update = card(R.id.settingsPage, R.string.update_title, "");
+        View remove = card(R.id.settingsPage, R.string.uninstall_title, activity.getString(R.string.uninstall_help));
+        Controls.button(Controls.row(remove.findViewById(R.id.toolControls)), tr("모두 끄고 삭제"), uninstall);
+        View update = card(R.id.licensesPage, R.string.update_title, "");
         TextView version = update.findViewById(R.id.toolHelp);
         version.setTextAppearance(R.style.Copy_Title_Item);
         version.setMinHeight(size(R.dimen.size_touch));
@@ -68,8 +70,9 @@ final class SettingsPanel {
         title = update.findViewById(R.id.toolTitle);
         status = update.findViewById(R.id.toolStatus);
         check = Controls.button(Controls.row(update.findViewById(R.id.toolControls)), tr("업데이트 확인"), this::check);
-        View remove = card(R.id.settingsPage, R.string.uninstall_title, activity.getString(R.string.uninstall_help));
-        Controls.button(Controls.row(remove.findViewById(R.id.toolControls)), tr("모두 끄고 삭제"), uninstall);
+        View report = card(R.id.licensesPage, R.string.feedback_title, activity.getString(R.string.feedback_help));
+        Controls.info(report.findViewById(R.id.toolTitle), R.string.support_report);
+        Controls.button(Controls.row(report.findViewById(R.id.toolControls)), tr("GitHub에 제보하기"), feedback);
         LinearLayout list = card(R.id.licensesPage, R.string.open_source_title, activity.getString(R.string.open_source_help)).findViewById(R.id.toolControls);
         row(list, new OpenSource("Spectrum", tr("이 앱"), "GPL-3.0", "https://github.com/" + Updates.REPO, "licenses/GPL-3.0.txt"));
         heading(list, R.string.open_source_used);
@@ -103,7 +106,7 @@ final class SettingsPanel {
         activity.<LinearLayout>findViewById(R.id.notice).removeAllViews();
         notice = null;
         if (release == null || release.version().equals(prefs.getString("ignored", ""))) return;
-        notice = card(R.id.notice, R.string.update_found, tr("새 버전 %s  ·  현재 버전 %s\n무시하면 다음 버전까지 숨깁니다. 설정 탭에서도 업데이트할 수 있습니다.",
+        notice = card(R.id.notice, R.string.update_found, tr("새 버전 %s  ·  현재 버전 %s\n무시하면 다음 버전까지 숨깁니다. 정보 탭에서도 업데이트할 수 있습니다.",
                 release.version(), BuildConfig.VERSION_NAME));
         LinearLayout row = Controls.row(notice.findViewById(R.id.toolControls));
         Controls.button(row, tr("무시"), () -> {

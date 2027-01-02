@@ -418,7 +418,7 @@ Saves Spectrum's settings to a JSON file and loads them again. When loading, it 
 
 ## Developer (개발자 설정)
 
-Experimental features that may not work well. The page is hidden: tap the version under **Settings > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turning off **Use developer settings (개발자 설정 사용)** turns off every feature on this page, disables their switches and selection buttons, and removes them from the overview counts. Open another tab to hide the page.
+Experimental features that may not work well. The page is hidden: tap the version under **About > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turning off **Use developer settings (개발자 설정 사용)** turns off every feature on this page, disables their switches and selection buttons, and removes them from the overview counts. Open another tab to hide the page.
 
 Each feature has its own switch. Turning it off keeps the selected games, back tap action or source devices for next time. Opening the page again does not turn anything on by itself.
 
@@ -462,10 +462,13 @@ To stop, turn off the link or developer settings, then restart Bluetooth. The ch
 Below the soft reboot button.
 
 - **Language (언어)**: follows the device, or is always Korean or English. Any device language other than Korean gives English. What Spectrum adds to other apps and the system, such as the entry in the power menu, follows the device instead. The same choice is under the app languages of the Settings app.
-- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases when you tap **Check for updates (업데이트 확인)**, also for a version you ignored on the overview. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
 - **Recommended options (추천 옵션)**: the same as on the overview, also after you hid it there.
 - **Uninstall Spectrum (Spectrum 삭제)**: returns everything to stock, then uninstalls the app. See [Uninstalling](upgrading.md#uninstalling).
 
-## Licenses (라이선스)
+## About (정보)
 
-Below the settings. Lists the projects whose code is used or that served as a reference, with their licenses.
+Below the settings.
+
+- **App update (앱 업데이트)**: shows the version and the build number (the first eight digits of the installed APK's SHA-256), and checks the GitHub releases when you tap **Check for updates (업데이트 확인)**, also for a version you ignored on the overview. If there is a new version, it downloads and installs it with root and opens the app again. It does not install an APK with a different signature or a lower version.
+- **Feedback (제보하기)**: opens the GitHub issue form with device, firmware, app versions and diagnostic details filled in.
+- **Open source licenses (오픈소스 라이선스)**: lists the projects whose code is used or that served as a reference, with their licenses.

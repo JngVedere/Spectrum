@@ -68,7 +68,23 @@ final class SupportCard {
         if (!device.date().isEmpty()) text.append(tr("\n확인한 날: %s", device.date()));
         if (device.reports() > 0) text.append(tr("\n제보: %s건", device.reports()));
         StringBuilder other = new StringBuilder();
+        List<String> unchecked = unchecked(other);
+        text.append(other);
+        text.append("\n# ").append(tr("제보하기")).append('\n').append(activity.getString(R.string.support_report));
+        new Popup(activity, R.drawable.nav_home, R.color.system_folder, device.level().label)
+                .note(Build.MODEL + "  ·  " + Build.DISPLAY).message(text)
+                .button(tr("GitHub에 제보하기"), () -> diagnosis.accept(found -> report(found, unchecked))).primary(tr("닫기"), () -> {}).show();
+    }
+
+    /** Opens the same GitHub issue form from the About page. */
+    void report() {
+        List<String> unchecked = unchecked(null);
+        diagnosis.accept(found -> report(found, unchecked));
+    }
+
+    private List<String> unchecked(StringBuilder summary) {
         List<String> unchecked = new ArrayList<>();
+        StringBuilder other = new StringBuilder();
         int installed = 0, checked = 0;
         PackageManager pm = activity.getPackageManager();
         for (Map.Entry<String, List<Support.AppVersion>> app : apps.entrySet()) {
@@ -84,17 +100,16 @@ final class SupportCard {
                 continue;
             }
             unchecked.add("  - " + app.getKey() + " " + info.versionName + " (" + info.getLongVersionCode() + ", build " + Support.print(info) + ")");
+            if (summary == null) continue;
             Support.AppVersion known = app.getValue().get(0);
             other.append("\n- ").append(info.applicationInfo.loadLabel(pm)).append(' ').append(info.versionName)
                     .append(app.getValue().stream().anyMatch(v -> v.code() == info.getLongVersionCode())
                             ? tr(" (번호만 같은 다른 빌드)") : tr(" (확인된 버전 %s)", known.name())).append(known.pinned() ? tr(" · 기능이 멈추기 쉬움") : "");
         }
-        text.append(tr("\n# 앱 버전\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.", installed, checked)).append(other);
-        text.append("\n# ").append(tr("제보하기")).append('\n').append(activity.getString(R.string.support_report));
+        if (summary != null)
+            summary.append(tr("\n# 앱 버전\n기능이 연결되는 앱 %1$s개 중 %2$s개가 확인된 버전입니다.", installed, checked)).append(other);
         unchecked.add(0, "- Hooked apps at a checked version: " + checked + " of " + installed);
-        new Popup(activity, R.drawable.nav_home, R.color.system_folder, device.level().label)
-                .note(Build.MODEL + "  ·  " + Build.DISPLAY).message(text)
-                .button(tr("GitHub에 제보하기"), () -> diagnosis.accept(found -> report(found, unchecked))).primary(tr("닫기"), () -> {}).show();
+        return unchecked;
     }
 
     /** Opens GitHub's form, in English like the repository; nothing is posted until the user does it there. */
