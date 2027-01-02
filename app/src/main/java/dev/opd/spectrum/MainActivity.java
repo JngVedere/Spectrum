@@ -308,10 +308,10 @@ public final class MainActivity extends HostActivity {
         }
         if (getResources().getBoolean(R.bool.wide)) {
             screen.setOrientation(LinearLayout.HORIZONTAL);
-            screen.bringChildToFront(content);
             content.setLayoutParams(new LinearLayout.LayoutParams(0, -1, 1));
             NavigationRail rail = findViewById(R.id.rail);
-            rail.setupVertical(findViewById(R.id.navigation), tabs, fixed);
+            rail.setupVertical(findViewById(R.id.navigation), tabs, fixed, screen, content,
+                    getPreferences(MODE_PRIVATE).getBoolean("railRight", false));
             content.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
                 int inset = Math.max(0, (r - l - getResources().getDimensionPixelSize(R.dimen.content_max_width)) / 2);
                 if (v.getPaddingLeft() != inset || v.getPaddingRight() != inset) v.setPadding(inset, 0, inset, 0);
@@ -354,6 +354,7 @@ public final class MainActivity extends HostActivity {
                 NavigationRail.rename(findViewById(R.id.opdTab), getString(inside ? R.string.opd_home : R.string.opd),
                         getDrawable(inside ? R.drawable.opd_home : R.drawable.nav_opd));
                 opd.style.frame(screen, inside);
+                if (getResources().getBoolean(R.bool.wide)) ((NavigationRail) findViewById(R.id.rail)).setInside(inside);
                 for (int i = 0; i < tabs.getChildCount(); i++) {
                     View item = tabs.getChildAt(i);
                     int id = item.getId();

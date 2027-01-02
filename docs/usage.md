@@ -4,7 +4,8 @@
 
 [← README](../README.md)
 
-- Pick a tab in the menu on the left. Long-press an icon to see its name.
+- Pick a tab in the navigation bar. Long-press an icon to see its name.
+- On wide windows, drag the three dots at the top of the navigation bar to the left or right edge (the screen previews the other side past the middle); tapping them moves it too. Inside OpdCTS they also move it up and down.
 - Tap the **i** beside a title for details. Yellow text is something to watch out for.
 - On the tabs, features marked **Zygisk Next** and **Vector** beside their title need both modules turned on. If one is missing or off, Spectrum tells you once when you open the app.
 - Features that hook into apps also show **OK (정상)** or **Needs checking (검사 필요)**. Tap it to see the apps and their versions. [Compatibility](compatibility.md#app-compatibility-of-each-feature) explains the marks.

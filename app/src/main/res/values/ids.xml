@@ -1,0 +1,5 @@
+<resources>
+    <item name="navHandle" type="id" />
+    <item name="navTop" type="id" />
+    <item name="navBottom" type="id" />
+</resources>

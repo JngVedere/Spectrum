@@ -112,6 +112,9 @@ final class OpdStyle {
         ((LinearLayout) bar).setDividerDrawable(inside ? line : activity.getDrawable(R.drawable.nav_divider));
         ColorStateList ink = inside ? new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{accent, secondary})
                 : activity.getColorStateList(R.color.tab_ink);
+        View handle = activity.findViewById(R.id.navHandle);
+        if (handle instanceof ImageView image)
+            image.setImageTintList(inside ? ColorStateList.valueOf(secondary) : activity.getColorStateList(R.color.tab_ink));
         for (int id : new int[]{R.id.opdTab, R.id.opdToolsTab, R.id.opdGuardTab, R.id.opdAdvancedTab, R.id.opdExit}) {
             TextView item = activity.findViewById(id);
             item.setTextColor(ink);
