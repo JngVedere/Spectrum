@@ -6,23 +6,56 @@ import java.util.Map;
 
 /**
  * Immutable, UI-free card display metadata shared by {@link ToolsPanel}, {@link Dashboard},
- * {@link SettingsRows} and {@link AppCheck}. Where a feature sits comes from {@link Features}.
+ * {@link SettingsRows} and {@link AppCheck}. Which ROM shows a feature and where it sits come
+ * from {@link Features}; ROM-dependent wording, warnings and module badges are evaluated at
+ * lookup time via {@link Firmware}.
  */
 final class FeatureMeta {
     private FeatureMeta() {}
 
     /** Display metadata for one card (identified by its title string resource). */
-    record Card(int title, int tab, int help, int info, int warn, boolean hooked) {}
+    record Card(
+            int title,
+            int tab,
+            int help,
+            int info,
+            int globalInfo,
+            int warn,
+            boolean chinaOnlyWarn,
+            boolean hooked,
+            boolean chinaOnlyHook) {
+
+        int infoRes() {
+            return !Firmware.china() && globalInfo != 0 ? globalInfo : info;
+        }
+
+        int warnRes() {
+            return chinaOnlyWarn && !Firmware.china() ? 0 : warn;
+        }
+
+        boolean needsModules() {
+            return hooked && (!chinaOnlyHook || Firmware.china());
+        }
+    }
 
     /** Named tab + card pair for a feature key (replaces raw {@code int[]} pairs). */
     record Placement(int tab, int card) {}
 
     private static Card plain(int title, int tab, int help, int info, int warn, boolean hooked) {
-        return new Card(title, tab, help, info, warn, hooked);
+        return new Card(title, tab, help, info, 0, warn, false, hooked, false);
+    }
+
+    private static Card rom(int title, int tab, int help, int info, int globalInfo, int warn,
+            boolean chinaOnlyWarn, boolean hooked, boolean chinaOnlyHook) {
+        return new Card(title, tab, help, info, globalInfo, warn, chinaOnlyWarn, hooked, chinaOnlyHook);
     }
 
     /** Every card's display metadata, keyed by its title string resource. */
     private static final Map<Integer, Card> CARDS;
+    /** Global-ROM wording overrides for individual string resources. */
+    private static final Map<Integer, Integer> GLOBAL_TEXT = Map.of(
+            R.string.google_services_info, R.string.google_services_info_global,
+            R.string.left_page_info, R.string.left_page_info_global);
 
     static {
         Map<Integer, Card> cards = new LinkedHashMap<>();
@@ -36,13 +69,15 @@ final class FeatureMeta {
                 plain(R.string.assist_title, R.id.googleTab, R.string.assist_help, R.string.assist_info, 0, true),
                 plain(R.string.google_assist_title, R.id.googleTab, R.string.google_assist_help, R.string.google_assist_info, 0, false),
                 plain(R.string.google_search_title, R.id.googleTab, R.string.google_search_help, R.string.google_search_info, 0, false),
-                plain(R.string.google_services_title, R.id.googleTab, R.string.google_services_help, R.string.google_services_info, 0, false),
+                rom(R.string.google_services_title, R.id.googleTab, R.string.google_services_help, R.string.google_services_info,
+                        R.string.google_services_info_global, 0, false, false, false),
                 // Default links
                 plain(R.string.picker_title, R.id.linksTab, R.string.picker_help, R.string.picker_info, 0, true),
                 plain(R.string.browser_title, R.id.linksTab, R.string.browser_help, R.string.browser_info, 0, true),
                 plain(R.string.market_title, R.id.linksTab, R.string.market_help, R.string.market_info, 0, true),
                 // Launcher
-                plain(R.string.left_page_title, R.id.launcherTab, R.string.left_page_help, R.string.left_page_info, R.string.left_page_warn, true),
+                rom(R.string.left_page_title, R.id.launcherTab, R.string.left_page_help, R.string.left_page_info,
+                        R.string.left_page_info_global, R.string.left_page_warn, true, true, true),
                 plain(R.string.panel_title, R.id.launcherTab, R.string.panel_help, R.string.panel_info, R.string.panel_warn, true),
                 plain(R.string.grid_title, R.id.launcherTab, R.string.grid_help, R.string.grid_info, R.string.grid_warn, true),
                 plain(R.string.dock_title, R.id.launcherTab, R.string.dock_help, R.string.dock_info, R.string.dock_warn, true),
@@ -101,28 +136,36 @@ final class FeatureMeta {
         return found;
     }
 
+    static int wording(int text) {
+        return Firmware.china() ? text : GLOBAL_TEXT.getOrDefault(text, text);
+    }
+
     static int help(int title) {
-        return card(title).help();
+        return wording(card(title).help());
     }
 
     static int details(int title) {
-        return card(title).info();
+        return card(title).infoRes();
     }
 
     static int caution(int title) {
-        return card(title).warn();
+        return card(title).warnRes();
     }
 
-    /** Placement for any listed feature key including dynamic {@code bar.*}. */
+    static boolean needsModules(int title) {
+        return card(title).needsModules();
+    }
+
+    /** Placement for any listed feature key on the current ROM, including dynamic {@code bar.*}. */
     static Map<String, Placement> overviewExtras() {
         Map<String, Placement> out = new LinkedHashMap<>();
         Features.ALL.forEach((key, feature) -> {
-            if (feature.isListed()) out.put(key, new Placement(tabOf(key), feature.card()));
+            if (feature.isListed() && Features.shows(key)) out.put(key, new Placement(tabOf(key), feature.card()));
         });
         return Collections.unmodifiableMap(out);
     }
 
-    /** Tab ID for any setting or feature key; 0 for a key without a row. */
+    /** Tab ID for any setting or feature key (independent of current ROM so restore/backup pages resolve); 0 for a key without a row. */
     static int tabOf(String key) {
         Features.Feature feature = Features.ALL.get(Features.feature(key));
         return feature == null ? 0 : feature.tab() != null ? feature.tab() : card(feature.card()).tab();

@@ -1,5 +1,7 @@
 # Usage
 
+> On the global ROM, options that are only for the China edition are missing: the whole Globalization and Default apps tabs, “Opening the assistant”, Netflix HDR, the theme store, app widgets in the widget page and “Swipe to clear notifications”. A few texts differ.
+
 [← README](../README.md)
 
 - Pick a tab in the menu on the left. Long-press an icon to see its name.
@@ -178,6 +180,8 @@ Everything on this tab is off by default.
 This is the same setting as **Left panel (홈 화면 왼쪽 패널)** in ColorOS's **home screen settings (홈 화면 설정)**, so a change in one place shows in the other. Turning the page on or off applies at once. Switching between the widget page and Google Discover restarts the home screen; if you switch in the home screen settings, it restarts when you leave that screen.
 
 Choosing another page does not delete the widgets you added to the widget page.
+
+On the global ROM the widget page is called **Shelf**. ColorOS's settings there only offer Google Discover or no page; Spectrum adds Shelf. A choice applies at once, without Vector.
 
 ### App widgets in the widget page (위젯 모아보기에 앱 위젯)
 

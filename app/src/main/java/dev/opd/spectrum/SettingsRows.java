@@ -45,11 +45,11 @@ final class SettingsRows {
     static String[] reads(String page) {
         return switch (page) {
             case "home" -> new String[0];
-            case "global" -> new String[]{"korean", "google", "exmenu"};
-            case "google" -> new String[]{"google", "wakeword"};
-            case "links" -> new String[]{"picker", "browser", "market"};
-            case "launcher" -> new String[]{"leftpage", "panel", "grid", "dock"};
-            case "display" -> new String[]{"netflix", "theme"};
+            case "global" -> Firmware.showsPage("global") ? new String[]{"korean", "google", "exmenu"} : new String[0];
+            case "google" -> Features.shows("wakeword") ? new String[]{"google", "wakeword"} : new String[]{"google"};
+            case "links" -> Firmware.showsPage("links") ? new String[]{"picker", "browser", "market"} : new String[0];
+            case "launcher" -> Features.shows("widgets") ? new String[]{"leftpage", "panel", "grid", "dock"} : new String[]{"leftpage", "grid", "dock"};
+            case "display" -> Features.shows("netflix") ? new String[]{"netflix", "theme"} : new String[0];
             case "audio" -> new String[]{"codecs", "earbuds"};
             case "input" -> new String[]{"double", "powermenu", "split", "pen"};
             case "performance" -> new String[]{"keep"};
@@ -102,19 +102,19 @@ final class SettingsRows {
     }
 
     /** Rows whose state is missing from {@code states} are disabled. {@code app} names a package, {@code netflix} is the saved device. */
-    SettingsRows(String page, Map<String, String> states, IntFunction<String> text, UnaryOperator<String> app, String netflix) {
+    SettingsRows(String page, Map<String, String> states, IntFunction<String> words, UnaryOperator<String> app, String netflix) {
         this.states = states;
-        this.text = text;
+        IntFunction<String> text = this.text = id -> words.apply(FeatureMeta.wording(id));
         switch (page) {
             case "home" -> {
                 title = text.apply(R.string.brand);
                 group(tr("기능"));
-                jump("global", R.string.global, tr("한국어 보완, 내수용 제한 해제"));
-                jump("google", R.string.google, tr("Circle to Search, Hey Google, 전원 버튼 어시스턴트"));
+                if (Firmware.showsPage("global")) jump("global", R.string.global, tr("한국어 보완, 내수용 제한 해제"));
+                jump("google", R.string.google, Features.shows("google.hotword") ? tr("Circle to Search, Hey Google, 전원 버튼 어시스턴트") : tr("Circle to Search, Google 서비스"));
                 open("apps", R.string.apps_title, tr("앱마다 주사율, 저지연 오디오, 백그라운드 유지, 루팅 숨기기"), "apps");
-                jump("links", R.string.links, tr("파일 선택기, 기본 브라우저, Google Play"));
-                jump("launcher", R.string.launcher, tr("왼쪽 페이지, 앱 위젯, 레이아웃, 작업 표시줄"));
-                jump("display", R.string.display, tr("Netflix HDR, 테마 스토어, 글꼴"));
+                if (Firmware.showsPage("links")) jump("links", R.string.links, tr("파일 선택기, 기본 브라우저, Google Play"));
+                jump("launcher", R.string.launcher, Features.shows("widgets") ? tr("왼쪽 페이지, 앱 위젯, 레이아웃, 작업 표시줄") : tr("왼쪽 페이지, 레이아웃, 작업 표시줄"));
+                jump("display", R.string.display, Features.shows("netflix") ? tr("Netflix HDR, 테마 스토어, 글꼴") : tr("앱별 주사율"));
                 open("bar", R.string.bar, tr("시계, 배터리 숫자, 아이콘, 알림 캡슐"), "bar");
                 jump("audio", R.string.sound, tr("Bluetooth 코덱, 블루투스 기기 이미지 및 아이콘, 볼륨 키"));
                 jump("input", R.string.input, tr("전원 버튼, 펜 저지연"));
@@ -128,6 +128,7 @@ final class SettingsRows {
             }
             case "global" -> {
                 title = text.apply(R.string.global);
+                if (!Firmware.showsPage("global")) break;
                 Row korean = toggle("korean", R.string.korean_title, "koreanset");
                 korean.reopen = true;
                 if (korean.on && !has("korean", "search"))
@@ -143,38 +144,41 @@ final class SettingsRows {
                 group(text.apply(R.string.cts_title));
                 google(GoogleSettings.CTS, tr("제스처 바 길게 누르기"), text.apply(R.string.cts_help)).info = text.apply(R.string.cts_info);
                 open("cts_more", tr("누르는 시간과 터치 영역"), tr("길게 누르는 시간, 실행 지연, 터치 영역을 조절합니다."), "google");
-                group(text.apply(R.string.assist_title));
-                google(GoogleSettings.HOTWORD).info = text.apply(R.string.assist_info);
-                Row power = google(GoogleSettings.POWER_KEY);
-                Row corner = google(GoogleSettings.CORNER_ASSIST);
-                google(GoogleSettings.INDICATOR);
-                boolean learned = has("wakeword", "learned");
-                Row wake = part("wakeword", tr("화면 꺼짐 “Hey Google” 호출"),
-                        states.containsKey("wakeword") && !learned ? tr("먼저 목소리를 등록하세요.")
-                                : tr("화면이 꺼져 있을 때 “헤이 구글”로 어시스턴트를 엽니다."),
-                        "wakeword", "on", "wakewordset");
-                if (wake.on && power.enabled && !power.on && !corner.on) wake.status(text.apply(R.string.wake_word_needs));
-                open("wake_word", learned ? tr("화면 꺼짐 “Hey Google” 호출 등록됨") : tr("화면 꺼짐 “Hey Google” 등록"),
-                        learned ? tr("목소리를 다시 등록하거나 지웁니다.") : tr("목소리를 등록하거나 지웁니다."), "google");
+                if (Features.shows("google.hotword")) {
+                    group(text.apply(R.string.assist_title));
+                    google(GoogleSettings.HOTWORD).info = text.apply(R.string.assist_info);
+                    Row power = google(GoogleSettings.POWER_KEY);
+                    Row corner = google(GoogleSettings.CORNER_ASSIST);
+                    google(GoogleSettings.INDICATOR);
+                    boolean learned = has("wakeword", "learned");
+                    Row wake = part("wakeword", tr("화면 꺼짐 “Hey Google” 호출"),
+                            states.containsKey("wakeword") && !learned ? tr("먼저 목소리를 등록하세요.")
+                                    : tr("화면이 꺼져 있을 때 “헤이 구글”로 어시스턴트를 엽니다."),
+                            "wakeword", "on", "wakewordset");
+                    if (wake.on && power.enabled && !power.on && !corner.on) wake.status(text.apply(R.string.wake_word_needs));
+                    open("wake_word", learned ? tr("화면 꺼짐 “Hey Google” 호출 등록됨") : tr("화면 꺼짐 “Hey Google” 등록"),
+                            learned ? tr("목소리를 다시 등록하거나 지웁니다.") : tr("목소리를 등록하거나 지웁니다."), "google");
+                }
                 group(tr("바로가기"));
                 open("google_more", tr("어시스턴트 · 검색 도구 · Google 서비스"), tr("기본 어시스턴트, Google Lens, 자동 완성, 백업 화면을 엽니다."), "google");
             }
             case "links" -> {
                 title = text.apply(R.string.links);
+                if (!Firmware.showsPage("links")) break;
                 link("picker", R.string.picker_title);
                 link("browser", R.string.browser_title);
                 link("market", R.string.market_title);
             }
             case "launcher" -> {
                 title = text.apply(R.string.launcher);
-                Row left = describe(choice("leftpage", text.apply(R.string.left_page_title), "leftset",
-                        List.of("stock", "google", "none"), List.of(tr("위젯 모아서 보기"), "Google Discover", tr("사용 안 함"))),
+                Row left = describe(choice("leftpage", text.apply(R.string.left_page_title), LeftPage.COMMAND,
+                        List.of("stock", "google", "none"), List.of(LeftPage.widgets(), "Google Discover", tr("사용 안 함"))),
                         R.string.left_page_title, FeatureMeta.help(R.string.left_page_title));
                 left.enabled = states.containsKey("leftpage");
                 left.value = first("leftpage", "stock");
                 if (has("leftpage", "missing")) left.status(tr("Vector 대상에 홈 화면이 없습니다. 다른 항목을 골랐다가 다시 고르면 추가할 수 있습니다."));
                 if (has("leftpage", "Left page stock")) left.status(tr("Discover를 연결하지 못해 순정 홈 화면을 사용합니다."));
-                toggle("panel", R.string.panel_title, "panelset").done = tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.");
+                if (Features.shows("widgets")) toggle("panel", R.string.panel_title, "panelset").done = tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.");
                 Row grid = toggle("grid", R.string.grid_title, "gridset");
                 grid.done = tr("켰습니다. 홈 화면을 길게 눌러 ‘레이아웃’에서 원하는 크기를 고르세요.");
                 if (has("grid", "Tablet grid missing")) grid.status(tr("설치된 런처 버전에서 레이아웃 제한을 찾지 못했습니다."));
@@ -182,27 +186,29 @@ final class SettingsRows {
             }
             case "display" -> {
                 title = text.apply(R.string.display);
-                String done = tr(" Netflix 데이터를 지우고 다시 로그인하면 반영됩니다. 저장한 영상도 지워집니다.");
-                NetflixPresets.Preset active = NetflixPresets.fromReport(states.get("netflix"));
-                group(text.apply(R.string.netflix_title));
-                Row hdr = toggle("netflix", R.string.netflix_title, "nfset");
-                hdr.on = active != null;
-                hdr.done = tr("켰습니다.") + done;
-                if (has("netflix", "ember")) hdr.status(tr("Ember에서도 켜져 있습니다. 한쪽만 켜세요."));
-                Row device = choice("netflix_device", tr("Netflix에 표시할 기기"), "nfset",
-                        NetflixPresets.ALL.stream().map(NetflixPresets.Preset::id).toList(),
-                        NetflixPresets.ALL.stream().map(p -> p.label() + " · " + tr(p.note())).toList());
-                NetflixPresets.Preset shown = active != null ? active : NetflixPresets.orDefault(netflix);
-                device.enabled = hdr.enabled;
-                device.value = shown.id();
-                device.summary = tr("기기를 고르면 Netflix HDR도 켜집니다.");
-                device.done = tr("이 기기로 켰습니다.") + done;
-                open("netflix_data", tr("Netflix 데이터 지우기"), tr("Spectrum의 화면 및 테마 탭에서 지웁니다."), "display");
-                group(text.apply(R.string.theme_title));
-                for (String[] item : THEMES) {
-                    Row theme = part("theme_" + item[0], tr(item[1]), tr(item[2]), "theme", "on " + item[0], "themeset " + item[0]);
-                    theme.done = tr("켰습니다. 테마 스토어를 다시 여세요.");
-                    if (item == THEMES[0]) describe(theme, R.string.theme_title, 0);
+                if (Features.shows("netflix")) {
+                    String done = tr(" Netflix 데이터를 지우고 다시 로그인하면 반영됩니다. 저장한 영상도 지워집니다.");
+                    NetflixPresets.Preset active = NetflixPresets.fromReport(states.get("netflix"));
+                    group(text.apply(R.string.netflix_title));
+                    Row hdr = toggle("netflix", R.string.netflix_title, "nfset");
+                    hdr.on = active != null;
+                    hdr.done = tr("켰습니다.") + done;
+                    if (has("netflix", "ember")) hdr.status(tr("Ember에서도 켜져 있습니다. 한쪽만 켜세요."));
+                    Row device = choice("netflix_device", tr("Netflix에 표시할 기기"), "nfset",
+                            NetflixPresets.ALL.stream().map(NetflixPresets.Preset::id).toList(),
+                            NetflixPresets.ALL.stream().map(p -> p.label() + " · " + tr(p.note())).toList());
+                    NetflixPresets.Preset shown = active != null ? active : NetflixPresets.orDefault(netflix);
+                    device.enabled = hdr.enabled;
+                    device.value = shown.id();
+                    device.summary = tr("기기를 고르면 Netflix HDR도 켜집니다.");
+                    device.done = tr("이 기기로 켰습니다.") + done;
+                    open("netflix_data", tr("Netflix 데이터 지우기"), tr("Spectrum의 화면 및 테마 탭에서 지웁니다."), "display");
+                    group(text.apply(R.string.theme_title));
+                    for (String[] item : THEMES) {
+                        Row theme = part("theme_" + item[0], tr(item[1]), tr(item[2]), "theme", "on " + item[0], "themeset " + item[0]);
+                        theme.done = tr("켰습니다. 테마 스토어를 다시 여세요.");
+                        if (item == THEMES[0]) describe(theme, R.string.theme_title, 0);
+                    }
                 }
                 group(tr("Spectrum에서 설정"));
                 open("rates", R.string.display_rates, text.apply(R.string.rates_help), "apps");

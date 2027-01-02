@@ -20,6 +20,16 @@ public final class Firmware {
         return rom != null && rom.contains("(CN");
     }
 
+    /** Whether this ROM shows the navigation tab. */
+    static boolean showsTab(int tabId) {
+        return china() || (tabId != R.id.globalTab && tabId != R.id.linksTab);
+    }
+
+    /** Whether this ROM shows the Settings app subpage. */
+    static boolean showsPage(String page) {
+        return china() || (!"global".equals(page) && !"links".equals(page));
+    }
+
     public static boolean supported() {
         return Build.VERSION.SDK_INT == SDK;
     }

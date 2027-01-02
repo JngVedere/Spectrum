@@ -268,6 +268,10 @@ public final class MainActivity extends HostActivity {
         LinearLayout fixed = findViewById(R.id.fixed);
         if (!BuildConfig.BUILD_TYPE.equals("codecLab")) for (int empty : new int[]{R.id.globalTab, R.id.linksTab, R.id.launcherTab, R.id.systemTab, R.id.developerTab})
             tabs.removeView(findViewById(empty));
+        else for (int i = 0; i < tabs.getChildCount(); i++) {
+            View item = tabs.getChildAt(i);
+            if (!Firmware.showsTab(item.getId())) item.setVisibility(View.GONE);
+        }
         if (getResources().getBoolean(R.bool.wide)) {
             screen.setOrientation(LinearLayout.HORIZONTAL);
             screen.bringChildToFront(content);

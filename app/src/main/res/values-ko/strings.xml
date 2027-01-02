@@ -252,4 +252,7 @@
     <string name="audio_help">고른 앱의 소리 지연을 줄입니다.</string>
     <string name="audio_info">앱이 지연이 짧은 소리 경로를 쓸 수 있게 합니다. 실제로 쓰는지는 앱과 출력 장치에 따라 다릅니다.\n# 쓰는 방법\n- 앱별 설정 탭에서 앱을 고릅니다.\n- 바꾸면 소리가 잠시 끊기고, 일부는 재부팅해야 반영됩니다.\n- 스위치를 꺼도 고른 앱은 남습니다.\n# 먼저 꺼야 하는 때\n켠 채로 진행하면 바꾼 설정이 기기에 남습니다. 기기에서 직접 업데이트할 때는 자동으로 꺼집니다.\n- Spectrum을 지우기 전\n- 컴퓨터로 시스템을 업데이트하기 전</string>
     <string name="audio_ready">Spectrum을 지우거나 컴퓨터로 시스템을 업데이트하기 전에 끄세요.</string>
+    <!-- Only where the ROM isn't the Chinese one: ToolsPanel.wording and the cards there. -->
+    <string name="google_services_info_global">자동 완성, 비밀번호·패스키, 기기 백업에 Google을 쓰고 있는지 보여 줍니다.\n# 이 태블릿 찾기 설정\nGoogle에서 이 태블릿을 찾을 수 있게 할지 정합니다.\n# Find Hub 앱\n다른 기기를 찾는 앱을 엽니다. 열 수 없으면 Google Play로 연결합니다.\n# 모션 지원 열기\n차 안에서 화면을 볼 때 멀미를 줄여 주는 Google 기능입니다. ColorOS 설정에는 메뉴가 없어 여기서 엽니다.\n# 개인정보\nSpectrum은 위치를 조회하거나 설정을 바꾸지 않습니다.</string>
+    <string name="left_page_info_global"># Shelf\n위젯을 모아 보는 페이지입니다. ColorOS 설정에는 왼쪽 페이지로 고르는 항목이 없습니다. 다른 페이지를 골라도 추가한 위젯은 지워지지 않습니다.\n# Google Discover\nGoogle 앱의 추천 피드입니다. Google 앱이 설치되고 켜져 있어야 합니다.\n# 적용\n고르면 바로 바뀌고, 재부팅해도 유지됩니다.</string>
 </resources>

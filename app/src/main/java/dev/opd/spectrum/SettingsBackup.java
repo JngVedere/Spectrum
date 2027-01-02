@@ -38,10 +38,10 @@ final class SettingsBackup {
     /** Removed keys that older backup files may still carry. */
     private static final Set<String> RETIRED = Set.of("qs.vertical", "gpu.reset");
 
-    /** The saved row for a key, or null. */
+    /** The saved row for a key on this ROM, or null. */
     private static Features.Saved saved(String key) {
         Features.Feature feature = Features.ALL.get(key);
-        return feature == null || feature.saved() == null ? null : feature.saved();
+        return feature == null || feature.saved() == null || (feature.rom() == Features.Rom.GLOBAL && !Features.shows(key)) ? null : feature.saved();
     }
 
     static boolean valid(String key, String value) {
@@ -79,7 +79,7 @@ final class SettingsBackup {
     static boolean on(Map<String, String> values, String feature) {
         Features.Feature row = Features.ALL.get(feature);
         if (row != null && row.perApp() != null) return values.keySet().stream().anyMatch(key -> kind(key).equals(feature));
-        return !Objects.equals(values.get(feature), stock(feature, null));
+        return !Objects.equals(values.get(feature), stock(feature, values.get(feature)));
     }
 
     /** What differs from {@code stock}, for a report anyone can read: keys and values, but only how many apps have a setting of their own. */
@@ -100,6 +100,7 @@ final class SettingsBackup {
         Features.Feature row = Features.ALL.get(key);
         if ((row != null && row.saved() != null && row.saved().choice()) || kind(key).equals("hide")) return now;
         if (app(key) != null) return null;
+        if (key.equals("leftpage") && !Firmware.china() && "none".equals(now)) return now; // ColorOS offers Discover and no page itself there.
         return key.equals("bt.ssc") || key.equals("bt.l2hc") ? "0" : saved(key).unset(); // Unset, Spectrum's codecs are on.
     }
 
@@ -161,7 +162,7 @@ final class SettingsBackup {
         }
     }
 
-    /** The settings in a file. One unknown key or bad value refuses the whole file. */
+    /** The settings in a file, without those this ROM hides. One unknown key or bad value refuses the whole file. */
     static Map<String, String> parse(String text) throws IOException {
         try {
             JSONObject file = new JSONObject(text);
@@ -172,10 +173,10 @@ final class SettingsBackup {
             Map<String, String> values = new TreeMap<>();
             for (Iterator<String> keys = settings.keys(); keys.hasNext(); ) {
                 String key = keys.next();
-                if (RETIRED.contains(key) && settings.get(key) instanceof String) continue;
+                if ((RETIRED.contains(key) || (Firmware.china() && !Features.shows(key))) && settings.get(key) instanceof String) continue;
                 if (!(settings.get(key) instanceof String value) || !valid(key, value))
                     throw new IOException(tr("허용되지 않는 항목이 있어 아무것도 바꾸지 않았습니다: ") + key.substring(0, Math.min(60, key.length())));
-                values.put(key, value);
+                if (Features.shows(key)) values.put(key, value);
             }
             settle(values);
             return values;
@@ -292,7 +293,7 @@ final class SettingsBackup {
             case "leftpage" -> switch (value) {
                 case "google" -> "Google Discover";
                 case "none" -> tr("사용 안 함");
-                default -> tr("위젯 모아서 보기");
+                default -> LeftPage.widgets();
             };
             case "netflix" -> value.equals("0") ? tr("끔") : NetflixPresets.orDefault(value).label();
             default -> value.equals("0") ? tr("끔") : value.equals("2") ? tr("켬 (120 Hz 포함)") : tr("켬");

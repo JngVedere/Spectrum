@@ -60,6 +60,7 @@ final class RootActions {
             "themeset (english|region|local|trial|update) [01]",
             "leftpage",
             "leftset (stock|google|none)",
+            "shelfset (stock|google|none)",
             "away",
             "back",
             "wifiunlock( probe| names " + HASH + "(," + HASH + "){0,5})?",

@@ -25,7 +25,7 @@ This checks the apps Spectrum hooks, not every app they can open. **Korean text 
 
 ## Using firmware that was not checked
 
-Static checks of the CN 17.0.2.300 and EX 17.0.1.200 APKs compare names, shapes and bundled files only. They are not a real-device test, a support claim or a success rate. On the 17.0.2.300 sidebar the `GoogleLensTool(Context)` constructor is absent, and the wake-word app lacks the old 17.0.146 recording-stop API (`OVSHotwordRecord`), so those optional hooks stay off. AI language checks are separate and are not force-applied.
+Static checks of the CN 17.0.2.300 and EX 17.0.1.200 APKs compare names, shapes and bundled files only. They are not a real-device test, a support claim or a success rate. On the 17.0.2.300 sidebar the `GoogleLensTool(Context)` constructor is absent, and the wake-word app lacks the old 17.0.146 recording-stop API (`OVSHotwordRecord`), so those optional hooks stay off. AI language checks are separate and are not force-applied. EX/global firmware keeps the CN-only policy: Chinese-only options and the CN-only Phone/Messages integration are not expected there.
 
 On Android 17, nothing is locked because of a different firmware version. Features you turned on stay on after an update.
 

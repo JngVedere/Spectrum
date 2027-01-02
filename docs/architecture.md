@@ -21,7 +21,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 |---|---|
 | `MainActivity`, `NavigationRail` | Tabs and switching between pages |
 | `HostActivity` | What pages and cards may ask of the activity, so that they don't depend on `MainActivity` |
-| `Features` | One row per feature: card, settings file, values per app, recommendation |
+| `Features` | One row per feature: ROM, card, settings file, values per app, recommendation |
 | `FeatureMeta` | The cards: title, tab, help, warning and badge |
 | `Dashboard` | Overview |
 | `AppsPanel` | Refresh rate, low latency, background and root hiding per app |
@@ -52,7 +52,7 @@ Vector ──> system_server · SystemUI · launcher · Bluetooth · OPPO apps �
 
 ### Adding a feature
 
-1. Add a row to `Features`. It decides the settings file and the recommendation, and a feature in the settings file is also paused and resumed. One that isn't needs an entry in `StockSettings` for that.
+1. Add a row to `Features`. It decides the ROM, the settings file and the recommendation, and a feature in the settings file is also paused and resumed. One that isn't needs an entry in `StockSettings` for that.
 2. Add the card to `FeatureMeta`, unless the feature goes on an existing one.
 3. Add the command to `tools.sh` and to `RootActions`: `PLAIN` for a switch that answers on or off, `HOOKED` for one that waits for a hook, `PATTERNS` for anything else. Say in `google/HookTargets` which Vector targets it needs.
 4. Add the switch in `ToolsPanel`: `plain` or `hooked` for a single one, or a `…Controls` class.
@@ -82,6 +82,8 @@ In `app/src/main/res/raw/`.
 | `reboot.sh` | Soft reboot and its preparation script. If low-latency Wi-Fi (`debug.spectrum.wifi`) is on, requests it again once Android is back up |
 
 ## Hooks
+
+`Firmware.china()` separates the Chinese ROM from the others. Options that do nothing elsewhere are marked `china` in `Features` and are taken off the pages there, and `FeatureMeta.wording` has the texts that differ. EX/global firmware keeps this CN-only policy; unresolved CN-only hooks are not EX stock failures.
 
 The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything else). Nothing is hooked on anything other than Android 17. The targets are fixed in `META-INF/xposed/scope.list`.
 
@@ -124,7 +126,7 @@ The entry points are `BtCodecs` (Bluetooth) and `GoogleModuleEntry` (everything 
 | SystemUI | `StatusBarHooks` | Status bar clock and date, battery number, network speed, icons and the number of hidden notifications. Installed only if an option was set when SystemUI started. Later changes arrive with the `dev.opd.spectrum.BAR` broadcast (senders need `STATUS_BAR_SERVICE`). The order of the icons is read once, in the constructor of `StatusBarIconList` |
 | SystemUI | `CapsuleHooks` | `OplusLiveAlertFilterByPlugin.filterEntry` decides which notifications get a capsule. The capsule's look is in ColorOS's plugin, which SystemUI loads more than once, so its class comes from the view that is in the bar |
 | Launcher | `LauncherHooks`, `LauncherDexScanner` | Circle to Search, layouts, hold time and area, the dock, and keeping the top line and search button of every layout where the stock 6x4 has them. Finds renamed code by its DEX structure |
-| Launcher | `DiscoverHooks` | Connects the left page to Google Discover |
+| Launcher | `DiscoverHooks` | Connects the left page to Google Discover (Chinese ROM only) |
 | Launcher | `LeftPageSettingsHooks` | Brings back the hidden left page list in the stock home screen settings and removes the switch AssistantScreen adds. Restarts the launcher after you leave that screen if the page changed hands |
 | Google app | `GoogleAppSpoof`, `ScrollTranslateHooks`, `LensHooks` | Reports a Pixel inside the app only, scrolling translation, Lens links |
 | Photos | `GlobalHooks.installPhotos`, `LensHooks.installPhotos` | The hidden Quick Share button on the share screen and the hidden Google Lens button on the photo screen |
@@ -209,6 +211,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `earbuds` | Bluetooth device pictures and icons |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
+| `shelf` | What the left page had before (global ROM). Not in the settings file |
 | `split` | Split View gesture in portrait |
 | `backtap` | Double tap on the back: `shot`, `media` or a package |
 | `searchbox` | The hook part of the Korean text fixes |
@@ -216,6 +219,8 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `wifi.unlock` | Hashes of trusted Wi-Fi networks. Not in the settings file |
 
 Only the left page is in `Settings.Secure` (`LeftPage`). The stock switch `disable_assistant_screen` turns it on and off, and `spectrum_left_page` (`google`, `stock`) says which one. The older property `leftpage` is read only if there is no new value. The format of the settings file has not changed.
+
+The global launcher keeps the choice itself, in `Settings.Secure` `assistant_screen_type` (0 none, 1 Shelf, 2 Discover), and shows Shelf only while `assistant_screen_type_left_enable` is 1. There `shelfset` in `tools.sh` writes those two, the property `shelf` keeps the second one's old value, and no hook is installed.
 
 | Place | Contents |
 |---|---|
