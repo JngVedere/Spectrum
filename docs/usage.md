@@ -195,7 +195,7 @@ Changes Android's global search provider (`Settings.Secure.search_global_search_
 
 ### App widgets in the widget page (위젯 모아보기에 앱 위젯)
 
-**Global ROM (experimental):** Select **Shelf** as the left page, then turn on **Home screen → App widgets in Shelf (Shelf에 앱 위젯)**. This is not a recommended preset. After Shelf restarts, open its **+** list. Spectrum adds eligible widgets for apps not already represented there. It does not change the home screen picker or add suggestions. Spectrum does not add a size-change menu to Shelf's long-press menu in this build. Previous saved spectrum sizes are still applied when supported, including short sizes only for widgets that fit and when Shelf's layout hooks are available. Shelf needs its own widget binding permission. Before switching off, remove any widgets you added through this option; they may not load without it.
+**Global ROM (experimental):** Select **Shelf** as the left page, then turn on **Home screen → App widgets in Shelf (Shelf에 앱 위젯)**. This is not a recommended preset. After Shelf restarts, open its **+** list. Spectrum adds eligible widgets for apps not already represented there. It does not change the home screen picker or add suggestions. Hold a widget you added to change its size (2×2, 4×2, 4×4; low ones also 2×1 and 4×1). The same widget added twice changes together. Changing the size makes the widget again, so settings kept inside that widget can be lost. ColorOS's own cards cannot be resized. Shelf needs its own widget binding permission. Before switching off, remove any widgets you added through this option; they may not load without it.
 
 **China ROM:**
 
