@@ -83,10 +83,13 @@ final class PanelWidgetHooks {
   private PanelWidgetHooks() {}
 
   private static boolean addsWidgets, inKorean; // The two switches, set once when the panel starts.
-  private static volatile boolean exPanel; // EX minimal widget list path is fully installed.
+  private static volatile boolean exPanel, exResize; // EX minimal widget list path is fully installed.
   private static volatile boolean exLow, exWide; // EX low sizes: exLow = layout/picker hooks, exWide = picker conversion installed.
   private static final Object EX_LOCK = new Object();
   private static final Map<Integer, ComponentName> EX_ACTIVE = new HashMap<>();
+  private static final AtomicReference<Callable<?>> EX_RELOAD = new AtomicReference<>();
+  private static final AtomicBoolean EX_RESIZING = new AtomicBoolean();
+  private static final int[] EX_SIZES = {1, 2, 3}; // 2x2, 4x2, 4x4
   private static final String[] EX_FIELDS = {
     "type", "size", "name", "packageName", "componentName", "reservedFlag", "displayArea", "category",
     "groupId", "groupTitle", "groupIcon", "preview", "previewSw480", "desc", "serviceId", "settingUrl",
@@ -452,6 +455,7 @@ final class PanelWidgetHooks {
 
   /** EX 17.0.55: widgets=true only. Keep stock cards untouched and append missing general app widgets. */
   private static void installEx(ClassLoader cl) throws Exception {
+    exResize = false;
     exLow = false;
     exWide = false;
     Method load = HookEnv.pinnedMethod(cl, "Nq.g", "a", List.class);
@@ -463,20 +467,30 @@ final class PanelWidgetHooks {
       HookEnv.hook(
           load,
           chain -> {
-            if (!exPanel) return chain.proceed();
             Object arg = chain.getArg(0);
             if (!(arg instanceof List)) return chain.proceed();
+            Object panel = chain.getThisObject();
+            EX_RELOAD.set(() -> load.invoke(panel, arg));
+            if (!exPanel) return chain.proceed();
             List<Object> all = withWidgetsEx((List<?>) arg, model);
             return all == null ? chain.proceed() : chain.proceed(new Object[] {all});
           });
     } catch (Exception | LinkageError e) {
       HookEnv.error("Panel EX widgets", e);
+      EX_RELOAD.set(null);
+      exResize = false;
       exLow = false;
       exWide = false;
       clearExActive();
       return;
     }
-    boolean lowOk = false, wideOk = false;
+    boolean resizeOk = false, lowOk = false, wideOk = false;
+    try {
+      installExResize(cl);
+      resizeOk = true;
+    } catch (Exception | LinkageError e) {
+      HookEnv.error("Panel EX resize", e);
+    }
     try {
       wideOk = installExLow(cl);
       lowOk = true;
@@ -484,6 +498,7 @@ final class PanelWidgetHooks {
     } catch (Exception | LinkageError e) {
       HookEnv.error("Panel EX low widgets skipped", e);
     }
+    exResize = resizeOk;
     exLow = lowOk;
     exWide = lowOk && wideOk;
     exPanel = true;
@@ -540,6 +555,89 @@ final class PanelWidgetHooks {
     return pickerInstalled;
   }
 
+  private static void installExResize(ClassLoader cl) throws Exception {
+    Class<?> container = HookEnv.pinned(cl, "mp.r");
+    Class<?> cardInfo = cl.loadClass("com.oplus.assistantscreen.cardcontainer.model.CardInfo");
+    Method getCardInfo = container.getMethod("getCardInfo");
+    if (getCardInfo.getReturnType() != cardInfo) throw new NoSuchMethodException("Panel EX getCardInfo");
+    Method cardType = cardInfo.getMethod("getType");
+    Method cardId = cardInfo.getMethod("getCardId");
+    if (cardType.getReturnType() != int.class || cardId.getReturnType() != int.class)
+      throw new NoSuchMethodException("Panel EX CardInfo type");
+    Class<?> item = HookEnv.pinned(cl, "vz.d");
+    Constructor<?> entry =
+        item.getDeclaredConstructor(
+            Drawable.class, String.class, Drawable.class, String.class, String.class,
+            View.OnClickListener.class, int.class);
+    entry.setAccessible(true);
+    HookEnv.hook(
+        HookEnv.pinnedMethod(cl, "mp.r", "x"),
+        chain -> {
+          List<?> menu = (List<?>) chain.proceed();
+          if (!exPanel || !exResize || menu == null || EX_RELOAD.get() == null) return menu;
+          try {
+            Object info = getCardInfo.invoke(chain.getThisObject());
+            if (info == null || (int) cardId.invoke(info) >= RECOMMENDED) return menu;
+            int type = (int) cardType.invoke(info);
+            AppWidgetProviderInfo widget = widget(type);
+            if (widget == null) return menu;
+            List<Object> out = new ArrayList<>(menu);
+            int current = exSize(type, widget);
+            for (int size : exOfferedSizes(current, isLow(widget), exLow, exWide)) {
+              final int previous = current;
+              View.OnClickListener click =
+                  view -> {
+                    try {
+                      new Thread(
+                              () -> {
+                                if (!exOffersSize(size, isLow(widget), exLow, exWide)) return;
+                                if (!EX_RESIZING.compareAndSet(false, true)) return;
+                                try {
+                                  String key = String.valueOf(type);
+                                  if (!sizes().edit().putInt(key, size).commit()) {
+                                    IllegalStateException failed = new IllegalStateException(key);
+                                    if (!sizes().edit().putInt(key, previous).commit())
+                                      HookEnv.error("Panel EX card size restore", failed);
+                                    HookEnv.error("Panel EX card size save", failed);
+                                    return;
+                                  }
+                                  Callable<?> again = EX_RELOAD.get();
+                                  if (again == null) {
+                                    if (!sizes().edit().putInt(key, previous).commit())
+                                      HookEnv.error("Panel EX card size restore", new IllegalStateException(key));
+                                    return;
+                                  }
+                                  try {
+                                    again.call();
+                                  } catch (Exception e) {
+                                    if (!sizes().edit().putInt(key, previous).commit())
+                                      HookEnv.error("Panel EX card size restore", e);
+                                    try {
+                                      again.call();
+                                    } catch (Exception restore) {
+                                      HookEnv.error("Panel EX card size reload", restore);
+                                    }
+                                    HookEnv.error("Panel EX card size", e);
+                                  }
+                                } finally {
+                                  EX_RESIZING.set(false);
+                                }
+                              })
+                          .start();
+                    } catch (Exception | LinkageError e) {
+                      HookEnv.error("Panel EX card size", e);
+                    }
+                  };
+              out.add(entry.newInstance(icon(size), tr("%s 크기로 변경", SIZES[size]), null, null, "", click, 124));
+            }
+            return out;
+          } catch (Exception | LinkageError e) {
+            HookEnv.error("Panel EX card size menu", e);
+            return menu;
+          }
+        });
+  }
+
   static void checkExModel(Class<?> model) throws NoSuchFieldException {
     for (String name : EX_FIELDS) {
       Field f = fieldIn(model, name);
@@ -575,6 +673,12 @@ final class PanelWidgetHooks {
     if (!low || !lowProvider) return false;
     if (size == LOW) return true;
     return size == WIDE && wide;
+  }
+
+  static int[] exOfferedSizes(int current, boolean lowProvider, boolean low, boolean wide) {
+    return Arrays.stream(low ? OFFERED : EX_SIZES)
+        .filter(size -> size != current && exOffersSize(size, lowProvider, low, wide))
+        .toArray();
   }
 
   static int exSavedSize(int saved, int fallback) {
