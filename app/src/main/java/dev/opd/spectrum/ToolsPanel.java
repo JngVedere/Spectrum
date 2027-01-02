@@ -623,17 +623,20 @@ final class ToolsPanel {
     /** Runs the change, if any, then reads the apps back. */
     private void pen(String change) {
         runner.runOn(R.string.pen_title, () -> {
-            if (change != null) root.tool(change);
-            return List.of(root.tool("pen").split("\n"));
-        }, lines -> {
+            String changed = change == null ? "" : root.tool(change);
+            return Map.entry(changed, List.of(root.tool("pen").split("\n")));
+        }, result -> {
+            List<String> lines = result.getValue();
             Set<String> apps = new TreeSet<>();
             for (String line : lines) if (line.matches("(pen|off) .+")) apps.add(line.substring(4));
             pens = apps;
             boolean on = lines.stream().anyMatch(line -> line.startsWith("pen "));
+            boolean touchReboot = lines.contains("touch_reboot") || result.getKey().contains("touch_reboot");
             pen.setChecked(on);
             boost.setChecked(lines.contains("boost"));
             message((apps.isEmpty() ? tr("선택한 앱 없음") : tr("선택한 앱  ·  ") + String.join(", ", apps.stream().map(app -> Packages.label(activity, app)).toList()))
                     + (lines.contains("stale") ? tr("\nColorOS가 터치 설정을 새로 받았습니다. ‘앱 선택’에서 다시 저장하세요.") : "")
+                    + (touchReboot ? "\n" + tr("펜 설정을 저장했습니다. 터치 설정을 적용하려면 소프트 재부팅하세요.") : "")
                     + (!on || lines.contains("Pen ready") ? "" : tr("\n화면 타이밍과 부스트는 소프트 재부팅하면 동작합니다.")));
         });
     }

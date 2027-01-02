@@ -182,6 +182,34 @@ frame_copy() {
     if [ -d "$copy" ]; then mv "$stage/libcolorx-loader.so" "$copy/libcolorx-loader.so" && rmdir "$stage"; else mv "$stage" "$copy"; fi
 }
 scene=/data/oplus/os/effecttouch/sys_touch_scene_config.xml
+pen_reboot=/data/adb/spectrum-pen-reboot
+proc_start() { sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | awk '{print $20}'; }
+# Identifies the running system_server instance across both hard and soft reboots (kernel boot_id alone survives soft reboot).
+system_token() {
+    pid=$(process system_server) || return 1
+    boot=$(boot_id 2>/dev/null) || boot=
+    printf '%s:%s:%s\n' "$boot" "$pid" "$(proc_start "$pid")"
+}
+pen_reboot_pending() {
+    [ -f "$pen_reboot" ] || return 1
+    now=$(system_token) || return 1
+    IFS= read -r saved_token < "$pen_reboot" 2>/dev/null && [ "$saved_token" = "$now" ]
+}
+# 0=enabled, 1=absent, 2=query error/unexpected output, 3=disabled (never treated as absent).
+pen_service() {
+    out=$(pm query-services --user 0 --components -n "$1" 2>&1) || return 2
+    case "$out" in
+        "$1"|"$2") return 0 ;;
+        'No services found')
+            all=$(pm query-services --user 0 --components --query-flags 512 -n "$1" 2>&1) || return 2
+            case "$all" in
+                'No services found') return 1 ;;
+                "$1"|"$2") return 3 ;;
+                *) return 2 ;;
+            esac ;;
+        *) return 2 ;;
+    esac
+}
 themes=com.heytap.themestore
 finder=com.heytap.quicksearchbox
 manual=com.coloros.operationManual
@@ -477,6 +505,7 @@ case "$1" in
         [ ! -L "$guard" ] && echo "retry $(date +%s)000" > "$guard" && grep -q '^retry ' "$guard" || exit 69
         ;;
     uninstall)
+        rm -f "$pen_reboot"
         # Later and on its own, because Android waits for the app's own thread (RemovalHooks.java) and ends the app.
         (sleep 1; pm uninstall dev.opd.spectrum) >/dev/null 2>&1 &
         ;;
@@ -1112,6 +1141,7 @@ case "$1" in
         logged system_server | grep -xm1 'Pen ready' || :
         # ColorOS may replace the touch file when it updates its settings.
         [ "$(pens | sort)" = "$(sed -n '/SPECTRUM_PEN_BEGIN/,/SPECTRUM_PEN_END/s/.*<item name="\([^"]*\)".*/\1/p' "$scene" | sort)" ] || echo stale
+        ! pen_reboot_pending || echo touch_reboot
         ;;
     penboost) bool_set persist.spectrum.penboost "$2" 51 ;;
     penset|penswitch)
@@ -1131,6 +1161,7 @@ case "$1" in
             gesture= # Removing the settings must still work without the service.
         fi
         [ -f "$scene" ] && [ ! -L "$scene" ] && [ "$(grep -c '</device>' "$scene")" = 1 ] || exit 51
+        scene_changed=0
         cp -a "$scene" "$scene.spectrum" && awk -v apps="$*" '
             /SPECTRUM_PEN_BEGIN/ { skip=1 }
             /<\/device>/ && apps != "" {
@@ -1145,6 +1176,7 @@ case "$1" in
             !skip { print }
             /SPECTRUM_PEN_END/ { skip=0 }' "$scene" > "$scene.spectrum" &&
             [ "$(grep -c '</filter-conf>' "$scene.spectrum")" = 1 ] &&
+            { cmp -s "$scene" "$scene.spectrum" 2>/dev/null || scene_changed=1; } &&
             chcon "$(stat -c %C "$scene")" "$scene.spectrum" && mv "$scene.spectrum" "$scene" ||
             { rm -f "$scene.spectrum"; exit 51; }
         for app in $(pens 012); do
@@ -1159,15 +1191,37 @@ case "$1" in
             setprop "persist.spectrum.pen.$app" $value
         done
         [ "$(pens | wc -l)" -eq $# ] || exit 51
-        # Reads the touch file when it starts.
+        # Reads the touch file when it starts. ColorOS 17 moved EffectTouch/EdgeTouch into system_server.
         [ -n "$gesture" ] || exit 0
-        am force-stop --user 0 "$gesture" || exit 84
-        failed=
+        present=0; absent=0; bad=0
         for service in effecttouch.EffectTouchService edgetouch.EdgeTouchService; do
-            result=$(am start-service --user 0 -n "$gesture/.$service" 2>&1) || failed=1
-            case "$result" in *Error:*|*Exception:*) failed=1 ;; esac
+            rc=0
+            pen_service "$gesture/.$service" "$gesture/$gesture.$service" || rc=$?
+            case "$rc" in
+                0) present=$((present + 1)) ;;
+                1) absent=$((absent + 1)) ;;
+                *) bad=1 ;;
+            esac
         done
-        [ -z "$failed" ] || exit 84
+        if [ "$bad" = 0 ] && [ "$present" = 2 ]; then
+            am force-stop --user 0 "$gesture" || exit 84
+            failed=
+            for service in effecttouch.EffectTouchService edgetouch.EdgeTouchService; do
+                result=$(am start-service --user 0 -n "$gesture/.$service" 2>&1) || failed=1
+                case "$result" in *Error:*|*Exception:*) failed=1 ;; esac
+            done
+            [ -z "$failed" ] || exit 84
+            rm -f "$pen_reboot"
+        elif [ "$bad" = 0 ] && [ "$absent" = 2 ]; then
+            if [ "$scene_changed" = 1 ]; then
+                token=$(system_token) && printf '%s\n' "$token" > "$pen_reboot" || :
+                echo touch_reboot
+            elif pen_reboot_pending; then
+                echo touch_reboot
+            fi
+        else
+            exit 84
+        fi
         ;;
     backtap)
         val=$(getprop persist.spectrum.backtap); echo "${val:-0}"
