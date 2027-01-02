@@ -17,13 +17,13 @@ import java.util.HexFormat;
 final class PadRumble {
     private PadRumble() {}
 
-    static void test(Activity activity, ToolsPanel panel) {
+    static void test(Activity activity, ToolRunner runner) {
         UsbManager usb = activity.getSystemService(UsbManager.class);
         if (usb != null) for (UsbDevice device : usb.getDeviceList().values()) {
             if (device.getVendorId() != 0x1532 || device.getProductId() != 0x0724) continue;
-            if (usb.hasPermission(device)) panel.run(() -> pulse(usb, device), panel::message);
+            if (usb.hasPermission(device)) runner.run(() -> pulse(usb, device), runner::message);
             else {
-                panel.message(tr("USB 권한을 허용한 뒤 다시 누르세요."));
+                runner.message(tr("USB 권한을 허용한 뒤 다시 누르세요."));
                 usb.requestPermission(device, PendingIntent.getBroadcast(activity, 0,
                         new Intent("dev.opd.spectrum.USB").setPackage(activity.getPackageName()), PendingIntent.FLAG_IMMUTABLE));
             }
@@ -35,10 +35,10 @@ final class PadRumble {
             VibratorManager motors = pad.getVibratorManager();
             if (motors.getVibratorIds().length == 0) continue;
             motors.vibrate(CombinedVibration.createParallel(VibrationEffect.createOneShot(150, 80)));
-            panel.message(tr("%s · 150ms 진동을 보냈습니다.", pad.getName()));
+            runner.message(tr("%s · 150ms 진동을 보냈습니다.", pad.getName()));
             return;
         }
-        panel.message(tr("진동 모터를 제공하는 외장 게임패드 또는 HID 모드의 Kishi V3 Pro를 연결하세요."));
+        runner.message(tr("진동 모터를 제공하는 외장 게임패드 또는 HID 모드의 Kishi V3 Pro를 연결하세요."));
     }
 
     private static String pulse(UsbManager usb, UsbDevice pad) throws IOException, InterruptedException {

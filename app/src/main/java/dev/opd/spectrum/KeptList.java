@@ -17,13 +17,8 @@ enum KeptList {
         this.action = action;
     }
 
-    /** The entries in use, from the root report; empty while the list is off. */
-    static String used(String report) {
-        return report.lines().filter(line -> line.startsWith("saved=")).findFirst().orElse("saved=").substring(6).trim();
-    }
-
     private String current(String report) {
-        if (this != TAP) return used(report);
+        if (this != TAP) return DeviceOptions.used(report);
         String value = BackTap.value(report);
         return value.equals(BackTap.OFF) ? "" : value;
     }
@@ -50,7 +45,7 @@ enum KeptList {
     void set(Context context, RootControl root, boolean on) throws IOException, InterruptedException {
         String entries = on ? kept(context) : current(root.tool(action));
         if (on && entries.isEmpty()) throw new IOException(tr("저장된 목록이 없습니다. 먼저 추가하세요."));
-        if (!on && RootControl.known(action + "set " + entries)) keep(context, entries); // A damaged list isn't worth keeping.
+        if (!on && RootActions.known(action + "set " + entries)) keep(context, entries); // A damaged list isn't worth keeping.
         root.tool(action + "set " + (on ? entries : this == TAP ? BackTap.OFF : "clear"));
     }
 }

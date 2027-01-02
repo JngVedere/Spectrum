@@ -676,11 +676,6 @@ Google Play 우선 연결	Prefer Google Play
 - Netflix에서 로그아웃됩니다.\n- 저장한 영상이 모두 지워집니다.	- You are signed out of Netflix.\n- All downloads are deleted.
 Netflix 데이터를 지웠습니다. Netflix를 열어 다시 로그인하세요.	Cleared Netflix's data. Open Netflix and sign in again.
 Netflix 데이터를 지우지 못했습니다. Netflix가 설치돼 있는지 확인하세요.	Could not clear Netflix's data. Check that Netflix is installed.
-해외 스토어로 바꾸기\n메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.	Use the overseas store\nOpens the global store with menus and content in English.
-중국 지역 제한 풀기\n중국 외 계정으로도 목록을 봅니다.	Lift the China region limit\nShows the lists with an account from outside China too.
-서명 없는 테마 적용 허용\n직접 만든 .theme 파일도 적용합니다.	Allow unsigned themes\nAlso applies .theme files you made yourself.
-5분 체험 만료 막기\n체험 중인 테마·글꼴·배경을 계속 씁니다.	Keep 5-minute trials\nThemes, fonts and wallpapers on trial stay in use.
-테마 스토어 업데이트 막기\n스토어 앱이 스스로 업데이트하지 못하게 합니다.	Block theme store updates\nKeeps the store app from updating itself.
 고른 앱에 저지연 오디오 허용	Allow low-latency audio for the chosen apps
 Bluetooth 다시 켜기	Restart Bluetooth
 개발자 옵션	Developer options
@@ -695,7 +690,6 @@ Bluetooth 다시 켜기	Restart Bluetooth
 앱 선택	App selection
 먼저 앱을 선택하세요.	Choose the apps first.
 선택한 앱 %s개	Selected: %s
-펜 입력 중 CPU/GPU 부스트 (UAH)\n펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다.	CPU/GPU boost during pen input (UAH)\nWhile the pen touches the screen, asks ColorOS for the same boost as its own notes app. Uses a little more battery.
 게임 선택	Choose games
 ColorOS가 인식하는 게임	Recognized by ColorOS
 ColorOS 보간 프로그램이 업데이트되어 일부 앱에서 꺼졌습니다. ‘게임 선택’에서 다시 적용하세요.	ColorOS updated its interpolation program, which turned this off for some apps. Apply again in ‘Choose games’.

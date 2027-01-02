@@ -1,11 +1,17 @@
 package dev.opd.spectrum;
 
+import static dev.opd.spectrum.Lang.tr;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 record Gpu(UUID boot, int floor, int ifpc, List<Integer> rates) {
     static final int AUTO = -1;
+
+    static String label(int mhz) {
+        return mhz == AUTO ? tr("시스템 자동") : mhz + " MHz";
+    }
 
     static Gpu parse(String output) {
         String[] fields = output.trim().split("\\s+");

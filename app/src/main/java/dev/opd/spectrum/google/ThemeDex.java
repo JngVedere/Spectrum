@@ -14,29 +14,6 @@ import java.util.*;
  * than materializing whole tables for every DEX file.
  */
 public final class ThemeDex {
-  static final int[] OP_LEN = new int[256];
-
-  static {
-    Arrays.fill(OP_LEN, 1);
-    int[] len2 = {
-      0x02, 0x05, 0x08, 0x13, 0x15, 0x16, 0x19, 0x1a, 0x1c, 0x1f, 0x20, 0x22, 0x23, 0x29, 0xfe, 0xff
-    };
-    for (int op : len2) OP_LEN[op] = 2;
-    for (int op = 0x2d; op <= 0x3d; op++) OP_LEN[op] = 2;
-    for (int op = 0x44; op <= 0x6d; op++) OP_LEN[op] = 2;
-    for (int op = 0x90; op <= 0xaf; op++) OP_LEN[op] = 2;
-    for (int op = 0xd0; op <= 0xe2; op++) OP_LEN[op] = 2;
-    int[] len3 = {
-      0x03, 0x06, 0x09, 0x14, 0x17, 0x1b, 0x24, 0x25, 0x26, 0x2a, 0x2b, 0x2c, 0xfc, 0xfd
-    };
-    for (int op : len3) OP_LEN[op] = 3;
-    for (int op = 0x6e; op <= 0x72; op++) OP_LEN[op] = 3;
-    for (int op = 0x74; op <= 0x78; op++) OP_LEN[op] = 3;
-    OP_LEN[0xfa] = 4; // invoke-polymorphic (45cc)
-    OP_LEN[0xfb] = 4; // invoke-polymorphic/range (4rcc)
-    OP_LEN[0x18] = 5; // const-wide (51l)
-  }
-
   /** Type names are DEX descriptors, for example {@code Ljava/lang/String;}. */
   public record MethodRef(String owner, String name, String[] params, String ret) {}
 
@@ -93,31 +70,23 @@ public final class ThemeDex {
 
   /** Parses the DEX header after checking magic and table bounds; returns null if malformed. */
   public static ThemeDex parse(byte[] dex) {
-    if (dex == null || dex.length < 112) return null;
-    if (dex[0] != 'd' || dex[1] != 'e' || dex[2] != 'x' || dex[3] != '\n') return null;
+    if (!DexFormat.hasMagic(dex)) return null;
     ByteBuffer bb = ByteBuffer.wrap(dex).order(ByteOrder.LITTLE_ENDIAN);
     int strSize = bb.getInt(56), strOff = bb.getInt(60);
     int typeSize = bb.getInt(64), typeOff = bb.getInt(68);
     int protoSize = bb.getInt(72), protoOff = bb.getInt(76);
     int methSize = bb.getInt(88), methOff = bb.getInt(92);
     int clsSize = bb.getInt(96), clsOff = bb.getInt(100);
-    if (!validTable(dex.length, strSize, strOff, 4)
-        || !validTable(dex.length, typeSize, typeOff, 4)
-        || !validTable(dex.length, protoSize, protoOff, 12)
-        || !validTable(dex.length, methSize, methOff, 8)
-        || !validTable(dex.length, clsSize, clsOff, 32)) {
+    if (!DexFormat.validTable(dex.length, strSize, strOff, 4)
+        || !DexFormat.validTable(dex.length, typeSize, typeOff, 4)
+        || !DexFormat.validTable(dex.length, protoSize, protoOff, 12)
+        || !DexFormat.validTable(dex.length, methSize, methOff, 8)
+        || !DexFormat.validTable(dex.length, clsSize, clsOff, 32)) {
       return null;
     }
     return new ThemeDex(
         dex, bb, strSize, strOff, typeSize, typeOff, protoSize, protoOff, methSize, methOff,
         clsSize, clsOff);
-  }
-
-  private static boolean validTable(int len, int size, int off, int elemBytes) {
-    if (size < 0) return false;
-    if (size == 0) return true;
-    if (off < 0) return false;
-    return (long) off + (long) size * elemBytes <= len;
   }
 
   public String stringAt(int sid) {
@@ -270,21 +239,21 @@ public final class ThemeDex {
   void forEachMethod(int classDataOff, EncodedMethodVisitor visitor) {
     if (classDataOff <= 0 || classDataOff >= dex.length) return;
     int[] off = {classDataOff};
-    int sfCnt = uleb(dex, off);
-    int ifCnt = uleb(dex, off);
-    int dmCnt = uleb(dex, off);
-    int vmCnt = uleb(dex, off);
+    int sfCnt = DexFormat.uleb(dex, off);
+    int ifCnt = DexFormat.uleb(dex, off);
+    int dmCnt = DexFormat.uleb(dex, off);
+    int vmCnt = DexFormat.uleb(dex, off);
     if (sfCnt < 0 || ifCnt < 0 || dmCnt < 0 || vmCnt < 0) return;
     for (int k = 0; k < sfCnt + ifCnt; k++) {
-      if (uleb(dex, off) < 0 || uleb(dex, off) < 0) return;
+      if (DexFormat.uleb(dex, off) < 0 || DexFormat.uleb(dex, off) < 0) return;
     }
     for (int pass = 0; pass < 2; pass++) {
       int count = pass == 0 ? dmCnt : vmCnt;
       int mid = 0;
       for (int k = 0; k < count; k++) {
-        int delta = uleb(dex, off);
-        int access = uleb(dex, off);
-        int codeOff = uleb(dex, off);
+        int delta = DexFormat.uleb(dex, off);
+        int access = DexFormat.uleb(dex, off);
+        int codeOff = DexFormat.uleb(dex, off);
         if (delta < 0 || access < 0 || codeOff < 0) return;
         mid += delta;
         if (codeOff != 0 && mid >= 0 && mid < methSize) {
@@ -303,32 +272,14 @@ public final class ThemeDex {
     int i = 0;
     while (i < insnsSize) {
       int u = bb.getShort(base + i * 2) & 0xffff;
-      if (u == 0x0100) {
-        if (i + 2 > insnsSize) break;
-        int sz = bb.getShort(base + (i + 1) * 2) & 0xffff;
-        long step = (long) sz * 2L + 4L;
-        if (step <= 0 || i + step > insnsSize) break;
-        i += (int) step;
-        continue;
-      } else if (u == 0x0200) {
-        if (i + 2 > insnsSize) break;
-        int sz = bb.getShort(base + (i + 1) * 2) & 0xffff;
-        long step = (long) sz * 4L + 2L;
-        if (step <= 0 || i + step > insnsSize) break;
-        i += (int) step;
-        continue;
-      } else if (u == 0x0300) {
-        if (i + 4 > insnsSize) break;
-        int ew = bb.getShort(base + (i + 1) * 2) & 0xffff;
-        int cnt = bb.getInt(base + (i + 2) * 2);
-        if (cnt < 0) break;
-        long step = ((long) cnt * (long) ew + 1L) / 2L + 4L;
-        if (step <= 0 || i + step > insnsSize) break;
-        i += (int) step;
+      int pStep = DexFormat.payloadStep(bb, base, i, insnsSize, u);
+      if (pStep < 0) break;
+      if (pStep > 0) {
+        i += pStep;
         continue;
       }
       int op = u & 0xff;
-      int len = OP_LEN[op];
+      int len = DexFormat.opLen(op);
       if (i + len > insnsSize) break;
       if (op == 0x1a) {
         visitor.onString(bb.getShort(base + (i + 1) * 2) & 0xffff);
@@ -341,24 +292,9 @@ public final class ThemeDex {
     }
   }
 
-  private static int uleb(byte[] buf, int[] pos) {
-    int res = 0, shift = 0, p = pos[0];
-    while (p < buf.length && shift < 35) {
-      int b = buf[p++] & 0xff;
-      res |= (b & 0x7f) << shift;
-      if ((b & 0x80) == 0) {
-        pos[0] = p;
-        return res;
-      }
-      shift += 7;
-    }
-    pos[0] = p;
-    return -1;
-  }
-
   private static String decodeMutf8(byte[] buf, int off) {
     int[] pos = {off};
-    int utf16Len = uleb(buf, pos);
+    int utf16Len = DexFormat.uleb(buf, pos);
     if (utf16Len < 0) return "";
     int p = pos[0];
     char[] chars = new char[utf16Len];

@@ -2,7 +2,6 @@ package dev.opd.spectrum;
 
 import static dev.opd.spectrum.Lang.tr;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Insets;
 import android.media.MediaDrm;
@@ -28,20 +27,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
 import java.util.stream.Stream;
 
-public final class MainActivity extends Activity {
-    // Serialize checks and confirmed writes even across activity recreation.
-    static final ExecutorService WORK = Executors.newSingleThreadExecutor();
-    /** Each tab with its page. */
-    static final int[][] PAGES = {{R.id.homeTab, R.id.homePage}, {R.id.globalTab, R.id.globalPage}, {R.id.googleTab, R.id.googlePage},
-            {R.id.appsTab, R.id.appsPage}, {R.id.linksTab, R.id.linksPage}, {R.id.launcherTab, R.id.launcherPage},
-            {R.id.displayTab, R.id.displayPage}, {R.id.barTab, R.id.barPage}, {R.id.audioTab, R.id.audioPage}, {R.id.inputTab, R.id.inputPage},
-            {R.id.performanceTab, R.id.performancePage}, {R.id.systemTab, R.id.systemPage},
-            {R.id.developerTab, R.id.developerPage}, {R.id.settingsTab, R.id.settingsPage}, {R.id.licensesTab, R.id.licensesPage}};
+public final class MainActivity extends HostActivity {
     private RootControl root;
     /** The notice about missing modules shows once each time the app starts. */
     private static boolean warned;
@@ -114,12 +103,12 @@ public final class MainActivity extends Activity {
         Controls.info(findViewById(R.id.appsTitle), R.string.apps_info);
         RadioGroup tabs = findViewById(R.id.tabs);
         Runnable openApps = () -> tabs.check(R.id.appsTab);
-        apps = new AppsPanel(this, WORK, root, loading::apps);
-        tools = new ToolsPanel(this, WORK, root, openApps, apps::syncBackground, loading::tools);
+        apps = new AppsPanel(this, RootControl.WORK, root, loading::apps);
+        tools = new ToolsPanel(this, RootControl.WORK, root, openApps, apps::syncBackground, loading::tools);
         apps.onBackground(tools::syncBackground);
         tools.onHideRoot(apps::syncHideRoot);
-        settings = new SettingsPanel(this, WORK, () -> dashboard.recommend(), () -> dashboard.uninstall());
-        dashboard = new Dashboard(this, WORK, root, state -> show(state, null), loading::dashboard);
+        settings = new SettingsPanel(this, RootControl.WORK, () -> dashboard.recommend(), () -> dashboard.uninstall());
+        dashboard = new Dashboard(this, RootControl.WORK, root, state -> show(state, null), loading::dashboard);
         findViewById(R.id.softReboot).setOnClickListener(v -> askSoftReboot(""));
         findViewById(R.id.optionSearch).setOnClickListener(v -> OptionSearch.open(this));
         check.setOnClickListener(v -> {
@@ -166,12 +155,12 @@ public final class MainActivity extends Activity {
         };
     }
 
-    boolean developer() {
+    @Override boolean developer() {
         return getPreferences(MODE_PRIVATE).getBoolean("developer", false);
     }
 
     /** Turned off, the tab stays until another one is opened. The switch on its page also turns its features off. */
-    void developer(boolean on) {
+    @Override void developer(boolean on) {
         getPreferences(MODE_PRIVATE).edit().putBoolean("developer", on).apply();
         if (!on) return;
         tools.developer.setChecked(true);
@@ -215,7 +204,7 @@ public final class MainActivity extends Activity {
     }
 
     /** Shows which of the {@code total} settings is being changed in the loading mark. */
-    SettingsBackup.Root counting(RootControl root, int total) {
+    @Override SettingsBackup.Root counting(RootControl root, int total) {
         Set<String> started = new HashSet<>(); // Some take more than one action.
         return new SettingsBackup.Root() {
             @Override public String tool(String action) throws IOException, InterruptedException {
@@ -230,7 +219,7 @@ public final class MainActivity extends Activity {
         };
     }
 
-    void askSoftReboot(String reason) {
+    @Override void askSoftReboot(String reason) {
         new Popup(this, R.drawable.nav_reboot, R.color.system_folder, getString(R.string.soft_reboot_ask))
                 .message(reason + getString(R.string.soft_reboot_notice))
                 .button(getString(reason.isEmpty() ? android.R.string.cancel : R.string.later), () -> Updates.seen(this))
@@ -246,7 +235,7 @@ public final class MainActivity extends Activity {
     }
 
     private void root(Step step, Runnable done) {
-        WORK.execute(() -> {
+        RootControl.WORK.execute(() -> {
             String error = null;
             try {
                 step.run();
@@ -266,7 +255,7 @@ public final class MainActivity extends Activity {
 
     private void readDrm() {
         TextView drm = findViewById(R.id.drm);
-        WORK.execute(() -> {
+        RootControl.WORK.execute(() -> {
             String level = widevine();
             runOnUiThread(() -> drm.setText(level));
         });
@@ -287,7 +276,7 @@ public final class MainActivity extends Activity {
             rail.setupVertical(findViewById(R.id.navigation), tabs, fixed);
             content.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
                 int inset = Math.max(0, (r - l - getResources().getDimensionPixelSize(R.dimen.content_max_width)) / 2);
-                v.setPadding(inset, 0, inset, 0);
+                if (v.getPaddingLeft() != inset || v.getPaddingRight() != inset) v.setPadding(inset, 0, inset, 0);
             });
         } else {
             ScrollView navigation = findViewById(R.id.rail);
@@ -347,7 +336,7 @@ public final class MainActivity extends Activity {
         tab.requestRectangleOnScreen(new android.graphics.Rect(0, 0, tab.getWidth(), tab.getHeight()));
     }
 
-    void reloadApps() {
+    @Override void reloadApps() {
         apps.reload();
     }
 
@@ -355,10 +344,10 @@ public final class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
         returned = false; // Reading the page again would clear what the picked file has to say.
-        if (requestCode == ToolsPanel.FONT_REQUEST) tools.preview(data.getData());
+        if (requestCode == FontControls.REQUEST) tools.preview(data.getData());
         if (requestCode == ToolsPanel.LENS_REQUEST) tools.searchImage(data.getData());
-        if (requestCode == ToolsPanel.SAVE_REQUEST) tools.saveSettings(data.getData());
-        if (requestCode == ToolsPanel.LOAD_REQUEST) tools.loadSettings(data.getData());
+        if (requestCode == SettingsBackupControls.SAVE_REQUEST) tools.saveSettings(data.getData());
+        if (requestCode == SettingsBackupControls.LOAD_REQUEST) tools.loadSettings(data.getData());
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
@@ -396,7 +385,7 @@ public final class MainActivity extends Activity {
         pageCheck.setEnabled(false);
         status.setText(change == null ? tr("루트 확인 중…") : tr("GPU 설정 변경 중…"));
         details.setText(tr("권한 요청이 뜨면 루트 관리자에서 승인 여부를 선택하세요."));
-        WORK.execute(() -> {
+        RootControl.WORK.execute(() -> {
             try {
                 if (change != null) change.run();
                 RootControl.State state = root.inspect();
@@ -536,7 +525,7 @@ public final class MainActivity extends Activity {
             ifpc.setVisibility(View.VISIBLE);
         }
         String result = target == null ? "" : current.floor() == target ? tr("변경 확인됨\n") : tr("변경한 값이 유지되지 않았습니다.\n");
-        gpu.setText(getString(R.string.gpu_values, result, label(current.floor()), label(state.original())));
+        gpu.setText(getString(R.string.gpu_values, result, Gpu.label(current.floor()), Gpu.label(state.original())));
         boolean noPresets = current.choices().size() == 1 && current.floor() == Gpu.AUTO;
         if (noPresets) gpu.append(getString(R.string.no_presets));
         if (noPresets && current.floor() == state.original()) return;
@@ -545,7 +534,7 @@ public final class MainActivity extends Activity {
         choose.removeAllViews();
         LinearLayout row = Controls.row(choose);
         for (int mhz : current.choices()) {
-            Button option = Controls.button(row, label(mhz), () -> {
+            Button option = Controls.button(row, Gpu.label(mhz), () -> {
                 if (mhz != current.floor()) confirm(state, mhz);
             });
             Controls.highlight(option, mhz == current.floor());
@@ -554,13 +543,9 @@ public final class MainActivity extends Activity {
         restore.setOnClickListener(v -> confirm(state, state.original()));
     }
 
-    static String label(int mhz) {
-        return mhz == Gpu.AUTO ? tr("시스템 자동") : mhz + " MHz";
-    }
-
     private void confirm(RootControl.State state, int target) {
         new Popup(this, R.drawable.nav_gpu, R.color.gpu_folder, getString(R.string.floor))
-                .note(label(state.gpu().floor()) + " → " + label(target))
+                .note(Gpu.label(state.gpu().floor()) + " → " + Gpu.label(target))
                 .message(Controls.warn(this, "", R.string.notice))
                 .cancel().primary(tr("적용"), () -> refresh(true, target, () -> root.change(state, target))).show();
     }

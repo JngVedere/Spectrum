@@ -4,7 +4,6 @@ import static dev.opd.spectrum.Lang.tr;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -77,21 +76,9 @@ final class AppCheck {
         if (!features.containsKey(feature)) return firmware;
         for (String pkg : features.get(feature)) {
             PackageInfo app = installed(pkg);
-            if (app == null || inactive(app.applicationInfo) || checked(pkg, app) == null) return false;
+            if (app == null || Packages.inactive(app.applicationInfo) || checked(pkg, app) == null) return false;
         }
         return !features.get(feature).isEmpty();
-    }
-
-    private static boolean inactive(ApplicationInfo app) {
-        return app == null || !app.enabled || (app.flags & ApplicationInfo.FLAG_SUSPENDED) != 0;
-    }
-
-    static String problem(Context context, String pkg) {
-        try {
-            return inactive(context.getPackageManager().getApplicationInfo(pkg, 0)) ? tr("비활성") : null;
-        } catch (PackageManager.NameNotFoundException absent) {
-            return tr("설치되지 않음");
-        }
     }
 
     Popup popup(int title) {
@@ -106,7 +93,7 @@ final class AppCheck {
         for (String pkg : apps) {
             String name = tr(HookTargets.ALL.getOrDefault(pkg, pkg));
             PackageInfo app = installed(pkg);
-            if (app == null || inactive(app.applicationInfo)) {
+            if (app == null || Packages.inactive(app.applicationInfo)) {
                 rows.add(new Popup.Row(0, pkg, name, pkg, false, app == null ? tr("설치되지 않음") : tr("비활성"), R.color.warning));
                 continue;
             }
@@ -144,15 +131,6 @@ final class AppCheck {
 
     private Support.AppVersion checked(String pkg, PackageInfo app) {
         return Support.checked(versions.getOrDefault(pkg, List.of()), app.getLongVersionCode());
-    }
-
-    static boolean present(Context context, String pkg) {
-        try {
-            context.getPackageManager().getPackageInfo(pkg, 0);
-            return true;
-        } catch (PackageManager.NameNotFoundException absent) {
-            return false;
-        }
     }
 
     private PackageInfo installed(String pkg) {

@@ -30,7 +30,7 @@ import java.util.concurrent.Executor;
 
 /** The two pages below the soft reboot button. They work without root, except for installing. */
 final class SettingsPanel {
-    private final MainActivity activity;
+    private final HostActivity activity;
     private final Executor worker;
     private final TextView title, status;
     private final Button check;
@@ -41,7 +41,7 @@ final class SettingsPanel {
     private int taps;
     private Toast told;
 
-    SettingsPanel(MainActivity activity, Executor worker, Runnable recommend, Runnable uninstall) {
+    SettingsPanel(HostActivity activity, Executor worker, Runnable recommend, Runnable uninstall) {
         this.activity = activity;
         this.worker = worker;
         language();

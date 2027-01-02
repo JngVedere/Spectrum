@@ -3,7 +3,7 @@
 // (GPL-3.0, see THIRD_PARTY_NOTICES.md).
 package dev.opd.spectrum.google.hook;
 
-import java.io.ByteArrayOutputStream;
+import dev.opd.spectrum.google.DexFormat;
 import java.io.File;
 import java.io.InputStream;
 import java.lang.reflect.*;
@@ -34,29 +34,6 @@ final class LauncherDexScanner {
   private static final String STR_CORNER = "circle_to_search_corner_assist_enable_navi";
   private static final String STR_CUI_CHECK = "cui not response, isCUISupport: ";
   private static final String STR_CUI_LONG_PRESS = "cui onLongPress";
-
-  private static final int[] OP_LEN = new int[256];
-
-  static {
-    Arrays.fill(OP_LEN, 1);
-    int[] len2 = {
-      0x02, 0x05, 0x08, 0x13, 0x15, 0x16, 0x19, 0x1a, 0x1c, 0x1f, 0x20, 0x22, 0x23, 0x29, 0xfe, 0xff
-    };
-    for (int op : len2) OP_LEN[op] = 2;
-    for (int op = 0x2d; op <= 0x3d; op++) OP_LEN[op] = 2;
-    for (int op = 0x44; op <= 0x6d; op++) OP_LEN[op] = 2;
-    for (int op = 0x90; op <= 0xaf; op++) OP_LEN[op] = 2;
-    for (int op = 0xd0; op <= 0xe2; op++) OP_LEN[op] = 2;
-    int[] len3 = {
-      0x03, 0x06, 0x09, 0x14, 0x17, 0x1b, 0x24, 0x25, 0x26, 0x2a, 0x2b, 0x2c, 0xfc, 0xfd
-    };
-    for (int op : len3) OP_LEN[op] = 3;
-    for (int op = 0x6e; op <= 0x72; op++) OP_LEN[op] = 3;
-    for (int op = 0x74; op <= 0x78; op++) OP_LEN[op] = 3;
-    OP_LEN[0xfa] = 4; // invoke-polymorphic (45cc)
-    OP_LEN[0xfb] = 4; // invoke-polymorphic/range (4rcc)
-    OP_LEN[0x18] = 5; // const-wide (51l)
-  }
 
   static final class Result {
     final Method circleGate;
@@ -123,8 +100,10 @@ final class LauncherDexScanner {
         ZipEntry e = entries.nextElement();
         String name = e.getName();
         if (name.startsWith("classes") && name.endsWith(".dex") && !name.contains("/")) {
-          DexScan parsed = parseDex(readAll(zip.getInputStream(e)));
-          if (parsed != null) scans.add(parsed);
+          try (InputStream in = zip.getInputStream(e)) {
+            DexScan parsed = parseDex(in.readAllBytes());
+            if (parsed != null) scans.add(parsed);
+          }
         }
       }
       if (scans.isEmpty()) return null;
@@ -281,13 +260,6 @@ final class LauncherDexScanner {
     return fallback.isFile() ? fallback : null;
   }
 
-  private static byte[] readAll(InputStream in) throws Exception {
-    ByteArrayOutputStream out = new ByteArrayOutputStream(1 << 20);
-    byte[] buf = new byte[32768];
-    for (int n; (n = in.read(buf)) >= 0; ) out.write(buf, 0, n);
-    return out.toByteArray();
-  }
-
   private static List<MethodRef> filterZeroBool(List<MethodRef> list, String ownerFilter) {
     List<MethodRef> out = new ArrayList<>();
     for (MethodRef m : list) {
@@ -406,14 +378,14 @@ final class LauncherDexScanner {
         int cdOff = bb.getInt(clsOff + ci * 32 + 24);
         if (cdOff <= 0 || cdOff >= dex.length) continue;
         off[0] = cdOff;
-        int sfCnt = uleb(dex, off);
-        int ifCnt = uleb(dex, off);
-        int dmCnt = uleb(dex, off);
-        int vmCnt = uleb(dex, off);
+        int sfCnt = DexFormat.uleb(dex, off);
+        int ifCnt = DexFormat.uleb(dex, off);
+        int dmCnt = DexFormat.uleb(dex, off);
+        int vmCnt = DexFormat.uleb(dex, off);
         if (sfCnt < 0 || ifCnt < 0 || dmCnt < 0 || vmCnt < 0) continue;
         boolean bad = false;
         for (int k = 0; k < sfCnt + ifCnt; k++) {
-          if (uleb(dex, off) < 0 || uleb(dex, off) < 0) {
+          if (DexFormat.uleb(dex, off) < 0 || DexFormat.uleb(dex, off) < 0) {
             bad = true;
             break;
           }
@@ -423,9 +395,9 @@ final class LauncherDexScanner {
           int count = pass == 0 ? dmCnt : vmCnt;
           int mid = 0;
           for (int k = 0; k < count; k++) {
-            int delta = uleb(dex, off);
-            int access = uleb(dex, off);
-            int codeOff = uleb(dex, off);
+            int delta = DexFormat.uleb(dex, off);
+            int access = DexFormat.uleb(dex, off);
+            int codeOff = DexFormat.uleb(dex, off);
             if (delta < 0 || access < 0 || codeOff < 0) {
               bad = true;
               break;
@@ -441,16 +413,8 @@ final class LauncherDexScanner {
     }
   }
 
-  private static boolean validTable(int len, int size, int off, int elemBytes) {
-    if (size < 0) return false;
-    if (size == 0) return true;
-    if (off < 0) return false;
-    return (long) off + (long) size * elemBytes <= len;
-  }
-
   private static DexScan parseDex(byte[] dex) {
-    if (dex == null || dex.length < 112) return null;
-    if (dex[0] != 'd' || dex[1] != 'e' || dex[2] != 'x' || dex[3] != '\n') return null;
+    if (!DexFormat.hasMagic(dex)) return null;
     ByteBuffer bb = ByteBuffer.wrap(dex).order(ByteOrder.LITTLE_ENDIAN);
     int strSize = bb.getInt(56), strOff = bb.getInt(60);
     int typeSize = bb.getInt(64), typeOff = bb.getInt(68);
@@ -458,12 +422,12 @@ final class LauncherDexScanner {
     int fieldSize = bb.getInt(80), fieldOff = bb.getInt(84);
     int methSize = bb.getInt(88), methOff = bb.getInt(92);
     int clsSize = bb.getInt(96), clsOff = bb.getInt(100);
-    if (!validTable(dex.length, strSize, strOff, 4)
-        || !validTable(dex.length, typeSize, typeOff, 4)
-        || !validTable(dex.length, protoSize, protoOff, 12)
-        || !validTable(dex.length, fieldSize, fieldOff, 8)
-        || !validTable(dex.length, methSize, methOff, 8)
-        || !validTable(dex.length, clsSize, clsOff, 32)) {
+    if (!DexFormat.validTable(dex.length, strSize, strOff, 4)
+        || !DexFormat.validTable(dex.length, typeSize, typeOff, 4)
+        || !DexFormat.validTable(dex.length, protoSize, protoOff, 12)
+        || !DexFormat.validTable(dex.length, fieldSize, fieldOff, 8)
+        || !DexFormat.validTable(dex.length, methSize, methOff, 8)
+        || !DexFormat.validTable(dex.length, clsSize, clsOff, 32)) {
       return null;
     }
 
@@ -474,7 +438,7 @@ final class LauncherDexScanner {
       int so = bb.getInt(strOff + i * 4);
       if (so < 0 || so >= dex.length) return null;
       pos[0] = so;
-      if (uleb(dex, pos) < 0) return null; // utf16 len
+      if (DexFormat.uleb(dex, pos) < 0) return null; // utf16 len
       int start = pos[0];
       int end = start;
       while (end < dex.length && dex[end] != 0) end++;
@@ -543,14 +507,14 @@ final class LauncherDexScanner {
       int cdOff = bb.getInt(clsOff + ci * 32 + 24);
       if (cdOff <= 0 || cdOff >= dex.length) continue;
       off[0] = cdOff;
-      int sfCnt = uleb(dex, off);
-      int ifCnt = uleb(dex, off);
-      int dmCnt = uleb(dex, off);
-      int vmCnt = uleb(dex, off);
+      int sfCnt = DexFormat.uleb(dex, off);
+      int ifCnt = DexFormat.uleb(dex, off);
+      int dmCnt = DexFormat.uleb(dex, off);
+      int vmCnt = DexFormat.uleb(dex, off);
       if (sfCnt < 0 || ifCnt < 0 || dmCnt < 0 || vmCnt < 0) continue;
       boolean bad = false;
       for (int k = 0; k < sfCnt + ifCnt; k++) {
-        if (uleb(dex, off) < 0 || uleb(dex, off) < 0) {
+        if (DexFormat.uleb(dex, off) < 0 || DexFormat.uleb(dex, off) < 0) {
           bad = true;
           break;
         }
@@ -560,9 +524,9 @@ final class LauncherDexScanner {
         int count = pass == 0 ? dmCnt : vmCnt;
         int mid = 0;
         for (int k = 0; k < count; k++) {
-          int delta = uleb(dex, off);
-          int access = uleb(dex, off);
-          int codeOff = uleb(dex, off);
+          int delta = DexFormat.uleb(dex, off);
+          int access = DexFormat.uleb(dex, off);
+          int codeOff = DexFormat.uleb(dex, off);
           if (delta < 0 || access < 0 || codeOff < 0) {
             bad = true;
             break;
@@ -617,30 +581,6 @@ final class LauncherDexScanner {
     return scan;
   }
 
-  private static int payloadStep(ByteBuffer bb, int base, int i, int insnsSize, int u) {
-    if (u == 0x0100) {
-      if (i + 2 > insnsSize) return -1;
-      int sz = bb.getShort(base + (i + 1) * 2) & 0xffff;
-      long step = (long) sz * 2L + 4L;
-      return (step <= 0 || i + step > insnsSize) ? -1 : (int) step;
-    }
-    if (u == 0x0200) {
-      if (i + 2 > insnsSize) return -1;
-      int sz = bb.getShort(base + (i + 1) * 2) & 0xffff;
-      long step = (long) sz * 4L + 2L;
-      return (step <= 0 || i + step > insnsSize) ? -1 : (int) step;
-    }
-    if (u == 0x0300) {
-      if (i + 4 > insnsSize) return -1;
-      int ew = bb.getShort(base + (i + 1) * 2) & 0xffff;
-      int cnt = bb.getInt(base + (i + 2) * 2);
-      if (cnt < 0) return -1;
-      long step = ((long) cnt * (long) ew + 1L) / 2L + 4L;
-      return (step <= 0 || i + step > insnsSize) ? -1 : (int) step;
-    }
-    return 0;
-  }
-
   private static int scanStrings(ByteBuffer bb, int codeOff, int s0, int s1, int s2, int s3) {
     if (codeOff <= 0 || codeOff + 16 > bb.limit()) return 0;
     int insnsSize = bb.getInt(codeOff + 12);
@@ -650,14 +590,14 @@ final class LauncherDexScanner {
     int i = 0;
     while (i < insnsSize) {
       int u = bb.getShort(base + i * 2) & 0xffff;
-      int pStep = payloadStep(bb, base, i, insnsSize, u);
+      int pStep = DexFormat.payloadStep(bb, base, i, insnsSize, u);
       if (pStep < 0) break;
       if (pStep > 0) {
         i += pStep;
         continue;
       }
       int op = u & 0xff;
-      int len = OP_LEN[op];
+      int len = DexFormat.opLen(op);
       if (i + len > insnsSize) break;
       if (op == 0x1a || op == 0x1b) {
         int sid = op == 0x1a ? (bb.getShort(base + (i + 1) * 2) & 0xffff) : bb.getInt(base + (i + 1) * 2);
@@ -679,14 +619,14 @@ final class LauncherDexScanner {
     int i = 0;
     while (i < insnsSize) {
       int u = bb.getShort(base + i * 2) & 0xffff;
-      int pStep = payloadStep(bb, base, i, insnsSize, u);
+      int pStep = DexFormat.payloadStep(bb, base, i, insnsSize, u);
       if (pStep < 0) break;
       if (pStep > 0) {
         i += pStep;
         continue;
       }
       int op = u & 0xff;
-      int len = OP_LEN[op];
+      int len = DexFormat.opLen(op);
       if (i + len > insnsSize) break;
       if ((op >= 0x6e && op <= 0x72) || (op >= 0x74 && op <= 0x78)) {
         int mid = bb.getShort(base + (i + 1) * 2) & 0xffff;
@@ -713,14 +653,14 @@ final class LauncherDexScanner {
     int i = 0;
     while (i < insnsSize) {
       int u = bb.getShort(base + i * 2) & 0xffff;
-      int pStep = payloadStep(bb, base, i, insnsSize, u);
+      int pStep = DexFormat.payloadStep(bb, base, i, insnsSize, u);
       if (pStep < 0) break;
       if (pStep > 0) {
         i += pStep;
         continue;
       }
       int op = u & 0xff;
-      int len = OP_LEN[op];
+      int len = DexFormat.opLen(op);
       if (i + len > insnsSize) break;
       if (op == 0x71 || op == 0x77) {
         int mid = bb.getShort(base + (i + 1) * 2) & 0xffff;
@@ -736,21 +676,6 @@ final class LauncherDexScanner {
     }
     return new MethodScan(
         self, new ArrayList<>(statics), new ArrayList<>(instances), new ArrayList<>(sgets));
-  }
-
-  private static int uleb(byte[] buf, int[] pos) {
-    int res = 0, shift = 0, p = pos[0];
-    while (p < buf.length && shift < 35) {
-      int b = buf[p++] & 0xff;
-      res |= (b & 0x7f) << shift;
-      if ((b & 0x80) == 0) {
-        pos[0] = p;
-        return res;
-      }
-      shift += 7;
-    }
-    pos[0] = p;
-    return -1;
   }
 
   private static Class<?> resolveClass(ClassLoader cl, String desc) throws ClassNotFoundException {

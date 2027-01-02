@@ -61,6 +61,70 @@ final class DeviceOptions {
         return min + Math.round(target * (float) range / steps);
     }
 
+    /** Raw tri-state shared by overview display, counting and pause-resume without comparing translated text. */
+    enum Status {
+        ON, OFF, UNKNOWN;
+
+        Status effective(boolean reversed) {
+            return !reversed ? this : this == ON ? OFF : this == OFF ? ON : UNKNOWN;
+        }
+    }
+
+    /** True when the multi-line root report contains {@code line} verbatim. */
+    static boolean hasLine(String report, String line) {
+        return report != null && report.lines().anyMatch(line::equals);
+    }
+
+    /** True when a standard "on"/"off" tool report is on. */
+    static boolean isOn(String report) {
+        return hasLine(report, "on");
+    }
+
+    /** True when an overlay status report ("active..." / "off..." / "stock") is active. */
+    static boolean overlayActive(String report) {
+        return report != null && report.startsWith("active");
+    }
+
+    static Status boolStatus(Boolean on) {
+        return on == null ? Status.UNKNOWN : on ? Status.ON : Status.OFF;
+    }
+
+    static Status toggleStatus(String report) {
+        return report == null ? Status.UNKNOWN : isOn(report) ? Status.ON : Status.OFF;
+    }
+
+    static Status overlayStatus(String report) {
+        return report == null ? Status.UNKNOWN : overlayActive(report) ? Status.ON : Status.OFF;
+    }
+
+    /** The entries in use, from the root report; empty while the list is off. */
+    static String used(String report) {
+        return report.lines().filter(line -> line.startsWith("saved=")).findFirst().orElse("saved=").substring(6).trim();
+    }
+
+    static Status keptStatus(String report) {
+        return report == null ? Status.UNKNOWN : !used(report).isEmpty() ? Status.ON : Status.OFF;
+    }
+
+    /** Wi-Fi low-latency mode report ("4" = low latency, "0" = default, other/null = unknown). */
+    static Status wifiStatus(String report) {
+        return "4".equals(report) ? Status.ON : "0".equals(report) ? Status.OFF : Status.UNKNOWN;
+    }
+
+    /** Whether a feature differs from stock after applying any reversed-default flag (e.g. dock, IFPC). */
+    static boolean active(Status raw, boolean reversed) {
+        return raw.effective(reversed) == Status.ON;
+    }
+
+    /** Display-only translation of {@link Status}, called strictly at presentation time. */
+    static String badge(Status status) {
+        return switch (status) {
+            case ON -> tr("켜짐");
+            case OFF -> tr("꺼짐");
+            case UNKNOWN -> tr("미확인");
+        };
+    }
+
     /** Earphones or headphones by the Bluetooth class; speakers, cars and hands-free kits are not. */
     static boolean earphones(int deviceClass) {
         int type = deviceClass & 0x1FFC;

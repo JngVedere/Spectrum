@@ -71,6 +71,36 @@ final class SettingsRows {
     static final Map<String, Integer> BACKGROUND = new java.util.TreeMap<>(Map.of(
             "push", R.string.background_push, "relax", R.string.background_relax, "services", R.string.background_services));
 
+    /** Theme Store toggles shared by the app and SettingsRows: {key, title, help}. */
+    static final String[][] THEMES = {
+            {"english", "해외 스토어로 바꾸기", "메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다."},
+            {"region", "중국 지역 제한 풀기", "중국 외 계정으로도 목록을 봅니다."},
+            {"local", "서명 없는 테마 적용 허용", "직접 만든 .theme 파일도 적용합니다."},
+            {"trial", "5분 체험 만료 막기", "체험 중인 테마·글꼴·배경을 계속 씁니다."},
+            {"update", "테마 스토어 업데이트 막기", "스토어 앱이 스스로 업데이트하지 못하게 합니다."}
+    };
+
+    static final String PEN_BOOST_TITLE = "펜 입력 중 CPU/GPU 부스트 (UAH)";
+    static final String PEN_BOOST_HELP = "펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다.";
+
+    /** Google integration toggles shared by Dashboard, GoogleControls and SettingsRows: key -> {title, help}. */
+    static final Map<String, String[]> GOOGLE_ITEMS = Map.of(
+            GoogleSettings.GUARD, new String[]{"Google 앱 보호", "HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다."},
+            GoogleSettings.GLOBAL, new String[]{"앱에 글로벌판으로 알리기", "앱이 이 기기를 중국용으로 다루지 않게 합니다."},
+            GoogleSettings.HOMEPAGE, new String[]{"설정 첫 화면에 Google 서비스 표시", "설정 첫 화면에서 Google 서비스를 바로 엽니다."},
+            GoogleSettings.HOTWORD, new String[]{"Hey Google", "음성으로 Google 어시스턴트를 호출합니다."},
+            GoogleSettings.POWER_KEY, new String[]{"전원 버튼 어시스턴트", "전원 버튼을 길게 눌러 어시스턴트를 호출합니다."},
+            GoogleSettings.CORNER_ASSIST, new String[]{"하단 모서리 스와이프", "하단 모서리를 밀어 어시스턴트를 호출합니다."},
+            GoogleSettings.INDICATOR, new String[]{"페이지 표시기로 Gemini 열기", "홈 화면의 ‘무엇이든 물어보세요’를 누르면 Breeno 대신 Gemini를 엽니다."});
+
+    static String googleTitle(String key) {
+        return tr(GOOGLE_ITEMS.get(key)[0]);
+    }
+
+    static String googleHelp(String key) {
+        return tr(GOOGLE_ITEMS.get(key)[1]);
+    }
+
     /** Rows whose state is missing from {@code states} are disabled. {@code app} names a package, {@code netflix} is the saved device. */
     SettingsRows(String page, Map<String, String> states, IntFunction<String> text, UnaryOperator<String> app, String netflix) {
         this.states = states;
@@ -98,15 +128,15 @@ final class SettingsRows {
             }
             case "global" -> {
                 title = text.apply(R.string.global);
-                Row korean = toggle("korean", R.string.korean_title, R.string.korean_help, "koreanset");
+                Row korean = toggle("korean", R.string.korean_title, "koreanset");
                 korean.reopen = true;
                 if (korean.on && !has("korean", "search"))
                     korean.status(tr("OPPO 검색은 아직 바꾸지 못했습니다. Vector가 켜져 있는지 확인한 뒤 껐다 켜세요."));
                 group(text.apply(R.string.integrations));
-                google(GoogleSettings.GUARD, tr("Google 앱 보호"), tr("HeyTap 스토어가 Google 앱을 끄거나 숨기지 못하게 합니다.")).info = text.apply(R.string.integrations_info);
-                google(GoogleSettings.GLOBAL, tr("앱에 글로벌판으로 알리기"), tr("앱이 이 기기를 중국용으로 다루지 않게 합니다."));
-                google(GoogleSettings.HOMEPAGE, tr("설정 첫 화면에 Google 서비스 표시"), tr("설정 첫 화면에서 Google 서비스를 바로 엽니다.")).reopen = true;
-                toggle("exmenu", R.string.exmenu_title, R.string.exmenu_help, "exmenuset").reopen = true;
+                google(GoogleSettings.GUARD).info = text.apply(R.string.integrations_info);
+                google(GoogleSettings.GLOBAL);
+                google(GoogleSettings.HOMEPAGE).reopen = true;
+                toggle("exmenu", R.string.exmenu_title, "exmenuset").reopen = true;
             }
             case "google" -> {
                 title = text.apply(R.string.google);
@@ -114,10 +144,10 @@ final class SettingsRows {
                 google(GoogleSettings.CTS, tr("제스처 바 길게 누르기"), text.apply(R.string.cts_help)).info = text.apply(R.string.cts_info);
                 open("cts_more", tr("누르는 시간과 터치 영역"), tr("길게 누르는 시간, 실행 지연, 터치 영역을 조절합니다."), "google");
                 group(text.apply(R.string.assist_title));
-                google(GoogleSettings.HOTWORD, "Hey Google", tr("음성으로 Google 어시스턴트를 호출합니다.")).info = text.apply(R.string.assist_info);
-                Row power = google(GoogleSettings.POWER_KEY, tr("전원 버튼 어시스턴트"), tr("전원 버튼을 길게 눌러 어시스턴트를 호출합니다."));
-                Row corner = google(GoogleSettings.CORNER_ASSIST, tr("하단 모서리 스와이프"), tr("하단 모서리를 밀어 어시스턴트를 호출합니다."));
-                google(GoogleSettings.INDICATOR, tr("페이지 표시기로 Gemini 열기"), tr("홈 화면의 ‘무엇이든 물어보세요’를 누르면 Breeno 대신 Gemini를 엽니다."));
+                google(GoogleSettings.HOTWORD).info = text.apply(R.string.assist_info);
+                Row power = google(GoogleSettings.POWER_KEY);
+                Row corner = google(GoogleSettings.CORNER_ASSIST);
+                google(GoogleSettings.INDICATOR);
                 boolean learned = has("wakeword", "learned");
                 Row wake = part("wakeword", tr("화면 꺼짐 “Hey Google” 호출"),
                         states.containsKey("wakeword") && !learned ? tr("먼저 목소리를 등록하세요.")
@@ -131,31 +161,31 @@ final class SettingsRows {
             }
             case "links" -> {
                 title = text.apply(R.string.links);
-                link("picker", R.string.picker_title, R.string.picker_help, "File picker ready");
-                link("browser", R.string.browser_title, R.string.browser_help, "Browser links ready");
-                link("market", R.string.market_title, R.string.market_help, "Play links ready");
+                link("picker", R.string.picker_title);
+                link("browser", R.string.browser_title);
+                link("market", R.string.market_title);
             }
             case "launcher" -> {
                 title = text.apply(R.string.launcher);
                 Row left = describe(choice("leftpage", text.apply(R.string.left_page_title), "leftset",
                         List.of("stock", "google", "none"), List.of(tr("위젯 모아서 보기"), "Google Discover", tr("사용 안 함"))),
-                        R.string.left_page_title, R.string.left_page_help);
+                        R.string.left_page_title, FeatureMeta.help(R.string.left_page_title));
                 left.enabled = states.containsKey("leftpage");
                 left.value = first("leftpage", "stock");
                 if (has("leftpage", "missing")) left.status(tr("Vector 대상에 홈 화면이 없습니다. 다른 항목을 골랐다가 다시 고르면 추가할 수 있습니다."));
                 if (has("leftpage", "Left page stock")) left.status(tr("Discover를 연결하지 못해 순정 홈 화면을 사용합니다."));
-                toggle("panel", R.string.panel_title, R.string.panel_help, "panelset").done = tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.");
-                Row grid = toggle("grid", R.string.grid_title, R.string.grid_help, "gridset");
+                toggle("panel", R.string.panel_title, "panelset").done = tr("켰습니다. 패널의 + 버튼에서 앱 위젯을 추가하세요.");
+                Row grid = toggle("grid", R.string.grid_title, "gridset");
                 grid.done = tr("켰습니다. 홈 화면을 길게 눌러 ‘레이아웃’에서 원하는 크기를 고르세요.");
                 if (has("grid", "Tablet grid missing")) grid.status(tr("설치된 런처 버전에서 레이아웃 제한을 찾지 못했습니다."));
-                toggle("dock", R.string.dock_title, R.string.dock_help, "dockset");
+                toggle("dock", R.string.dock_title, "dockset");
             }
             case "display" -> {
                 title = text.apply(R.string.display);
                 String done = tr(" Netflix 데이터를 지우고 다시 로그인하면 반영됩니다. 저장한 영상도 지워집니다.");
                 NetflixPresets.Preset active = NetflixPresets.fromReport(states.get("netflix"));
                 group(text.apply(R.string.netflix_title));
-                Row hdr = toggle("netflix", R.string.netflix_title, R.string.netflix_help, "nfset");
+                Row hdr = toggle("netflix", R.string.netflix_title, "nfset");
                 hdr.on = active != null;
                 hdr.done = tr("켰습니다.") + done;
                 if (has("netflix", "ember")) hdr.status(tr("Ember에서도 켜져 있습니다. 한쪽만 켜세요."));
@@ -169,16 +199,10 @@ final class SettingsRows {
                 device.done = tr("이 기기로 켰습니다.") + done;
                 open("netflix_data", tr("Netflix 데이터 지우기"), tr("Spectrum의 화면 및 테마 탭에서 지웁니다."), "display");
                 group(text.apply(R.string.theme_title));
-                String[][] themes = {
-                        {"english", tr("해외 스토어로 바꾸기"), tr("메뉴와 콘텐츠가 영어로 나오는 글로벌 스토어를 엽니다.")},
-                        {"region", tr("중국 지역 제한 풀기"), tr("중국 외 계정으로도 목록을 봅니다.")},
-                        {"local", tr("서명 없는 테마 적용 허용"), tr("직접 만든 .theme 파일도 적용합니다.")},
-                        {"trial", tr("5분 체험 만료 막기"), tr("체험 중인 테마·글꼴·배경을 계속 씁니다.")},
-                        {"update", tr("테마 스토어 업데이트 막기"), tr("스토어 앱이 스스로 업데이트하지 못하게 합니다.")}};
-                for (String[] item : themes) {
-                    Row theme = part("theme_" + item[0], item[1], item[2], "theme", "on " + item[0], "themeset " + item[0]);
+                for (String[] item : THEMES) {
+                    Row theme = part("theme_" + item[0], tr(item[1]), tr(item[2]), "theme", "on " + item[0], "themeset " + item[0]);
                     theme.done = tr("켰습니다. 테마 스토어를 다시 여세요.");
-                    if (item == themes[0]) describe(theme, R.string.theme_title, 0);
+                    if (item == THEMES[0]) describe(theme, R.string.theme_title, 0);
                 }
                 group(tr("Spectrum에서 설정"));
                 open("rates", R.string.display_rates, text.apply(R.string.rates_help), "apps");
@@ -199,28 +223,28 @@ final class SettingsRows {
                 open("bluetooth", tr("Bluetooth 다시 켜기 · 코덱 확인"), tr("연결된 코덱을 보고 바꾼 설정을 적용합니다."), "audio");
                 open("lhdc", R.string.lhdc, text.apply(R.string.lhdc_help), "audio");
                 group(tr("기기와 볼륨"));
-                toggle("earbuds", R.string.earbuds_title, R.string.earbuds_help, "earbudsset").done = tr("켰습니다. 내 기기에서 기기를 길게 눌러 이미지를 고르세요.");
+                toggle("earbuds", R.string.earbuds_title, "earbudsset").done = tr("켰습니다. 내 기기에서 기기를 길게 눌러 이미지를 고르세요.");
                 open("keys", R.string.key_title, text.apply(R.string.keys_help), "audio");
                 open("audio", R.string.audio_title, text.apply(R.string.audio_help), "apps");
             }
             case "input" -> {
                 title = text.apply(R.string.input);
                 group(text.apply(R.string.power_title));
-                Row power = toggle("double", R.string.double_title, R.string.double_help, "doubleset");
+                Row power = toggle("double", R.string.double_title, "doubleset");
                 String pkg = DeviceOptions.doubleApp(states.getOrDefault("double", ""));
                 if (power.on && !has("double", "ready")) power.status(this.reboot);
                 open("double_app", tr("두 번 눌러 열 앱"), pkg.isEmpty() ? tr("열 앱을 먼저 선택하세요.") : app.apply(pkg), "input");
-                link("powermenu", R.string.power_menu_title, R.string.power_menu_help, "Power menu ready");
+                link("powermenu", R.string.power_menu_title);
                 group(text.apply(R.string.split_title));
-                link("split", R.string.split_title, R.string.split_help, "Split gesture ready");
+                link("split", R.string.split_title);
                 group(text.apply(R.string.pen_title));
                 String pens = states.getOrDefault("pen", "");
                 String chosen = pens.lines().filter(line -> line.matches("(pen|off) .+")).map(line -> app.apply(line.substring(4))).collect(Collectors.joining(", "));
                 Row pen = part("pen", text.apply(R.string.pen_help), "", "pen", "", "penswitch");
-                pen.on = pens.contains("pen ");
+                pen.on = pens.lines().anyMatch(line -> line.startsWith("pen "));
                 describe(pen, R.string.pen_title, 0);
                 if (pen.on && !has("pen", "Pen ready")) pen.status(this.reboot);
-                Row boost = part("penboost", tr("펜 입력 중 CPU/GPU 부스트 (UAH)"), tr("펜이 화면에 닿아 있는 동안 ColorOS에 기본 노트 앱과 같은 부스트를 요청합니다. 배터리를 조금 더 씁니다."), "pen", "boost", "penboost");
+                Row boost = part("penboost", tr(PEN_BOOST_TITLE), tr(PEN_BOOST_HELP), "pen", "boost", "penboost");
                 if (boost.on && !has("pen", "Pen ready")) boost.status(this.reboot);
                 Row apps = open("pen_apps", tr("펜 저지연을 적용할 앱"), chosen.isEmpty() ? tr("먼저 앱을 선택하세요.") : chosen, "input");
                 if (has("pen", "stale")) apps.status(tr("ColorOS가 터치 설정을 새로 받았습니다. 앱을 다시 저장하세요."));
@@ -243,9 +267,9 @@ final class SettingsRows {
             }
             case "system" -> {
                 title = text.apply(R.string.system);
-                link("hideroot", R.string.hide_root_title, R.string.hide_root_help, "Root hiding ready");
-                toggle("ota", R.string.ota_title, R.string.ota_help, "otaset").reopen = true;
-                Row entry = toggle("entry", R.string.entry_title, R.string.entry_help, "entryset");
+                link("hideroot", R.string.hide_root_title);
+                toggle("ota", R.string.ota_title, "otaset").reopen = true;
+                Row entry = toggle("entry", R.string.entry_title, "entryset");
                 if (entry.on) entry.confirm = tr("끄면 설정 앱에서 이 페이지가 사라집니다. 다시 켜려면 Spectrum 앱의 ‘시스템’ 탭을 여세요.");
                 Row unlock = open("wifi_unlock", R.string.wifi_unlock_title, text.apply(R.string.wifi_unlock_help), "system");
                 describe(unlock, R.string.wifi_unlock_title, 0);
@@ -290,9 +314,9 @@ final class SettingsRows {
     }
 
     /** A card with one switch, whose report starts with "on" or "off". */
-    private Row toggle(String action, int title, int help, String command) {
+    private Row toggle(String action, int title, String command) {
         Row row = part(action, text.apply(title), "", action, "on", command);
-        return describe(row, title, help);
+        return describe(row, title, FeatureMeta.help(title));
     }
 
     /** A switch that is on while the report has a line. */
@@ -308,15 +332,19 @@ final class SettingsRows {
     /** The app's help, yellow line and details for the card of the same name. */
     private Row describe(Row row, int label, int help) {
         if (help != 0) row.summary = text.apply(help);
-        int warn = ToolsPanel.caution(label);
+        int warn = FeatureMeta.caution(label);
         if (warn != 0) row.warn = text.apply(warn);
-        row.info = text.apply(ToolsPanel.details(label));
+        row.info = text.apply(FeatureMeta.details(label));
         return row;
     }
 
-    private void link(String action, int title, int help, String ready) {
-        Row row = toggle(action, title, help, action + "set");
-        if (row.on && !has(action, ready)) row.status(this.reboot);
+    private void link(String action, int title) {
+        Row row = toggle(action, title, action + "set");
+        if (row.on && !has(action, RootActions.ready(action))) row.status(this.reboot);
+    }
+
+    private Row google(String key) {
+        return google(key, googleTitle(key), googleHelp(key));
     }
 
     private Row google(String key, String title, String help) {
@@ -327,13 +355,13 @@ final class SettingsRows {
         row.enabled = raw.containsKey(key);
         row.on = GoogleSettings.value(key, raw.get(key)) == 1;
         row.summary = help;
-        String working = GoogleSettings.state(key, report, raw);
-        if (!tr("동작 중").equals(working)) row.status(working);
+        GoogleSettings.Status working = GoogleSettings.status(key, report, raw);
+        if (!working.running()) row.status(working.text());
         return row;
     }
 
     private boolean has(String action, String line) {
-        return states.getOrDefault(action, "").lines().anyMatch(line::equals);
+        return DeviceOptions.hasLine(states.get(action), line);
     }
 
     private String first(String action, String missing) {
