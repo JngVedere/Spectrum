@@ -7,7 +7,7 @@ final class LoadingState {
     private final int homeTab, appsTab;
     private final Consumer<Boolean> onChange;
     private int tab, toolsTab, batch;
-    private boolean refreshing, dashboard, apps, tools, shown;
+    private boolean refreshing, dashboard, everyPage, apps, tools, shown;
 
     LoadingState(int homeTab, int appsTab, Consumer<Boolean> onChange) {
         this.homeTab = homeTab;
@@ -35,8 +35,9 @@ final class LoadingState {
         sync();
     }
 
-    void dashboard(boolean active) {
+    void dashboard(boolean active, boolean everyPage) {
         dashboard = active;
+        this.everyPage = everyPage;
         sync();
     }
 
@@ -53,7 +54,7 @@ final class LoadingState {
 
     boolean visible() {
         return refreshing
-                || (dashboard && tab == homeTab)
+                || (dashboard && (everyPage || tab == homeTab))
                 || (apps && tab == appsTab)
                 || (tools && toolsTab == tab);
     }

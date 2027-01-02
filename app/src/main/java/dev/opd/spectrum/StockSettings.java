@@ -96,14 +96,24 @@ final class StockSettings {
     }
 
     Now read() throws IOException, InterruptedException {
-        Map<String, String> values = new TreeMap<>(SettingsBackup.read(root.tool("saved")));
-        List<String> unread = new ArrayList<>();
         List<Callable<String>> reads = new ArrayList<>();
+        reads.add(() -> root.tool("saved"));
         extras.values().forEach(extra -> reads.add(extra.read::get));
-        Iterator<Future<String>> results = RootControl.together(reads).iterator();
+        List<Future<String>> results = RootControl.together(reads);
+        String report;
+        try {
+            report = results.get(0).get();
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof IOException failed) throw failed;
+            if (e.getCause() instanceof InterruptedException stopped) throw stopped;
+            throw new IllegalStateException(e.getCause());
+        }
+        Map<String, String> values = new TreeMap<>(SettingsBackup.read(report));
+        List<String> unread = new ArrayList<>();
+        Iterator<Future<String>> extraResults = results.subList(1, results.size()).iterator();
         for (Map.Entry<String, Extra> extra : extras.entrySet()) {
             try {
-                values.put(extra.getKey(), results.next().get());
+                values.put(extra.getKey(), extraResults.next().get());
             } catch (ExecutionException e) {
                 if (!(e.getCause() instanceof IOException)) throw new IllegalStateException(e.getCause());
                 unread.add(extra.getValue().label + ": " + e.getCause().getMessage());

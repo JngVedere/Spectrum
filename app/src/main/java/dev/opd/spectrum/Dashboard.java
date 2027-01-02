@@ -40,7 +40,9 @@ final class Dashboard {
     /** The cards in {@link #row}; the rest of it is empty. */
     private int filled;
     private final Consumer<RootControl.State> changed;
-    private final Consumer<Boolean> onLoading;
+    private final BiConsumer<Boolean, Boolean> onLoading;
+    /** The running overview read belongs to all pages, not only the home tab. */
+    private boolean everyPage;
     private volatile int generation;
     /** {@code quiet}: the read after a change leaves the other switches usable. */
     private boolean reading, quiet;
@@ -72,7 +74,7 @@ final class Dashboard {
     private final List<Option> options = new ArrayList<>();
     private final StockSettings stock;
 
-    Dashboard(HostActivity activity, Executor worker, RootControl root, Consumer<RootControl.State> changed, Consumer<Boolean> onLoading) {
+    Dashboard(HostActivity activity, Executor worker, RootControl root, Consumer<RootControl.State> changed, BiConsumer<Boolean, Boolean> onLoading) {
         this.activity = activity;
         this.worker = worker;
         this.root = root;
@@ -98,11 +100,12 @@ final class Dashboard {
     }
 
     private void syncLoading() {
-        onLoading.accept(reading);
+        onLoading.accept(reading, everyPage);
     }
 
     void update(RootControl.State next) {
         state = next;
+        everyPage = false;
         int request = ++generation;
         pending = false;
         if (next == null || !next.supported()) {
@@ -446,6 +449,7 @@ final class Dashboard {
     private <T> void all(Callable<T> job, Consumer<T> done) {
         int request = ++generation;
         reading = true;
+        everyPage = true;
         syncLoading();
         worker.execute(() -> {
             T result = null;
@@ -461,6 +465,7 @@ final class Dashboard {
                 if (activity.isDestroyed()) return;
                 if (generation == request) {
                     reading = false;
+                    everyPage = false;
                     syncLoading();
                 }
                 if (problem == null) done.accept(value);
