@@ -82,7 +82,7 @@ public final class MainActivity extends HostActivity {
         device.setText(getString(R.string.device, Build.MODEL, Build.VERSION.RELEASE));
         ((TextView) findViewById(R.id.firmware)).setText(Build.DISPLAY);
         root = new RootControl(this);
-        new SupportCard(this, () -> tools.versions.update(), done -> dashboard.diagnose(done));
+        SupportCard support = new SupportCard(this, () -> tools.versions.update(), done -> dashboard.diagnose(done));
         status = findViewById(R.id.status);
         details = findViewById(R.id.details);
         Controls.fill(findViewById(R.id.kernelsu), R.color.action_blue);
@@ -107,7 +107,7 @@ public final class MainActivity extends HostActivity {
         tools = new ToolsPanel(this, RootControl.WORK, root, openApps, apps::syncBackground, loading::tools);
         apps.onBackground(tools::syncBackground);
         tools.onHideRoot(apps::syncHideRoot);
-        settings = new SettingsPanel(this, RootControl.WORK, () -> dashboard.recommend(), () -> dashboard.uninstall());
+        settings = new SettingsPanel(this, RootControl.WORK, () -> dashboard.recommend(), () -> dashboard.uninstall(), support::report);
         dashboard = new Dashboard(this, RootControl.WORK, root, state -> show(state, null), loading::dashboard);
         findViewById(R.id.softReboot).setOnClickListener(v -> askSoftReboot(""));
         findViewById(R.id.optionSearch).setOnClickListener(v -> OptionSearch.open(this));
