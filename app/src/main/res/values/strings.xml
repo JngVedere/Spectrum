@@ -2,8 +2,10 @@
     <string name="brand">Spectrum</string>
     <string name="overview">Overview</string>
     <string name="opd">OpdCTS</string>
+    <string name="opd_home">Home</string>
+    <string name="opd_tools">Tools</string>
+    <string name="opd_guard">Protection</string>
     <string name="opd_advanced">Advanced</string>
-    <string name="opd_links">Shortcuts</string>
     <string name="opd_exit">Spectrum</string>
     <string name="global">Globalization</string>
     <string name="input">Input</string>

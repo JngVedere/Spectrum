@@ -43,6 +43,19 @@ public final class NavigationRail extends ScrollView {
         showLabels(false);
     }
 
+    /** Renames a tab in either mode: icon only, or icon above the text. */
+    static void rename(TextView item, String name, android.graphics.drawable.Drawable icon) {
+        if (item.getText() == null || item.getText().length() == 0) {
+            item.setForeground(icon);
+            item.setContentDescription(name);
+        } else {
+            icon.setBounds(0, 0, icon.getIntrinsicWidth(), icon.getIntrinsicHeight());
+            item.setCompoundDrawables(null, icon, null, null);
+            item.setText(name);
+            if (item.getContentDescription() != null) item.setContentDescription(name);
+        }
+    }
+
     /** Centres the icon that was above the text. */
     static void iconOnly(TextView item) {
         var icon = item.getCompoundDrawables()[1];
