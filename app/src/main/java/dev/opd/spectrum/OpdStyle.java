@@ -124,11 +124,24 @@ final class OpdStyle {
         if (controller != null) controller.setSystemBarsAppearance(inside && !night ? light : 0, light);
     }
 
+    /** Where the reveal circle starts: {@code at} in window coordinates, or the origin's centre when null. */
+    static int[] revealCenter(int width, int height, int[] screenAt, int[] originAt, int originWidth, int originHeight, float[] at) {
+        int x, y;
+        if (at != null && Float.isFinite(at[0]) && Float.isFinite(at[1])) {
+            x = Math.round(at[0] - screenAt[0]);
+            y = Math.round(at[1] - screenAt[1]);
+        } else {
+            x = originAt[0] - screenAt[0] + originWidth / 2;
+            y = originAt[1] - screenAt[1] + originHeight / 2;
+        }
+        return new int[]{Math.max(0, Math.min(width, x)), Math.max(0, Math.min(height, y))};
+    }
+
     /**
      * Freezes the current screen behind {@code screen} and returns a starter that expands the new
-     * screen in a circle from {@code origin}. Returns null when the view is not ready to animate.
+     * screen in a circle from {@code origin}, or from {@code at} when it is not null. Returns null when the view is not ready to animate.
      */
-    Runnable prepareReveal(View screen, View origin) {
+    Runnable prepareReveal(View screen, View origin, float[] at) {
         cancelReveal();
         if (!ValueAnimator.areAnimatorsEnabled() || !screen.isAttachedToWindow() || !screen.isLaidOut()) return null;
         if (!(screen.getParent() instanceof ViewGroup parent)) return null;
@@ -139,8 +152,8 @@ final class OpdStyle {
         int[] sLoc = new int[2], aLoc = new int[2];
         screen.getLocationInWindow(sLoc);
         anchor.getLocationInWindow(aLoc);
-        int cx = Math.max(0, Math.min(w, aLoc[0] - sLoc[0] + anchor.getWidth() / 2));
-        int cy = Math.max(0, Math.min(h, aLoc[1] - sLoc[1] + anchor.getHeight() / 2));
+        int[] center = revealCenter(w, h, sLoc, aLoc, anchor.getWidth(), anchor.getHeight(), at);
+        int cx = center[0], cy = center[1];
         Bitmap snapshot = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         screen.draw(new Canvas(snapshot));
         ImageView backdrop = new ImageView(activity);
