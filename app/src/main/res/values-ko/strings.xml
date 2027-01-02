@@ -272,4 +272,7 @@
     <string name="ai_battery_title">AI 배터리 요약</string>
     <string name="ai_battery_help">중국판의 배터리 화면에 있는 하루 사용 요약 카드를 보여 줍니다.</string>
     <string name="ai_battery_info">ColorOS가 기기에 남긴 배터리 기록을 보고 정해진 문장 가운데 하나를 고릅니다. 기록이 모자라면 문장이 바로 나오지 않습니다.\n# 되지 않는 것\n카드를 눌러 여는 자세한 분석은 OPPO의 중국 서버가 있어야 해서 막아 두었습니다. 배터리 기록을 밖으로 보내지 않습니다.\n# 보는 곳\nColorOS 설정의 배터리 화면</string>
+    <string name="locale_region_title">언어 지역</string>
+    <string name="locale_region_help">시스템 기본 언어의 지역을 대한민국 등 Android가 지원하는 모든 국가·지역으로 바꿉니다.</string>
+    <string name="locale_region_info">글로벌 ColorOS의 지역 목록에는 대한민국 등 일부 국가가 빠져 있어 앱과 게임이 외국 지역으로 인식해 영어로 열리는 경우가 있습니다.\n# 적용\n- 현재 기본 언어와 보조 언어는 유지한 채, 로케일 국가 코드와 ColorOS 지역 설정을 함께 맞춰 ColorOS 설정의 ‘언어 및 지역’을 열어도 되돌아가지 않게 합니다.\n- Android가 지원하는 모든 국가·지역을 이름이나 ISO 코드(KR, JP 등)로 검색해 고를 수 있습니다.\n- 훅이나 시스템 파티션 수정 없이 동작합니다.\n# 되돌리기\n‘원래대로’를 누르면 처음 변경 전 로케일과 ColorOS 지역 설정으로 돌아갑니다. ColorOS 설정의 ‘지역’에서 다른 나라를 고르면 함께 다시 바뀝니다.</string>
 </resources>

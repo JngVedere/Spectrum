@@ -272,6 +272,24 @@ final class RootControl {
         return result;
     }
 
+    String[] localeRegion() throws IOException, InterruptedException {
+        String out = new String(execute("set -- localeregion\n", R.raw.tools, null), StandardCharsets.UTF_8);
+        String[] lines = out.split("\n", -1);
+        if (lines.length < 2 || lines[0].trim().isEmpty()) throw new IOException(tr("설정값을 확인하지 못했습니다."));
+        return new String[] {lines[0].trim(), lines[1].trim()};
+    }
+
+    void localeRegionSet(boolean restore, String targetTags, String saveOriginal) throws IOException, InterruptedException {
+        String region = LocaleRegion.regionOf(targetTags);
+        if (!LocaleRegion.validTags(targetTags)
+                || (!restore && !LocaleRegion.validRegion(region))
+                || (saveOriginal != null && !saveOriginal.isEmpty() && !LocaleRegion.validTags(saveOriginal))) {
+            throw new IOException(tr("지원하지 않는 작업입니다."));
+        }
+        String save = !restore && saveOriginal != null && !saveOriginal.isEmpty() ? " '" + saveOriginal + "'" : "";
+        execute("set -- localeregionset " + (restore ? "restore" : "set") + " '" + targetTags + "' '" + region + "'" + save + "\n", R.raw.tools, null);
+    }
+
     private byte[] execute(String args, int resource, byte[] input) throws IOException, InterruptedException {
         String body = script(resource);
         if (resource == R.raw.overlay) {
