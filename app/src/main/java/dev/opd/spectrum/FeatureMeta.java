@@ -86,6 +86,7 @@ final class FeatureMeta {
                 // Display & theme
                 plain(R.string.display_rates, R.id.displayTab, R.string.rates_help, R.string.rates_info, 0, true),
                 plain(R.string.font_title, R.id.displayTab, R.string.font_help, R.string.font_info, R.string.font_warn, false),
+                plain(R.string.awake_title, R.id.displayTab, R.string.awake_help, R.string.awake_info, R.string.awake_warn, false),
                 plain(R.string.netflix_title, R.id.displayTab, R.string.netflix_help, R.string.netflix_info, R.string.netflix_warn, true),
                 plain(R.string.theme_title, R.id.displayTab, R.string.theme_help, R.string.theme_info, R.string.theme_warn, true),
                 // Status bar

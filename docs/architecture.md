@@ -212,7 +212,7 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 | `earbuds` | Bluetooth device pictures and icons |
 | `power.double`, `power.app` | Double press of the power button |
 | `power.menu` | Soft reboot in the power menu |
-| `shelf` | What the left page had before (global ROM). Not in the settings file |
+| `shelf`, `timeout` | What the left page and the screen timeout had before (global ROM). Not in the settings file |
 | `split` | Split View gesture in portrait |
 | `backtap` | Double tap on the back: `shot`, `media` or a package |
 | `searchbox` | The hook part of the Korean text fixes |
@@ -222,6 +222,8 @@ System properties survive a reboot. An empty value means off; only `bt.ssc` and 
 Only the left page is in `Settings.Secure` (`LeftPage`). The stock switch `disable_assistant_screen` turns it on and off, and `spectrum_left_page` (`google`, `stock`) says which one. The older property `leftpage` is read only if there is no new value. The format of the settings file has not changed.
 
 The global launcher keeps the choice itself, in `Settings.Secure` `assistant_screen_type` (0 none, 1 Shelf, 2 Discover), and shows Shelf only while `assistant_screen_type_left_enable` is 1. There `shelfset` in `tools.sh` writes those two, the property `shelf` keeps the second one's old value, and no hook is installed.
+
+The screen timeout is ColorOS's own `screen_off_timeout`: 86400000 is its value for "never", which its settings hide. The property `timeout` keeps the time from before.
 
 | Place | Contents |
 |---|---|

@@ -156,6 +156,8 @@ final class ToolsPanel {
         action(rates, R.string.display_rates, tr("앱별 주사율 설정"), openApps);
         fontControls = new FontControls(runner, card(R.id.displayPage, R.string.font_title));
         onOpen(R.id.displayTab, fontControls::refresh);
+        if (lab && Features.shows("awake")) plain(R.id.displayPage, R.string.awake_title, tr("화면 자동으로 끄지 않기"), "awake",
+                tr("켰습니다. 전원 버튼을 누를 때까지 화면이 켜져 있습니다."), tr("껐습니다. 전에 쓰던 시간으로 돌아갑니다."));
         if (lab) {
             NetflixControls netflixControls = new NetflixControls(runner, card(R.id.displayPage, R.string.netflix_title));
             if (Features.shows("netflix")) onOpen(R.id.displayTab, netflixControls::refresh);
