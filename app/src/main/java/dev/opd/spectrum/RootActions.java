@@ -23,7 +23,7 @@ final class RootActions {
             "powermenu", "Power menu ready", "holdmenu", "Power hold ready", "split", "Split gesture ready");
 
     /** Switches read with "x" and changed with "xset 0|1" whose report has more than on or off. */
-    static final Set<String> OWN = Set.of("korean", "grid", "hideroot");
+    static final Set<String> OWN = Set.of("korean", "grid", "installscan", "hideroot");
 
     private static final String PKG = "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+";
     private static final String HASH = "[0-9a-f]{12}";
@@ -117,6 +117,7 @@ final class RootActions {
                 case "wakeword" -> value.equals("off") || value.equals("off\nlearned") || value.equals("on\nlearned");
                 case "saved" -> value.endsWith("\nend");
                 case "wifiunlock" -> value.matches("saved=([0-9a-f]{12}(,[0-9a-f]{12})*)?(\n[a-z]+=[a-z]*)*");
+                case "installscan" -> value.matches("(on|off)(\nreboot)?");
                 default -> switchReport(key, value);
             };
             values.put(key, valid ? value : null);

@@ -152,6 +152,7 @@ final class Features {
         global("awake", R.string.awake_title).listed();
         global("battery", R.string.battery_title).tab(0);
         global("localeregion", R.string.locale_region_title).tab(0);
+        global("installscan", R.string.install_scan_title).listed();
         both("ofrc", R.string.ofrc_title).listed();
         both("dock", R.string.dock_title).listed().recommended("0"); // Takes ColorOS's search icon off the taskbar.
         both("capsule", R.string.capsule_title).listed().perApp("1", "2");

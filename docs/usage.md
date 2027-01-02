@@ -413,6 +413,10 @@ Some apps refuse to run on a rooted device. This hides installed root tools and 
 
 Disables the update app, because Spectrum features or root may stop working after an update. This survives a reboot, and turning it off brings the app back at once. **You will not get security updates either.** It cannot stop app updates, or an update that is installed and only waiting for a reboot.
 
+### Skip ColorOS install scan (ColorOS 앱 설치 검사 건너뛰기)
+
+Only on the global ROM. Disables ColorOS's `com.oplus.stdsp` package verifier receiver (`PackageVerifyReceiver`) so external APK installs no longer pop up ColorOS's scan screen (which appears when the device region is outside `StdSP`'s skip list, such as `KR`). Google Play Protect stays untouched. **Soft-reboot after changing this** so `PackageManagerService` updates its required verifier list; otherwise each install may pause for the ~17 s verifier timeout. Turning it off and soft-rebooting restores the stock scan.
+
 ### Spectrum in Settings (설정 앱에 Spectrum 표시)
 
 Adds Spectrum at the top of **System & updates (시스템 및 업데이트)** in the Settings app, where you can change most switches directly. Turning it off removes the entry.

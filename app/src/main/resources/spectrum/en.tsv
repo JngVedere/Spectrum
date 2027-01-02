@@ -1053,3 +1053,9 @@ AI 배터리 요약	AI battery summary
 지역을 %s로 바꿨습니다.	Region changed to %s.
 이전 로케일(%s)로 돌렸습니다.	Restored previous locale (%s).
 저장된 원래 로케일이 없습니다.	No saved original locale.
+ColorOS 앱 설치 검사 건너뛰기	Skip ColorOS install scan
+ColorOS 앱 설치 검사 설정을 바꾸지 못했습니다. 다시 시도하세요.	Could not change the ColorOS install scan setting. Try again.
+소프트 재부팅하면 반영됩니다. 재부팅 전에는 앱 설치마다 약 17초 지연될 수 있습니다.	Applies after a soft reboot. Until then, each app install may pause for about 17 seconds.
+원래대로 돌렸습니다. 소프트 재부팅하면 반영됩니다.	Restored. Applies after a soft reboot.
+ColorOS 앱 설치 검사를 건너뜁니다.	ColorOS install scan will be skipped.
+ColorOS 기본 앱 설치 검사로 돌렸습니다.	Restored ColorOS’s default install scan.
