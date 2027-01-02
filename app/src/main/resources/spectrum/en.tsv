@@ -1114,6 +1114,13 @@ ColorOS 버전에 따라 값이 저장되어도 적용되지 않을 수 있습�
 다른 곳에서 설정이 바뀌어 덮어쓰지 않았습니다.	This setting changed elsewhere. It was not overwritten.
 변경한 설정이 유지되지 않았습니다.	The new value was not saved.
 \nOpdCTS 설정은 그대로 남습니다. 삭제하면 복원 기록을 잃으니 필요한 항목은 OpdCTS에서 먼저 복원하세요.	\nOpdCTS settings will stay in effect. Uninstalling removes the original values, so restore any you need in OpdCTS first.
+Gemini 어시스턴트를 열지 못했습니다. Google 앱과 기본 어시스턴트를 확인하세요.	Could not open Gemini Assistant. Check the Google app and default assistant.
+Spectrum에서 ‘제스처 바 길게 누르기’를 켜 Vector 대상을 먼저 추가하세요.	Turn on “Hold gesture bar” in Spectrum first to add Vector targets.
+Vector 대상 추가 필요	Add Vector targets
+‘켜진채 유지’를 켜지 못했습니다.	Could not turn on Keep Awake.
+딥 다크	Deep Dark
+다크	Dark
+유지	Awake
 ColorOS 검색	ColorOS Search
 앱·연락처·파일·웹 통합 검색	Unified search for apps, contacts, files and web
 Google 검색·음성·Lens	Google Search, voice search and Lens
@@ -1136,6 +1143,21 @@ Google 검색·음성·Lens	Google Search, voice search and Lens
 지역을 %s로 바꿨습니다.	Region changed to %s.
 이전 로케일(%s)로 돌렸습니다.	Restored previous locale (%s).
 저장된 원래 로케일이 없습니다.	No saved original locale.
+미지원 색 보정	Unsupported color
+서클 투 서치를 열지 못했습니다. Google 앱과 기본 어시스턴트를 확인하세요.	Could not open Circle to Search. Check the Google app and default assistant.
+설정 변경 실패	Change failed
+스위치	Switch
+요청을 실행하지 못했습니다.	Could not run the request.
+자동으로 화면이 꺼지지 않습니다. 끄려면 타일이나 아래 버튼을 누르세요.	Screen will stay awake. Tap the tile or button below to turn off.
+저장된 설정을 확인하지 못했습니다.	Could not read saved settings.
+전역 최대 주사율: %s	Global max refresh rate: %s
+지원하지 않는 색 보정 값입니다.	Unsupported color correction value.
+최대 주사율	Max refresh rate
+강제한 주사율을 풀지 못했습니다. 다시 시도하세요.	Could not release the forced refresh rate. Try again.
+최대 주사율: %s	Max refresh rate: %s
+켜는 중…	Turning on…
+켜진채 유지	Keep Awake
+켜진채 유지 켜짐	Keep Awake is on
 컷아웃 숨기기	Hide cutout
 컷아웃을 숨길 앱	Apps to hide cutout
 컷아웃을 숨긴 앱 %s개	Cutout hidden for %s apps

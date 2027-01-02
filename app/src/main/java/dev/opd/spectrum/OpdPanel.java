@@ -236,6 +236,8 @@ final class OpdPanel {
             String message = "";
             OpdStore.Backend backend = OpdStore.backend(root);
             try {
+                if (target.containsKey(RATE) && !OpdStore.releaseRefresh(OpdStore.widgetStore(activity), backend))
+                    throw new IOException(tr("강제한 주사율을 풀지 못했습니다. 다시 시도하세요."));
                 OpdStore.apply(OpdStore.store(originals), backend, target, before, restoring);
             } catch (IOException | InterruptedException error) {
                 message = error.getMessage() == null ? tr("설정값을 확인하지 못했습니다.") : error.getMessage();
@@ -252,6 +254,8 @@ final class OpdPanel {
             } catch (IOException | InterruptedException error) {
                 message = tr("설정값을 확인하지 못했습니다.");
             }
+            if (target.containsKey(RATE)) OpdWidget.refresh(activity);
+            if (!target.isEmpty()) OpdWidget.changed(activity, target.containsKey(DIM), target.containsKey(READING) || target.containsKey(COLOR));
             String result = message;
             Map<OpdSetting, String> report = read;
             activity.runOnUiThread(() -> {

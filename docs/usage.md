@@ -470,6 +470,20 @@ To reset, open **Changed apps (변경한 앱)** and confirm the app, even after 
 
 The switches and animation scales use root. **Restore (원복)** under **Permissions & restore (권한 및 원복)** lets you pick changed settings and see each original value. The original is the value before the first change, including the absence of a setting. Reading mode is not offered while an unrecognized color correction is set. These records are local, not part of a Spectrum backup. Restore what you need before clearing app data or uninstalling.
 
+### OpdCTS quick settings tiles & home widgets (빠른 설정 타일 · 홈 위젯)
+
+Spectrum also provides six quick settings tiles and two home screen widgets for OpdCTS without installing the standalone OpdCTS app or Shizuku.
+
+- **Adding tiles**: pull down Quick Settings, tap **Edit (편집)**, and drag any of the tiles under Spectrum into the panel.
+  - **Switch (스위치)**: toggles Spectrum’s gesture-bar Circle to Search (`Hold gesture bar`). On the global ROM this syncs directly with ColorOS Settings; on the China ROM it toggles `persist.spectrum.google.cts` (shows **Soft reboot needed** if hooks are not loaded yet, or asks you to add Vector targets in Spectrum first).
+  - **Search (검색)** / **Assistant (어시스턴트)**: collapse the shade first, then launch Circle to Search or Gemini Assistant over the original screen via root. Neither runs while the screen is locked; tapping while locked asks you to unlock first.
+  - **Deep Dark Mode (딥 다크 모드)**: toggles Extra Dim on or off while keeping your saved **Extra dim strength** untouched.
+  - **Reading mode (독서 모드 (흑백))**: toggles grayscale using the same original-value record as the OpdCTS page, so turning it on in Spectrum and off from the tile restores your previous color correction. Unrecognized color correction modes are left untouched and the tile shows unavailable.
+  - **Keep Awake (켜진채 유지)**: holds a temporary screen wake lock via a foreground service without changing `screen_off_timeout` or waking a sleeping screen. Turning the screen off releases the lock, and you can turn it off from the tile, widget, or ongoing notification.
+- **Adding home widgets**: long-press the home screen, open **Widgets**, and choose **Quick controls (빠른 제어, 3×1)** or **Quick controls (4×2)** (for ColorOS widget stacks). Both contain **Deep Dark**, **Keep Awake**, and **Refresh rate** buttons, adapt to horizontal, vertical, and compact sizes, and stay synchronized across instances.
+  - **Refresh rate (최대 주사율)**: cycles **Auto → 60 → 90 → 120 → 144 → Auto** within the display’s supported modes (a value Spectrum does not know is left alone). Writes ColorOS’s refresh rate setting and requests the global screen mode when supported; returning to Auto or changing the rate in ColorOS Settings releases the global vote.
+- **Permissions, constraints & restore**: tiles and widgets use Spectrum’s root access (no ADB/Shizuku setup needed). **Keep Awake** uses `WAKE_LOCK` and a `specialUse` foreground service; allowing notifications for Spectrum lets the ongoing notification’s **Turn off (끄기)** button appear in the shade. Changes to **Deep Dark**, **Reading mode** and the **Refresh rate** from tiles or widgets share the local **Restore (원복)** list in OpdCTS, while the separate **Volume Up block** tile remains unchanged.
+
 ## Developer (개발자 설정)
 
 Experimental features that may not work well. The page is hidden: tap the version under **About > App update (앱 업데이트)** seven times and it appears below **System (시스템)**. Turning off **Use developer settings (개발자 설정 사용)** turns off every feature on this page, disables their switches and selection buttons, and removes them from the overview counts. Open another tab to hide the page.

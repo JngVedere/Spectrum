@@ -294,6 +294,24 @@ final class RootControl {
         execute("set -- opdset " + key.table + " " + key.key + " " + before + " " + value + "\n", R.raw.opd, null);
     }
 
+    void opdTrigger(String action) throws IOException, InterruptedException {
+        if (!"search".equals(action) && !"assist".equals(action)) throw new IOException(tr("지원하지 않는 작업입니다."));
+        String out = new String(execute("set -- opdtrigger " + action + "\n", R.raw.opd, null), StandardCharsets.UTF_8).trim();
+        if (!"ok".equals(out)) throw new IOException(tr("요청을 실행하지 못했습니다."));
+    }
+
+    String opdRate() throws IOException, InterruptedException {
+        String[] lines = new String(execute("set -- opdrate\n", R.raw.opd, null), StandardCharsets.UTF_8).trim().split("\n", -1);
+        if (lines.length != 2 || !lines[1].equals("end") || lines[0].equals("unknown")) throw new IOException(tr("설정값을 확인하지 못했습니다."));
+        return lines[0];
+    }
+
+    OpdRefreshRate.Change opdRateSet(String mode) throws IOException, InterruptedException {
+        if (!OpdRefreshRate.validMode(mode) && !"release".equals(mode)) throw new IOException(tr("지원하지 않는 작업입니다."));
+        String out = new String(execute("set -- opdrateset " + mode + "\n", R.raw.opd, null), StandardCharsets.UTF_8).trim();
+        return "applied".equals(out) ? OpdRefreshRate.Change.APPLIED : OpdRefreshRate.Change.COLOROS_ONLY;
+    }
+
     String globalSearch() throws IOException, InterruptedException {
         return new String(execute("set -- globalsearch\n", R.raw.tools, null), StandardCharsets.UTF_8).trim();
     }
