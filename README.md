@@ -21,7 +21,7 @@ Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For Col
 - **Device tuning**: refresh rate per app, low-latency audio, SSC and L2HC codecs, minimum GPU clock, pen latency
 
 > [!IMPORTANT]
-> Only checked on **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`**. It also runs on [other firmware](docs/compatibility.md), but some features may not work there and the system may become unstable.
+> Only checked on **OPD2515 / Android 17 / `OPD2515_17.0.1.201(CN01)`** and **OPD2516 / Android 17 / `OPD2516_17.0.1.200(EX01)`**. It also runs on [other firmware](docs/compatibility.md), but some features may not work there and the system may become unstable.
 
 > [!NOTE]
 > The app is in Korean and English. The linked guides use the English labels and give the Korean ones in parentheses.
@@ -48,7 +48,7 @@ Make the Chinese OPPO Pad Mini feel like the global model, or better.<br>For Col
 
 ## Requirements
 
-- A Chinese OPPO Pad Mini (OPD2515), preferably on the build above
+- A Chinese OPPO Pad Mini (OPD2515) or global OPPO Pad Mini (OPD2516), preferably on the builds above
 - Root access from a root app such as [Shark-en](https://github.com/kpgc10kai/Shark-en). Its root is temporary and is lost on a full reboot. Spectrum does not root the device.
 - [KernelSU](https://github.com/tiann/KernelSU) with soft reboot support
 - [Vector](https://github.com/JingMatrix/Vector) (LSPosed) and [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext), for the features marked with their names in the app
