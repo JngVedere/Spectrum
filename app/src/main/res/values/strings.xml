@@ -263,4 +263,7 @@
     <string name="awake_help">Uses “never”, which ColorOS\'s settings do not offer: the screen stays on until you press the power button.</string>
     <string name="awake_info">- Turning it off brings back the time you used before.\n- Choosing another time in ColorOS\'s settings turns this off as well.\n- It stays after a reboot.</string>
     <string name="awake_warn">The battery drains faster, and a picture shown for a long time may leave a trace on the screen.</string>
+    <string name="battery_title">Battery health</string>
+    <string name="battery_help">Shows the battery health and charge cycles that ColorOS\'s settings leave out.</string>
+    <string name="battery_info">Only reads what the charging hardware has recorded.\n# Maximum capacity\nWhat is left compared with a new battery.\n# When fully charged\nWhat the battery holds now. A new one can hold more than it was designed for.\n# Charge cycles\nOne cycle is counted each time the charge added up reaches 100%.</string>
 </resources>

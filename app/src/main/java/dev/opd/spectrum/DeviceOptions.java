@@ -43,6 +43,18 @@ public final class DeviceOptions {
                 : tr("백그라운드 기능은 Vector에서 모듈을 켜고 소프트 재부팅하면 동작합니다.");
     }
 
+    /** Lines such as "battery_soh 100" from the charging driver. A value it doesn't have is left out. */
+    static String battery(String report) {
+        Map<String, String> values = new HashMap<>();
+        for (String line : report.split("\n")) if (line.matches("[a-z_]+ [0-9]{1,6}")) values.put(line.split(" ")[0], line.split(" ")[1]);
+        String health = values.get("battery_soh"), full = values.get("battery_fcc"), design = values.get("design_capacity"), cycles = values.get("battery_cc");
+        List<String> lines = new ArrayList<>();
+        if (health != null) lines.add(tr("최대 용량: %s%%", health));
+        if (full != null) lines.add(tr("가득 충전했을 때: %s mAh", full) + (design == null ? "" : tr(" (설계 %s mAh)", design)));
+        if (cycles != null) lines.add(tr("충전 횟수: %s회", cycles));
+        return lines.isEmpty() ? tr("이 기기에서 배터리 정보를 읽을 수 없습니다.") : String.join("\n", lines);
+    }
+
     static String doubleApp(String report) {
         return report.lines().filter(line -> line.startsWith("app=")).findFirst().orElse("app=").substring(4);
     }

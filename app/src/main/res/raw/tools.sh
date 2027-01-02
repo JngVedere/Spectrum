@@ -1320,6 +1320,11 @@ case "$1" in
         fi
         dumpsys wifi 2>/dev/null | awk '/^Dump of WifiLockManager/ {seen=1} seen && /^Current operation mode: [0-9]+$/ {print $4; exit}'
         ;;
+    battery)
+        for file in battery_soh battery_cc battery_fcc design_capacity; do
+            value=$(cat "/sys/class/oplus_chg/battery/$file" 2>/dev/null) && echo "$file $value"
+        done | grep . || exit 93
+        ;;
 
     # --- System & Security ---
     hideroot)
